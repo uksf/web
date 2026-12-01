@@ -13,6 +13,7 @@ import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 
 import { appRoutes } from './app.routes';
 import { setAppInjector } from './login-redirect';
+import { jwtAllowedDomains } from '@app/core/services/authentication/jwt-allowed-domains';
 
 // Core Services (not providedIn: 'root')
 import { AppSettingsService } from '@app/core/services/app-settings.service';
@@ -70,7 +71,7 @@ export const appConfig: ApplicationConfig = {
             JwtModule.forRoot({
                 config: {
                     tokenGetter: tokenGetter,
-                    allowedDomains: ['localhost:5000', 'localhost:5500', 'uk-sf.co.uk', 'www.uk-sf.co.uk', 'api.uk-sf.co.uk', 'dev.uk-sf.co.uk', 'api-dev.uk-sf.co.uk']
+                    allowedDomains: jwtAllowedDomains
                 }
             }),
             NgxPermissionsModule.forRoot(),
