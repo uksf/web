@@ -46,6 +46,7 @@ Evidence: a screenshot after steps 1, 4, 5, and 7, the `.eml` path, and `verify-
 
 ## Gotchas
 
+- The driver's first page load can time out, cause not known. In run `v20261202110100-755a974a0fff06e9` on Arc, the driver's `page.goto` of `/application` hit Playwright's 30-second `load` timeout and the screenshot showed only "Loading", although `up` had seen HTTP 200 and the doctor was healthy. The driver then fails before it creates the account. Run `down`, then `up`, doctor, and the drive again. The next run passed.
 - The identity step opens in passkey mode. Headless Chrome has no authenticator, so use the password path.
 - Mongo stores `membershipState` as a number. `verify-data account` prints the enum name.
 - The Identity step's **Next** stays disabled until the form is valid, which includes the async email check `GET /accounts/exists` (`application-identity.component.html:132`, `application-identity.component.ts:151`). The driver clicks the inner `button` of `app-button`, which Playwright waits to enable. Clicking the `app-button` wrapper does nothing while the button is disabled, and the drive then times out waiting for `POST /accounts/create`.
