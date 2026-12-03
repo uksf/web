@@ -1,36 +1,7 @@
 <div class="history">
-    <aside class="runs">
-        <h3>Runs</h3>
-        @for (run of runs(); track run.id) {
-        <button type="button" class="run" [class.selected]="selectedRun() === run.id" (click)="selectRun(run)">
-            <span class="strong">{{ run.label }}</span>
-            <span class="muted">{{ view.ukTime(run.start) }} – {{ run.end ? view.ukTime(run.end) : 'running' }}</span>
-        </button>
-        } @empty {
-        <div class="muted">No recorded runs.</div>
-        }
-    </aside>
-
     <div class="resources">
-        <div class="range">
-            @for (hours of presets; track hours) {
-            <button type="button" class="preset" (click)="selectHours(hours)">Last {{ hours >= 24 ? hours / 24 + ' d' : hours + ' h' }}</button>
-            }
-            <label>
-                From
-                <input type="datetime-local" [(ngModel)]="fromInput" />
-            </label>
-            <label>
-                To
-                <input type="datetime-local" [(ngModel)]="toInput" />
-            </label>
-            <button type="button" class="preset" (click)="selectInputs()">Show</button>
-        </div>
-
-        @if (range(); as current) {
-        <div class="muted">
-            {{ view.ukTime(current.from) }} – {{ view.ukTime(current.to) }}{{ history()?.downsampled ? ' · downsampled' : '' }}{{ loading() ? ' · loading…' : '' }}
-        </div>
+        @if (history()?.downsampled || loading()) {
+        <div class="muted">{{ loading() ? 'Loading…' : 'Long range: each point is the average of several samples.' }}</div>
         }
 
         @if (events().length > 0) {

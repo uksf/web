@@ -13,10 +13,21 @@ export interface ChartBand {
 }
 
 const paletteSize = 8;
+const syncKey = 'resources';
+const ukClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+function escape(text: string): string {
+    return text.replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`);
+}
 
 @Component({
     selector: 'app-resource-chart',
-    template: `<div class="chart-title">{{ title() }}</div>
+    template: `<div class="chart-head">
+            <span class="chart-title">{{ title() }}</span>
+            @for (line of lines(); track line.label) {
+                <span class="chart-key"><span class="swatch" [style.background]="'var(--rm-series-' + ($index % palette) + ')'"></span>{{ line.label }}</span>
+            }
+        </div>
         <div #plot class="plot"></div>`,
     styleUrls: ['./resource-chart.component.scss'],
     encapsulation: ViewEncapsulation.None,
@@ -29,14 +40,16 @@ export class ResourceChartComponent implements OnDestroy {
     lines = input.required<ChartLine[]>();
     bands = input<ChartBand[]>([]);
     max = input<number | null>(null);
-    height = input<number>(160);
+    height = input<number>(220);
     picked = output<number>();
 
+    readonly palette = paletteSize;
     private plotElement = viewChild.required<ElementRef<HTMLDivElement>>('plot');
     private plot: uPlot | null = null;
     private shape = '';
     private currentBands: ChartBand[] = [];
     private resizeObserver: ResizeObserver | null = null;
+    private tooltip: HTMLDivElement | null = null;
 
     constructor() {
         afterRenderEffect(() => this.render(this.times(), this.lines(), this.bands()));
@@ -74,8 +87,8 @@ export class ResourceChartComponent implements OnDestroy {
             width: Math.max(200, element.clientWidth),
             height: this.height(),
             tzDate: (seconds) => uPlot.tzDate(new Date(seconds * 1000), 'Europe/London'),
-            cursor: { drag: { x: false, y: false } },
-            legend: { live: true },
+            cursor: { y: false, points: { show: false }, drag: { x: false, y: false }, sync: { key: syncKey } },
+            legend: { show: false },
             scales: { y: { range: (_plot, low, high) => [0, max ?? Math.max(1, high, low)] } },
             axes: [{ ...axis, values: '{HH}:{mm}' }, { ...axis, size: 60, values: (_plot, ticks) => ticks.map((tick) => `${tick}${unit}`) }],
             series: [
@@ -90,7 +103,8 @@ export class ResourceChartComponent implements OnDestroy {
             ],
             hooks: {
                 drawClear: [(plot) => this.drawBands(plot, token('--rm-amber-band'), token('--rm-red-band'))],
-                ready: [(plot) => plot.over.addEventListener('click', () => this.pick(plot))]
+                ready: [(plot) => this.ready(plot)],
+                setCursor: [(plot) => this.showValues(plot)]
             }
         };
     }
@@ -104,6 +118,37 @@ export class ResourceChartComponent implements OnDestroy {
             context.fillStyle = band.level === 'red' ? red : amber;
             context.fillRect(left, top, Math.max(2, right - left), height);
         }
+    }
+
+    private ready(plot: uPlot): void {
+        this.tooltip = document.createElement('div');
+        this.tooltip.className = 'chart-values';
+        plot.over.appendChild(this.tooltip);
+        plot.over.addEventListener('click', () => this.pick(plot));
+    }
+
+    private showValues(plot: uPlot): void {
+        const index = plot.cursor.idx;
+        const left = plot.cursor.left ?? -1;
+        if (!this.tooltip) {
+            return;
+        }
+        if (index === null || index === undefined || left < 0) {
+            this.tooltip.style.display = 'none';
+            return;
+        }
+        const unit = this.unit();
+        const time = ukClock.format(new Date(plot.data[0][index] * 1000));
+        const rows = this.lines().map((line, series) => {
+            const value = line.values[index];
+            const colour = `var(--rm-series-${series % paletteSize})`;
+            return `<div><span class="swatch" style="background:${colour}"></span>${escape(line.label)}: <b>${value === null || value === undefined ? '–' : value + unit}</b></div>`;
+        });
+        this.tooltip.innerHTML = `<div class="time">${time}</div>${rows.join('')}`;
+        this.tooltip.style.display = 'block';
+        const flip = left > plot.over.clientWidth / 2;
+        this.tooltip.style.left = flip ? '' : `${left + 12}px`;
+        this.tooltip.style.right = flip ? `${plot.over.clientWidth - left + 12}px` : '';
     }
 
     private pick(plot: uPlot): void {

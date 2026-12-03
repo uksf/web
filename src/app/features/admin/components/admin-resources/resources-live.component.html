@@ -44,6 +44,7 @@
         }
     </div>
 
+    <h3>CPU use per core <span class="muted">(each bar is one of {{ sample.host.cpus }} threads, full = 100%)</span></h3>
     <div class="cores" aria-label="CPU use per core">
         @for (core of sample.host.cores; track $index) {
         <span class="core" [style.--load]="(core ?? 0) / 100" [title]="'Core ' + $index + ': ' + view.percent(core)"></span>

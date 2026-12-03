@@ -1,0 +1,31 @@
+<app-default-content-areas>
+    <app-full-content-area>
+        <div class="resources-page">
+            <div class="range-bar">
+                <button type="button" class="preset" [class.active]="range() === null" (click)="showLive()">Live</button>
+                @for (hours of presets; track hours) {
+                <button type="button" class="preset" [class.active]="activeHours() === hours" (click)="selectHours(hours)">{{ hoursLabel(hours) }}</button>
+                }
+                <select class="run-select" [class.active]="selectedRun() !== null" [ngModel]="selectedRun()" (ngModelChange)="selectRun($event)" aria-label="Recorded run">
+                    <option [ngValue]="null">Recorded runs…</option>
+                    @for (run of runs(); track run.id) {
+                    <option [ngValue]="run.id">{{ run.label }} ({{ view.ukTime(run.start) }}{{ run.end ? '' : ', running' }})</option>
+                    }
+                </select>
+                <span class="custom">
+                    <input type="datetime-local" [(ngModel)]="fromInput" aria-label="From" />
+                    <span class="muted">to</span>
+                    <input type="datetime-local" [(ngModel)]="toInput" aria-label="To" />
+                    <button type="button" class="preset" (click)="selectInputs()">Show</button>
+                </span>
+            </div>
+
+            @if (range(); as current) {
+            <div class="muted">Showing {{ view.ukTime(current.from) }} – {{ view.ukTime(current.to) }} (UK time)</div>
+            <app-resources-history [range]="current" (zoom)="zoom($event)"></app-resources-history>
+            } @else {
+            <app-resources-live></app-resources-live>
+            }
+        </div>
+    </app-full-content-area>
+</app-default-content-areas>

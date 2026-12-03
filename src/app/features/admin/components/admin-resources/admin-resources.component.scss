@@ -24,3 +24,47 @@
     flex-direction: column;
     gap: 16px;
 }
+
+.muted {
+    color: th.fg-secondary-text();
+}
+
+.range-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.custom {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.preset,
+.run-select,
+input {
+    padding: 6px 12px;
+    border: 1px solid th.fg-divider();
+    border-radius: 4px;
+    background: var(--uksf-card);
+    color: inherit;
+    font: inherit;
+    color-scheme: dark;
+}
+
+.preset,
+.run-select {
+    cursor: pointer;
+
+    &.active {
+        border-color: th.primary();
+        color: th.primary();
+    }
+}
+
+.run-select {
+    max-width: 360px;
+}
