@@ -1,0 +1,201 @@
+@use 'styles/theme-helpers' as th;
+
+:host {
+    display: block;
+}
+
+.resources {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    flex: 1;
+}
+
+.muted {
+    color: th.fg-secondary-text();
+}
+
+.strong {
+    font-weight: 500;
+}
+
+h3 {
+    margin: 0 0 8px;
+}
+
+.alerts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.alert {
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--rm-amber);
+
+    &.red {
+        border-color: var(--rm-red);
+        background: var(--rm-red-band);
+    }
+
+    &.amber {
+        background: var(--rm-amber-band);
+    }
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    background: var(--uksf-card);
+    border-left: 4px solid transparent;
+
+    &.amber {
+        border-left-color: var(--rm-amber);
+    }
+
+    &.red {
+        border-left-color: var(--rm-red);
+    }
+
+    .label {
+        color: th.fg-secondary-text();
+    }
+
+    .value {
+        font-size: 20px;
+        font-weight: 500;
+    }
+
+    .muted {
+        font-size: 12px;
+    }
+}
+
+.cores {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14px, 1fr));
+    gap: 2px;
+}
+
+.core {
+    height: 24px;
+    background: var(--uksf-card);
+    background-image: linear-gradient(to top, var(--rm-core) calc(var(--load) * 100%), transparent 0);
+}
+
+.charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+    gap: 16px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+        text-align: left;
+        padding: 4px 8px;
+        border-bottom: 1px solid th.fg-divider();
+    }
+
+    th {
+        color: th.fg-secondary-text();
+        font-weight: 400;
+    }
+
+    tr.amber td:first-child {
+        box-shadow: inset 4px 0 var(--rm-amber);
+    }
+
+    tr.red td:first-child {
+        box-shadow: inset 4px 0 var(--rm-red);
+    }
+
+    tr.clickable {
+        cursor: pointer;
+    }
+
+    td.indent {
+        padding-left: 24px;
+    }
+}
+
+.history {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.runs {
+    flex: 0 0 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 80vh;
+    overflow: auto;
+}
+
+.run {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: left;
+    padding: 8px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: var(--uksf-card);
+    color: inherit;
+    cursor: pointer;
+
+    &.selected {
+        border-color: th.primary();
+    }
+
+    .muted {
+        font-size: 12px;
+    }
+}
+
+.range {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    label {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    input {
+        background: var(--uksf-card);
+        color: inherit;
+        border: 1px solid th.fg-divider();
+        border-radius: 4px;
+        padding: 4px;
+        color-scheme: dark;
+    }
+}
+
+.preset {
+    padding: 4px 10px;
+    border: 1px solid th.fg-divider();
+    border-radius: 4px;
+    background: var(--uksf-card);
+    color: inherit;
+    cursor: pointer;
+}

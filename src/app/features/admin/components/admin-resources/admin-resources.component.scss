@@ -1,0 +1,26 @@
+@use 'styles/theme-helpers' as th;
+
+:host {
+    --rm-amber: #e8b540;
+    --rm-red: #d04444;
+    --rm-amber-band: rgba(232, 181, 64, 0.18);
+    --rm-red-band: rgba(208, 68, 68, 0.22);
+    --rm-axis: #{th.fg-secondary-text()};
+    --rm-grid: #{th.fg-divider()};
+    --rm-core: #4f86c6;
+    --rm-series-0: #4f86c6;
+    --rm-series-1: #e8a070;
+    --rm-series-2: #6cbf84;
+    --rm-series-3: #c47fd0;
+    --rm-series-4: #e8d070;
+    --rm-series-5: #5fc4c4;
+    --rm-series-6: #d76b7c;
+    --rm-series-7: #b8966c;
+    display: block;
+}
+
+.resources-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}

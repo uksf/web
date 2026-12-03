@@ -1,0 +1,164 @@
+@if (!loaded()) {
+<div class="muted">Loading…</div>
+} @else if (!supported()) {
+<div class="muted">Resource monitoring runs only on the Linux host.</div>
+} @else if (latest(); as sample) {
+<div class="resources">
+    @if (alerts().length > 0) {
+    <div class="alerts">
+        @for (alert of alerts(); track alert.rule + alert.target) {
+        <span class="alert" [class]="alert.level">{{ alert.rule }} · {{ view.alertTarget(sample, alert) }}{{ alert.detail ? ' · ' + alert.detail : '' }}</span>
+        }
+    </div>
+    }
+
+    <div class="cards">
+        <div class="card" [class]="level('host')">
+            <span class="label">CPU</span>
+            <span class="value">{{ view.tile(view.percent(view.hostCpuPercent(sample.host))) }}</span>
+            <span class="muted">{{ view.cores(sample.host.cpu) }} of {{ sample.host.cpus }} cores · pressure {{ view.pressure(sample.host.psiCpu) }}</span>
+        </div>
+        <div class="card">
+            <span class="label">Memory</span>
+            <span class="value">{{ view.mib(sample.host.memTotalMiB - sample.host.memAvailableMiB) }}</span>
+            <span class="muted">of {{ view.mib(sample.host.memTotalMiB) }} · swap {{ view.mib(sample.host.swapUsedMiB) }} · pressure {{ view.pressure(sample.host.psiMemory) }}</span>
+        </div>
+        <div class="card">
+            <span class="label">CPU temperature</span>
+            <span class="value">{{ view.tile(view.degrees(sample.host.tctl)) }}</span>
+            <span class="muted">IO pressure {{ view.pressure(sample.host.psiIo) }} · collector {{ sample.collectorMs ?? '–' }} ms</span>
+        </div>
+        @for (disk of sample.host.disks; track disk.mount) {
+        <div class="card" [class]="level(disk.mount)">
+            <span class="label">Disk {{ disk.mount }}</span>
+            <span class="value">{{ view.tile(view.mib(disk.freeMiB)) }} free</span>
+            <span class="muted">read {{ view.rate(disk.readKiBs) }} · write {{ view.rate(disk.writeKiBs) }} · {{ view.degrees(disk.temp) }}</span>
+        </div>
+        }
+        @for (net of sample.host.nets; track net.name) {
+        <div class="card">
+            <span class="label">{{ net.name }}</span>
+            <span class="value">{{ view.tile(view.rate(net.rxKiBs)) }} in</span>
+            <span class="muted">{{ view.rate(net.txKiBs) }} out</span>
+        </div>
+        }
+    </div>
+
+    <div class="cores" aria-label="CPU use per core">
+        @for (core of sample.host.cores; track $index) {
+        <span class="core" [style.--load]="(core ?? 0) / 100" [title]="'Core ' + $index + ': ' + view.percent(core)"></span>
+        }
+    </div>
+
+    <div class="charts">
+        @for (chart of charts(); track chart.title) {
+        <app-resource-chart [title]="chart.title" [unit]="chart.unit" [max]="chart.max" [times]="times()" [lines]="chart.lines"></app-resource-chart>
+        }
+    </div>
+
+    @for (run of runs(); track run.key) {
+    <section>
+        <h3>{{ run.title }}</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Instance</th>
+                    <th>Main thread</th>
+                    <th>Busiest other thread</th>
+                    <th>CPU (cores)</th>
+                    <th>Memory</th>
+                    <th>Players</th>
+                    <th>PID</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (group of run.servers; track $index) {
+                @if (group.server; as server) {
+                <tr [class]="level(server.series)">
+                    <td class="strong">{{ server.label }}</td>
+                    <td>{{ view.percent(server.mainThread) }}</td>
+                    <td>{{ view.percent(server.busiestOther) }} {{ server.busiestOtherName ?? '' }}</td>
+                    <td>{{ view.cores(server.cpu) }}</td>
+                    <td>{{ view.mib(server.rssMiB) }}</td>
+                    <td>{{ server.players ?? '–' }}</td>
+                    <td>{{ server.pid }}</td>
+                </tr>
+                }
+                @for (client of group.clients; track client.series) {
+                <tr [class]="level(client.series)">
+                    <td class="indent">{{ client.label }}</td>
+                    <td>{{ view.percent(client.mainThread) }}</td>
+                    <td>{{ view.percent(client.busiestOther) }} {{ client.busiestOtherName ?? '' }}</td>
+                    <td>{{ view.cores(client.cpu) }}</td>
+                    <td>{{ view.mib(client.rssMiB) }}</td>
+                    <td></td>
+                    <td>{{ client.pid }}</td>
+                </tr>
+                }
+                }
+            </tbody>
+        </table>
+    </section>
+    }
+
+    <section>
+        <h3>Services and VMs</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>CPU (cores)</th>
+                    <th>Memory</th>
+                    <th>Disk read</th>
+                    <th>Disk write</th>
+                    <th>Tasks</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (group of groups(); track group.name) {
+                <tr [class]="level(group.name)" [class.muted]="group.stopped">
+                    <td class="strong">{{ group.name }}{{ group.stopped ? ' (stopped)' : '' }}</td>
+                    <td>{{ view.cores(group.cpu) }}{{ group.vcpuAllocated ? ' of ' + group.vcpuAllocated : '' }}</td>
+                    <td>{{ view.mib(group.memMiB) }}{{ group.memAllocatedMiB ? ' of ' + view.mib(group.memAllocatedMiB) : '' }}</td>
+                    <td>{{ view.rate(group.readKiBs) }}</td>
+                    <td>{{ view.rate(group.writeKiBs) }}</td>
+                    <td>{{ group.tasks ?? '–' }}</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h3>Top processes</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Process</th>
+                    <th>Group</th>
+                    <th>CPU (cores)</th>
+                    <th>Memory</th>
+                    <th>State</th>
+                    <th>PID</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (process of processes(); track process.pid) {
+                <tr [class]="level('' + process.pid)">
+                    <td class="strong">{{ process.name }}</td>
+                    <td>{{ process.group }}</td>
+                    <td>{{ view.cores(process.cpu) }}</td>
+                    <td>{{ view.mib(process.rssMiB) }}</td>
+                    <td>{{ process.state }}{{ process.blocked ? ' · ' + process.blocked : '' }}</td>
+                    <td>{{ process.pid }}</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+
+    <div class="muted">Last sample {{ view.ukTime(sample.at) }} · every {{ sample.interval }} s</div>
+</div>
+} @else {
+<div class="muted">Waiting for the first sample…</div>
+}

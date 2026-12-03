@@ -18,6 +18,7 @@ export class AdminPageComponent {
         { label: 'Tools', link: 'tools' },
         { label: 'Variables', link: 'variables' },
         { label: 'Servers', link: 'servers' },
+        { label: 'Resources', link: 'resources' },
         { label: 'Backups', link: 'backups' },
         { label: 'Channels', link: 'channels' }
     ];
