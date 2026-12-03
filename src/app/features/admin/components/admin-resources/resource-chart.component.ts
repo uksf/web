@@ -102,6 +102,7 @@ export class ResourceChartComponent implements OnDestroy {
                     stroke: token(`--rm-series-${index % paletteSize}`),
                     width: 1.5,
                     spanGaps: false,
+                    points: { show: false },
                     value: (_plot: uPlot, value: number | null) => (value === null ? '–' : `${value}${unit}`)
                 }))
             ],
