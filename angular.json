@@ -31,10 +31,9 @@
                         ],
                         "scripts": [
                             "./node_modules/prismjs/prism.js",
-                            "./node_modules/prismjs/components/prism-markdown.min.js",
-                            "./node_modules/chart.js/dist/chart.js"
+                            "./node_modules/prismjs/components/prism-markdown.min.js"
                         ],
-                        "allowedCommonJsDependencies": ["quill-delta", "moment", "moment-timezone", "chart.js", "mobx", "ansi-to-html"],
+                        "allowedCommonJsDependencies": ["quill-delta", "moment", "moment-timezone", "mobx", "ansi-to-html"],
                         "extractLicenses": false,
                         "sourceMap": true,
                         "optimization": false,
