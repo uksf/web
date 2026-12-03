@@ -1,0 +1,17 @@
+<mat-table [dataSource]="shown()" [trackBy]="trackRow" matSort [matSortActive]="sort().active" [matSortDirection]="sort().direction" (matSortChange)="sorted($event)">
+    @for (column of columns(); track column.id) {
+    <ng-container [matColumnDef]="column.id">
+        <mat-header-cell *matHeaderCellDef [mat-sort-header]="column.id" [start]="firstDirection(column)" [disabled]="!column.sort" [style.flex]="'0 0 ' + column.width" [matTooltip]="column.hint ?? ''" [matTooltipDisabled]="!column.hint">
+            {{ column.header }}
+        </mat-header-cell>
+        <mat-cell *matCellDef="let row" [style.flex]="'0 0 ' + column.width" [class.strong]="column.strong && !row.indent" [class.indent]="row.indent && $first">
+            <span class="cell-text">{{ column.text(row.data) }}</span>
+            @if (column.sub?.(row.data); as sub) {
+            <span class="cell-sub">{{ sub }}</span>
+            }
+        </mat-cell>
+    </ng-container>
+    }
+    <mat-header-row *matHeaderRowDef="columnIds()"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: columnIds()" [class]="row.level ?? ''" [class.muted]="row.muted" [class.clickable]="clickable()" (click)="clickable() && rowClicked.emit(row.data)"></mat-row>
+</mat-table>

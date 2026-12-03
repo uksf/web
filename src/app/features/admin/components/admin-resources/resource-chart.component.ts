@@ -28,6 +28,9 @@ function escape(text: string): string {
                 <span class="chart-key"><span class="swatch" [style.background]="'var(--rm-series-' + ($index % palette) + ')'"></span>{{ line.label }}</span>
             }
         </div>
+        @if (note()) {
+            <div class="chart-note">{{ note() }}</div>
+        }
         <div #plot class="plot"></div>`,
     styleUrls: ['./resource-chart.component.scss'],
     encapsulation: ViewEncapsulation.None,
@@ -35,6 +38,7 @@ function escape(text: string): string {
 })
 export class ResourceChartComponent implements OnDestroy {
     title = input.required<string>();
+    note = input<string>('');
     unit = input<string>('');
     times = input.required<number[]>();
     lines = input.required<ChartLine[]>();

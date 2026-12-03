@@ -16,6 +16,9 @@
     cursor: pointer;
 
     input[readonly] {
+        width: calc(100% - 28px);
+        padding-right: 28px;
+        text-overflow: ellipsis;
         cursor: pointer;
     }
 }

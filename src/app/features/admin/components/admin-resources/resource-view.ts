@@ -16,6 +16,7 @@ export interface TimeRange {
     to: Date;
 }
 
+export const serverLoadNote = 'Main game thread busy time, % of one core. Near 100% the server falls behind and players see lag.';
 export const liveWindowMs = 15 * 60 * 1000;
 export const opRunKey = 'op';
 
@@ -51,6 +52,35 @@ export function pressure(hundredths: number | null): string {
 
 export function percent(value: number | null): string {
     return value === null ? '–' : `${value}%`;
+}
+
+export function corePercent(centicores: number | null): string {
+    return centicores === null ? '–' : `${centicores}%`;
+}
+
+export function share(part: number | null, whole: number | null, digits = 1): number | null {
+    return part === null || !whole ? null : Number(((part / whole) * 100).toFixed(digits));
+}
+
+const ruleNames: Record<string, string> = {
+    'arma-main-thread': 'Arma server overloaded',
+    'arma-stuck': 'Arma server stuck',
+    'disk-sleep': 'Process blocked on disk',
+    'host-cpu': 'Host CPU high',
+    'psi-cpu': 'CPU pressure',
+    'memory-available': 'Memory low',
+    'swap-growth': 'Swap growing',
+    'psi-memory': 'Memory pressure',
+    'vm-cpu': 'VM CPU high',
+    'disk-free': 'Disk space low',
+    tctl: 'CPU hot',
+    'nvme-temp': 'Disk hot',
+    'process-cpu': 'Process CPU high',
+    'rss-growth': 'Process memory growing'
+};
+
+export function ruleName(rule: string): string {
+    return ruleNames[rule] ?? rule;
 }
 
 export function tile(text: string): string {
@@ -123,6 +153,7 @@ export function appendLive(samples: ResourceSample[], sample: ResourceSample): R
 
 export interface LiveChart {
     title: string;
+    note?: string;
     unit: string;
     max: number | null;
     lines: { label: string; values: (number | null)[] }[];
@@ -143,12 +174,6 @@ export function liveCharts(samples: ResourceSample[]): LiveChart[] {
     const charts: LiveChart[] = [
         { title: 'Host CPU', unit: '%', max: 100, lines: [{ label: 'Host CPU', values: samples.map((sample) => hostCpuPercent(sample.host)) }] },
         {
-            title: 'Arma main thread',
-            unit: '%',
-            max: 100,
-            lines: [...armaSeries].map(([series, label]) => ({ label, values: arma(series, (instance) => instance.mainThread) }))
-        },
-        {
             title: 'Memory used (GiB)',
             unit: '',
             max: null,
@@ -159,6 +184,13 @@ export function liveCharts(samples: ResourceSample[]): LiveChart[] {
                 },
                 { label: 'Swap', values: samples.map((sample) => Math.round((sample.host.swapUsedMiB / 1024) * 10) / 10) }
             ]
+        },
+        {
+            title: 'Arma server load',
+            note: serverLoadNote,
+            unit: '%',
+            max: 100,
+            lines: [...armaSeries].map(([series, label]) => ({ label, values: arma(series, (instance) => instance.mainThread) }))
         }
     ];
     return charts.filter((chart) => chart.lines.length > 0);

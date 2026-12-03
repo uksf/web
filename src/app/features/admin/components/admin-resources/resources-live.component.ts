@@ -1,20 +1,21 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { first } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
-import { ResourceSample } from '@app/features/admin/models/resources';
+import { DiskSample, ResourceSample } from '@app/features/admin/models/resources';
 import { ResourcesHubService, ResourcesService } from '../../services/resources.service';
 import { ResourceChartComponent } from './resource-chart.component';
+import { ResourceTableComponent } from './resource-table.component';
+import * as columns from './resource-columns';
 import * as view from './resource-view';
 
 const receiveSample = 'ReceiveResourceSample';
-const topProcesses = 15;
 
 @Component({
     selector: 'app-resources-live',
     templateUrl: './resources-live.component.html',
     styleUrls: ['./resources.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ResourceChartComponent]
+    imports: [ResourceChartComponent, ResourceTableComponent]
 })
 export class ResourcesLiveComponent implements OnInit, OnDestroy {
     private resourcesService = inject(ResourcesService);
@@ -30,15 +31,22 @@ export class ResourcesLiveComponent implements OnInit, OnDestroy {
 
     times = computed(() => this.samples().map((sample) => Date.parse(sample.at)));
     charts = computed(() => view.liveCharts(this.samples()));
-    runs = computed(() => view.armaRuns(this.latest()?.arma ?? []));
-    groups = computed(() => [...(this.latest()?.groups ?? [])].sort((left, right) => (right.cpu ?? -1) - (left.cpu ?? -1)));
-    processes = computed(() =>
-        [...(this.latest()?.processes ?? [])]
-            .filter((process) => process.group !== 'arma')
-            .sort((left, right) => (right.cpu ?? -1) - (left.cpu ?? -1))
-            .slice(0, topProcesses)
-    );
     alerts = computed(() => this.latest()?.alerts ?? []);
+    private readonly levelOf = (target: string) => this.level(target);
+    runs = computed(() => view.armaRuns(this.latest()?.arma ?? []).map((run) => ({ ...run, rows: columns.armaRows(run, this.levelOf) })));
+    private host = computed<columns.HostShape>(() => ({ cpus: this.latest()?.host.cpus ?? 0, memTotalMiB: this.latest()?.host.memTotalMiB ?? 0 }), {
+        equal: (left, right) => left.cpus === right.cpus && left.memTotalMiB === right.memTotalMiB
+    });
+    armaColumns = computed(() => columns.armaColumns(this.host()));
+    groupColumns = computed(() => columns.groupColumns(this.host()));
+    processColumns = computed(() => columns.processColumns(this.host()));
+    groupRows = computed(() => columns.groupRows(this.latest()?.groups ?? [], this.levelOf));
+    processRows = computed(() =>
+        columns.processRows(
+            (this.latest()?.processes ?? []).filter((process) => process.group !== 'arma'),
+            this.levelOf
+        )
+    );
 
     ngOnInit(): void {
         this.load();
@@ -51,6 +59,14 @@ export class ResourcesLiveComponent implements OnInit, OnDestroy {
         this.reconnected?.unsubscribe();
         this.hub.off(receiveSample, this.onSample);
         this.hub.disconnect();
+    }
+
+    memoryUsed(sample: ResourceSample): number {
+        return sample.host.memTotalMiB - sample.host.memAvailableMiB;
+    }
+
+    diskUsed(disk: DiskSample): number {
+        return disk.freeMiB === null || !disk.totalMiB ? 0 : 100 - (view.share(disk.freeMiB, disk.totalMiB) ?? 0);
     }
 
     level(target: string): string {

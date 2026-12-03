@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
 import { of, Subject } from 'rxjs';
 import { AdminResourcesComponent } from './admin-resources.component';
 import { ResourcesHubService, ResourcesService } from '../../services/resources.service';
@@ -158,7 +159,9 @@ const meta: Meta<AdminResourcesComponent> = {
         moduleMetadata({
             providers: [
                 { provide: ResourcesService, useValue: resourcesService },
-                { provide: ResourcesHubService, useValue: hub }
+                { provide: ResourcesHubService, useValue: hub },
+                provideNativeDateAdapter(),
+                { provide: MAT_DATE_LOCALE, useValue: 'en-GB' }
             ]
         })
     ]

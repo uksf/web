@@ -1,0 +1,78 @@
+@use 'styles/theme-helpers' as th;
+
+:host {
+    display: block;
+}
+
+.mat-mdc-table {
+    background: transparent;
+}
+
+.mat-mdc-header-row {
+    min-height: 32px;
+    padding: 0 8px;
+}
+
+.mat-mdc-row {
+    min-height: 44px;
+    padding: 0 8px;
+}
+
+.mat-mdc-header-cell,
+.mat-mdc-cell {
+    min-width: 0;
+    padding: 0 8px 0 0;
+    border: none;
+}
+
+.mat-mdc-header-cell {
+    color: th.fg-secondary-text();
+    font-size: 12px;
+}
+
+.mat-mdc-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    > span {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &.strong {
+        font-weight: 500;
+    }
+
+    &.indent {
+        padding-left: 20px;
+    }
+}
+
+.cell-sub {
+    color: th.fg-secondary-text();
+    font-size: 11px;
+}
+
+.mat-mdc-row {
+    &.muted {
+        color: th.fg-secondary-text();
+    }
+
+    &.amber {
+        box-shadow: inset 4px 0 var(--rm-amber);
+    }
+
+    &.red {
+        box-shadow: inset 4px 0 var(--rm-red);
+    }
+
+    &.clickable {
+        cursor: pointer;
+    }
+}

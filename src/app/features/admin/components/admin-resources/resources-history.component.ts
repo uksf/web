@@ -4,18 +4,19 @@ import { forkJoin } from 'rxjs';
 import { ResourceEvent, ResourceHistory, ResourceSample } from '@app/features/admin/models/resources';
 import { ResourcesService } from '../../services/resources.service';
 import { ResourceChartComponent } from './resource-chart.component';
+import { ResourceTableComponent } from './resource-table.component';
+import * as columns from './resource-columns';
 import { historyCharts } from './history-view';
 import * as view from './resource-view';
 
 const eventPaddingMs = 5 * 60 * 1000;
-const pickedProcesses = 20;
 
 @Component({
     selector: 'app-resources-history',
     templateUrl: './resources-history.component.html',
     styleUrls: ['./resources.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ResourceChartComponent]
+    imports: [ResourceChartComponent, ResourceTableComponent]
 })
 export class ResourcesHistoryComponent {
     private resourcesService = inject(ResourcesService);
@@ -32,9 +33,10 @@ export class ResourcesHistoryComponent {
         const history = this.history();
         return history ? historyCharts(history, this.events(), new Date()) : [];
     });
-    pickedProcesses = computed(() =>
-        [...(this.picked()?.processes ?? [])].sort((left, right) => (right.cpu ?? -1) - (left.cpu ?? -1)).slice(0, pickedProcesses)
-    );
+    readonly eventColumns = columns.eventColumns((event) => `${this.duration(event)}${event.end ? '' : ' (open)'}`);
+    eventRows = computed(() => columns.eventRows(this.events()));
+    pickedColumns = computed(() => columns.processColumns(this.picked()?.host ?? { cpus: 0, memTotalMiB: 0 }));
+    pickedRows = computed(() => columns.processRows(this.picked()?.processes ?? [], () => ''));
 
     constructor() {
         effect(() => {

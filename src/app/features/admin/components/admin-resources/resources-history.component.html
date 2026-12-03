@@ -7,30 +7,7 @@
         @if (events().length > 0) {
         <section>
             <h3>Events</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Start</th>
-                        <th>Duration</th>
-                        <th>Rule</th>
-                        <th>Target</th>
-                        <th>Peak</th>
-                        <th>Detail</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @for (event of events(); track event.id) {
-                    <tr [class]="event.level" class="clickable" (click)="selectEvent(event)">
-                        <td>{{ view.ukTime(event.start) }}</td>
-                        <td>{{ duration(event) }}{{ event.end ? '' : ' (open)' }}</td>
-                        <td>{{ event.rule }}</td>
-                        <td class="strong">{{ event.label }}</td>
-                        <td>{{ event.peak ?? '–' }}</td>
-                        <td>{{ event.detail ?? '' }}</td>
-                    </tr>
-                    }
-                </tbody>
-            </table>
+            <app-resource-table [columns]="eventColumns" [rows]="eventRows()" sortBy="start" sortDirection="asc" [clickable]="true" (rowClicked)="selectEvent($event)"></app-resource-table>
         </section>
         }
 
@@ -43,6 +20,7 @@
             @for (chart of charts(); track chart.title) {
             <app-resource-chart
                 [title]="chart.title"
+                [note]="chart.note ?? ''"
                 [unit]="chart.unit"
                 [max]="chart.max"
                 [times]="data.times"
@@ -58,30 +36,7 @@
         @if (picked(); as sample) {
         <section>
             <h3>Processes at {{ view.ukTime(sample.at) }}</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Process</th>
-                        <th>Group</th>
-                        <th>CPU (cores)</th>
-                        <th>Memory</th>
-                        <th>State</th>
-                        <th>PID</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @for (process of pickedProcesses(); track process.pid) {
-                    <tr>
-                        <td class="strong">{{ process.name }}</td>
-                        <td>{{ process.group }}</td>
-                        <td>{{ view.cores(process.cpu) }}</td>
-                        <td>{{ view.mib(process.rssMiB) }}</td>
-                        <td>{{ process.state }}{{ process.blocked ? ' · ' + process.blocked : '' }}</td>
-                        <td>{{ process.pid }}</td>
-                    </tr>
-                    }
-                </tbody>
-            </table>
+            <app-resource-table [columns]="pickedColumns()" [rows]="pickedRows()" sortBy="cpu"></app-resource-table>
         </section>
         }
     </div>

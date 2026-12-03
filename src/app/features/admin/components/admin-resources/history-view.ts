@@ -1,8 +1,10 @@
 import { ResourceEvent, ResourceHistory } from '@app/features/admin/models/resources';
 import { ChartBand, ChartLine } from './resource-chart.component';
+import { serverLoadNote } from './resource-view';
 
 export interface ChartView {
     title: string;
+    note?: string;
     unit: string;
     max: number | null;
     lines: ChartLine[];
@@ -11,6 +13,7 @@ export interface ChartView {
 
 interface ChartDefinition {
     title: string;
+    note?: string;
     unit: string;
     max: number | null;
     matches: (key: string) => boolean;
@@ -24,7 +27,8 @@ const gib = 1 / 1024;
 const definitions: ChartDefinition[] = [
     { title: 'Host CPU', unit: '%', max: 100, matches: (key) => key === 'host.cpu', field: 'avg', scale: 1, rules: ['host-cpu'] },
     {
-        title: 'Arma main thread (busiest sample)',
+        title: 'Arma server load (peak)',
+        note: serverLoadNote,
         unit: '%',
         max: 100,
         matches: (key) => key.startsWith('arma.') && key.endsWith('.main'),
@@ -32,7 +36,7 @@ const definitions: ChartDefinition[] = [
         scale: 1,
         rules: ['arma-main-thread', 'arma-stuck']
     },
-    { title: 'Arma CPU (cores)', unit: '', max: null, matches: (key) => key.startsWith('arma.') && key.endsWith('.cpu'), field: 'avg', scale: 0.01, rules: [] },
+    { title: 'Arma CPU (100% = one core)', unit: '%', max: null, matches: (key) => key.startsWith('arma.') && key.endsWith('.cpu'), field: 'avg', scale: 1, rules: [] },
     { title: 'Players', unit: '', max: null, matches: (key) => key.startsWith('arma.') && key.endsWith('.players'), field: 'avg', scale: 1, rules: [] },
     {
         title: 'Memory (GiB)',
@@ -44,12 +48,12 @@ const definitions: ChartDefinition[] = [
         rules: ['memory-available', 'swap-growth', 'rss-growth']
     },
     {
-        title: 'Services and VMs CPU (cores)',
-        unit: '',
+        title: 'Services and VMs CPU (100% = one core)',
+        unit: '%',
         max: null,
         matches: (key) => key.startsWith('group.') && key.endsWith('.cpu'),
         field: 'avg',
-        scale: 0.01,
+        scale: 1,
         rules: ['vm-cpu', 'process-cpu']
     },
     { title: 'Pressure', unit: '', max: null, matches: (key) => key.startsWith('psi.'), field: 'max', scale: 0.01, rules: ['psi-cpu', 'psi-memory'] },
@@ -79,6 +83,7 @@ export function historyCharts(history: ResourceHistory, events: ResourceEvent[],
     return definitions
         .map((definition) => ({
             title: definition.title,
+            note: definition.note,
             unit: definition.unit,
             max: definition.max,
             lines: keys

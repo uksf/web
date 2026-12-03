@@ -128,7 +128,8 @@ describe('resource view', () => {
         ]);
 
         expect(charts.find((chart) => chart.title === 'Host CPU')?.lines[0].values).toEqual([50, 100]);
-        expect(charts.find((chart) => chart.title === 'Arma main thread')?.lines).toEqual([{ label: 'Alpha', values: [95, null] }]);
+        expect(charts.map((chart) => chart.title)).toEqual(['Host CPU', 'Memory used (GiB)', 'Arma server load']);
+        expect(charts.find((chart) => chart.title === 'Arma server load')?.lines).toEqual([{ label: 'Alpha', values: [95, null] }]);
         expect(charts.find((chart) => chart.title === 'Memory used (GiB)')?.lines.map((line) => line.values)).toEqual([
             [3, 3],
             [0.5, 0.5]
@@ -150,7 +151,7 @@ describe('history view', () => {
     it('scales units, uses the busiest bucket for the main thread and drops empty charts', () => {
         const charts = historyCharts(history, [], new Date(0));
 
-        expect(charts.map((chart) => chart.title)).toEqual(['Host CPU', 'Arma main thread (busiest sample)', 'Network (MiB/s)']);
+        expect(charts.map((chart) => chart.title)).toEqual(['Host CPU', 'Arma server load (peak)', 'Network (MiB/s)']);
         expect(charts[1].lines[0].values).toEqual([95, 99]);
         expect(charts[2].lines[0].values).toEqual([2, null]);
     });

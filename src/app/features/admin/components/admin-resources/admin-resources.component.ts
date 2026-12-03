@@ -1,22 +1,51 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { first } from 'rxjs/operators';
+import { MatChipListbox, MatChipOption } from '@angular/material/chips';
+import { first, map } from 'rxjs/operators';
 import { DefaultContentAreasComponent } from '@app/shared/components/content-areas/default-content-areas/default-content-areas.component';
 import { FullContentAreaComponent } from '@app/shared/components/content-areas/full-content-area/full-content-area.component';
+import { ButtonComponent } from '@app/shared/components/elements/button-pending/button.component';
+import { DateInputComponent } from '@app/shared/components/elements/date-input/date-input.component';
+import { DropdownComponent } from '@app/shared/components/elements/dropdown/dropdown.component';
+import { IDropdownElement } from '@app/shared/components/elements/dropdown-base/dropdown-base.component';
+import { FlexFillerComponent } from '@app/shared/components/elements/flex-filler/flex-filler.component';
+import { TextInputComponent } from '@app/shared/components/elements/text-input/text-input.component';
 import { ResourceRun } from '../../models/resources';
 import { ResourcesService } from '../../services/resources.service';
 import { ResourcesLiveComponent } from './resources-live.component';
 import { ResourcesHistoryComponent } from './resources-history.component';
 import * as view from './resource-view';
 
-const presets = [1, 6, 24, 24 * 7];
+type Chip = 'live' | number;
+
+const presets: { value: Chip; label: string }[] = [
+    { value: 'live', label: 'Live' },
+    { value: 1, label: 'Last 1 h' },
+    { value: 6, label: 'Last 6 h' },
+    { value: 24, label: 'Last 1 d' },
+    { value: 24 * 7, label: 'Last 7 d' }
+];
 
 @Component({
     selector: 'app-admin-resources',
     templateUrl: './admin-resources.component.html',
     styleUrls: ['./admin-resources.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [DefaultContentAreasComponent, FullContentAreaComponent, FormsModule, ResourcesLiveComponent, ResourcesHistoryComponent]
+    imports: [
+        DefaultContentAreasComponent,
+        FullContentAreaComponent,
+        FormsModule,
+        MatChipListbox,
+        MatChipOption,
+        DropdownComponent,
+        DateInputComponent,
+        TextInputComponent,
+        ButtonComponent,
+        FlexFillerComponent,
+        ResourcesLiveComponent,
+        ResourcesHistoryComponent
+    ]
 })
 export class AdminResourcesComponent implements OnInit {
     private resourcesService = inject(ResourcesService);
@@ -25,10 +54,17 @@ export class AdminResourcesComponent implements OnInit {
     readonly presets = presets;
     runs = signal<ResourceRun[]>([]);
     range = signal<view.TimeRange | null>(null);
-    activeHours = signal<number | null>(null);
+    chip = signal<Chip | null>('live');
     selectedRun = signal<string | null>(null);
-    fromInput = '';
-    toInput = '';
+    runElements$ = toObservable(this.runs).pipe(map((runs) => runs.map(runElement)));
+    runElement = computed(() => {
+        const run = this.runs().find((item) => item.id === this.selectedRun());
+        return run ? runElement(run) : null;
+    });
+    fromDate: Date | null = null;
+    fromTime = '';
+    toDate: Date | null = null;
+    toTime = '';
 
     ngOnInit(): void {
         this.resourcesService
@@ -37,25 +73,21 @@ export class AdminResourcesComponent implements OnInit {
             .subscribe({ next: (runs) => this.runs.set(runs) });
     }
 
-    showLive(): void {
-        this.show(null, null, null);
+    pickChip(chip: Chip): void {
+        this.show(chip === 'live' ? null : view.lastHours(chip, new Date()), chip, null);
     }
 
-    selectHours(hours: number): void {
-        this.show(view.lastHours(hours, new Date()), hours, null);
-    }
-
-    selectRun(id: string | null): void {
-        const run = this.runs().find((item) => item.id === id);
+    selectRun(element: IDropdownElement | null): void {
+        const run = this.runs().find((item) => item.id === element?.value);
         if (run) {
             this.show(view.runRange(run, new Date()), null, run.id);
         }
     }
 
     selectInputs(): void {
-        const from = new Date(this.fromInput);
-        const to = new Date(this.toInput);
-        if (!isNaN(from.getTime()) && !isNaN(to.getTime()) && to > from) {
+        const from = withTime(this.fromDate, this.fromTime);
+        const to = withTime(this.toDate, this.toTime);
+        if (from && to && to > from) {
             this.show({ from, to }, null, null);
         }
     }
@@ -64,20 +96,31 @@ export class AdminResourcesComponent implements OnInit {
         this.show(range, null, null);
     }
 
-    hoursLabel(hours: number): string {
-        return hours >= 24 ? `Last ${hours / 24} d` : `Last ${hours} h`;
-    }
-
-    private show(range: view.TimeRange | null, hours: number | null, run: string | null): void {
+    private show(range: view.TimeRange | null, chip: Chip | null, run: string | null): void {
         this.range.set(range);
-        this.activeHours.set(hours);
+        this.chip.set(chip);
         this.selectedRun.set(run);
-        this.fromInput = range ? localInput(range.from) : '';
-        this.toInput = range ? localInput(range.to) : '';
+        this.fromDate = range ? range.from : null;
+        this.fromTime = range ? clock(range.from) : '';
+        this.toDate = range ? range.to : null;
+        this.toTime = range ? clock(range.to) : '';
     }
 }
 
-function localInput(date: Date): string {
-    const offset = date.getTimezoneOffset() * 60 * 1000;
-    return new Date(date.getTime() - offset).toISOString().slice(0, 16);
+function runElement(run: ResourceRun): IDropdownElement {
+    return { value: run.id, displayValue: `${run.label}${run.end ? '' : ' (running)'}` };
+}
+
+function clock(date: Date): string {
+    return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+}
+
+export function withTime(date: Date | null, time: string): Date | null {
+    const match = /^(\d{1,2}):(\d{2})$/.exec(time.trim() || '00:00');
+    if (!date || !match || Number(match[1]) > 23 || Number(match[2]) > 59) {
+        return null;
+    }
+    const result = new Date(date);
+    result.setHours(Number(match[1]), Number(match[2]), 0, 0);
+    return result;
 }
