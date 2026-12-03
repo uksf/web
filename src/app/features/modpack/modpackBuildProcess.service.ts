@@ -76,7 +76,7 @@ export class ModpackBuildProcessService {
             });
     }
 
-    rebuild(build: ModpackBuild, callback: () => void) {
+    rebuild(build: { id: string }, callback: () => void) {
         this.httpClient.post(this.urls.apiUrl + `/modpack/builds/${build.id}/rebuild`, null).subscribe({
             next: () => {
                 callback();
@@ -84,7 +84,7 @@ export class ModpackBuildProcessService {
         });
     }
 
-    cancel(build: ModpackBuild, errorCallback: () => void) {
+    cancel(build: { id: string }, errorCallback: () => void) {
         this.httpClient.post(this.urls.apiUrl + `/modpack/builds/${build.id}/cancel`, null).subscribe({
             next: () => {},
             error: () => {

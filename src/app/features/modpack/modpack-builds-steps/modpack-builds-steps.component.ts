@@ -5,6 +5,7 @@ import { Permissions } from '@app/core/services/permissions';
 import { PermissionsService } from '@app/core/services/permissions.service';
 import { ThemeEmitterComponent } from '@app/shared/components/elements/theme-emitter/theme-emitter.component';
 import { ModpackBuild } from '../models/modpack-build';
+import { ModpackBuildSummary } from '../models/modpack-build-summary';
 import { ModpackBuildResult } from '../models/modpack-build-result';
 import { HubConnectionFactory } from '@app/core/services/hub-connection-factory';
 import { HubConnectionHandle } from '@app/core/services/hub-connection-handle';
@@ -39,7 +40,8 @@ export class ModpackBuildsStepsComponent implements OnInit, OnDestroy, OnChanges
     theme: ThemeEmitterComponent;
     @ViewChild(CdkVirtualScrollViewport)
     scrollView: CdkVirtualScrollViewport;
-    @Input() build: ModpackBuild;
+    @Input() summary: ModpackBuildSummary;
+    build: ModpackBuild | undefined;
     @Input() rebuildCondition: () => boolean;
     @Output() onRebuild = new EventEmitter();
     @Output() onCloseLog = new EventEmitter();
@@ -74,9 +76,6 @@ export class ModpackBuildsStepsComponent implements OnInit, OnDestroy, OnChanges
 
     ngOnInit() {
         this.connect();
-        if (this.build.steps.length > 0) {
-            this.chooseStep();
-        }
     }
 
     ngOnDestroy() {
@@ -84,16 +83,33 @@ export class ModpackBuildsStepsComponent implements OnInit, OnDestroy, OnChanges
     }
 
     ngOnChanges(changes: SimpleChanges) {
-        if (!changes.build.isFirstChange() && changes.build.previousValue.buildNumber !== changes.build.currentValue.buildNumber) {
-            this.reconnect();
+        const change = changes.summary;
+        if (!change || change.isFirstChange()) {
+            return;
         }
+
+        if (change.previousValue.id !== change.currentValue.id) {
+            this.reconnect();
+        } else {
+            this.applySummary(change.currentValue);
+        }
+    }
+
+    private applySummary(summary: ModpackBuildSummary) {
+        if (this.build?.id !== summary.id) {
+            return;
+        }
+
+        const { running, finished, buildResult, startTime, endTime } = summary;
+        Object.assign(this.build, { running, finished, buildResult, startTime, endTime });
+        this.chooseStep();
     }
 
     connect() {
         const connection = new Subscription();
         this.connection = connection;
         connection.add(
-            this.modpackBuildProcessService.getBuildData(this.build.id).subscribe({
+            this.modpackBuildProcessService.getBuildData(this.summary.id).subscribe({
                 next: (newBuild) => {
                     this.build = newBuild;
                     this.checkRoute();
@@ -140,10 +156,8 @@ export class ModpackBuildsStepsComponent implements OnInit, OnDestroy, OnChanges
         this.overrideAutomaticStepChoose = false;
         this.cancelling = false;
         this.disconnect();
+        this.build = undefined;
         this.connect();
-        if (this.build.steps.length > 0) {
-            this.chooseStep();
-        }
     }
 
     stepTrackBy(index: number, step: ModpackBuildStep) {

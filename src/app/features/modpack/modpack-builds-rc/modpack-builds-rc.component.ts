@@ -8,7 +8,7 @@ import { GameEnvironment } from '@app/shared/models/game-environment';
 import { ModpackBuildProcessService } from '../modpackBuildProcess.service';
 import { ModpackRcService } from '../modpackRc.service';
 import { ModpackRc } from '../models/modpack-rc';
-import { ModpackBuild } from '../models/modpack-build';
+import { hasSteps, hasWarning, ModpackBuildSummary } from '../models/modpack-build-summary';
 import { DefaultContentAreasComponent } from '../../../shared/components/content-areas/default-content-areas/default-content-areas.component';
 import { ThemeEmitterComponent as ThemeEmitterComponent_1 } from '../../../shared/components/elements/theme-emitter/theme-emitter.component';
 import { FullContentAreaComponent } from '../../../shared/components/content-areas/full-content-area/full-content-area.component';
@@ -44,6 +44,7 @@ export class ModpackBuildsRcComponent implements OnInit, OnDestroy {
 
     @ViewChild(ThemeEmitterComponent) theme: ThemeEmitterComponent;
     modpackBuildResult = ModpackBuildResult;
+    hasSteps = hasSteps;
     gameEnvironment = GameEnvironment;
     selectedRcVersion = '';
     selectedBuildId = '';
@@ -88,7 +89,7 @@ export class ModpackBuildsRcComponent implements OnInit, OnDestroy {
         return this.rcs.find((x: ModpackRc) => x.version === this.selectedRcVersion);
     }
 
-    get selectedBuild(): ModpackBuild {
+    get selectedBuild(): ModpackBuildSummary {
         return this.selectedRc ? this.selectedRc.builds.find((x) => x.id === this.selectedBuildId) : undefined;
     }
 
@@ -243,11 +244,11 @@ export class ModpackBuildsRcComponent implements OnInit, OnDestroy {
         return this.selectedBuild.commit.after.substr(0, 7);
     }
 
-    anyWarning(build: ModpackBuild): boolean {
-        return build.steps.findIndex((x) => x.buildResult === ModpackBuildResult.WARNING) !== -1;
+    anyWarning(build: ModpackBuildSummary): boolean {
+        return hasWarning(build);
     }
 
-    getBuildColour(build: ModpackBuild) {
+    getBuildColour(build: ModpackBuildSummary) {
         if (this.theme === undefined) {
             return { color: '' };
         }

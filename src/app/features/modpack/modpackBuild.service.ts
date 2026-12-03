@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { merge, of, Subject, switchMap, takeUntil } from 'rxjs';
 import { UrlService } from '@app/core/services/url.service';
 import { ModpackHubService } from './services/modpack-hub.service';
-import { ModpackBuild } from './models/modpack-build';
+import { ModpackBuildSummary } from './models/modpack-build-summary';
 
 @Injectable()
 export class ModpackBuildService implements OnDestroy {
@@ -11,8 +11,8 @@ export class ModpackBuildService implements OnDestroy {
     private urls = inject(UrlService);
     private modpackHub = inject(ModpackHubService);
 
-    builds: ModpackBuild[] = [];
-    private onReceiveBuild: ((build: ModpackBuild) => void) | null = null;
+    builds: ModpackBuildSummary[] = [];
+    private onReceiveBuild: ((build: ModpackBuildSummary) => void) | null = null;
     private readonly disconnect$ = new Subject<void>();
 
     ngOnDestroy(): void {
@@ -21,7 +21,7 @@ export class ModpackBuildService implements OnDestroy {
 
     connect(callback: () => void, newBuildCallback: (id: string) => void) {
         this.modpackHub.connect();
-        this.onReceiveBuild = (build: ModpackBuild) => {
+        this.onReceiveBuild = (build: ModpackBuildSummary) => {
             this.patchBuild(build);
             newBuildCallback(build.id);
         };
@@ -29,7 +29,7 @@ export class ModpackBuildService implements OnDestroy {
 
         merge(of(undefined), this.modpackHub.reconnected$)
             .pipe(
-                switchMap(() => this.httpClient.get<ModpackBuild[]>(this.urls.apiUrl + '/modpack/builds')),
+                switchMap(() => this.httpClient.get<ModpackBuildSummary[]>(this.urls.apiUrl + '/modpack/builds')),
                 takeUntil(this.disconnect$)
             )
             .subscribe({
@@ -50,10 +50,10 @@ export class ModpackBuildService implements OnDestroy {
     }
 
     sortBuilds() {
-        this.builds.sort((a: ModpackBuild, b: ModpackBuild) => (a.buildNumber > b.buildNumber ? -1 : a.buildNumber < b.buildNumber ? 1 : 0));
+        this.builds.sort((a: ModpackBuildSummary, b: ModpackBuildSummary) => (a.buildNumber > b.buildNumber ? -1 : a.buildNumber < b.buildNumber ? 1 : 0));
     }
 
-    patchBuild(build: ModpackBuild) {
+    patchBuild(build: ModpackBuildSummary) {
         const index = this.builds.findIndex((x) => x.id === build.id);
         if (index === -1) {
             this.builds.unshift(build);

@@ -8,7 +8,7 @@ import { ThemeEmitterComponent } from '@app/shared/components/elements/theme-emi
 import { ModpackBuildResult } from '../models/modpack-build-result';
 import { ModpackBuildService } from '../modpackBuild.service';
 import { ModpackBuildProcessService } from '../modpackBuildProcess.service';
-import { ModpackBuild } from '../models/modpack-build';
+import { hasSteps, hasWarning, ModpackBuildSummary } from '../models/modpack-build-summary';
 import { DefaultContentAreasComponent } from '../../../shared/components/content-areas/default-content-areas/default-content-areas.component';
 import { ThemeEmitterComponent as ThemeEmitterComponent_1 } from '../../../shared/components/elements/theme-emitter/theme-emitter.component';
 import { FullContentAreaComponent } from '../../../shared/components/content-areas/full-content-area/full-content-area.component';
@@ -48,6 +48,7 @@ export class ModpackBuildsDevComponent implements OnInit, OnDestroy {
 
     @ViewChild(ThemeEmitterComponent) theme: ThemeEmitterComponent;
     modpackBuildResult = ModpackBuildResult;
+    hasSteps = hasSteps;
     selectedBuildId = '';
     changesMarkdown: string;
     builderName = 'UKSF Bot';
@@ -95,7 +96,7 @@ export class ModpackBuildsDevComponent implements OnInit, OnDestroy {
     }
 
     get selectedBuild() {
-        return this.builds.find((x: ModpackBuild) => x.id === this.selectedBuildId);
+        return this.builds.find((x: ModpackBuildSummary) => x.id === this.selectedBuildId);
     }
 
     checkRoute() {
@@ -204,11 +205,11 @@ export class ModpackBuildsDevComponent implements OnInit, OnDestroy {
         return this.selectedBuild.commit.after.substring(0, 7);
     }
 
-    anyWarning(build: ModpackBuild): boolean {
-        return build.steps.findIndex((x) => x.buildResult === ModpackBuildResult.WARNING) !== -1;
+    anyWarning(build: ModpackBuildSummary): boolean {
+        return hasWarning(build);
     }
 
-    getBuildColour(build: ModpackBuild) {
+    getBuildColour(build: ModpackBuildSummary) {
         if (this.theme === undefined) {
             return { color: '' };
         }

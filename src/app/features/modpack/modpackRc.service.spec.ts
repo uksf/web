@@ -5,7 +5,7 @@ import { Subject } from 'rxjs';
 import { ModpackRcService } from './modpackRc.service';
 import { ModpackHubService } from './services/modpack-hub.service';
 import { UrlService } from '@app/core/services/url.service';
-import { ModpackBuild } from './models/modpack-build';
+import { ModpackBuildSummary } from './models/modpack-build-summary';
 
 describe('ModpackRcService', () => {
     let service: ModpackRcService;
@@ -37,7 +37,7 @@ describe('ModpackRcService', () => {
     });
 
     it('should group builds by version and call callback', () => {
-        const builds$ = new Subject<ModpackBuild[]>();
+        const builds$ = new Subject<ModpackBuildSummary[]>();
         httpClient.get.mockReturnValue(builds$);
 
         const callback = vi.fn();
@@ -46,7 +46,7 @@ describe('ModpackRcService', () => {
         const builds = [
             { id: '1', version: '1.0.0', buildNumber: 1 },
             { id: '2', version: '1.0.0', buildNumber: 2 }
-        ] as ModpackBuild[];
+        ] as ModpackBuildSummary[];
         builds$.next(builds);
 
         expect(service.rcs).toHaveLength(1);
@@ -56,7 +56,7 @@ describe('ModpackRcService', () => {
     });
 
     it('should cancel in-flight HTTP request on disconnect', () => {
-        const builds$ = new Subject<ModpackBuild[]>();
+        const builds$ = new Subject<ModpackBuildSummary[]>();
         httpClient.get.mockReturnValue(builds$);
 
         const callback = vi.fn();
@@ -64,14 +64,14 @@ describe('ModpackRcService', () => {
 
         service.disconnect();
 
-        builds$.next([{ id: '1', version: '1.0.0', buildNumber: 1 }] as ModpackBuild[]);
+        builds$.next([{ id: '1', version: '1.0.0', buildNumber: 1 }] as ModpackBuildSummary[]);
 
         expect(callback).not.toHaveBeenCalled();
     });
 
     it('should cancel previous HTTP request when reconnect triggers a new one', () => {
-        const firstBuilds$ = new Subject<ModpackBuild[]>();
-        const secondBuilds$ = new Subject<ModpackBuild[]>();
+        const firstBuilds$ = new Subject<ModpackBuildSummary[]>();
+        const secondBuilds$ = new Subject<ModpackBuildSummary[]>();
         httpClient.get.mockReturnValueOnce(firstBuilds$).mockReturnValueOnce(secondBuilds$);
 
         const callback = vi.fn();
@@ -79,15 +79,15 @@ describe('ModpackRcService', () => {
 
         reconnected$.next();
 
-        firstBuilds$.next([{ id: 'old', version: '0.9.0', buildNumber: 1 }] as ModpackBuild[]);
+        firstBuilds$.next([{ id: 'old', version: '0.9.0', buildNumber: 1 }] as ModpackBuildSummary[]);
         expect(callback).not.toHaveBeenCalled();
 
-        secondBuilds$.next([{ id: 'new', version: '1.0.0', buildNumber: 1 }] as ModpackBuild[]);
+        secondBuilds$.next([{ id: 'new', version: '1.0.0', buildNumber: 1 }] as ModpackBuildSummary[]);
         expect(callback).toHaveBeenCalledTimes(1);
     });
 
     it('should register and unregister SignalR event handler', () => {
-        const builds$ = new Subject<ModpackBuild[]>();
+        const builds$ = new Subject<ModpackBuildSummary[]>();
         httpClient.get.mockReturnValue(builds$);
         const modpackHub = TestBed.inject(ModpackHubService);
 
@@ -99,7 +99,7 @@ describe('ModpackRcService', () => {
     });
 
     it('should clear rcs when empty array is received', () => {
-        const builds$ = new Subject<ModpackBuild[]>();
+        const builds$ = new Subject<ModpackBuildSummary[]>();
         httpClient.get.mockReturnValue(builds$);
 
         service.rcs = [{ version: '1.0.0', builds: [] }];

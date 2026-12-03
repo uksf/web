@@ -77,15 +77,15 @@ describe('ModpackBuildsStepsComponent', () => {
     });
 
     function switchBuild(to: ModpackBuild) {
-        const previous = component.build;
-        component.build = to;
-        component.ngOnChanges({ build: new SimpleChange(previous, to, false) });
+        const previous = component.summary;
+        component.summary = to as never;
+        component.ngOnChanges({ summary: new SimpleChange(previous, to, false) });
     }
 
     it('does not open a hub for a build the user switched away from before its data loaded', () => {
         const running = makeBuild('a', 10, true);
         const finished = makeBuild('b', 9, false);
-        component.build = running;
+        component.summary = running as never;
         component.ngOnInit();
 
         switchBuild(finished);
@@ -99,12 +99,13 @@ describe('ModpackBuildsStepsComponent', () => {
     it('ignores a step from the old build hub after switching builds', () => {
         const running = makeBuild('a', 10, true);
         const finished = makeBuild('b', 9, false);
-        component.build = running;
+        component.summary = running as never;
         component.ngOnInit();
         buildData['a'].next(makeBuild('a', 10, true));
         const oldHub = hubs[0];
 
         switchBuild(finished);
+        buildData['b'].next(makeBuild('b', 9, false));
         oldHub.handlers['ReceiveBuildStep'](makeStep(2, true, false));
 
         expect(finished.steps[2].running).toBe(false);
@@ -112,7 +113,7 @@ describe('ModpackBuildsStepsComponent', () => {
     });
 
     it('stops reacting to build steps after the component is destroyed', () => {
-        component.build = makeBuild('a', 10, true);
+        component.summary = makeBuild('a', 10, true) as never;
         component.ngOnInit();
         buildData['a'].next(makeBuild('a', 10, true));
         const hub = hubs[0];
@@ -124,5 +125,35 @@ describe('ModpackBuildsStepsComponent', () => {
 
         expect(hub.disconnect).toHaveBeenCalled();
         expect(mockRouter.navigate).not.toHaveBeenCalled();
+    });
+
+    it('loads the full build for a summary and shows nothing until it arrives', () => {
+        component.summary = { id: 'a', buildNumber: 10, running: true, finished: false, hasSteps: true, hasWarning: false } as never;
+        component.ngOnInit();
+
+        expect(component.build).toBeUndefined();
+
+        buildData['a'].next(makeBuild('a', 10, true));
+
+        expect(component.build.steps).toHaveLength(3);
+        expect(hubs.map((hub) => hub.endpoint)).toEqual(['modpack?buildId=a']);
+    });
+
+    it('keeps the loaded steps when the list sends a new summary of the same build', () => {
+        const summary = { id: 'a', buildNumber: 10, running: true, finished: false, buildResult: ModpackBuildResult.NONE, hasSteps: true, hasWarning: false };
+        component.summary = summary as never;
+        component.ngOnInit();
+        buildData['a'].next(makeBuild('a', 10, true));
+        hubs[0].handlers['ReceiveBuildStep']({ ...makeStep(1, false, true), logs: [{ text: 'done' }] });
+
+        const finished = { ...summary, running: false, finished: true, buildResult: ModpackBuildResult.SUCCESS, endTime: new Date(2026, 11, 3) };
+        component.summary = finished as never;
+        component.ngOnChanges({ summary: new SimpleChange(summary, finished, false) });
+
+        expect(component.build.finished).toBe(true);
+        expect(component.build.buildResult).toBe(ModpackBuildResult.SUCCESS);
+        expect(component.build.endTime).toEqual(new Date(2026, 11, 3));
+        expect(component.build.steps).toHaveLength(3);
+        expect(component.build.steps[1].logs).toEqual([{ text: 'done' }]);
     });
 });

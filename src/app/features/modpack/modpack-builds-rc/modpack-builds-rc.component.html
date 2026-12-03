@@ -72,7 +72,7 @@
                                 <button mat-raised-button color="primary" (click)="rebuild()">Rebuild</button>
                                 }
                             </ng-template>
-                            @if (selectedBuild.steps.length > 0) {
+                            @if (hasSteps(selectedBuild)) {
                             <button mat-raised-button color="primary" (click)="openLog()">Build Log</button>
                             }
                         </div>
@@ -85,7 +85,7 @@
                     </div>
                 </div>
                 } @else {
-                <app-modpack-builds-steps [rebuildCondition]="canRebuild" [build]="selectedBuild" (onCloseLog)="closeLog()" (onRebuild)="selectIncomingBuild = true"></app-modpack-builds-steps>
+                <app-modpack-builds-steps [rebuildCondition]="canRebuild" [summary]="selectedBuild" (onCloseLog)="closeLog()" (onRebuild)="selectIncomingBuild = true"></app-modpack-builds-steps>
                 }
                 <app-flex-filler></app-flex-filler>
                 @if (selectedBuild) {

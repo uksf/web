@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy, inject } from '@angular/core';
 import { merge, of, Subject, switchMap, takeUntil } from 'rxjs';
 import { ModpackRc } from './models/modpack-rc';
-import { ModpackBuild } from './models/modpack-build';
+import { ModpackBuildSummary } from './models/modpack-build-summary';
 import { HttpClient } from '@angular/common/http';
 import { UrlService } from '@app/core/services/url.service';
 import { ModpackHubService } from './services/modpack-hub.service';
@@ -13,7 +13,7 @@ export class ModpackRcService implements OnDestroy {
     private modpackHub = inject(ModpackHubService);
 
     rcs: ModpackRc[] = [];
-    private onReceiveRc: ((build: ModpackBuild) => void) | null = null;
+    private onReceiveRc: ((build: ModpackBuildSummary) => void) | null = null;
     private readonly disconnect$ = new Subject<void>();
 
     ngOnDestroy(): void {
@@ -22,7 +22,7 @@ export class ModpackRcService implements OnDestroy {
 
     connect(callback: () => void, newBuildCallback: (version: string) => void) {
         this.modpackHub.connect();
-        this.onReceiveRc = (build: ModpackBuild) => {
+        this.onReceiveRc = (build: ModpackBuildSummary) => {
             this.patchBuild(build);
             newBuildCallback(build.version);
         };
@@ -30,7 +30,7 @@ export class ModpackRcService implements OnDestroy {
 
         merge(of(undefined), this.modpackHub.reconnected$)
             .pipe(
-                switchMap(() => this.httpClient.get<ModpackBuild[]>(this.urls.apiUrl + '/modpack/rcs')),
+                switchMap(() => this.httpClient.get<ModpackBuildSummary[]>(this.urls.apiUrl + '/modpack/rcs')),
                 takeUntil(this.disconnect$)
             )
             .subscribe({
@@ -39,7 +39,7 @@ export class ModpackRcService implements OnDestroy {
                         this.rcs = [];
                     }
 
-                    builds.forEach((build: ModpackBuild) => {
+                    builds.forEach((build: ModpackBuildSummary) => {
                         this.patchBuild(build);
                     });
                     callback();
@@ -61,10 +61,10 @@ export class ModpackRcService implements OnDestroy {
     }
 
     sortBuilds(rc: ModpackRc) {
-        rc.builds.sort((a: ModpackBuild, b: ModpackBuild) => (a.buildNumber > b.buildNumber ? -1 : a.buildNumber < b.buildNumber ? 1 : 0));
+        rc.builds.sort((a: ModpackBuildSummary, b: ModpackBuildSummary) => (a.buildNumber > b.buildNumber ? -1 : a.buildNumber < b.buildNumber ? 1 : 0));
     }
 
-    patchBuild(build: ModpackBuild) {
+    patchBuild(build: ModpackBuildSummary) {
         let index = this.rcs.findIndex((x) => x.version === build.version);
         if (index === -1) {
             this.rcs.unshift({ version: build.version, builds: [] });
