@@ -48,6 +48,7 @@
     "ngx-permissions": "19.0.0",
     "ngx-quill": "^31.0.1",
     "primeng": "17.18.15",
+    "prismjs": "^1.30.0",
     "quill": "^2.0.3",
     "quill-table-up": "3.6.0",
     "rxjs": "^7.8.2",
