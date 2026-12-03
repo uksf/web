@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton, MatIconButton } from '@angular/material/button';
@@ -15,6 +15,7 @@ import { CampaignsService } from '../../services/campaigns.service';
     selector: 'app-operations-campaigns',
     templateUrl: './operations-campaigns.component.html',
     styleUrls: ['./operations-campaigns.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DefaultContentAreasComponent, FullContentAreaComponent, RouterLink, MatIcon, MatButton, MatIconButton, NgxPermissionsModule]
 })
 export class OperationsCampaignsComponent {

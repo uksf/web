@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
 import { MatCard } from '@angular/material/card';
@@ -16,6 +16,7 @@ import { UksfError } from '@app/shared/models/response';
     selector: 'app-passkeys-card',
     templateUrl: './passkeys-card.component.html',
     styleUrls: ['./passkeys-card.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatCard, MatIcon, MatIconButton, MatTooltip, ButtonComponent, DatePipe]
 })
 export class PasskeysCardComponent implements OnInit {

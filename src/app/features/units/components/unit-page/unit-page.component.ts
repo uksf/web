@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
 import { first, takeUntil } from 'rxjs/operators';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -18,6 +18,7 @@ import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, Ma
     selector: 'app-unit-page',
     templateUrl: './unit-page.component.html',
     styleUrls: ['./unit-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         MainContentAreaComponent,

@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { CreateFolderRequest, DocumentPermissions } from '@app/features/docs/models/documents';
 import { DocsService } from '../../services/docs.service';
@@ -25,6 +25,7 @@ import { ButtonComponent } from '../../../../shared/components/elements/button-p
     selector: 'app-create-folder-modal',
     templateUrl: './create-folder-modal.component.html',
     styleUrls: ['./create-folder-modal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         AutofocusStopComponent,
         MatDialogTitle,
@@ -37,8 +38,7 @@ import { ButtonComponent } from '../../../../shared/components/elements/button-p
         DocsPermissionsComponent,
         MatDialogActions,
         FlexFillerComponent,
-        ButtonComponent,
-        
+        ButtonComponent
     ]
 })
 export class CreateFolderModalComponent implements OnInit {

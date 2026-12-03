@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog, MAT_DIALOG_DATA, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { first } from 'rxjs/operators';
 import { GameServersService } from '../../services/game-servers.service';
@@ -15,6 +15,7 @@ import { MatButton } from '@angular/material/button';
     selector: 'app-edit-server-mods-modal',
     templateUrl: './edit-server-mods-modal.component.html',
     styleUrls: ['./edit-server-mods-modal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatDialogTitle, CdkScrollable, MatDialogContent, FlexFillerComponent, MatProgressSpinner, MatTooltip, MatCheckbox, FormsModule, MatDialogActions, MatButton]
 })
 export class EditServerModsModalComponent implements OnInit {

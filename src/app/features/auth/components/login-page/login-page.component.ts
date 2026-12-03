@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Event, NavigationEnd, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -12,6 +12,7 @@ import { PasswordResetComponent } from '../reset-password/password-reset.compone
     selector: 'app-login-page',
     templateUrl: './login-page.component.html',
     styleUrls: ['./login-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [CentreWrapperComponent, MatCard, LoginComponent, RequestPasswordResetComponent, PasswordResetComponent]
 })
 export class LoginPageComponent implements OnInit, OnDestroy {

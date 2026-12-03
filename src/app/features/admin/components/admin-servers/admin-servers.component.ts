@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { first } from 'rxjs/operators';
 import type { ServerInfrastructureCurrent, ServerInfrastructureInstalled, ServerInfrastructureLatest } from '@app/shared/models/server-infrastructure';
@@ -17,6 +17,7 @@ import { ButtonComponent } from '../../../../shared/components/elements/button-p
     selector: 'app-admin-servers',
     templateUrl: './admin-servers.component.html',
     styleUrls: ['./admin-servers.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DefaultContentAreasComponent, MainContentAreaComponent, LoadingPlaceholderComponent, MatTooltip, NgStyle, MatIcon, ButtonComponent, DatePipe]
 })
 export class AdminServersComponent implements OnInit {

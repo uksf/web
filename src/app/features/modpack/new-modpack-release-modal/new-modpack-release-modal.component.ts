@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { FormBuilder, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ModpackRelease } from '../models/modpack-release';
@@ -13,6 +13,7 @@ import { ButtonComponent } from '../../../shared/components/elements/button-pend
     selector: 'app-new-modpack-release-modal',
     templateUrl: './new-modpack-release-modal.component.html',
     styleUrls: ['./new-modpack-release-modal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AutofocusStopComponent, MatDialogTitle, CdkScrollable, MatDialogContent, FormsModule, ReactiveFormsModule, MatRadioGroup, MatRadioButton, NgClass, MatDialogActions, ButtonComponent]
 })
 export class NewModpackReleaseModalComponent {

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -19,6 +19,7 @@ import { CampaignsService } from '../../services/campaigns.service';
     selector: 'app-operations-campaign-editor',
     templateUrl: './operations-campaign-editor.component.html',
     styleUrls: ['../_docs-editor-page.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, TextInputComponent, DropdownComponent, DateInputComponent, ButtonComponent, DocsEditorComponent, TemplateFormValueDebugComponent]
 })
 export class OperationsCampaignEditorComponent {
@@ -49,15 +50,18 @@ export class OperationsCampaignEditorComponent {
             return;
         }
         this.isEdit = true;
-        this.campaignsService.getCampaign(campaignId).pipe(first()).subscribe({
-            next: (campaign) => {
-                this.model = { ...campaign };
-                this.statusValue = this.statusOptions.find((o) => o.value === String(this.model.status)) ?? this.statusOptions[0];
-                this.startDate = campaign.start ? new Date(campaign.start) : null;
-                this.ready = true;
-            },
-            error: () => (this.missing = true)
-        });
+        this.campaignsService
+            .getCampaign(campaignId)
+            .pipe(first())
+            .subscribe({
+                next: (campaign) => {
+                    this.model = { ...campaign };
+                    this.statusValue = this.statusOptions.find((o) => o.value === String(this.model.status)) ?? this.statusOptions[0];
+                    this.startDate = campaign.start ? new Date(campaign.start) : null;
+                    this.ready = true;
+                },
+                error: () => (this.missing = true)
+            });
     }
 
     cancel() {

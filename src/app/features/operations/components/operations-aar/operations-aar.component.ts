@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { OcapEmbedService } from '../../services/ocap-embed.service';
@@ -10,6 +10,7 @@ const EMBED_AUTH = 'ocap-embed-auth';
 @Component({
     selector: 'app-operations-aar',
     templateUrl: './operations-aar.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['../operations-page/operations-page.component.scss', './operations-aar.component.scss']
 })
 export class OperationsAarComponent implements OnInit, OnDestroy {

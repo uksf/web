@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatTabNav, MatTabLink, MatTabNavPanel } from '@angular/material/tabs';
 import { RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 
@@ -6,6 +6,7 @@ import { RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
     selector: 'app-command-page',
     templateUrl: './command-page.component.html',
     styleUrls: ['./command-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatTabNav, MatTabLink, RouterLinkActive, RouterLink, MatTabNavPanel, RouterOutlet]
 })
 export class CommandPageComponent {

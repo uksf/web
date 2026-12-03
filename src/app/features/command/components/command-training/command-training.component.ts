@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Observable, timer } from 'rxjs';
 import { first, switchMap } from 'rxjs/operators';
 import { ConfirmationModalComponent } from '@app/shared/modals/confirmation-modal/confirmation-modal.component';
@@ -22,6 +22,7 @@ import { MatTooltip } from '@angular/material/tooltip';
     selector: 'app-command-training',
     templateUrl: './command-training.component.html',
     styleUrls: ['../command-page/command-page.component.scss', './command-training.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         MainContentAreaComponent,

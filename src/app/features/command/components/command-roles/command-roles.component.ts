@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, AsyncValidatorFn, FormBuilder, ValidationErrors, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Observable, of, timer } from 'rxjs';
 import { first, map, switchMap } from 'rxjs/operators';
@@ -22,6 +22,7 @@ import { MatTooltip } from '@angular/material/tooltip';
     selector: 'app-command-roles',
     templateUrl: './command-roles.component.html',
     styleUrls: ['../command-page/command-page.component.scss', './command-roles.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         MainContentAreaComponent,
@@ -35,8 +36,7 @@ import { MatTooltip } from '@angular/material/tooltip';
         InlineEditComponent,
         FlexFillerComponent,
         MatIcon,
-        MatTooltip,
-        
+        MatTooltip
     ]
 })
 export class CommandRolesComponent implements OnInit {

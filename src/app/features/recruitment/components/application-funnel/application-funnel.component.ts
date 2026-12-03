@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { first } from 'rxjs/operators';
 import { MatCard } from '@angular/material/card';
@@ -10,6 +10,7 @@ import { RecruitmentService, ApplicationFunnelResponse, FunnelData } from '../..
     selector: 'app-application-funnel',
     templateUrl: './application-funnel.component.html',
     styleUrls: ['./application-funnel.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgTemplateOutlet, MatCard, MatTab, MatTabGroup, MatTabContent, MatTooltip]
 })
 export class ApplicationFunnelComponent implements OnInit {
@@ -18,11 +19,14 @@ export class ApplicationFunnelComponent implements OnInit {
     funnel: ApplicationFunnelResponse | null = null;
 
     ngOnInit() {
-        this.recruitmentService.getFunnelStats().pipe(first()).subscribe({
-            next: (response) => {
-                this.funnel = response;
-            }
-        });
+        this.recruitmentService
+            .getFunnelStats()
+            .pipe(first())
+            .subscribe({
+                next: (response) => {
+                    this.funnel = response;
+                }
+            });
     }
 
     percentage(data: FunnelData, count: number): string {

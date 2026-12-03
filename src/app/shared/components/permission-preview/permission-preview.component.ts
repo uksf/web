@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NgxPermissionsService } from 'ngx-permissions';
 import { MatIcon } from '@angular/material/icon';
 import { Permissions } from '@app/core/services/permissions';
@@ -7,21 +7,13 @@ import { Permissions } from '@app/core/services/permissions';
     selector: 'app-permission-preview',
     templateUrl: './permission-preview.component.html',
     styleUrls: ['./permission-preview.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatIcon]
 })
 export class PermissionPreviewComponent {
     private ngxPermissions = inject(NgxPermissionsService);
 
-    readonly roles = [
-        Permissions.MEMBER,
-        Permissions.NCO,
-        Permissions.RECRUITER,
-        Permissions.PERSONNEL,
-        Permissions.SERVERS,
-        Permissions.COMMAND,
-        Permissions.ADMIN,
-        Permissions.TESTER
-    ];
+    readonly roles = [Permissions.MEMBER, Permissions.NCO, Permissions.RECRUITER, Permissions.PERSONNEL, Permissions.SERVERS, Permissions.COMMAND, Permissions.ADMIN, Permissions.TESTER];
 
     open = false;
     readonly active = new Set<string>();

@@ -17,15 +17,15 @@
         <mat-accordion class="permissions-container" [multi]="true">
             <app-docs-permissions
                 [(ngModel)]="model.viewerPermissions"
-                [inheritedPermissions]="inheritedPermissions?.viewers"
-                [initialData]="initialData?.permissions?.viewers"
+                [inheritedPermissions]="$safeNavigationMigration(inheritedPermissions?.viewers)"
+                [initialData]="$safeNavigationMigration(initialData?.permissions?.viewers)"
                 [type]="'viewers'"
                 name="formViewerPermissions"
             ></app-docs-permissions>
             <app-docs-permissions
                 [(ngModel)]="model.collaboratorPermissions"
-                [inheritedPermissions]="inheritedPermissions?.collaborators"
-                [initialData]="initialData?.permissions?.collaborators"
+                [inheritedPermissions]="$safeNavigationMigration(inheritedPermissions?.collaborators)"
+                [initialData]="$safeNavigationMigration(initialData?.permissions?.collaborators)"
                 [type]="'collaborators'"
                 name="formCollaboratorPermissions"
             ></app-docs-permissions>

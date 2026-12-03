@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { first, takeUntil } from 'rxjs/operators';
 import { Router, RouterLinkActive, RouterLink } from '@angular/router';
 import { Permissions } from '@app/core/services/permissions';
@@ -15,6 +15,7 @@ import { MatIcon } from '@angular/material/icon';
     selector: 'app-side-bar',
     templateUrl: './side-bar.component.html',
     styleUrls: ['./side-bar.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatTooltip, MatIcon, RouterLinkActive, RouterLink]
 })
 export class SideBarComponent extends DestroyableComponent implements OnInit {

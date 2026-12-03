@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, ValidationErrors, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Observable, of, timer } from 'rxjs';
 import { first, map, switchMap } from 'rxjs/operators';
@@ -13,6 +13,7 @@ import { ButtonComponent } from '../../../../shared/components/elements/button-p
     selector: 'app-add-training-modal',
     templateUrl: './add-training-modal.component.html',
     styleUrls: ['./add-training-modal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AutofocusStopComponent, MatDialogTitle, CdkScrollable, MatDialogContent, FormsModule, ReactiveFormsModule, TextInputComponent, MatDialogActions, ButtonComponent]
 })
 export class AddTrainingModalComponent {

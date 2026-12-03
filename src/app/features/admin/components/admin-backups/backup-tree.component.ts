@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, OnInit, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { first } from 'rxjs/operators';
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
@@ -18,6 +18,7 @@ interface BackupTreeRow {
     selector: 'app-backup-tree',
     templateUrl: './backup-tree.component.html',
     styleUrls: ['./backup-tree.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatIcon, MatIconButton, MatTooltip, MatProgressSpinner]
 })
 export class BackupTreeComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, forwardRef, Input, OnInit, Type, ViewChild, inject } from '@angular/core';
+import { Component, forwardRef, Input, OnInit, Type, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { UrlService } from '@app/core/services/url.service';
 import { BehaviorSubject, forkJoin } from 'rxjs';
@@ -39,6 +39,7 @@ interface FormModel {
         }
     ],
     viewProviders: [{ provide: ControlContainer, useExisting: UntypedFormGroup }, MatExpansionPanel],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatExpansionPanel, MatExpansionPanelHeader, SpotlightDirective, FormsModule, MatCheckbox, MatTooltip, DropdownComponent, SelectionListComponent, MatDivider]
 })
 export class DocsPermissionsComponent implements OnInit, ControlValueAccessor {

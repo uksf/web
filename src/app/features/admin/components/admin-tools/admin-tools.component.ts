@@ -1,4 +1,4 @@
-import { Component, isDevMode, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, isDevMode, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AccountService } from '@app/core/services/account.service';
 import { MatDialog } from '@angular/material/dialog';
 import { MessageModalComponent } from '@app/shared/modals/message-modal/message-modal.component';
@@ -25,6 +25,7 @@ import { DropdownComponent } from '../../../../shared/components/elements/dropdo
     selector: 'app-admin-tools',
     templateUrl: './admin-tools.component.html',
     styleUrls: ['./admin-tools.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DefaultContentAreasComponent, MainContentAreaComponent, ButtonComponent, NgxPermissionsModule, FormsModule, AutofocusStopComponent, DropdownComponent]
 })
 export class AdminToolsComponent implements OnInit {

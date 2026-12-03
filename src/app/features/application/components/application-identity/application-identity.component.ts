@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output, ViewChild, inject } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, UntypedFormBuilder, UntypedFormGroup, ValidationErrors, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { BehaviorSubject, Observable, of, timer } from 'rxjs';
@@ -29,6 +29,7 @@ import { matchingPasswords, validDob } from './application-identity.validators';
     selector: 'app-application-identity',
     templateUrl: './application-identity.component.html',
     styleUrls: ['../application-page/application-page.component.scss', './application-identity.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatCard, FormsModule, ReactiveFormsModule, TextInputComponent_1, DropdownComponent, ButtonComponent, FlexFillerComponent]
 })
 export class ApplicationIdentityComponent extends DestroyableComponent implements OnInit {

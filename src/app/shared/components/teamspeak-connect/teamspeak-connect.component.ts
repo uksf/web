@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnInit, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { first, takeUntil } from 'rxjs/operators';
 import { FormBuilder, FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -28,6 +28,7 @@ export enum TeamspeakConnectState {
     selector: 'app-teamspeak-connect',
     templateUrl: './teamspeak-connect.component.html',
     styleUrls: ['./teamspeak-connect.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AutofocusStopComponent, FormsModule, ReactiveFormsModule, DropdownComponent, NgClass, MatButton, TextInputComponent]
 })
 export class ConnectTeamspeakComponent implements OnInit, OnDestroy {

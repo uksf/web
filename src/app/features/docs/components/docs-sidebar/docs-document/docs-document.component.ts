@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DocumentMetadata, FolderMetadata } from '@app/features/docs/models/documents';
 import { folderAnimations } from '@app/shared/services/animations.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -20,6 +20,7 @@ import { MatTooltip } from '@angular/material/tooltip';
     templateUrl: './docs-document.component.html',
     styleUrls: ['./docs-document.component.scss'],
     animations: [folderAnimations.indicatorRotate, folderAnimations.folderExpansion],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, MatIcon, MatMenuTrigger, MatMenu, MatMenuItem, MatTooltip]
 })
 export class DocsDocumentComponent implements OnChanges, OnDestroy {

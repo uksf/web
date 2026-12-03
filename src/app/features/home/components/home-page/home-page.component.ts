@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { first, takeUntil } from 'rxjs/operators';
 import { TeamspeakClientsHubService } from '@app/shared/services/teamspeak-clients-hub.service';
 import { DebouncedCallback } from '@app/shared/utils/debounce-callback';
@@ -16,6 +16,7 @@ import { ZonedTime } from '../../../../shared/pipes/time.pipe';
     selector: 'app-home-page',
     templateUrl: './home-page.component.html',
     styleUrls: ['./home-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DefaultContentAreasComponent, MainContentAreaComponent, SideContentAreaComponent, MatCard, FlexFillerComponent, MatProgressSpinner, ZonedTime]
 })
 export class HomePageComponent extends DestroyableComponent implements OnInit {

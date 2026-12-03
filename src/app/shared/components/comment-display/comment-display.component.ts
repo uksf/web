@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { first, takeUntil } from 'rxjs/operators';
 import { AccountService } from '@app/core/services/account.service';
@@ -23,6 +23,7 @@ import { TimeAgoPipe as TimeAgoPipe_1 } from '../../pipes/time.pipe';
     templateUrl: './comment-display.component.html',
     styleUrls: ['./comment-display.component.scss'],
     providers: [TimeAgoPipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ReactiveFormsModule, TextInputComponent, ButtonComponent, FlexFillerComponent, MatIconButton, MatTooltip, MatIcon, TimeAgoPipe_1, DatePipe]
 })
 export class CommentDisplayComponent extends DestroyableComponent implements OnInit, OnDestroy {

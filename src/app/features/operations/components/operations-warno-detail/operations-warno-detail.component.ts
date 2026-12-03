@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
@@ -16,6 +16,7 @@ import { CampaignsService } from '../../services/campaigns.service';
     selector: 'app-operations-warno-detail',
     templateUrl: './operations-warno-detail.component.html',
     styleUrls: ['../_docs-editor-page.scss', './operations-warno-detail.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, MatIcon, MatIconButton, MatTooltip, NgxPermissionsModule, ButtonComponent, DocsEditorComponent]
 })
 export class OperationsWarnoDetailComponent {
@@ -44,10 +45,13 @@ export class OperationsWarnoDetailComponent {
     }
 
     load() {
-        this.campaignsService.getMission(this.campaignId, this.operationId, this.missionId).pipe(first()).subscribe({
-            next: (dto) => (this.dto = dto),
-            error: () => (this.missing = true)
-        });
+        this.campaignsService
+            .getMission(this.campaignId, this.operationId, this.missionId)
+            .pipe(first())
+            .subscribe({
+                next: (dto) => (this.dto = dto),
+                error: () => (this.missing = true)
+            });
     }
 
     edit() {

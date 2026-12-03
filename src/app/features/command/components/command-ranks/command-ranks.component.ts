@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, timer } from 'rxjs';
 import { first, map, switchMap } from 'rxjs/operators';
@@ -23,6 +23,7 @@ import { MatTooltip } from '@angular/material/tooltip';
     selector: 'app-command-ranks',
     templateUrl: './command-ranks.component.html',
     styleUrls: ['../command-page/command-page.component.scss', './command-ranks.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         MainContentAreaComponent,

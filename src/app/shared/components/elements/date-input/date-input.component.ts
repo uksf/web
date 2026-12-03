@@ -1,4 +1,4 @@
-import { Component, DoCheck, Input, ViewChild, inject } from '@angular/core';
+import { Component, DoCheck, Input, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, ControlValueAccessor, NgControl } from '@angular/forms';
 import { getValidationError, ValidationMessage } from '@app/shared/services/form-helper.service';
 import { MatIcon } from '@angular/material/icon';
@@ -11,6 +11,7 @@ let nextId = 0;
     selector: 'app-date-input',
     templateUrl: './date-input.component.html',
     styleUrls: ['./date-input.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatIcon, MatDatepickerModule]
 })
 export class DateInputComponent implements ControlValueAccessor, DoCheck {

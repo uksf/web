@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, PLATFORM_ID, inject, isDevMode } from '@angular/core';
+import { Component, OnDestroy, OnInit, PLATFORM_ID, inject, isDevMode, ChangeDetectionStrategy } from '@angular/core';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { isPlatformBrowser } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
@@ -14,6 +14,7 @@ import { PermissionPreviewComponent } from '@app/shared/components/permission-pr
     selector: 'app-root',
     templateUrl: './app.component.html',
     styleUrls: ['./app.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterOutlet, HeaderBarComponent, SideBarComponent, FooterBarComponent, PermissionPreviewComponent]
 })
 export class AppComponent implements OnInit, OnDestroy {

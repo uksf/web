@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, ViewChild, inject, NgZone } from '@angular/core';
+import { Component, HostListener, OnInit, ViewChild, inject, NgZone, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass, UpperCasePipe } from '@angular/common';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -37,18 +37,8 @@ const ITEM_SIZE = 20;
     selector: 'app-server-log-modal',
     templateUrl: './server-log-modal.component.html',
     styleUrls: ['./server-log-modal.component.scss'],
-    imports: [
-        FormsModule,
-        MatButtonModule,
-        MatIconModule,
-        MatTooltipModule,
-        MatMenuModule,
-        ScrollingModule,
-        NgClass,
-        UpperCasePipe,
-        TextInputComponent,
-        LogMinimapComponent
-    ]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [FormsModule, MatButtonModule, MatIconModule, MatTooltipModule, MatMenuModule, ScrollingModule, NgClass, UpperCasePipe, TextInputComponent, LogMinimapComponent]
 })
 export class ServerLogModalComponent extends DestroyableComponent implements OnInit {
     private dialogRef = inject(MatDialogRef<ServerLogModalComponent>);
@@ -121,11 +111,11 @@ export class ServerLogModalComponent extends DestroyableComponent implements OnI
     set viewport(vp: CdkVirtualScrollViewport | undefined) {
         if (vp && vp !== this._viewport) {
             this._viewport = vp;
-            vp.elementScrolled().pipe(
-                takeUntil(this.destroy$)
-            ).subscribe(() => {
-                this.ngZone.run(() => this.updateViewportMetrics());
-            });
+            vp.elementScrolled()
+                .pipe(takeUntil(this.destroy$))
+                .subscribe(() => {
+                    this.ngZone.run(() => this.updateViewportMetrics());
+                });
 
             // Wheel events only fire from user interaction, never from programmatic scrolling.
             // This eliminates race conditions between scroll events and content updates.
@@ -202,13 +192,9 @@ export class ServerLogModalComponent extends DestroyableComponent implements OnI
 
         this.serversHub.connect();
 
-        this.serversHub.on('ReceiveLogContent',
-            this.onReceiveLogContent
-        );
+        this.serversHub.on('ReceiveLogContent', this.onReceiveLogContent);
 
-        this.serversHub.on('ReceiveLogAppend',
-            this.onReceiveLogAppend
-        );
+        this.serversHub.on('ReceiveLogAppend', this.onReceiveLogAppend);
 
         this.serversHub.connected.then(() => {
             this.serversHub.invoke('SubscribeToLog', this.server.id, 'Server');
@@ -372,9 +358,7 @@ export class ServerLogModalComponent extends DestroyableComponent implements OnI
         const baseSafe = this.rawBaseHighlightedLines[rawIdx];
         this.baseHighlightedLines.push(baseSafe);
         if (this.searchQuery.trim()) {
-            this.highlightedLines.push(this.sanitizer.bypassSecurityTrustHtml(
-                this.addSearchHighlights(this.rawBaseHtml[rawIdx], this.searchQuery)
-            ));
+            this.highlightedLines.push(this.sanitizer.bypassSecurityTrustHtml(this.addSearchHighlights(this.rawBaseHtml[rawIdx], this.searchQuery)));
         } else {
             this.highlightedLines.push(baseSafe);
         }
@@ -388,10 +372,10 @@ export class ServerLogModalComponent extends DestroyableComponent implements OnI
         const tags = this.rawLineTags[rawIdx];
         if (!tags) return true;
         if (this.selectedMods.size > 0) {
-            if (!tags.mods.some(m => this.selectedMods.has(m))) return false;
+            if (!tags.mods.some((m) => this.selectedMods.has(m))) return false;
         }
         if (this.selectedComponents.size > 0) {
-            if (!tags.components.some(c => this.selectedComponents.has(c))) return false;
+            if (!tags.components.some((c) => this.selectedComponents.has(c))) return false;
         }
         if (this.selectedLevels.size > 0) {
             if (!tags.level || !this.selectedLevels.has(tags.level)) return false;
@@ -427,12 +411,9 @@ export class ServerLogModalComponent extends DestroyableComponent implements OnI
             const tags = this.rawLineTags[i];
             if (!tags) continue;
 
-            const passesMods = this.selectedMods.size === 0
-                || tags.mods.some(m => this.selectedMods.has(m));
-            const passesComps = this.selectedComponents.size === 0
-                || tags.components.some(c => this.selectedComponents.has(c));
-            const passesLevels = this.selectedLevels.size === 0
-                || (tags.level !== null && this.selectedLevels.has(tags.level));
+            const passesMods = this.selectedMods.size === 0 || tags.mods.some((m) => this.selectedMods.has(m));
+            const passesComps = this.selectedComponents.size === 0 || tags.components.some((c) => this.selectedComponents.has(c));
+            const passesLevels = this.selectedLevels.size === 0 || (tags.level !== null && this.selectedLevels.has(tags.level));
 
             // Mods: include if line passes the component + level filters (ignore mod filter)
             if (passesComps && passesLevels) {
@@ -452,7 +433,7 @@ export class ServerLogModalComponent extends DestroyableComponent implements OnI
         this.availableMods = Array.from(modSet).sort((a, b) => a.localeCompare(b));
         this.availableComponents = Array.from(compSet).sort((a, b) => a.localeCompare(b));
         const levelOrder: RptLogLevel[] = ['error', 'warning', 'info', 'trace'];
-        this.availableLevels = levelOrder.filter(l => levelSet.has(l));
+        this.availableLevels = levelOrder.filter((l) => levelSet.has(l));
     }
 
     toggleModFilter(mod: string): void {
@@ -606,8 +587,7 @@ export class ServerLogModalComponent extends DestroyableComponent implements OnI
             const anchorLogLine = this.viewLineEntries[saved.anchor.viewLineIndex]?.logLineIndex ?? 0;
             const focusLogLine = this.viewLineEntries[saved.focus.viewLineIndex]?.logLineIndex ?? 0;
 
-            const isAnchorFirst = anchorLogLine < focusLogLine
-                || (anchorLogLine === focusLogLine && saved.anchor.charOffset <= saved.focus.charOffset);
+            const isAnchorFirst = anchorLogLine < focusLogLine || (anchorLogLine === focusLogLine && saved.anchor.charOffset <= saved.focus.charOffset);
             const startLogLine = isAnchorFirst ? anchorLogLine : focusLogLine;
             const endLogLine = isAnchorFirst ? focusLogLine : anchorLogLine;
             const startChar = isAnchorFirst ? saved.anchor.charOffset : saved.focus.charOffset;
@@ -677,7 +657,7 @@ export class ServerLogModalComponent extends DestroyableComponent implements OnI
             }
         }
         this.searchResults = results;
-        this.searchMatchLines = new Set(results.map(r => r.lineIndex));
+        this.searchMatchLines = new Set(results.map((r) => r.lineIndex));
         this.totalMatches = results.length;
         this.currentSearchIndex = results.length > 0 ? 0 : -1;
         this.rehighlightForSearch();
@@ -718,7 +698,7 @@ export class ServerLogModalComponent extends DestroyableComponent implements OnI
         const viewLineIndex = this.projection ? this.projection.logLineToViewLine(lineIndex) : lineIndex;
         const viewportSize = this.viewport.getViewportSize();
         const offset = viewLineIndex * ITEM_SIZE;
-        const centeredOffset = Math.max(0, offset - (viewportSize / 2) + (ITEM_SIZE / 2));
+        const centeredOffset = Math.max(0, offset - viewportSize / 2 + ITEM_SIZE / 2);
         this.viewport.scrollToOffset(centeredOffset);
     }
 
@@ -746,20 +726,23 @@ export class ServerLogModalComponent extends DestroyableComponent implements OnI
 
     downloadLog(): void {
         this.isDownloading = true;
-        this.gameServersService.downloadLog(this.server.id, this.activeSource).pipe(first()).subscribe({
-            next: (blob) => {
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `${this.server.name}_${this.activeSource}.rpt`;
-                a.click();
-                URL.revokeObjectURL(url);
-                this.isDownloading = false;
-            },
-            error: () => {
-                this.isDownloading = false;
-            }
-        });
+        this.gameServersService
+            .downloadLog(this.server.id, this.activeSource)
+            .pipe(first())
+            .subscribe({
+                next: (blob) => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${this.server.name}_${this.activeSource}.rpt`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    this.isDownloading = false;
+                },
+                error: () => {
+                    this.isDownloading = false;
+                }
+            });
     }
 
     copyLineLink(event: MouseEvent, displayedIndex: number): void {
@@ -890,9 +873,7 @@ export class ServerLogModalComponent extends DestroyableComponent implements OnI
             for (const result of this.searchResults) {
                 const i = result.lineIndex;
                 if (i < this.baseHtml.length) {
-                    this.highlightedLines[i] = this.sanitizer.bypassSecurityTrustHtml(
-                        this.addSearchHighlights(this.baseHtml[i], this.searchQuery)
-                    );
+                    this.highlightedLines[i] = this.sanitizer.bypassSecurityTrustHtml(this.addSearchHighlights(this.baseHtml[i], this.searchQuery));
                 }
             }
         }
@@ -915,7 +896,7 @@ export class ServerLogModalComponent extends DestroyableComponent implements OnI
         const viewLineIndex = this.projection ? this.projection.logLineToViewLine(displayedIndex) : displayedIndex;
         const viewportSize = this.viewport.getViewportSize();
         const offset = viewLineIndex * ITEM_SIZE;
-        const centeredOffset = Math.max(0, offset - (viewportSize / 2) + (ITEM_SIZE / 2));
+        const centeredOffset = Math.max(0, offset - viewportSize / 2 + ITEM_SIZE / 2);
         this.viewport.scrollToOffset(centeredOffset);
     }
 
@@ -952,7 +933,7 @@ export class ServerLogModalComponent extends DestroyableComponent implements OnI
         const viewLineIndex = this.projection ? this.projection.logLineToViewLine(logLineIndex) : logLineIndex;
         const viewportSize = this.viewport.getViewportSize();
         const offset = viewLineIndex * ITEM_SIZE;
-        const centeredOffset = Math.max(0, offset - (viewportSize / 2) + (ITEM_SIZE / 2));
+        const centeredOffset = Math.max(0, offset - viewportSize / 2 + ITEM_SIZE / 2);
         this.viewport.scrollToOffset(centeredOffset);
     }
 }

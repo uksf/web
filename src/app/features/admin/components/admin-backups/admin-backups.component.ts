@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { forkJoin, Observable, timer } from 'rxjs';
 import { first, switchMap, takeUntil } from 'rxjs/operators';
@@ -24,6 +24,7 @@ const POLL_INTERVAL_MS = 5000;
     selector: 'app-admin-backups',
     templateUrl: './admin-backups.component.html',
     styleUrls: ['./admin-backups.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         MainContentAreaComponent,
@@ -136,10 +137,7 @@ export class AdminBackupsComponent extends DestroyableComponent implements OnIni
             return;
         }
 
-        const message =
-            affected.length === 1
-                ? `Stop backing up '${affected[0].path}'?`
-                : `Stop backing up ${affected.length} selections under '${node.path}'?`;
+        const message = affected.length === 1 ? `Stop backing up '${affected[0].path}'?` : `Stop backing up ${affected.length} selections under '${node.path}'?`;
 
         this.dialog
             .open(ConfirmationModalComponent, { data: { message } })
@@ -245,18 +243,16 @@ export class AdminBackupsComponent extends DestroyableComponent implements OnIni
     private save(request: Observable<unknown>): void {
         this.updating = true;
         this.error = null;
-        request
-            .pipe(first())
-            .subscribe({
-                next: () => {
-                    this.updating = false;
-                    this.load();
-                },
-                error: (response) => {
-                    this.updating = false;
-                    this.error = response?.error?.detail ?? 'That change was rejected';
-                }
-            });
+        request.pipe(first()).subscribe({
+            next: () => {
+                this.updating = false;
+                this.load();
+            },
+            error: (response) => {
+                this.updating = false;
+                this.error = response?.error?.detail ?? 'That change was rejected';
+            }
+        });
     }
 
     private contains(parent: string, child: string): boolean {

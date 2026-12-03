@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { first } from 'rxjs/operators';
 import { AccountService } from '@app/core/services/account.service';
@@ -23,6 +23,7 @@ import { ApplicationEditComponent } from '../application-edit/application-edit.c
     selector: 'app-application-page',
     templateUrl: './application-page.component.html',
     styleUrls: ['./application-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         FullContentAreaComponent,
@@ -105,8 +106,12 @@ export class ApplicationPageComponent implements OnInit {
 
     private trackStepCompletion(completedStep: number) {
         switch (completedStep) {
-            case 2: this.analytics.trackEvent('account_created'); break;
-            case 4: this.analytics.trackEvent('comms_linked'); break;
+            case 2:
+                this.analytics.trackEvent('account_created');
+                break;
+            case 4:
+                this.analytics.trackEvent('comms_linked');
+                break;
         }
     }
 

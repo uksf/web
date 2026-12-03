@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { first, takeUntil } from 'rxjs/operators';
@@ -25,6 +25,7 @@ import { ButtonComponent } from '../../../../shared/components/elements/button-p
     selector: 'app-application-edit',
     templateUrl: './application-edit.component.html',
     styleUrls: ['../application-page/application-page.component.scss', './application-edit.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatCard, CommentDisplayComponent, RouterLink, FormsModule, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatHint, MatError, MatCheckbox, DropdownComponent, ButtonComponent]
 })
 export class ApplicationEditComponent extends DestroyableComponent {

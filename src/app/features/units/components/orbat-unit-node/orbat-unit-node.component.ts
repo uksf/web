@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { ResponseUnitMember } from '@app/features/units/models/units';
@@ -7,6 +7,7 @@ import { ResponseUnitMember } from '@app/features/units/models/units';
     selector: 'app-orbat-unit-node',
     templateUrl: './orbat-unit-node.component.html',
     styleUrls: ['./orbat-unit-node.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatIcon, MatTooltip]
 })
 export class OrbatUnitNodeComponent {

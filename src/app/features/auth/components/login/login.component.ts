@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild, inject } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NgForm, FormsModule } from '@angular/forms';
 import { AuthenticationService } from '@app/core/services/authentication/authentication.service';
 import { PasskeyCredential, PasskeyService, isPasskeyCancelled } from '@app/core/services/authentication/passkey.service';
@@ -18,6 +18,7 @@ import { ButtonComponent } from '../../../../shared/components/elements/button-p
     selector: 'app-login',
     templateUrl: './login.component.html',
     styleUrls: ['./login.component.scss', '../login-page/login-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatDialogTitle, FormsModule, TextInputComponent, ButtonHiddenSubmitComponent, MatCheckbox, FlexFillerComponent, ButtonComponent]
 })
 export class LoginComponent implements OnInit, OnDestroy {

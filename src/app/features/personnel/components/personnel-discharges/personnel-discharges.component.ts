@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MessageModalComponent } from '@app/shared/modals/message-modal/message-modal.component';
 import { RouterLink } from '@angular/router';
@@ -30,6 +30,7 @@ import { NgxPermissionsModule } from 'ngx-permissions';
     templateUrl: './personnel-discharges.component.html',
     styleUrls: ['../personnel-page/personnel-page.component.scss', './personnel-discharges.component.scss'],
     animations: [expansionAnimations.indicatorRotate, expansionAnimations.bodyExpansionState],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         MainContentAreaComponent,

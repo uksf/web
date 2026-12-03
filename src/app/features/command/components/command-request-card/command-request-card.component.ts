@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostBinding, Input, Output, inject } from '@angular/core';
+import { Component, EventEmitter, HostBinding, Input, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -12,6 +12,7 @@ import { FlexFillerComponent } from '@app/shared/components/elements/flex-filler
     selector: 'app-command-request-card',
     templateUrl: './command-request-card.component.html',
     styleUrls: ['./command-request-card.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatCard, MatIcon, MatButton, MatTooltip, DatePipe, FlexFillerComponent]
 })
 export class CommandRequestCardComponent {
@@ -32,9 +33,7 @@ export class CommandRequestCardComponent {
     }
 
     canReview(): boolean {
-        return this.request.reviews.some(
-            (r) => r.id === this.accountService.account.id && r.state === ReviewState.PENDING
-        );
+        return this.request.reviews.some((r) => r.id === this.accountService.account.id && r.state === ReviewState.PENDING);
     }
 
     canOverride(): boolean {

@@ -1,105 +1,105 @@
 {
-    "name": "uksf",
-    "version": "1.0.0",
-    "license": "MIT",
-    "repository": {
-        "type": "git",
-        "url": "https://github.com/uksf/website-frontend.git"
-    },
-    "scripts": {
-        "ng": "ng",
-        "start": "ng serve && node server.js",
-        "build": "ng build && node server.js",
-        "lint": "ng lint",
-        "test": "vitest run",
-        "test:watch": "vitest --watch",
-        "test:e2e": "node node_modules/@playwright/test/cli.js test",
-        "test:e2e:ui": "node node_modules/@playwright/test/cli.js test --ui",
-        "test:e2e:update-snapshots": "node node_modules/@playwright/test/cli.js test visual-baseline --update-snapshots",
-        "test:e2e:hierarchy": "node node_modules/@playwright/test/cli.js test --config=playwright.hierarchy.config.ts",
-        "storybook": "ng run uksf:storybook",
-        "build-storybook": "ng run uksf:build-storybook",
-        "test:storybook": "node node_modules/@playwright/test/cli.js test --config=playwright-storybook.config.ts",
-        "test:ct": "node node_modules/@sand4rt/experimental-ct-angular/cli.js test --config=playwright-ct.config.ts",
-        "test:ct:ui": "node node_modules/@sand4rt/experimental-ct-angular/cli.js test --config=playwright-ct.config.ts --ui",
-        "postinstall": "node scripts/patch-primeng-fonts.js"
-    },
-    "private": true,
-    "packageManager": "bun@1.3.6",
-    "dependencies": {
-        "@ali-hm/angular-tree-component": "21.0.3",
-        "@angular/animations": "^21.2.27",
-        "@angular/cdk": "^21.2.14",
-        "@angular/common": "^21.2.27",
-        "@angular/compiler": "^21.2.27",
-        "@angular/core": "^21.2.27",
-        "@angular/forms": "^21.2.27",
-        "@angular/material": "^21.2.14",
-        "@angular/platform-browser": "^21.2.27",
-        "@angular/platform-browser-dynamic": "^21.2.27",
-        "@angular/router": "^21.2.27",
-        "@auth0/angular-jwt": "5.2.0",
-        "@chenglou/pretext": "^1.0.0",
-        "@microsoft/signalr": "^11.0.0",
-        "ansi-to-html": "^0.7.2",
-        "chart.js": "^3.9.1",
-        "marked": "^17.0.6",
-        "moment-timezone": "^0.6.6",
-        "ngx-markdown": "21.1.0",
-        "ngx-permissions": "19.0.0",
-        "ngx-quill": "^30.1.3",
-        "primeicons": "7.0.0",
-        "primeng": "17.18.15",
-        "quill": "^2.0.3",
-        "quill-table-up": "3.6.0",
-        "rxjs": "^7.8.2",
-        "tslib": "^2.9.1",
-        "zone.js": "~0.15.1"
-    },
-    "devDependencies": {
-        "@analogjs/storybook-angular": "^2.9.8",
-        "@analogjs/vite-plugin-angular": "^2.9.8",
-        "@angular-devkit/architect": "^0.2102.31",
-        "@angular-devkit/core": "^21.2.31",
-        "@angular-eslint/builder": "21.2.0",
-        "@angular/build": "^21.2.31",
-        "@angular/cli": "^21.2.31",
-        "@angular/compiler-cli": "^21.2.27",
-        "@eslint/js": "^9.39.5",
-        "@playwright/test": "1.58.2",
-        "@sand4rt/experimental-ct-angular": "^1.61.1",
-        "@storybook/addon-docs": "^10.6.10",
-        "@storybook/angular": "^10.6.10",
-        "@types/moment-timezone": "^0.5.30",
-        "@types/node": "^26.6.11",
-        "angular-eslint": "21.2.0",
-        "dotenv": "^18.0.10",
-        "eslint": "^9.39.5",
-        "http-server": "^14.1.1",
-        "jsdom": "^31.0.1",
-        "prettier": "^2.8.8",
-        "storybook": "^10.6.10",
-        "ts-node": "^10.9.2",
-        "typescript": "~5.9.3",
-        "typescript-eslint": "8.50.1",
-        "vite": "^7.3.8",
-        "vitest": "^4.1.12"
-    },
-    "prettier": {
-        "tabWidth": 4,
-        "semi": true,
-        "singleQuote": true,
-        "printWidth": 200,
-        "trailingComma": "none",
-        "overrides": [
-            {
-                "files": [
-                    "*.html"
-                ],
-                "options": {
-                    "printWidth": 200
-                }
-            }
-        ]
-    }
+  "name": "uksf",
+  "version": "1.0.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/uksf/website-frontend.git"
+  },
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve && node server.js",
+    "build": "ng build && node server.js",
+    "lint": "ng lint",
+    "test": "vitest run",
+    "test:watch": "vitest --watch",
+    "test:e2e": "node node_modules/@playwright/test/cli.js test",
+    "test:e2e:ui": "node node_modules/@playwright/test/cli.js test --ui",
+    "test:e2e:update-snapshots": "node node_modules/@playwright/test/cli.js test visual-baseline --update-snapshots",
+    "test:e2e:hierarchy": "node node_modules/@playwright/test/cli.js test --config=playwright.hierarchy.config.ts",
+    "storybook": "ng run uksf:storybook",
+    "build-storybook": "ng run uksf:build-storybook",
+    "test:storybook": "node node_modules/@playwright/test/cli.js test --config=playwright-storybook.config.ts",
+    "test:ct": "node node_modules/@sand4rt/experimental-ct-angular/cli.js test --config=playwright-ct.config.ts",
+    "test:ct:ui": "node node_modules/@sand4rt/experimental-ct-angular/cli.js test --config=playwright-ct.config.ts --ui",
+    "postinstall": "node scripts/patch-primeng-fonts.js"
+  },
+  "private": true,
+  "packageManager": "bun@1.3.6",
+  "dependencies": {
+    "@ali-hm/angular-tree-component": "21.0.3",
+    "@angular/animations": "^22.3.2",
+    "@angular/cdk": "^22.3.2",
+    "@angular/common": "^22.3.2",
+    "@angular/compiler": "^22.3.2",
+    "@angular/core": "^22.3.2",
+    "@angular/forms": "^22.3.2",
+    "@angular/material": "^22.3.2",
+    "@angular/platform-browser": "^22.3.2",
+    "@angular/platform-browser-dynamic": "^22.3.2",
+    "@angular/router": "^22.3.2",
+    "@auth0/angular-jwt": "5.2.0",
+    "@chenglou/pretext": "^1.0.0",
+    "@microsoft/signalr": "^11.0.0",
+    "ansi-to-html": "^0.7.2",
+    "chart.js": "^3.9.1",
+    "marked": "^17.0.6",
+    "moment-timezone": "^0.6.6",
+    "ngx-markdown": "22.1.1",
+    "ngx-permissions": "19.0.0",
+    "ngx-quill": "^30.1.3",
+    "primeicons": "7.0.0",
+    "primeng": "17.18.15",
+    "quill": "^2.0.3",
+    "quill-table-up": "3.6.0",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.9.1",
+    "zone.js": "~0.15.1"
+  },
+  "devDependencies": {
+    "@analogjs/storybook-angular": "^2.9.8",
+    "@analogjs/vite-plugin-angular": "^2.9.8",
+    "@angular-devkit/architect": "^0.2203.0",
+    "@angular-devkit/core": "^22.3.0",
+    "@angular-eslint/builder": "22.8.0",
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.2",
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "1.58.2",
+    "@sand4rt/experimental-ct-angular": "^1.61.1",
+    "@storybook/addon-docs": "^10.6.10",
+    "@storybook/angular": "^10.6.10",
+    "@types/moment-timezone": "^0.5.30",
+    "@types/node": "^26.6.11",
+    "angular-eslint": "22.8.0",
+    "dotenv": "^18.0.10",
+    "eslint": "^9.39.5",
+    "http-server": "^14.1.1",
+    "jsdom": "^31.0.1",
+    "prettier": "^2.8.8",
+    "storybook": "^10.6.10",
+    "ts-node": "^10.9.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "8.50.1",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
+  },
+  "prettier": {
+    "tabWidth": 4,
+    "semi": true,
+    "singleQuote": true,
+    "printWidth": 200,
+    "trailingComma": "none",
+    "overrides": [
+      {
+        "files": [
+          "*.html"
+        ],
+        "options": {
+          "printWidth": 200
+        }
+      }
+    ]
+  }
 }

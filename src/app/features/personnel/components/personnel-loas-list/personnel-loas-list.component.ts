@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Permissions } from '@app/core/services/permissions';
 import { PermissionsService } from '@app/core/services/permissions.service';
 import { PagedEvent, PaginatorComponent } from '@app/shared/components/elements/paginator/paginator.component';
@@ -31,6 +31,7 @@ export type SelectionMode = 'current' | 'future' | 'past';
     templateUrl: './personnel-loas-list.component.html',
     styleUrls: ['../personnel-page/personnel-page.component.scss', '../personnel-loas/personnel-loas.component.scss', './personnel-loas-list.component.scss'],
     animations: [expansionAnimations.indicatorRotate, expansionAnimations.bodyExpansion],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [PaginatorComponent_1, MatProgressSpinner, MatAccordion, MatCard, NgClass, SpotlightDirective, MatIcon, MatDivider, FlexFillerComponent, MatButton, TitleCasePipe, DatePipe]
 })
 export class PersonnelLoasListComponent implements OnInit {

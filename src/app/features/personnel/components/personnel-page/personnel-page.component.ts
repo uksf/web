@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Permissions } from '@app/core/services/permissions';
 import { PermissionsService } from '@app/core/services/permissions.service';
 import { MatTabNav, MatTabLink, MatTabNavPanel } from '@angular/material/tabs';
@@ -8,6 +8,7 @@ import { RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
     selector: 'app-personnel-page',
     templateUrl: './personnel-page.component.html',
     styleUrls: ['./personnel-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatTabNav, MatTabLink, RouterLinkActive, RouterLink, MatTabNavPanel, RouterOutlet]
 })
 export class PersonnelPageComponent {

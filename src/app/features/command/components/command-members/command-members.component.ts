@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { PagedResult } from '@app/shared/models/paged-result';
 import { PagedEvent, PaginatorComponent } from '@app/shared/components/elements/paginator/paginator.component';
@@ -31,6 +31,7 @@ import { FullContentAreaComponent } from '@app/shared/components/content-areas/f
     selector: 'app-command-members',
     templateUrl: './command-members.component.html',
     styleUrls: ['./command-members.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         FullContentAreaComponent,
@@ -129,7 +130,11 @@ export class CommandMembersComponent extends DestroyableComponent implements OnI
         const sortDefinition = this.sortDefinitions.find((definition) => definition.mode === sort && definition.direction === direction) ?? this.sortDefinitions[0];
         this.sortMode = sortDefinition.mode;
         this.sortDirection = sortDefinition.direction;
-        this.viewMode = this.urlState.oneOf('view', this.viewModes.map((mode) => mode.mode), 'all');
+        this.viewMode = this.urlState.oneOf(
+            'view',
+            this.viewModes.map((mode) => mode.mode),
+            'all'
+        );
         this.groupByUnit = this.urlState.flag('group');
     }
 

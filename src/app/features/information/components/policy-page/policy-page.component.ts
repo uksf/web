@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { DefaultContentAreasComponent } from '../../../../shared/components/content-areas/default-content-areas/default-content-areas.component';
 import { SideContentAreaComponent } from '../../../../shared/components/content-areas/side-content-area/side-content-area.component';
 import { MatCard } from '@angular/material/card';
@@ -9,6 +9,7 @@ import { RouterLink } from '@angular/router';
     selector: 'app-policy-page',
     templateUrl: './policy-page.component.html',
     styleUrls: ['./policy-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DefaultContentAreasComponent, SideContentAreaComponent, MatCard, MainContentAreaComponent, RouterLink]
 })
 export class PolicyPageComponent {

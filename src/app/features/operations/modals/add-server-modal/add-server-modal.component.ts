@@ -1,4 +1,4 @@
-import { Component, OnDestroy, inject } from '@angular/core';
+import { Component, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, ValidationErrors, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { getValidationError } from '@app/shared/services/form-helper.service';
 import { Observable, of, Subject, timer } from 'rxjs';
@@ -16,6 +16,7 @@ import { MatButton } from '@angular/material/button';
     selector: 'app-add-server-modal',
     templateUrl: './add-server-modal.component.html',
     styleUrls: ['./add-server-modal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AutofocusStopComponent, MatDialogTitle, CdkScrollable, MatDialogContent, FormsModule, ReactiveFormsModule, TextInputComponent, DropdownComponent, MatDialogActions, MatButton]
 })
 export class AddServerModalComponent implements OnDestroy {

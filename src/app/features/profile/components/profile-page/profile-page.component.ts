@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { AccountService } from '@app/core/services/account.service';
 import { UrlService } from '@app/core/services/url.service';
@@ -35,6 +35,7 @@ import { PasskeysCardComponent } from '../passkeys-card/passkeys-card.component'
     selector: 'app-profile-page',
     templateUrl: './profile-page.component.html',
     styleUrls: ['./profile-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         FullContentAreaComponent,

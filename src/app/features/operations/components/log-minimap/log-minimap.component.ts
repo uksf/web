@@ -1,17 +1,11 @@
-import {
-    Component, ElementRef, ViewChild, OnDestroy,
-    input, output, effect, AfterViewInit, inject
-} from '@angular/core';
+import { Component, ElementRef, ViewChild, OnDestroy, input, output, effect, AfterViewInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RptLogSearchResult } from '../../models/game-server';
 import { classifyRptLine, RPT_COLORS, type RptColorSegment } from '../../utils/rpt-syntax-highlighter';
 import { createLineProjection, type LineProjection } from './line-projection';
-import {
-    generateCharBitmaps, renderLineToImageData, fillBackground,
-    type CharAtlas
-} from './minimap-char-renderer';
+import { generateCharBitmaps, renderLineToImageData, fillBackground, type CharAtlas } from './minimap-char-renderer';
 
-const MINIMAP_WIDTH = 120;       // chars per line
-const LINE_HEIGHT_PX = 2;        // pixels per line
+const MINIMAP_WIDTH = 120; // chars per line
+const LINE_HEIGHT_PX = 2; // pixels per line
 
 const SCROLLBAR_THUMB_RADIUS = 4;
 const SCROLLBAR_TRACK_RADIUS = 4;
@@ -31,8 +25,12 @@ const SEARCH_MARKER_ACTIVE_COLOR = 'rgba(255, 200, 0, 0.9)';
  *    from startLine to guarantee pixel-perfect alignment.
  */
 export function computeMinimapLayout(
-    scrollTop: number, viewportSize: number, totalHeight: number,
-    canvasHeight: number, totalLines: number, itemSize: number
+    scrollTop: number,
+    viewportSize: number,
+    totalHeight: number,
+    canvasHeight: number,
+    totalLines: number,
+    itemSize: number
 ): { startLine: number; visibleLines: number; sliderTop: number; sliderHeight: number } {
     const visibleLines = Math.floor(canvasHeight / LINE_HEIGHT_PX);
 
@@ -81,6 +79,7 @@ export function computeMinimapLayout(
     selector: 'app-log-minimap',
     templateUrl: './log-minimap.component.html',
     styleUrls: ['./log-minimap.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: true
 })
 export class LogMinimapComponent implements AfterViewInit, OnDestroy {
@@ -145,7 +144,7 @@ export class LogMinimapComponent implements AfterViewInit, OnDestroy {
                 this.lastClassifiedIndex = lines.length;
             } else if (lines.length < this.lastClassifiedIndex) {
                 // Lines replaced (source switch)
-                this.cachedSegments = lines.map(l => classifyRptLine(l));
+                this.cachedSegments = lines.map((l) => classifyRptLine(l));
                 this.lastClassifiedIndex = lines.length;
                 this.prevStartLine = -1;
             }
@@ -284,18 +283,12 @@ export class LogMinimapComponent implements AfterViewInit, OnDestroy {
             const clampedViewLine = Math.max(0, Math.min(clickedViewLine, totalViewLines - 1));
 
             // Center the clicked line in the viewport
-            const newOffset = Math.max(0, Math.min(
-                clampedViewLine * this.itemSize() - this.viewportSize() / 2 + this.itemSize() / 2,
-                this.totalHeight() - this.viewportSize()
-            ));
+            const newOffset = Math.max(0, Math.min(clampedViewLine * this.itemSize() - this.viewportSize() / 2 + this.itemSize() / 2, this.totalHeight() - this.viewportSize()));
             this.scrollToOffset.emit(newOffset);
 
             // For drag continuity, compute where the slider will end up after the jump
             // so that dragStartY matches the slider's new center position
-            const newLayout = computeMinimapLayout(
-                newOffset, this.viewportSize(), this.totalHeight(),
-                canvasHeight, totalViewLines, this.itemSize()
-            );
+            const newLayout = computeMinimapLayout(newOffset, this.viewportSize(), this.totalHeight(), canvasHeight, totalViewLines, this.itemSize());
             this.isDragging = true;
             this.dragStartY = newLayout.sliderTop + newLayout.sliderHeight / 2;
             this.dragStartOffset = newOffset;
@@ -413,10 +406,7 @@ export class LogMinimapComponent implements AfterViewInit, OnDestroy {
 
     private getLayout(canvasHeight: number) {
         const totalLines = this.projection?.viewLineCount ?? this.logLines().length;
-        return computeMinimapLayout(
-            this.viewportOffset(), this.viewportSize(), this.totalHeight(),
-            canvasHeight, totalLines, this.itemSize()
-        );
+        return computeMinimapLayout(this.viewportOffset(), this.viewportSize(), this.totalHeight(), canvasHeight, totalLines, this.itemSize());
     }
 
     private getScrollbarThumb(canvasHeight: number): { top: number; height: number } {
@@ -483,22 +473,10 @@ export class LogMinimapComponent implements AfterViewInit, OnDestroy {
             if (!proj || viewLineIdx >= proj.viewLineCount) break;
 
             const { text, logLineIndex } = proj.getViewLine(viewLineIdx);
-            const segments = logLineIndex < this.cachedSegments.length
-                ? this.cachedSegments[logLineIndex]
-                : [];
+            const segments = logLineIndex < this.cachedSegments.length ? this.cachedSegments[logLineIndex] : [];
             const yOffset = i * scaledLineHeight;
 
-            renderLineToImageData(
-                text,
-                segments,
-                atlas,
-                data as Uint8ClampedArray,
-                bufferWidth,
-                yOffset,
-                this.bgR, this.bgG, this.bgB,
-                MINIMAP_WIDTH,
-                this.currentScale
-            );
+            renderLineToImageData(text, segments, atlas, data as Uint8ClampedArray, bufferWidth, yOffset, this.bgR, this.bgG, this.bgB, MINIMAP_WIDTH, this.currentScale);
         }
 
         ctx.putImageData(this.contentImageData, 0, 0);
@@ -545,10 +523,7 @@ export class LogMinimapComponent implements AfterViewInit, OnDestroy {
         ctx.strokeRect(0.5, layout.sliderTop + 0.5, displayWidth - 1, layout.sliderHeight - 1);
     }
 
-    private drawSearchMarkers(
-        ctx: CanvasRenderingContext2D, width: number,
-        startLine: number, visibleLines: number, _totalLines: number
-    ): void {
+    private drawSearchMarkers(ctx: CanvasRenderingContext2D, width: number, startLine: number, visibleLines: number, _totalLines: number): void {
         const results = this.searchResults();
         if (!results.length) return;
 
@@ -618,7 +593,7 @@ export class LogMinimapComponent implements AfterViewInit, OnDestroy {
                 // Map line position proportionally to scrollbar height using content-only height
                 const lineScrollOffset = viewLineIdx * iSize;
                 const y = Math.round((lineScrollOffset / contentH) * height);
-                const markerH = Math.max(2, Math.round((viewLineCount * iSize / contentH) * height));
+                const markerH = Math.max(2, Math.round(((viewLineCount * iSize) / contentH) * height));
                 const isActive = i === activeIdx;
                 ctx.fillStyle = isActive ? SEARCH_MARKER_ACTIVE_COLOR : SEARCH_MARKER_COLOR;
                 ctx.fillRect(0, y, width, markerH);

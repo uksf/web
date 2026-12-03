@@ -1,4 +1,4 @@
-import { Component, HostListener, inject } from '@angular/core';
+import { Component, HostListener, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
@@ -21,19 +21,8 @@ import { MissionModalComponent } from '../../modals/mission-modal/mission-modal.
     selector: 'app-operations-operation-detail',
     templateUrl: './operations-operation-detail.component.html',
     styleUrls: ['../operations-detail-chrome.scss', '../operations-detail-cards.scss', './operations-operation-detail.component.scss'],
-    imports: [
-        DefaultContentAreasComponent,
-        FullContentAreaComponent,
-        RouterLink,
-        MatIcon,
-        MatButton,
-        MatAnchor,
-        MatIconButton,
-        MatTooltip,
-        DatePipe,
-        QuillViewComponent,
-        NgxPermissionsModule
-    ]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [DefaultContentAreasComponent, FullContentAreaComponent, RouterLink, MatIcon, MatButton, MatAnchor, MatIconButton, MatTooltip, DatePipe, QuillViewComponent, NgxPermissionsModule]
 })
 export class OperationsOperationDetailComponent {
     private route = inject(ActivatedRoute);
@@ -84,13 +73,25 @@ export class OperationsOperationDetailComponent {
     }
 
     load() {
-        this.campaignsService.getCampaign(this.campaignId).pipe(first()).subscribe({ next: (c) => (this.campaign = c) });
-        this.campaignsService.getOperation(this.campaignId, this.operationId).pipe(first()).subscribe({
-            next: (operation) => (this.operation = operation),
-            error: () => (this.missing = true)
-        });
-        this.campaignsService.getMissions(this.campaignId, this.operationId).pipe(first()).subscribe({ next: (missions) => (this.missions = missions) });
-        this.campaignsService.getIntel(IntelScope.Operation, this.operationId).pipe(first()).subscribe({ next: (intel) => (this.intel = intel) });
+        this.campaignsService
+            .getCampaign(this.campaignId)
+            .pipe(first())
+            .subscribe({ next: (c) => (this.campaign = c) });
+        this.campaignsService
+            .getOperation(this.campaignId, this.operationId)
+            .pipe(first())
+            .subscribe({
+                next: (operation) => (this.operation = operation),
+                error: () => (this.missing = true)
+            });
+        this.campaignsService
+            .getMissions(this.campaignId, this.operationId)
+            .pipe(first())
+            .subscribe({ next: (missions) => (this.missions = missions) });
+        this.campaignsService
+            .getIntel(IntelScope.Operation, this.operationId)
+            .pipe(first())
+            .subscribe({ next: (intel) => (this.intel = intel) });
     }
 
     mapColour(mission: CampaignMission): string {
@@ -143,17 +144,28 @@ export class OperationsOperationDetailComponent {
     }
 
     editOperation() {
-        if (!this.operation) { return; }
+        if (!this.operation) {
+            return;
+        }
         this.router.navigate(['/operations/campaigns', this.campaignId, 'operations', this.operationId, 'edit']);
     }
 
     deleteOperation() {
-        if (!this.operation) { return; }
+        if (!this.operation) {
+            return;
+        }
         this.dialog
             .open(ConfirmationModalComponent, { data: { title: 'Delete operation', message: `Delete "${this.operation.title}" and all its missions? This cannot be undone.`, button: 'Delete' } })
             .afterClosed()
             .pipe(first())
-            .subscribe({ next: (confirmed) => confirmed && this.campaignsService.deleteOperation(this.campaignId, this.operationId).pipe(first()).subscribe({ next: () => this.router.navigate(['/operations/campaigns', this.campaignId]) }) });
+            .subscribe({
+                next: (confirmed) =>
+                    confirmed &&
+                    this.campaignsService
+                        .deleteOperation(this.campaignId, this.operationId)
+                        .pipe(first())
+                        .subscribe({ next: () => this.router.navigate(['/operations/campaigns', this.campaignId]) })
+            });
     }
 
     openMission(dto: CampaignMissionDto) {
@@ -173,7 +185,14 @@ export class OperationsOperationDetailComponent {
             .open(ConfirmationModalComponent, { data: { title: 'Delete mission', message: `Delete "${dto.mission.title}"?`, button: 'Delete' } })
             .afterClosed()
             .pipe(first())
-            .subscribe({ next: (confirmed) => confirmed && this.campaignsService.deleteMission(this.campaignId, this.operationId, dto.mission.id).pipe(first()).subscribe({ next: () => this.load() }) });
+            .subscribe({
+                next: (confirmed) =>
+                    confirmed &&
+                    this.campaignsService
+                        .deleteMission(this.campaignId, this.operationId, dto.mission.id)
+                        .pipe(first())
+                        .subscribe({ next: () => this.load() })
+            });
     }
 
     openIntel(page: IntelPage) {
@@ -185,6 +204,13 @@ export class OperationsOperationDetailComponent {
             .open(ConfirmationModalComponent, { data: { title: 'Delete intel page', message: `Delete "${page.title}"?`, button: 'Delete' } })
             .afterClosed()
             .pipe(first())
-            .subscribe({ next: (confirmed) => confirmed && this.campaignsService.deleteIntel(page.id).pipe(first()).subscribe({ next: () => this.load() }) });
+            .subscribe({
+                next: (confirmed) =>
+                    confirmed &&
+                    this.campaignsService
+                        .deleteIntel(page.id)
+                        .pipe(first())
+                        .subscribe({ next: () => this.load() })
+            });
     }
 }

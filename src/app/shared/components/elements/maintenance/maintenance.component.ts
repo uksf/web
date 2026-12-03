@@ -1,10 +1,11 @@
-import { Component, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, ElementRef, ViewChild, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
 import { CentreWrapperComponent } from '../centre-wrapper/centre-wrapper.component';
 import { MatCard } from '@angular/material/card';
 
 @Component({
     selector: 'app-maintenance',
     templateUrl: './maintenance.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [CentreWrapperComponent, MatCard]
 })
 export class MaintenanceComponent implements AfterViewInit {

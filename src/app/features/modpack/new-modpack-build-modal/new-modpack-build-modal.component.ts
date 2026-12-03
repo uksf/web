@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { AbstractControl, FormBuilder, FormControl, ValidationErrors, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Observable, of } from 'rxjs';
@@ -24,6 +24,7 @@ function onlyOne(group: AbstractControl): ValidationErrors | null {
     selector: 'app-new-modpack-build-modal',
     templateUrl: './new-modpack-build-modal.component.html',
     styleUrls: ['./new-modpack-build-modal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         AutofocusStopComponent,
         MatDialogTitle,
@@ -36,8 +37,7 @@ function onlyOne(group: AbstractControl): ValidationErrors | null {
         MatError,
         MatCheckbox,
         MatDialogActions,
-        MatButton,
-        
+        MatButton
     ]
 })
 export class NewModpackBuildModalComponent {

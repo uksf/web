@@ -1,4 +1,4 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Account } from '@app/shared/models/account';
 import { expansionAnimations } from '@app/shared/services/animations.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -24,6 +24,7 @@ import { FormsModule } from '@angular/forms';
     templateUrl: './command-member-card.component.html',
     styleUrls: ['./command-member-card.component.scss'],
     animations: [expansionAnimations.indicatorRotate, expansionAnimations.bodyExpansion],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatCard, SpotlightDirective, MatIcon, MatTooltip, MatCheckbox, FormsModule]
 })
 export class CommandMemberCardComponent {

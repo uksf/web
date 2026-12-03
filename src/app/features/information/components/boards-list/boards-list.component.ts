@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { first } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
@@ -20,10 +20,19 @@ import { FullContentAreaComponent } from '@app/shared/components/content-areas/f
     selector: 'app-boards-list',
     templateUrl: './boards-list.component.html',
     styleUrls: ['./boards-list.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
-        DefaultContentAreasComponent, FullContentAreaComponent,
-        MatCard, MatIcon, MatButton, MatIconButton,
-        MatTooltip, MatMenu, MatMenuItem, MatMenuTrigger, NgxPermissionsModule,
+        DefaultContentAreasComponent,
+        FullContentAreaComponent,
+        MatCard,
+        MatIcon,
+        MatButton,
+        MatIconButton,
+        MatTooltip,
+        MatMenu,
+        MatMenuItem,
+        MatMenuTrigger,
+        NgxPermissionsModule,
         SpotlightDirective
     ]
 })
@@ -39,9 +48,12 @@ export class BoardsListComponent implements OnInit {
     }
 
     loadBoards() {
-        this.boardService.getBoards().pipe(first()).subscribe({
-            next: (boards) => this.boards = boards
-        });
+        this.boardService
+            .getBoards()
+            .pipe(first())
+            .subscribe({
+                next: (boards) => (this.boards = boards)
+            });
     }
 
     openBoard(board: BoardListItem) {
@@ -49,7 +61,8 @@ export class BoardsListComponent implements OnInit {
     }
 
     createBoard() {
-        this.dialog.open(BoardSettingsModalComponent, { data: { mode: 'create' } })
+        this.dialog
+            .open(BoardSettingsModalComponent, { data: { mode: 'create' } })
             .afterClosed()
             .pipe(first())
             .subscribe({
@@ -63,7 +76,8 @@ export class BoardsListComponent implements OnInit {
 
     editBoard(event: Event, board: BoardListItem) {
         event.stopPropagation();
-        this.dialog.open(BoardSettingsModalComponent, { data: { mode: 'edit', boardId: board.id } })
+        this.dialog
+            .open(BoardSettingsModalComponent, { data: { mode: 'edit', boardId: board.id } })
             .afterClosed()
             .pipe(first())
             .subscribe({
@@ -77,20 +91,23 @@ export class BoardsListComponent implements OnInit {
 
     deleteBoard(event: Event, board: BoardListItem) {
         event.stopPropagation();
-        this.dialog.open(ConfirmationModalComponent, {
-            data: { message: `Are you sure you want to delete "${board.name}"?`, button: 'Delete' } as ConfirmationModalData
-        })
-        .afterClosed()
-        .pipe(first())
-        .subscribe({
-            next: (confirmed) => {
-                if (confirmed) {
-                    this.boardService.deleteBoard(board.id).pipe(first()).subscribe({
-                        next: () => this.loadBoards()
-                    });
+        this.dialog
+            .open(ConfirmationModalComponent, {
+                data: { message: `Are you sure you want to delete "${board.name}"?`, button: 'Delete' } as ConfirmationModalData
+            })
+            .afterClosed()
+            .pipe(first())
+            .subscribe({
+                next: (confirmed) => {
+                    if (confirmed) {
+                        this.boardService
+                            .deleteBoard(board.id)
+                            .pipe(first())
+                            .subscribe({
+                                next: () => this.loadBoards()
+                            });
+                    }
                 }
-            }
-        });
+            });
     }
-
 }

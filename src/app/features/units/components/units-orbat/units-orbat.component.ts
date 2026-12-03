@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { ResponseUnitChartNode } from '@app/features/units/models/units';
 import { TreeNode, PrimeTemplate } from 'primeng/api';
@@ -14,6 +14,7 @@ import { OrbatUnitNodeComponent } from '../orbat-unit-node/orbat-unit-node.compo
     selector: 'app-units-orbat',
     templateUrl: './units-orbat.component.html',
     styleUrls: ['../units-page/units-page.component.scss', './units-orbat.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DefaultContentAreasComponent, MainContentAreaComponent, MatProgressSpinner, OrganizationChartModule, PrimeTemplate, OrbatUnitNodeComponent]
 })
 export class UnitsOrbatComponent {

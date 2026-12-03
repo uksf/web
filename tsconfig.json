@@ -4,12 +4,12 @@
         "importHelpers": true,
         "module": "ES2022",
         "outDir": "./dist/out-tsc",
-        "baseUrl": "src",
+        "strict": false,
         "paths": {
-            "@app/*": ["app/*"],
-            "@core/*": ["app/core/*"],
-            "@shared/*": ["app/shared/*"],
-            "@env/*": ["environments/*"]
+            "@app/*": ["./src/app/*"],
+            "@core/*": ["./src/app/core/*"],
+            "@shared/*": ["./src/app/shared/*"],
+            "@env/*": ["./src/environments/*"]
         },
         "sourceMap": true,
         "declaration": false,

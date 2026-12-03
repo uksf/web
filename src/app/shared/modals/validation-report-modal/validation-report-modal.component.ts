@@ -1,4 +1,4 @@
-import { Component, Renderer2, ViewChild, ElementRef, inject, AfterViewChecked } from '@angular/core';
+import { Component, Renderer2, ViewChild, ElementRef, inject, AfterViewChecked, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { ValidationReport } from '@app/shared/models/response';
 import { AutofocusStopComponent } from '../../components/elements/autofocus-stop/autofocus-stop.component';
@@ -18,6 +18,7 @@ export interface ValidationReportModalData {
     selector: 'app-validation-report-modal',
     templateUrl: './validation-report-modal.component.html',
     styleUrls: ['./validation-report-modal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AutofocusStopComponent, MatDialogTitle, CdkScrollable, MatDialogContent, NgClass, MatMiniFabButton, MatTooltip, MatIcon, FlexFillerComponent, MatDialogActions, MatButton]
 })
 export class ValidationReportModalComponent implements AfterViewChecked {

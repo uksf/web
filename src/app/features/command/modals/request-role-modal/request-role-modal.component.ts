@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { NgForm, FormsModule } from '@angular/forms';
 import { BehaviorSubject } from 'rxjs';
@@ -24,6 +24,7 @@ import { ButtonComponent } from '../../../../shared/components/elements/button-p
     selector: 'app-request-role-modal',
     templateUrl: './request-role-modal.component.html',
     styleUrls: ['./request-role-modal.component.scss', '../../components/command-page/command-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AutofocusStopComponent, MatDialogTitle, CdkScrollable, MatDialogContent, FormsModule, SelectionListComponent_1, DropdownComponent, TextInputComponent, MatDialogActions, ButtonComponent]
 })
 export class RequestRoleModalComponent implements OnInit {

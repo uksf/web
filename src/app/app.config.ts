@@ -1,6 +1,6 @@
 import { APP_INITIALIZER, ApplicationConfig, ENVIRONMENT_INITIALIZER, inject, Injectable, Injector, provideZoneChangeDetection } from '@angular/core';
 import { DefaultUrlSerializer, provideRouter, UrlSerializer, UrlTree } from '@angular/router';
-import { provideHttpClient, withInterceptors, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { importProvidersFrom } from '@angular/core';
 import { JwtModule } from '@auth0/angular-jwt';
@@ -64,7 +64,7 @@ export const appConfig: ApplicationConfig = {
     providers: [
         provideZoneChangeDetection({ eventCoalescing: true }),
         provideRouter(appRoutes),
-        provideHttpClient(withInterceptors([authHttpInterceptor]), withInterceptorsFromDi()),
+        provideHttpClient(withXhr(), withInterceptors([authHttpInterceptor]), withInterceptorsFromDi()),
         provideAnimationsAsync(),
         provideNativeDateAdapter(),
         importProvidersFrom(
@@ -118,6 +118,6 @@ export const appConfig: ApplicationConfig = {
         { provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: { autoFocus: 'first-tabbable' } },
         { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { subscriptSizing: 'dynamic' } },
         // URL serializer
-        { provide: UrlSerializer, useClass: LowerCaseUrlSerializer },
+        { provide: UrlSerializer, useClass: LowerCaseUrlSerializer }
     ]
 };

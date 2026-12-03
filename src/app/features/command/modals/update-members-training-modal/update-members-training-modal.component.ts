@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { NgForm, FormsModule } from '@angular/forms';
 import { MatRadioGroup, MatRadioButton } from '@angular/material/radio';
@@ -18,6 +18,7 @@ import { TrainingsService } from '../../services/trainings.service';
     selector: 'app-update-members-training-modal',
     templateUrl: './update-members-training-modal.component.html',
     styleUrls: ['./update-members-training-modal.component.scss', '../../components/command-page/command-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AutofocusStopComponent, MatDialogTitle, MatDialogContent, FormsModule, MatRadioGroup, MatRadioButton, SelectionListComponent, MatDialogActions, ButtonComponent]
 })
 export class UpdateMembersTrainingModalComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, Injector, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, Injector, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Clipboard } from '@angular/cdk/clipboard';
@@ -32,6 +32,7 @@ const POLL_MS = 5000;
     selector: 'app-operations-npcs',
     templateUrl: './operations-npcs.component.html',
     styleUrls: ['./operations-npcs.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DatePipe,
         FormsModule,
@@ -242,16 +243,16 @@ export class OperationsNpcsComponent extends DestroyableComponent implements OnI
                     this.poll();
                 },
                 next: (voices) => {
-                this.loadFailed = false;
-                this.voices = voices;
-                const bases = voices.filter((v) => !v.moodOf).map((v) => v.voiceId);
-                const requests = bases.map((id) => this.service.getJob(id).pipe(catchError(() => of(null))));
-                (requests.length ? forkJoin(requests) : of([])).pipe(first()).subscribe((jobs) => {
-                    this.jobs = {};
-                    jobs.forEach((job) => job && (this.jobs[job.baseVoiceId] = job));
-                    this.regroup();
-                    this.poll();
-                });
+                    this.loadFailed = false;
+                    this.voices = voices;
+                    const bases = voices.filter((v) => !v.moodOf).map((v) => v.voiceId);
+                    const requests = bases.map((id) => this.service.getJob(id).pipe(catchError(() => of(null))));
+                    (requests.length ? forkJoin(requests) : of([])).pipe(first()).subscribe((jobs) => {
+                        this.jobs = {};
+                        jobs.forEach((job) => job && (this.jobs[job.baseVoiceId] = job));
+                        this.regroup();
+                        this.poll();
+                    });
                 }
             });
     }

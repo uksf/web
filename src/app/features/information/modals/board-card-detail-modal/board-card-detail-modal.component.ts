@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
@@ -31,11 +31,31 @@ export interface BoardCardDetailModalData {
     selector: 'app-board-card-detail-modal',
     templateUrl: './board-card-detail-modal.component.html',
     styleUrls: ['./board-card-detail-modal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
-        AutofocusStopComponent, MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, MatIconButton,
-        FlexFillerComponent, MatChipGrid, MatChipRow, MatChipRemove, MatIcon, MatTooltip,
-        MatTabGroup, MatTab, MatTabLabel, FormsModule, ReactiveFormsModule, MarkdownComponent,
-        TextInputComponent, DropdownComponent, CommentDisplayComponent, TimeAgoPipe, DatePipe
+        AutofocusStopComponent,
+        MatDialogTitle,
+        MatDialogContent,
+        MatDialogActions,
+        MatButton,
+        MatIconButton,
+        FlexFillerComponent,
+        MatChipGrid,
+        MatChipRow,
+        MatChipRemove,
+        MatIcon,
+        MatTooltip,
+        MatTabGroup,
+        MatTab,
+        MatTabLabel,
+        FormsModule,
+        ReactiveFormsModule,
+        MarkdownComponent,
+        TextInputComponent,
+        DropdownComponent,
+        CommentDisplayComponent,
+        TimeAgoPipe,
+        DatePipe
     ]
 })
 export class BoardCardDetailModalComponent implements OnInit {
@@ -77,22 +97,22 @@ export class BoardCardDetailModalComponent implements OnInit {
         });
 
         const unassigned: IDropdownElement = { value: '', displayValue: 'Unassigned' };
-        const elements: IDropdownElement[] = [
-            unassigned,
-            ...this.board.members.map(m => ({ value: m.id, displayValue: m.displayName }))
-        ];
+        const elements: IDropdownElement[] = [unassigned, ...this.board.members.map((m) => ({ value: m.id, displayValue: m.displayName }))];
         this.memberElements$.next(elements);
 
         const assigneeId = this.card.assigneeId || '';
-        this.selectedAssignee = elements.find(e => e.value === assigneeId) || unassigned;
+        this.selectedAssignee = elements.find((e) => e.value === assigneeId) || unassigned;
 
         this.labels = [...this.card.labels];
         this.updateLabelElements();
 
         if (!this.commentThreadId) {
-            this.boardService.ensureCommentThread(this.boardId, this.card.id).pipe(first()).subscribe({
-                next: (threadId) => this.commentThreadId = threadId
-            });
+            this.boardService
+                .ensureCommentThread(this.boardId, this.card.id)
+                .pipe(first())
+                .subscribe({
+                    next: (threadId) => (this.commentThreadId = threadId)
+                });
         }
     }
 
@@ -111,14 +131,12 @@ export class BoardCardDetailModalComponent implements OnInit {
     }
 
     removeLabel(label: string) {
-        this.labels = this.labels.filter(l => l !== label);
+        this.labels = this.labels.filter((l) => l !== label);
         this.updateLabelElements();
     }
 
     private updateLabelElements() {
-        const elements = this.board.labels
-            .filter(l => !this.labels.includes(l))
-            .map(l => ({ value: l, displayValue: l }));
+        const elements = this.board.labels.filter((l) => !this.labels.includes(l)).map((l) => ({ value: l, displayValue: l }));
         this.labelElements$.next(elements);
     }
 
@@ -132,9 +150,12 @@ export class BoardCardDetailModalComponent implements OnInit {
             assigneeId: this.selectedAssignee?.value || null
         };
 
-        this.boardService.updateCard(this.boardId, this.card.id, request).pipe(first()).subscribe({
-            next: () => this.dialogRef.close(true)
-        });
+        this.boardService
+            .updateCard(this.boardId, this.card.id, request)
+            .pipe(first())
+            .subscribe({
+                next: () => this.dialogRef.close(true)
+            });
     }
 
     get reversedActivity() {
@@ -177,20 +198,24 @@ export class BoardCardDetailModalComponent implements OnInit {
     }
 
     delete() {
-        this.dialog.open(ConfirmationModalComponent, {
-            data: { message: `Are you sure you want to delete "${this.card.title}"?`, button: 'Delete' } as ConfirmationModalData
-        })
-        .afterClosed()
-        .pipe(first())
-        .subscribe({
-            next: (confirmed) => {
-                if (confirmed) {
-                    this.boardService.deleteCard(this.boardId, this.card.id).pipe(first()).subscribe({
-                        next: () => this.dialogRef.close(true)
-                    });
+        this.dialog
+            .open(ConfirmationModalComponent, {
+                data: { message: `Are you sure you want to delete "${this.card.title}"?`, button: 'Delete' } as ConfirmationModalData
+            })
+            .afterClosed()
+            .pipe(first())
+            .subscribe({
+                next: (confirmed) => {
+                    if (confirmed) {
+                        this.boardService
+                            .deleteCard(this.boardId, this.card.id)
+                            .pipe(first())
+                            .subscribe({
+                                next: () => this.dialogRef.close(true)
+                            });
+                    }
                 }
-            }
-        });
+            });
     }
 
     cancel() {

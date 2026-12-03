@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import { FlexFillerComponent } from '../../../shared/components/elements/flex-filler/flex-filler.component';
@@ -40,6 +40,7 @@ export interface WorkshopModInterventionResult {
     selector: 'app-workshop-mod-intervention-modal',
     templateUrl: './workshop-mod-intervention-modal.component.html',
     styleUrls: ['./workshop-mod-intervention-modal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatDialogTitle, CdkScrollable, MatDialogContent, FlexFillerComponent, NgClass, MatTooltip, MatCheckbox, FormsModule, MatDialogActions, MatButton]
 })
 export class WorkshopModInterventionModalComponent {

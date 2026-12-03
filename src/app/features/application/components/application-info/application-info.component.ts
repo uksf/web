@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatCard } from '@angular/material/card';
 import { ButtonComponent } from '../../../../shared/components/elements/button-pending/button.component';
 import { ApplicationAnalyticsService } from '../../services/application-analytics.service';
@@ -7,6 +7,7 @@ import { ApplicationAnalyticsService } from '../../services/application-analytic
     selector: 'app-application-info',
     templateUrl: './application-info.component.html',
     styleUrls: ['../application-page/application-page.component.scss', './application-info.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatCard, ButtonComponent]
 })
 export class ApplicationInfoComponent implements OnInit, OnDestroy {

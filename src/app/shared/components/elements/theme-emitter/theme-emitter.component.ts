@@ -1,8 +1,9 @@
-import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
     selector: 'app-theme-emitter',
     templateUrl: './theme-emitter.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./theme-emitter.component.scss']
 })
 export class ThemeEmitterComponent implements AfterViewInit {

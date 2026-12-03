@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
@@ -18,6 +18,7 @@ import { CampaignsService } from '../../services/campaigns.service';
     selector: 'app-operations-intel-detail',
     templateUrl: './operations-intel-detail.component.html',
     styleUrls: ['./operations-intel-detail.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DefaultContentAreasComponent, FullContentAreaComponent, RouterLink, MatIcon, MatButton, MatIconButton, MatTooltip, QuillViewComponent, NgxPermissionsModule]
 })
 export class OperationsIntelDetailComponent {
@@ -77,13 +78,8 @@ export class OperationsIntelDetailComponent {
         const ownerId = this.missionId ?? this.operationId ?? this.campaignId;
         forkJoin({
             campaign: this.campaignsService.getCampaign(this.campaignId).pipe(tap((c) => (this.campaign = c))),
-            operation: this.operationId
-                ? this.campaignsService.getOperation(this.campaignId, this.operationId).pipe(tap((operation) => (this.operation = operation)))
-                : of(null),
-            mission:
-                this.missionId && this.operationId
-                    ? this.campaignsService.getMission(this.campaignId, this.operationId, this.missionId).pipe(tap((dto) => (this.mission = dto)))
-                    : of(null)
+            operation: this.operationId ? this.campaignsService.getOperation(this.campaignId, this.operationId).pipe(tap((operation) => (this.operation = operation))) : of(null),
+            mission: this.missionId && this.operationId ? this.campaignsService.getMission(this.campaignId, this.operationId, this.missionId).pipe(tap((dto) => (this.mission = dto))) : of(null)
         })
             .pipe(
                 switchMap(() => this.campaignsService.getIntel(scope, ownerId)),
@@ -117,6 +113,13 @@ export class OperationsIntelDetailComponent {
             .open(ConfirmationModalComponent, { data: { title: 'Delete intel page', message: `Delete "${this.page.title}"?`, button: 'Delete' } })
             .afterClosed()
             .pipe(first())
-            .subscribe({ next: (confirmed) => confirmed && this.campaignsService.deleteIntel(this.page!.id).pipe(first()).subscribe({ next: () => this.router.navigate(this.backLink) }) });
+            .subscribe({
+                next: (confirmed) =>
+                    confirmed &&
+                    this.campaignsService
+                        .deleteIntel(this.page!.id)
+                        .pipe(first())
+                        .subscribe({ next: () => this.router.navigate(this.backLink) })
+            });
     }
 }

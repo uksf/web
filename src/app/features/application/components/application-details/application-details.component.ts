@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, inject } from '@angular/core';
+import { Component, Output, EventEmitter, inject, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { getValidationError, InstantErrorStateMatcher } from '@app/shared/services/form-helper.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -16,6 +16,7 @@ import { ButtonComponent } from '../../../../shared/components/elements/button-p
     selector: 'app-application-details',
     templateUrl: './application-details.component.html',
     styleUrls: ['../application-page/application-page.component.scss', './application-details.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatCard, FormsModule, ReactiveFormsModule, TextInputComponent, MatCheckbox, DropdownComponent, ButtonComponent]
 })
 export class ApplicationDetailsComponent extends DestroyableComponent {

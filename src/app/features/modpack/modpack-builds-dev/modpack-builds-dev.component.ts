@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MarkdownComponent } from 'ngx-markdown';
 import { parseMarkdownSync } from '../markdown-utils';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -23,6 +23,7 @@ import { ModpackBuildsStepsComponent } from '../modpack-builds-steps/modpack-bui
     selector: 'app-modpack-builds-dev',
     templateUrl: './modpack-builds-dev.component.html',
     styleUrls: ['../modpack-page/modpack-page.component.scss', './modpack-builds-dev.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         ThemeEmitterComponent_1,

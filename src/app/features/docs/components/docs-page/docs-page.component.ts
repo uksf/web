@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { first, takeUntil } from 'rxjs/operators';
 import { DocumentMetadata, FolderMetadata } from '@app/features/docs/models/documents';
 import { DocsService } from '../../services/docs.service';
@@ -14,6 +14,7 @@ import { DocsContentComponent } from '../docs-content/docs-content.component';
     selector: 'app-docs-page',
     templateUrl: './docs-page.component.html',
     styleUrls: ['./docs-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DocsSidebarComponent, DocsContentComponent]
 })
 export class DocsPageComponent extends DestroyableComponent implements OnInit {
@@ -79,7 +80,7 @@ export class DocsPageComponent extends DestroyableComponent implements OnInit {
     private getAncestorFolderIds(folderId: string): Set<string> {
         const ids = new Set<string>();
         let currentId = folderId;
-        const folderMap = new Map(this.allFolderMetadata.map(f => [f.id, f]));
+        const folderMap = new Map(this.allFolderMetadata.map((f) => [f.id, f]));
         while (currentId && currentId !== '000000000000000000000000') {
             ids.add(currentId);
             const folder = folderMap.get(currentId);

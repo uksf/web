@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { RecruitmentService, RecruiterActivity, RecruitmentStats } from '../../services/recruitment.service';
@@ -39,6 +39,7 @@ import { ApplicationFunnelComponent } from '../application-funnel/application-fu
     selector: 'app-recruitment-page',
     templateUrl: './recruitment-page.component.html',
     styleUrls: ['./recruitment-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         ThemeEmitterComponent_1,

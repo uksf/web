@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -18,6 +18,7 @@ import { CampaignsService } from '../../services/campaigns.service';
     selector: 'app-operations-operation-editor',
     templateUrl: './operations-operation-editor.component.html',
     styleUrls: ['../_docs-editor-page.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, TextInputComponent, DropdownComponent, ButtonComponent, DocsEditorComponent, TemplateFormValueDebugComponent]
 })
 export class OperationsOperationEditorComponent {
@@ -80,11 +81,7 @@ export class OperationsOperationEditorComponent {
     }
 
     cancel() {
-        this.router.navigate(
-            this.isEdit && this.model.id
-                ? ['/operations/campaigns', this.campaignId, 'operations', this.model.id]
-                : ['/operations/campaigns', this.campaignId]
-        );
+        this.router.navigate(this.isEdit && this.model.id ? ['/operations/campaigns', this.campaignId, 'operations', this.model.id] : ['/operations/campaigns', this.campaignId]);
     }
 
     submit() {
@@ -93,9 +90,7 @@ export class OperationsOperationEditorComponent {
         }
         this.pending = true;
         this.model.status = Number(this.statusValue?.value ?? OperationStatus.Upcoming);
-        const request = this.isEdit
-            ? this.campaignsService.updateOperation(this.campaignId, this.model.id, this.model)
-            : this.campaignsService.addOperation(this.campaignId, this.model);
+        const request = this.isEdit ? this.campaignsService.updateOperation(this.campaignId, this.model.id, this.model) : this.campaignsService.addOperation(this.campaignId, this.model);
         request.pipe(first()).subscribe({
             next: () => this.cancel(),
             error: (error) => {

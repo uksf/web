@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
 import { MatCard } from '@angular/material/card';
@@ -25,7 +25,17 @@ import { FormsModule } from '@angular/forms';
 import { UksfError } from '@app/shared/models/response';
 import { UrlQueryState } from '@app/shared/utils/url-query-state';
 import { mapBorderColour as getMapBorderColour, capitaliseMapName } from '../../utils/map-colour';
-import { groupMissionsByMap, mapLabelFontSize, MISSION_SORT_DEFINITIONS, MissionGroup, missionMatches, MissionSortDefinition, MissionSortDirection, MissionSortField, sortMissions } from '../../utils/mission-list';
+import {
+    groupMissionsByMap,
+    mapLabelFontSize,
+    MISSION_SORT_DEFINITIONS,
+    MissionGroup,
+    missionMatches,
+    MissionSortDefinition,
+    MissionSortDirection,
+    MissionSortField,
+    sortMissions
+} from '../../utils/mission-list';
 import { confirmDroppedPbos, DroppedFile, saveBlob, showMissionError, showMissionReports, splitDroppedPbos } from '../../utils/mission-upload-dialogs';
 
 export type { MissionGroup } from '../../utils/mission-list';
@@ -34,6 +44,7 @@ export type { MissionGroup } from '../../utils/mission-list';
     selector: 'app-operations-missions',
     templateUrl: './operations-missions.component.html',
     styleUrls: ['./operations-missions.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DatePipe,
         MatCard,
@@ -190,35 +201,51 @@ export class OperationsMissionsComponent extends DestroyableComponent implements
     }
 
     download(mission: Mission) {
-        this.missionsService.downloadMission(mission.path).pipe(first()).subscribe({
-            next: (blob) => saveBlob(blob, mission.path)
-        });
+        this.missionsService
+            .downloadMission(mission.path)
+            .pipe(first())
+            .subscribe({
+                next: (blob) => saveBlob(blob, mission.path)
+            });
     }
 
     archive(mission: Mission) {
-        this.missionsService.archiveMission(mission.path, this.serversHub.connectionId ?? '').pipe(first()).subscribe({
-            next: () => this.loadMissions()
-        });
+        this.missionsService
+            .archiveMission(mission.path, this.serversHub.connectionId ?? '')
+            .pipe(first())
+            .subscribe({
+                next: () => this.loadMissions()
+            });
     }
 
     restore(mission: Mission) {
-        this.missionsService.restoreMission(mission.path, this.serversHub.connectionId ?? '').pipe(first()).subscribe({
-            next: () => this.loadMissions()
-        });
+        this.missionsService
+            .restoreMission(mission.path, this.serversHub.connectionId ?? '')
+            .pipe(first())
+            .subscribe({
+                next: () => this.loadMissions()
+            });
     }
 
     deleteMission(mission: Mission) {
-        this.dialog.open(ConfirmationModalComponent, {
-            data: { message: `Are you sure you want to delete '${mission.name}'?` }
-        }).afterClosed().pipe(first()).subscribe({
-            next: (confirmed) => {
-                if (confirmed) {
-                    this.missionsService.deleteMission(mission.path, this.serversHub.connectionId ?? '').pipe(first()).subscribe({
-                        next: () => this.loadMissions()
-                    });
+        this.dialog
+            .open(ConfirmationModalComponent, {
+                data: { message: `Are you sure you want to delete '${mission.name}'?` }
+            })
+            .afterClosed()
+            .pipe(first())
+            .subscribe({
+                next: (confirmed) => {
+                    if (confirmed) {
+                        this.missionsService
+                            .deleteMission(mission.path, this.serversHub.connectionId ?? '')
+                            .pipe(first())
+                            .subscribe({
+                                next: () => this.loadMissions()
+                            });
+                    }
                 }
-            }
-        });
+            });
     }
 
     trackByMissionPath(_index: number, mission: Mission): string {
@@ -230,19 +257,25 @@ export class OperationsMissionsComponent extends DestroyableComponent implements
     }
 
     private loadActiveMissions() {
-        this.missionsService.getActiveMissions().pipe(first()).subscribe({
-            next: (missions) => this.setActiveMissions(missions)
-        });
+        this.missionsService
+            .getActiveMissions()
+            .pipe(first())
+            .subscribe({
+                next: (missions) => this.setActiveMissions(missions)
+            });
     }
 
     private loadArchivedMissions() {
-        this.missionsService.getArchivedMissions().pipe(first()).subscribe({
-            next: (missions) => {
-                this.archivedMissions = this.sorted(missions);
-                this.archivedGroups = groupMissionsByMap(this.archivedMissions);
-                this.applyFilter();
-            }
-        });
+        this.missionsService
+            .getArchivedMissions()
+            .pipe(first())
+            .subscribe({
+                next: (missions) => {
+                    this.archivedMissions = this.sorted(missions);
+                    this.archivedGroups = groupMissionsByMap(this.archivedMissions);
+                    this.applyFilter();
+                }
+            });
     }
 
     private setActiveMissions(missions: Mission[]) {
@@ -269,26 +302,27 @@ export class OperationsMissionsComponent extends DestroyableComponent implements
         }
 
         this.uploading = true;
-        this.missionsService.uploadMission(formData, this.serversHub.connectionId ?? '').pipe(first()).subscribe({
-            next: (response) => {
-                this.uploading = false;
-                if (this.uploader) {
-                    this.uploader.nativeElement.value = '';
+        this.missionsService
+            .uploadMission(formData, this.serversHub.connectionId ?? '')
+            .pipe(first())
+            .subscribe({
+                next: (response) => {
+                    this.uploading = false;
+                    if (this.uploader) {
+                        this.uploader.nativeElement.value = '';
+                    }
+                    if (response.missionReports?.length > 0) {
+                        showMissionReports(this.dialog, [...response.missionReports]);
+                    }
+                    this.loadMissions();
+                },
+                error: (error: UksfError) => {
+                    this.uploading = false;
+                    if (this.uploader) {
+                        this.uploader.nativeElement.value = '';
+                    }
+                    showMissionError(this.dialog, error, 'Max size for all selected files is 50MB');
                 }
-                if (response.missionReports?.length > 0) {
-                    showMissionReports(this.dialog, [...response.missionReports]);
-                }
-                this.loadMissions();
-            },
-            error: (error: UksfError) => {
-                this.uploading = false;
-                if (this.uploader) {
-                    this.uploader.nativeElement.value = '';
-                }
-                showMissionError(this.dialog, error, 'Max size for all selected files is 50MB');
-            }
-        });
+            });
     }
-
-
 }

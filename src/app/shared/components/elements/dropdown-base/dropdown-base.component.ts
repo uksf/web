@@ -1,4 +1,4 @@
-import { Component, ContentChild, ElementRef, EventEmitter, HostListener, Input, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
+import { Component, ContentChild, ElementRef, EventEmitter, HostListener, Input, OnInit, Output, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { NgModel } from '@angular/forms';
 import { Observable, of } from 'rxjs';
 import { nextFrame } from '@app/shared/services/helper.service';
@@ -9,6 +9,7 @@ import { DestroyableComponent } from '../../destroyable/destroyable.component';
 let nextDropdownId = 0;
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: ``
 })
 export class DropdownBaseComponent extends DestroyableComponent implements OnInit {

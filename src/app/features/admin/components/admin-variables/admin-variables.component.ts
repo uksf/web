@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelContent } from '@angular/material/expansion';
 import { Observable, timer, of } from 'rxjs';
@@ -22,6 +22,7 @@ import { InlineEditComponent } from '../../../../shared/components/elements/inli
     selector: 'app-admin-variables',
     templateUrl: './admin-variables.component.html',
     styleUrls: ['./admin-variables.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         MainContentAreaComponent,
@@ -40,8 +41,7 @@ import { InlineEditComponent } from '../../../../shared/components/elements/inli
         MatExpansionPanelContent,
         MatCard,
         NgClass,
-        InlineEditComponent,
-        
+        InlineEditComponent
     ]
 })
 export class AdminVariablesComponent implements OnInit {

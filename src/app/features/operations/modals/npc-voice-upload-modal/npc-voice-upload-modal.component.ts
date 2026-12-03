@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MatCheckbox } from '@angular/material/checkbox';
@@ -34,6 +34,7 @@ export function voiceSlug(name: string): string {
     selector: 'app-npc-voice-upload-modal',
     templateUrl: './npc-voice-upload-modal.component.html',
     styleUrls: ['./npc-voice-upload-modal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, MatCheckbox, MatIcon, AutofocusStopComponent, ButtonComponent, TextInputComponent]
 })
 export class NpcVoiceUploadModalComponent {

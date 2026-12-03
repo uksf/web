@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
 import { AuditLog } from '@app/features/admin/models/logging';
 import { PagedResult } from '@app/shared/models/paged-result';
@@ -18,6 +18,7 @@ import { DatePipe } from '@angular/common';
     selector: 'app-admin-audit-logs',
     templateUrl: './admin-audit-logs.component.html',
     styleUrls: ['./admin-audit-logs.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         MainContentAreaComponent,

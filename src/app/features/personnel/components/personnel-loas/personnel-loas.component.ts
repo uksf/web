@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, QueryList, ViewChildren, inject } from '@angular/core';
+import { Component, HostListener, OnInit, QueryList, ViewChildren, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { LoaService } from '@app/shared/services/loa.service';
 import { RequestLoaModalComponent } from '@app/shared/modals/request-loa-modal/request-loa-modal.component';
@@ -41,6 +41,7 @@ export interface DateModeItem {
     selector: 'app-personnel-loas',
     templateUrl: './personnel-loas.component.html',
     styleUrls: ['../personnel-page/personnel-page.component.scss', './personnel-loas.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         MainContentAreaComponent,

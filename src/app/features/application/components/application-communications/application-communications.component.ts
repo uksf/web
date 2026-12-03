@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, inject } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, inject, ChangeDetectionStrategy } from '@angular/core';
 import { first } from 'rxjs/operators';
 import { UrlService } from '@app/core/services/url.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -17,6 +17,7 @@ import { ButtonComponent } from '../../../../shared/components/elements/button-p
     selector: 'app-application-communications',
     templateUrl: './application-communications.component.html',
     styleUrls: ['./application-communications.component.scss', '../application-page/application-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatCard, FlexFillerComponent, MatProgressSpinner, ConnectTeamspeakComponent, ButtonComponent]
 })
 export class ApplicationCommunicationsComponent implements OnInit {

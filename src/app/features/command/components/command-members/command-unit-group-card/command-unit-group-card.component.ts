@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, Input, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Input, QueryList, ViewChild, ViewChildren, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Unit } from '@app/features/units/models/units';
 import { MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle } from '@angular/material/expansion';
 import { all, any } from '@app/shared/services/helper.service';
@@ -9,6 +9,7 @@ import { CommandMemberCardComponent } from '../command-member-card/command-membe
     selector: 'app-command-unit-group-card',
     templateUrl: './command-unit-group-card.component.html',
     styleUrls: ['./command-unit-group-card.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, CommandMemberCardComponent]
 })
 export class CommandUnitGroupCardComponent implements AfterViewInit {

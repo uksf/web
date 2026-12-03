@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { MatCheckbox } from '@angular/material/checkbox';
@@ -27,6 +27,7 @@ interface MissionModalData {
     selector: 'app-mission-modal',
     templateUrl: './mission-modal.component.html',
     styleUrls: ['./mission-modal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, MatDialogTitle, MatDialogContent, MatDialogActions, TextInputComponent, DropdownComponent, DateInputComponent, ButtonComponent, MatCheckbox, TemplateFormValueDebugComponent]
 })
 export class MissionModalComponent {
@@ -64,36 +65,39 @@ export class MissionModalComponent {
     }
 
     private loadServers() {
-        this.gameServersService.getServers().pipe(first()).subscribe({
-            next: (update) => {
-                const serverElements = update.servers.map((s) => ({ value: s.id, displayValue: s.name }));
-                this.servers$.next(serverElements);
-                if (!this.isEdit) {
-                    const main =
-                        update.servers.find((s) => s.name === 'Main Server') ??
-                        update.servers.find((s) => s.serverOption === GameServerOption.Singleton) ??
-                        update.servers[0];
-                    if (main) {
-                        this.model.serverId = main.id;
-                        this.serverValue = serverElements.find((e) => e.value === main.id) ?? null;
+        this.gameServersService
+            .getServers()
+            .pipe(first())
+            .subscribe({
+                next: (update) => {
+                    const serverElements = update.servers.map((s) => ({ value: s.id, displayValue: s.name }));
+                    this.servers$.next(serverElements);
+                    if (!this.isEdit) {
+                        const main = update.servers.find((s) => s.name === 'Main Server') ?? update.servers.find((s) => s.serverOption === GameServerOption.Singleton) ?? update.servers[0];
+                        if (main) {
+                            this.model.serverId = main.id;
+                            this.serverValue = serverElements.find((e) => e.value === main.id) ?? null;
+                        }
+                    } else {
+                        this.serverValue = serverElements.find((e) => e.value === this.model.serverId) ?? null;
                     }
-                } else {
-                    this.serverValue = serverElements.find((e) => e.value === this.model.serverId) ?? null;
                 }
-            }
-        });
+            });
     }
 
     private loadMissions() {
-        this.missionsService.getActiveMissions().pipe(first()).subscribe({
-            next: (missions) => {
-                const missionElements = missions.map((m) => ({ value: m.path, displayValue: `${m.name} · ${m.map}` }));
-                this.missions$.next(missionElements);
-                if (this.isEdit) {
-                    this.missionValue = missionElements.find((e) => e.value === this.model.missionName) ?? null;
+        this.missionsService
+            .getActiveMissions()
+            .pipe(first())
+            .subscribe({
+                next: (missions) => {
+                    const missionElements = missions.map((m) => ({ value: m.path, displayValue: `${m.name} · ${m.map}` }));
+                    this.missions$.next(missionElements);
+                    if (this.isEdit) {
+                        this.missionValue = missionElements.find((e) => e.value === this.model.missionName) ?? null;
+                    }
                 }
-            }
-        });
+            });
     }
 
     private nextStandardOpTime(): Date {

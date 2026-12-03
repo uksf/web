@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { ConnectTeamspeakComponent, TeamspeakConnectState } from '@app/shared/components/teamspeak-connect/teamspeak-connect.component';
 import { CdkScrollable } from '@angular/cdk/scrolling';
@@ -9,6 +9,7 @@ import { MatButton } from '@angular/material/button';
     selector: 'app-connect-teamspeak-modal',
     templateUrl: './connect-teamspeak-modal.component.html',
     styleUrls: ['./connect-teamspeak-modal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatDialogTitle, CdkScrollable, MatDialogContent, ConnectTeamspeakComponent_1, MatDialogActions, MatButton]
 })
 export class ConnectTeamspeakModalComponent implements AfterViewInit {

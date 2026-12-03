@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { NgForm, FormsModule } from '@angular/forms';
 import { MessageModalComponent } from '@app/shared/modals/message-modal/message-modal.component';
@@ -22,6 +22,7 @@ import { ButtonComponent } from '../../../../shared/components/elements/button-p
     selector: 'app-request-unit-removal-modal',
     templateUrl: './request-unit-removal-modal.component.html',
     styleUrls: ['./request-unit-removal-modal.component.scss', '../../components/command-page/command-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AutofocusStopComponent, MatDialogTitle, CdkScrollable, MatDialogContent, FormsModule, DropdownComponent, TextInputComponent, MatDialogActions, ButtonComponent]
 })
 export class RequestUnitRemovalModalComponent implements OnInit {

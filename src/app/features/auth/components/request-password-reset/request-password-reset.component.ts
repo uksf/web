@@ -1,4 +1,4 @@
-import { Component, Output, ViewChild, EventEmitter, inject } from '@angular/core';
+import { Component, Output, ViewChild, EventEmitter, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NgForm, FormsModule } from '@angular/forms';
 import { AuthenticationService } from '@app/core/services/authentication/authentication.service';
 import { first } from 'rxjs/operators';
@@ -12,6 +12,7 @@ import { ButtonComponent } from '../../../../shared/components/elements/button-p
     selector: 'app-request-password-reset',
     templateUrl: './request-password-reset.component.html',
     styleUrls: ['./request-password-reset.component.scss', '../login-page/login-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatDialogTitle, FormsModule, TextInputComponent, ButtonHiddenSubmitComponent, FlexFillerComponent, ButtonComponent]
 })
 export class RequestPasswordResetComponent {

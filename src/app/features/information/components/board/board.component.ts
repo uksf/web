@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CdkDragDrop, CdkDropListGroup, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { FormsModule } from '@angular/forms';
@@ -24,10 +24,19 @@ import { FullContentAreaComponent } from '@app/shared/components/content-areas/f
     selector: 'app-board',
     templateUrl: './board.component.html',
     styleUrls: ['./board.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
-        DefaultContentAreasComponent, FullContentAreaComponent,
-        MatButton, MatIconButton, MatIcon, MatTooltip, TextInputComponent,
-        NgxPermissionsModule, CdkDropListGroup, BoardColumnComponent, FormsModule
+        DefaultContentAreasComponent,
+        FullContentAreaComponent,
+        MatButton,
+        MatIconButton,
+        MatIcon,
+        MatTooltip,
+        TextInputComponent,
+        NgxPermissionsModule,
+        CdkDropListGroup,
+        BoardColumnComponent,
+        FormsModule
     ]
 })
 export class BoardComponent extends DestroyableComponent implements OnInit {
@@ -77,19 +86,22 @@ export class BoardComponent extends DestroyableComponent implements OnInit {
     }
 
     private loadBoard(callback?: () => void) {
-        this.boardService.getBoard(this.boardId).pipe(first()).subscribe({
-            next: (board) => {
-                this.board = board;
-                this.allDropLists = board.columns.map(c => `column-${c.key}`);
-                this.accessDenied = false;
-                callback?.();
-            },
-            error: (err) => {
-                if (err.status === 403 || err.status === 401) {
-                    this.accessDenied = true;
+        this.boardService
+            .getBoard(this.boardId)
+            .pipe(first())
+            .subscribe({
+                next: (board) => {
+                    this.board = board;
+                    this.allDropLists = board.columns.map((c) => `column-${c.key}`);
+                    this.accessDenied = false;
+                    callback?.();
+                },
+                error: (err) => {
+                    if (err.status === 403 || err.status === 401) {
+                        this.accessDenied = true;
+                    }
                 }
-            }
-        });
+            });
     }
 
     onDrop(event: CdkDragDrop<BoardColumn>) {
@@ -110,29 +122,33 @@ export class BoardComponent extends DestroyableComponent implements OnInit {
             targetIndex: event.currentIndex
         };
 
-        this.boardService.moveCard(this.boardId, card.id, request).pipe(first()).subscribe({
-            error: () => this.loadBoard()
-        });
+        this.boardService
+            .moveCard(this.boardId, card.id, request)
+            .pipe(first())
+            .subscribe({
+                error: () => this.loadBoard()
+            });
     }
 
     openCard(card: BoardCard) {
         this.router.navigate([], { queryParams: { card: card.id }, queryParamsHandling: 'merge' });
 
-        this.dialog.open(BoardCardDetailModalComponent, {
-            data: { boardId: this.boardId, card, board: this.board },
-            width: '900px',
-            maxWidth: '95vw'
-        })
-        .afterClosed()
-        .pipe(first())
-        .subscribe({
-            next: (updated) => {
-                this.router.navigate([], { queryParams: { card: null }, queryParamsHandling: 'merge' });
-                if (updated) {
-                    this.loadBoard();
+        this.dialog
+            .open(BoardCardDetailModalComponent, {
+                data: { boardId: this.boardId, card, board: this.board },
+                width: '900px',
+                maxWidth: '95vw'
+            })
+            .afterClosed()
+            .pipe(first())
+            .subscribe({
+                next: (updated) => {
+                    this.router.navigate([], { queryParams: { card: null }, queryParamsHandling: 'merge' });
+                    if (updated) {
+                        this.loadBoard();
+                    }
                 }
-            }
-        });
+            });
     }
 
     onNewCardKeyPress(event: KeyboardEvent) {
@@ -146,7 +162,7 @@ export class BoardComponent extends DestroyableComponent implements OnInit {
         if (!cardId || !this.board) return;
 
         for (const column of this.board.columns) {
-            const card = column.cards.find(c => c.id === cardId);
+            const card = column.cards.find((c) => c.id === cardId);
             if (card) {
                 this.openCard(card);
                 return;
@@ -156,13 +172,17 @@ export class BoardComponent extends DestroyableComponent implements OnInit {
 
     createCard() {
         if (!this.newCardTitle.trim()) return;
-        this.boardService.createCard(this.boardId, { title: this.newCardTitle.trim() }).pipe(first()).subscribe({
-            next: () => this.newCardTitle = ''
-        });
+        this.boardService
+            .createCard(this.boardId, { title: this.newCardTitle.trim() })
+            .pipe(first())
+            .subscribe({
+                next: () => (this.newCardTitle = '')
+            });
     }
 
     openSettings() {
-        this.dialog.open(BoardSettingsModalComponent, { data: { mode: 'edit', boardId: this.boardId } })
+        this.dialog
+            .open(BoardSettingsModalComponent, { data: { mode: 'edit', boardId: this.boardId } })
             .afterClosed()
             .pipe(first())
             .subscribe({
@@ -179,10 +199,13 @@ export class BoardComponent extends DestroyableComponent implements OnInit {
     }
 
     loadMoreDone() {
-        const doneColumn = this.board.columns.find(c => c.key === BoardColumnKey.Done);
+        const doneColumn = this.board.columns.find((c) => c.key === BoardColumnKey.Done);
         if (!doneColumn) return;
-        this.boardService.getDoneCards(this.boardId, doneColumn.cards.length).pipe(first()).subscribe({
-            next: (cards) => doneColumn.cards.push(...cards)
-        });
+        this.boardService
+            .getDoneCards(this.boardId, doneColumn.cards.length)
+            .pipe(first())
+            .subscribe({
+                next: (cards) => doneColumn.cards.push(...cards)
+            });
     }
 }

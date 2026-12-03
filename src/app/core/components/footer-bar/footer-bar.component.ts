@@ -1,8 +1,9 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
     selector: 'app-footer-bar',
     templateUrl: './footer-bar.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./footer-bar.component.scss']
 })
 export class FooterBarComponent implements OnInit {

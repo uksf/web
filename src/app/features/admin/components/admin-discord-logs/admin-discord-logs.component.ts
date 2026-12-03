@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
 import { MatChipListbox, MatChipOption, MatChipListboxChange } from '@angular/material/chips';
 import { DiscordLog, DiscordUserEventType } from '@app/features/admin/models/logging';
@@ -19,6 +19,7 @@ import { DatePipe } from '@angular/common';
     selector: 'app-admin-discord-logs',
     templateUrl: './admin-discord-logs.component.html',
     styleUrls: ['./admin-discord-logs.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         MainContentAreaComponent,
@@ -47,13 +48,7 @@ import { DatePipe } from '@angular/common';
 export class AdminDiscordLogsComponent extends AdminLogsComponent implements OnInit, OnDestroy {
     launcherLogDisplayedColumns = ['timestamp', 'discordUserEventType', 'instigatorId', 'instigatorName', 'channelName', 'name', 'message'];
     datasource: MatTableDataSource<DiscordLog> = new MatTableDataSource<DiscordLog>();
-    allEventTypes = [
-        DiscordUserEventType.JOINED,
-        DiscordUserEventType.LEFT,
-        DiscordUserEventType.BANNED,
-        DiscordUserEventType.UNBANNED,
-        DiscordUserEventType.MESSAGE_DELETED,
-    ];
+    allEventTypes = [DiscordUserEventType.JOINED, DiscordUserEventType.LEFT, DiscordUserEventType.BANNED, DiscordUserEventType.UNBANNED, DiscordUserEventType.MESSAGE_DELETED];
     selectedEventTypes: DiscordUserEventType[] = [];
 
     constructor() {
@@ -95,7 +90,7 @@ export class AdminDiscordLogsComponent extends AdminLogsComponent implements OnI
         let params = super.buildParams();
 
         if (this.selectedEventTypes.length > 0 && this.selectedEventTypes.length < this.allEventTypes.length) {
-            params = params.set('eventTypes', this.selectedEventTypes.map(e => this.eventTypeToApiString(e)).join(','));
+            params = params.set('eventTypes', this.selectedEventTypes.map((e) => this.eventTypeToApiString(e)).join(','));
         }
 
         return params;

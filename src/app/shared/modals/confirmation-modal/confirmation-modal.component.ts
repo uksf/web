@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { AutofocusStopComponent } from '../../components/elements/autofocus-stop/autofocus-stop.component';
 import { CdkScrollable } from '@angular/cdk/scrolling';
@@ -9,6 +9,7 @@ import { FlexFillerComponent } from '../../components/elements/flex-filler/flex-
     selector: 'app-confirmation-modal',
     templateUrl: './confirmation-modal.component.html',
     styleUrls: ['./confirmation-modal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AutofocusStopComponent, MatDialogTitle, CdkScrollable, MatDialogContent, MatDialogActions, MatButton, FlexFillerComponent]
 })
 export class ConfirmationModalComponent {

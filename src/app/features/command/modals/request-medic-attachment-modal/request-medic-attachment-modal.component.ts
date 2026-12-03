@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { NgForm, FormsModule } from '@angular/forms';
 import { MessageModalComponent } from '@app/shared/modals/message-modal/message-modal.component';
@@ -22,6 +22,7 @@ import { ButtonComponent } from '../../../../shared/components/elements/button-p
     selector: 'app-request-medic-attachment-modal',
     templateUrl: './request-medic-attachment-modal.component.html',
     styleUrls: ['./request-medic-attachment-modal.component.scss', '../../components/command-page/command-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AutofocusStopComponent, MatDialogTitle, CdkScrollable, MatDialogContent, FormsModule, SelectionListComponent, DropdownComponent, TextInputComponent, MatDialogActions, ButtonComponent]
 })
 export class RequestMedicAttachmentModalComponent implements OnInit {

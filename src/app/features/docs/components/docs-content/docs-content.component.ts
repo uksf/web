@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { first } from 'rxjs/operators';
 import { DocumentContent, DocumentMetadata, UpdateDocumentContentRequest } from '@app/features/docs/models/documents';
 import { DocsService } from '../../services/docs.service';
@@ -12,6 +12,7 @@ import { DocsEditorComponent } from '@app/shared/components/docs-editor/docs-edi
     selector: 'app-docs-content',
     templateUrl: './docs-content.component.html',
     styleUrls: ['./docs-content.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ButtonComponent, DocsEditorComponent]
 })
 export class DocsContentComponent implements OnChanges {

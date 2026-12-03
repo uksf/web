@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatCard } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
@@ -9,6 +9,7 @@ import { MainContentAreaComponent } from '@app/shared/components/content-areas/m
     selector: 'app-information-page',
     templateUrl: './information-page.component.html',
     styleUrls: ['./information-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DefaultContentAreasComponent, MainContentAreaComponent, MatCard, RouterLink, MatIcon]
 })
 export class InformationPageComponent {}

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { EditMemberTrainingModalData, EditTrainingItem, Training } from '@app/features/command/models/training';
 import { first } from 'rxjs/operators';
@@ -13,6 +13,7 @@ import { MatButton } from '@angular/material/button';
     selector: 'app-edit-member-training-modal',
     templateUrl: './edit-member-training-modal.component.html',
     styleUrls: ['./edit-member-training-modal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatDialogTitle, CdkScrollable, MatDialogContent, FlexFillerComponent, MatCheckbox, FormsModule, MatDialogActions, MatButton]
 })
 export class EditMemberTrainingModalComponent implements OnInit {

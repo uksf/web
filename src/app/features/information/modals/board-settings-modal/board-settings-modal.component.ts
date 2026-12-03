@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { MatButton } from '@angular/material/button';
@@ -30,11 +30,27 @@ export interface BoardSettingsModalData {
     selector: 'app-board-settings-modal',
     templateUrl: './board-settings-modal.component.html',
     styleUrls: ['./board-settings-modal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
-        AutofocusStopComponent, MatDialogTitle, CdkScrollable, MatDialogContent, MatDialogActions, MatButton,
-        FlexFillerComponent, MatFormField, MatLabel, MatInput, MatCheckbox, MatDivider,
-        MatExpansionPanel, MatExpansionPanelHeader, MatTooltip, SpotlightDirective,
-        ReactiveFormsModule, FormsModule, SelectionListComponent
+        AutofocusStopComponent,
+        MatDialogTitle,
+        CdkScrollable,
+        MatDialogContent,
+        MatDialogActions,
+        MatButton,
+        FlexFillerComponent,
+        MatFormField,
+        MatLabel,
+        MatInput,
+        MatCheckbox,
+        MatDivider,
+        MatExpansionPanel,
+        MatExpansionPanelHeader,
+        MatTooltip,
+        SpotlightDirective,
+        ReactiveFormsModule,
+        FormsModule,
+        SelectionListComponent
     ]
 })
 export class BoardSettingsModalComponent implements OnInit {
@@ -65,14 +81,17 @@ export class BoardSettingsModalComponent implements OnInit {
         this.loadPermissionData();
 
         if (this.mode === 'edit' && this.data.boardId) {
-            this.boardService.getBoard(this.data.boardId).pipe(first()).subscribe({
-                next: (board) => {
-                    this.board = board;
-                    this.form.patchValue({ name: board.name, color: board.color ?? BOARD_COLOR_PALETTE[4] });
-                    this.expandToSubUnits = board.permissions.expandToSubUnits;
-                    this.preSelectPermissions(board);
-                }
-            });
+            this.boardService
+                .getBoard(this.data.boardId)
+                .pipe(first())
+                .subscribe({
+                    next: (board) => {
+                        this.board = board;
+                        this.form.patchValue({ name: board.name, color: board.color ?? BOARD_COLOR_PALETTE[4] });
+                        this.expandToSubUnits = board.permissions.expandToSubUnits;
+                        this.preSelectPermissions(board);
+                    }
+                });
         }
     }
 
@@ -80,28 +99,34 @@ export class BoardSettingsModalComponent implements OnInit {
         if (this.form.invalid) return;
 
         const permissions: BoardPermissions = {
-            units: this.selectedUnits.map(u => u.value),
-            members: this.selectedMembers.map(m => m.value),
+            units: this.selectedUnits.map((u) => u.value),
+            members: this.selectedMembers.map((m) => m.value),
             expandToSubUnits: this.expandToSubUnits
         };
 
         if (this.mode === 'create') {
-            this.boardService.createBoard({
-                name: this.form.value.name,
-                color: this.form.value.color,
-                permissions
-            }).pipe(first()).subscribe({
-                next: () => this.dialogRef.close(true)
-            });
+            this.boardService
+                .createBoard({
+                    name: this.form.value.name,
+                    color: this.form.value.color,
+                    permissions
+                })
+                .pipe(first())
+                .subscribe({
+                    next: () => this.dialogRef.close(true)
+                });
         } else {
-            this.boardService.updateBoard(this.data.boardId, {
-                name: this.form.value.name,
-                color: this.form.value.color,
-                permissions,
-                labels: this.board?.labels ?? []
-            }).pipe(first()).subscribe({
-                next: () => this.dialogRef.close(true)
-            });
+            this.boardService
+                .updateBoard(this.data.boardId, {
+                    name: this.form.value.name,
+                    color: this.form.value.color,
+                    permissions,
+                    labels: this.board?.labels ?? []
+                })
+                .pipe(first())
+                .subscribe({
+                    next: () => this.dialogRef.close(true)
+                });
         }
     }
 
@@ -115,8 +140,20 @@ export class BoardSettingsModalComponent implements OnInit {
         if (this.form.value.name !== this.board.name) return true;
         if (this.form.value.color !== (this.board.color ?? BOARD_COLOR_PALETTE[4])) return true;
         if (this.expandToSubUnits !== this.board.permissions.expandToSubUnits) return true;
-        if (!this.arraysEqual(this.selectedUnits.map(u => u.value), this.board.permissions.units)) return true;
-        if (!this.arraysEqual(this.selectedMembers.map(m => m.value), this.board.permissions.members)) return true;
+        if (
+            !this.arraysEqual(
+                this.selectedUnits.map((u) => u.value),
+                this.board.permissions.units
+            )
+        )
+            return true;
+        if (
+            !this.arraysEqual(
+                this.selectedMembers.map((m) => m.value),
+                this.board.permissions.members
+            )
+        )
+            return true;
         return false;
     }
 
@@ -132,19 +169,18 @@ export class BoardSettingsModalComponent implements OnInit {
     }
 
     private loadPermissionData() {
-        forkJoin([
-            this.unitsService.getAllUnits(),
-            this.membersService.getMembers()
-        ]).pipe(first()).subscribe({
-            next: ([units, members]) => {
-                this.units.next(units.map(u => ({ value: u.id, displayValue: u.name })));
-                this.members.next(members.map(m => ({ value: m.id, displayValue: m.displayName })));
+        forkJoin([this.unitsService.getAllUnits(), this.membersService.getMembers()])
+            .pipe(first())
+            .subscribe({
+                next: ([units, members]) => {
+                    this.units.next(units.map((u) => ({ value: u.id, displayValue: u.name })));
+                    this.members.next(members.map((m) => ({ value: m.id, displayValue: m.displayName })));
 
-                if (this.board) {
-                    this.preSelectPermissions(this.board);
+                    if (this.board) {
+                        this.preSelectPermissions(this.board);
+                    }
                 }
-            }
-        });
+            });
     }
 
     private preSelectPermissions(board: Board) {
@@ -152,15 +188,15 @@ export class BoardSettingsModalComponent implements OnInit {
         const allMembers = this.members.getValue();
 
         if (allUnits.length > 0) {
-            this.selectedUnits = board.permissions.units.map(id => {
-                const unit = allUnits.find(u => u.value === id);
+            this.selectedUnits = board.permissions.units.map((id) => {
+                const unit = allUnits.find((u) => u.value === id);
                 return unit || { value: id, displayValue: id };
             });
         }
 
         if (allMembers.length > 0) {
-            this.selectedMembers = board.permissions.members.map(id => {
-                const member = allMembers.find(m => m.value === id);
+            this.selectedMembers = board.permissions.members.map((id) => {
+                const member = allMembers.find((m) => m.value === id);
                 return member || { value: id, displayValue: id };
             });
         }

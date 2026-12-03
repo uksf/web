@@ -1,4 +1,4 @@
-import { Component, OnInit, ElementRef, HostListener, inject } from '@angular/core';
+import { Component, OnInit, ElementRef, HostListener, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { first, takeUntil } from 'rxjs/operators';
 import { Router, NavigationEnd } from '@angular/router';
@@ -16,6 +16,7 @@ import { TimeAgoPipe } from '../../../shared/pipes/time.pipe';
     selector: 'app-notifications',
     templateUrl: './notifications.component.html',
     styleUrls: ['./notifications.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatIcon, MatBadge, MatTooltip, TimeAgoPipe, DatePipe]
 })
 export class NotificationsComponent extends DestroyableComponent implements OnInit {

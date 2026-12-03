@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatTabNav, MatTabLink, MatTabNavPanel } from '@angular/material/tabs';
 import { RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
@@ -19,6 +19,7 @@ const SERVERS: TabLink = { label: 'Servers', link: 'servers' };
     selector: 'app-operations-page',
     templateUrl: './operations-page.component.html',
     styleUrls: ['./operations-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatTabNav, MatTabLink, RouterLinkActive, RouterLink, MatTabNavPanel, RouterOutlet]
 })
 export class OperationsPageComponent {

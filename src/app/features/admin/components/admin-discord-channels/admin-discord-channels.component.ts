@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -17,6 +17,7 @@ import { DiscordChannelContentsService } from '../../services/discord-channel-co
     selector: 'app-admin-discord-channels',
     templateUrl: './admin-discord-channels.component.html',
     styleUrls: ['./admin-discord-channels.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DefaultContentAreasComponent, MainContentAreaComponent, ButtonComponent, TextInputComponent, FormsModule, DatePipe]
 })
 export class AdminDiscordChannelsComponent implements OnInit {

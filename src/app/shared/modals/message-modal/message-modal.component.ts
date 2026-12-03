@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { AutofocusStopComponent } from '../../components/elements/autofocus-stop/autofocus-stop.component';
 import { CdkScrollable } from '@angular/cdk/scrolling';
@@ -14,6 +14,7 @@ export interface MessageModalData {
     selector: 'app-message-modal',
     templateUrl: './message-modal.component.html',
     styleUrls: ['./message-modal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AutofocusStopComponent, MatDialogTitle, CdkScrollable, MatDialogContent, MatDialogActions, MatButton]
 })
 export class MessageModalComponent {

@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, inject } from '@angular/core';
+import { Component, OnInit, HostListener, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AccountService } from '@app/core/services/account.service';
 import { MatDialog } from '@angular/material/dialog';
 import { RequestLoaModalComponent } from '@app/shared/modals/request-loa-modal/request-loa-modal.component';
@@ -16,6 +16,7 @@ import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
     selector: 'app-header-bar',
     templateUrl: './header-bar.component.html',
     styleUrls: ['./header-bar.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, FlexFillerComponent, NgxPermissionsModule, NotificationsComponent, MatButton, MatIcon, MatMenuTrigger, MatMenu, MatMenuItem]
 })
 export class HeaderBarComponent implements OnInit {

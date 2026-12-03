@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -16,6 +16,7 @@ import { CampaignsService } from '../../services/campaigns.service';
     selector: 'app-operations-intel-editor',
     templateUrl: './operations-intel-editor.component.html',
     styleUrls: ['../_docs-editor-page.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, TextInputComponent, ButtonComponent, DocsEditorComponent, TemplateFormValueDebugComponent]
 })
 export class OperationsIntelEditorComponent {

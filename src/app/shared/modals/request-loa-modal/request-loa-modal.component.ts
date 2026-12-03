@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { FormBuilder, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ValidationMessage } from '@app/shared/services/form-helper.service';
@@ -19,6 +19,7 @@ import { DestroyableComponent } from '@app/shared/components';
     selector: 'app-request-loa-modal',
     templateUrl: './request-loa-modal.component.html',
     styleUrls: ['./request-loa-modal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         AutofocusStopComponent,
         MatDialogTitle,
@@ -31,8 +32,7 @@ import { DestroyableComponent } from '@app/shared/components';
         MatCheckbox,
         MatTooltip,
         MatDialogActions,
-        MatButton,
-        
+        MatButton
     ]
 })
 export class RequestLoaModalComponent extends DestroyableComponent implements OnInit {

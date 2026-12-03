@@ -1,4 +1,4 @@
-import { Component, forwardRef, Input, OnInit, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, forwardRef, Input, OnInit, OnChanges, SimpleChanges, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import {
     AbstractControl,
     ControlValueAccessor,
@@ -54,6 +54,7 @@ export function SelectionListValidator(required: boolean): ValidatorFn {
             multi: true
         }
     ],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         FormsModule,
         ReactiveFormsModule,

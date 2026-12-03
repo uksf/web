@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnInit, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatChipListbox, MatChipOption, MatChipListboxChange } from '@angular/material/chips';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
@@ -28,6 +28,7 @@ import { NgClass, DatePipe } from '@angular/common';
     selector: 'app-admin-logs',
     templateUrl: './admin-logs.component.html',
     styleUrls: ['./admin-logs.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         MainContentAreaComponent,
@@ -192,7 +193,7 @@ export class AdminLogsComponent extends DestroyableComponent implements OnInit, 
             .set('filter', this.filter);
 
         if (this.selectedLevels.length > 0 && this.selectedLevels.length < this.allLevels.length) {
-            params = params.set('levels', this.selectedLevels.map(l => this.levelToString(l)).join(','));
+            params = params.set('levels', this.selectedLevels.map((l) => this.levelToString(l)).join(','));
         }
 
         return params;

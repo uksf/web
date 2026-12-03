@@ -1,4 +1,4 @@
-import { Component, EventEmitter, forwardRef, HostListener, Input, OnDestroy, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, forwardRef, HostListener, Input, OnDestroy, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { IDropdownElement } from '../dropdown-base/dropdown-base.component';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
@@ -16,6 +16,7 @@ import { FlexFillerComponent } from '../flex-filler/flex-filler.component';
             multi: true
         }
     ],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DropdownComponent, FormsModule, FlexFillerComponent]
 })
 export class InlineDropdownComponent implements ControlValueAccessor, OnDestroy {

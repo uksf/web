@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatButton } from '@angular/material/button';
 import { Subject } from 'rxjs';
@@ -26,6 +26,7 @@ import { CommandRequestCardComponent } from '../command-request-card/command-req
     selector: 'app-command-requests',
     templateUrl: './command-requests.component.html',
     styleUrls: ['./command-requests.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DefaultContentAreasComponent, FullContentAreaComponent, MatButton, CommandRequestCardComponent]
 })
 export class CommandRequestsComponent extends DestroyableComponent implements OnInit, OnDestroy {

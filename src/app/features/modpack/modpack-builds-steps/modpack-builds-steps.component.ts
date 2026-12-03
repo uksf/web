@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll, CdkVirtualForOf } from '@angular/cdk/scrolling';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Permissions } from '@app/core/services/permissions';
@@ -27,6 +27,7 @@ import { logItemColour } from './log-item-colour';
     selector: 'app-modpack-builds-steps',
     templateUrl: './modpack-builds-steps.component.html',
     styleUrls: ['../modpack-page/modpack-page.component.scss', './modpack-builds-steps.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThemeEmitterComponent_1, NgClass, FlexFillerComponent, MatButton, MatTooltip, MatIcon, CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll, CdkVirtualForOf, AnsiToHtmlPipe]
 })
 export class ModpackBuildsStepsComponent implements OnInit, OnDestroy, OnChanges {

@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, inject } from '@angular/core';
+import { Component, Output, EventEmitter, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MessageModalComponent } from '@app/shared/modals/message-modal/message-modal.component';
@@ -14,6 +14,7 @@ import { ButtonComponent } from '../../../../shared/components/elements/button-p
     selector: 'app-application-email-confirmation',
     templateUrl: './application-email-confirmation.component.html',
     styleUrls: ['./application-email-confirmation.component.scss', '../application-page/application-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatCard, FormsModule, ReactiveFormsModule, TextInputComponent, ButtonComponent]
 })
 export class ApplicationEmailConfirmationComponent {

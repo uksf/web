@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { interval } from 'rxjs';
 import { debounceTime, first, takeUntil } from 'rxjs/operators';
@@ -30,7 +30,22 @@ const UPDATED_DATE_POLL_INTERVAL_MS = 300000;
     selector: 'app-modpack-workshop',
     templateUrl: './modpack-workshop.component.html',
     styleUrls: ['../modpack-page/modpack-page.component.scss', './modpack-workshop.component.scss'],
-    imports: [DefaultContentAreasComponent, FullContentAreaComponent, NgxPermissionsModule, MatButton, MatCard, MatDivider, MatMenu, MatMenuItem, MatMenuTrigger, MatTooltip, MatIcon, ReactiveFormsModule, TextInputBoxedComponent]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [
+        DefaultContentAreasComponent,
+        FullContentAreaComponent,
+        NgxPermissionsModule,
+        MatButton,
+        MatCard,
+        MatDivider,
+        MatMenu,
+        MatMenuItem,
+        MatMenuTrigger,
+        MatTooltip,
+        MatIcon,
+        ReactiveFormsModule,
+        TextInputBoxedComponent
+    ]
 })
 export class ModpackWorkshopComponent extends DestroyableComponent implements OnInit, OnDestroy {
     private workshopService = inject(WorkshopService);
@@ -60,9 +75,7 @@ export class ModpackWorkshopComponent extends DestroyableComponent implements On
                 this.getData();
             }
         });
-        this.searchControl.valueChanges
-            .pipe(debounceTime(150), takeUntil(this.destroy$))
-            .subscribe({ next: (term) => this.applySearch(term ?? '') });
+        this.searchControl.valueChanges.pipe(debounceTime(150), takeUntil(this.destroy$)).subscribe({ next: (term) => this.applySearch(term ?? '') });
         this.updateResponsiveState();
     }
 
@@ -165,10 +178,7 @@ export class ModpackWorkshopComponent extends DestroyableComponent implements On
             .subscribe({
                 next: (data: InstallWorkshopModData) => {
                     if (data) {
-                        this.workshopService
-                            .installMod(data)
-                            .pipe(first())
-                            .subscribe({ error: this.showRequestError });
+                        this.workshopService.installMod(data).pipe(first()).subscribe({ error: this.showRequestError });
                     }
                 }
             });
@@ -192,10 +202,7 @@ export class ModpackWorkshopComponent extends DestroyableComponent implements On
             .subscribe({
                 next: (selection: WorkshopModInterventionResult) => {
                     if (selection) {
-                        this.workshopService
-                            .resolveIntervention(mod.steamId, selection.selectedPbos, selection.selectedExtensions)
-                            .pipe(first())
-                            .subscribe({ error: this.showRequestError });
+                        this.workshopService.resolveIntervention(mod.steamId, selection.selectedPbos, selection.selectedExtensions).pipe(first()).subscribe({ error: this.showRequestError });
                     }
                 }
             });
@@ -221,10 +228,7 @@ export class ModpackWorkshopComponent extends DestroyableComponent implements On
     }
 
     retry(mod: WorkshopMod) {
-        this.workshopService
-            .retryMod(mod.steamId)
-            .pipe(first())
-            .subscribe({ error: this.showRequestError });
+        this.workshopService.retryMod(mod.steamId).pipe(first()).subscribe({ error: this.showRequestError });
     }
 
     private showRequestError = (error: UksfError) => {

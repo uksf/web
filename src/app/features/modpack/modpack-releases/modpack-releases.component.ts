@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MarkdownComponent } from 'ngx-markdown';
 import { first } from 'rxjs';
 import { parseMarkdownSync } from '../markdown-utils';
@@ -24,6 +24,7 @@ import { FormsModule } from '@angular/forms';
     selector: 'app-modpack-releases',
     templateUrl: './modpack-releases.component.html',
     styleUrls: ['../modpack-page/modpack-page.component.scss', './modpack-releases.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         FullContentAreaComponent,
@@ -44,7 +45,7 @@ import { FormsModule } from '@angular/forms';
 })
 export class ModpackReleasesComponent implements OnInit, OnDestroy {
     private static readonly FILE_NAMES: Record<GameDataFile, (v: string) => string> = {
-        'config': (v) => `config_${v}.cpp`,
+        config: (v) => `config_${v}.cpp`,
         'cba-settings': (v) => `cba_settings_${v}.sqf`,
         'cba-settings-reference': (v) => `cba_settings_reference_${v}.json`
     };

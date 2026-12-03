@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { MatCard } from '@angular/material/card';
 import { MatChipSet, MatChip } from '@angular/material/chips';
 import { BoardCard, BoardColumnKey, BOARD_COLUMN_COLORS } from '../../models/board';
@@ -7,6 +7,7 @@ import { BoardCard, BoardColumnKey, BOARD_COLUMN_COLORS } from '../../models/boa
     selector: 'app-board-card',
     templateUrl: './board-card.component.html',
     styleUrls: ['./board-card.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatCard, MatChipSet, MatChip]
 })
 export class BoardCardComponent {

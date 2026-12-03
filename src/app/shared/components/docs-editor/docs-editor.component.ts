@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { QuillEditorComponent, QuillViewComponent } from 'ngx-quill';
 import { DocsEditorModules, loadDocsEditorModules, setUpDocsEditor } from './docs-editor-table';
@@ -7,6 +7,7 @@ import { DocsEditorModules, loadDocsEditorModules, setUpDocsEditor } from './doc
     selector: 'app-docs-editor',
     templateUrl: './docs-editor.component.html',
     styleUrls: ['./docs-editor.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, QuillViewComponent, QuillEditorComponent]
 })
 export class DocsEditorComponent implements OnInit {

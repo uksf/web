@@ -1,4 +1,4 @@
-import { Component, HostListener, ViewChild, inject } from '@angular/core';
+import { Component, HostListener, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe, NgClass, NgStyle, AsyncPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RecruitmentService } from '../../services/recruitment.service';
@@ -34,6 +34,7 @@ import { FullContentAreaComponent } from '@app/shared/components/content-areas/f
     templateUrl: './recruitment-application-page.component.html',
     styleUrls: ['./recruitment-application-page.component.scss'],
     providers: [DatePipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         FullContentAreaComponent,

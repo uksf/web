@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, ValidationErrors, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { getValidationError } from '@app/shared/services/form-helper.service';
 import { BehaviorSubject, Observable, of, timer } from 'rxjs';
@@ -22,6 +22,7 @@ import { ButtonComponent } from '../../../../shared/components/elements/button-p
     selector: 'app-add-unit-modal',
     templateUrl: './add-unit-modal.component.html',
     styleUrls: ['./add-unit-modal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         AutofocusStopComponent,
         MatDialogTitle,
@@ -36,8 +37,7 @@ import { ButtonComponent } from '../../../../shared/components/elements/button-p
         MatDialogActions,
         MatButton,
         FlexFillerComponent,
-        ButtonComponent,
-        
+        ButtonComponent
     ]
 })
 export class AddUnitModalComponent implements OnInit {

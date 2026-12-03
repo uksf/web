@@ -1,10 +1,11 @@
-import { Component, ElementRef, EventEmitter, Input, NgZone, OnDestroy, Output, Renderer2, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, NgZone, OnDestroy, Output, Renderer2, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription, timer } from 'rxjs';
 import { UploadEvent, UploadFile } from '@app/shared/services/file-upload-types.service';
 
 @Component({
     selector: 'app-file-drop',
     templateUrl: './file-drop.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./file-drop.component.scss']
 })
 export class FileDropComponent implements OnDestroy {

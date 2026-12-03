@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { NgForm, FormsModule } from '@angular/forms';
 import { MessageModalComponent } from '@app/shared/modals/message-modal/message-modal.component';
@@ -21,6 +21,7 @@ import { ButtonComponent } from '../../../../shared/components/elements/button-p
     selector: 'app-request-discharge-modal',
     templateUrl: './request-discharge-modal.component.html',
     styleUrls: ['./request-discharge-modal.component.scss', '../../components/command-page/command-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         AutofocusStopComponent,
         MatDialogTitle,
@@ -32,8 +33,7 @@ import { ButtonComponent } from '../../../../shared/components/elements/button-p
         DropdownComponent,
         TextInputComponent,
         MatDialogActions,
-        ButtonComponent,
-        
+        ButtonComponent
     ]
 })
 export class RequestDischargeModalComponent implements OnInit {

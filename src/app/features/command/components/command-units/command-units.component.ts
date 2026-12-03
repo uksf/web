@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { first } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
 import { AddUnitModalComponent } from '@app/features/command/modals/add-unit-modal/add-unit-modal.component';
@@ -17,6 +17,7 @@ import { MatCard } from '@angular/material/card';
     selector: 'app-command-units',
     templateUrl: './command-units.component.html',
     styleUrls: ['../command-page/command-page.component.scss', './command-units.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DefaultContentAreasComponent, MainContentAreaComponent, MatProgressSpinner, MatButton, MatCard, TreeComponent]
 })
 export class CommandUnitsComponent implements OnInit {

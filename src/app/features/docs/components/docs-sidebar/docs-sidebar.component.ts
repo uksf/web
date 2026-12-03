@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, Input, OnInit, Output, inject } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnInit, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { ActivatedRoute } from '@angular/router';
 import { distinctUntilChanged, first, map, takeUntil } from 'rxjs/operators';
@@ -18,6 +18,7 @@ const OVERLAY_QUERY = '(max-width: 768px)';
     templateUrl: './docs-sidebar.component.html',
     styleUrls: ['./docs-sidebar.component.scss'],
     host: { '[class.overlay]': 'overlay' },
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatIcon, FlexFillerComponent, MatTooltip, DocsFolderComponent]
 })
 export class DocsSidebarComponent extends DestroyableComponent implements OnInit {

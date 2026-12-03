@@ -1,4 +1,4 @@
-import { Component, DoCheck, ElementRef, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
+import { Component, DoCheck, ElementRef, EventEmitter, Input, Output, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, ControlValueAccessor, NgControl } from '@angular/forms';
 import { getValidationError, ValidationMessage } from '@app/shared/services/form-helper.service';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -11,6 +11,7 @@ let nextId = 0;
     selector: 'app-text-input-boxed',
     templateUrl: './text-input-boxed.component.html',
     styleUrls: ['./text-input-boxed.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatTooltip, CdkTextareaAutosize, MatIcon]
 })
 export class TextInputBoxedComponent implements ControlValueAccessor, DoCheck {

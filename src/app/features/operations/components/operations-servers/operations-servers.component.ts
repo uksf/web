@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { AddServerModalComponent } from '../../modals/add-server-modal/add-server-modal.component';
@@ -17,7 +17,18 @@ import { UksfError } from '@app/shared/models/response';
 import { IDropdownElement } from '@app/shared/components/elements/dropdown-base/dropdown-base.component';
 import { OrderUpdateRequest } from '@app/shared/models/order-update-request';
 import { GameServer, GameServersUpdate, GameServerUpdate, Mission, MissionReport } from '../../models/game-server';
-import { applyUptimes, isServerKillAllowed, isServerSaving, killAllConfirmationMessage, killConfirmationMessage, isServerStopping, mapMission, mapMissionElement, missionName, serverStatusLabel } from './operations-servers.helpers';
+import {
+    applyUptimes,
+    isServerKillAllowed,
+    isServerSaving,
+    killAllConfirmationMessage,
+    killConfirmationMessage,
+    isServerStopping,
+    mapMission,
+    mapMissionElement,
+    missionName,
+    serverStatusLabel
+} from './operations-servers.helpers';
 import { GameServersService } from '../../services/game-servers.service';
 import { DestroyableComponent } from '@app/shared/components';
 import { DefaultContentAreasComponent } from '../../../../shared/components/content-areas/default-content-areas/default-content-areas.component';
@@ -39,6 +50,7 @@ import { DisplayName } from '../../../../shared/pipes/displayName.pipe';
     selector: 'app-operations-servers',
     templateUrl: './operations-servers.component.html',
     styleUrls: ['../operations-page/operations-page.component.scss', './operations-servers.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         MainContentAreaComponent,

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
 import { CountryPickerService, ICountry } from '@app/shared/services/country-picker/country-picker.service';
 import { RosterAccount } from '@app/shared/models/account';
@@ -14,6 +14,7 @@ import { CountryImage } from '../../../../shared/pipes/country.pipe';
     selector: 'app-personnel-roster',
     templateUrl: './personnel-roster.component.html',
     styleUrls: ['../../../units/components/units-page/units-page.component.scss', './personnel-roster.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,
         MainContentAreaComponent,
