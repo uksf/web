@@ -36,7 +36,7 @@ module.exports = defineConfig([
             '@angular-eslint/no-empty-lifecycle-method': 'warn',
             // Allow _ as unused parameter name (throwaway variable convention)
             '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
-            // Warn on any but don't error - project has justified uses documented in CLAUDE.md
+            // Warn on any but don't error - project has justified uses documented in AGENTS.md
             '@typescript-eslint/no-explicit-any': 'warn'
         }
     },

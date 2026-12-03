@@ -384,7 +384,7 @@ bun run test:e2e:ui               # Playwright UI mode
 
 ### Test Safety
 
-**CRITICAL: Tests run on a CI agent that shares the live production environment.** Unit tests (Vitest) run in Node.js — they have no browser and must not interact with any real services.
+**CRITICAL: Tests must be completely isolated.** Unit tests (Vitest) run in Node.js — they have no browser and must not interact with any real services.
 
 **All external dependencies MUST be mocked in unit tests.**
 
