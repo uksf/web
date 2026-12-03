@@ -93,9 +93,9 @@ describe('resource view', () => {
 
     it('groups managed servers with their headless clients first, then untracked runs', () => {
         const runs = armaRuns([
-            arma('/srv/rigs/altisops:jarvis', 'jarvis', '/srv/rigs/altisops', 'hc'),
+            arma('/srv/rigs/altisops/profiles:jarvis', 'jarvis', '/srv/rigs/altisops/profiles', 'hc'),
             arma('gs:b:hc1', 'Beta HC 1', 'op', 'hc'),
-            arma('/srv/rigs/altisops:Main', 'Main', '/srv/rigs/altisops', 'server'),
+            arma('/srv/rigs/altisops/profiles:Main', 'Main', '/srv/rigs/altisops/profiles', 'server'),
             arma('gs:b', 'Beta', 'op', 'server'),
             arma('gs:a', 'Alpha', 'op', 'server')
         ]);
@@ -106,8 +106,21 @@ describe('resource view', () => {
             ['Beta', ['Beta HC 1']]
         ]);
         expect(runs[1].servers.map((group) => [group.server?.label ?? null, group.clients.map((client) => client.label)])).toEqual([
+            ['Main', ['jarvis']]
+        ]);
+    });
+
+    it('leaves headless clients ungrouped when a run has several servers', () => {
+        const runs = armaRuns([
+            arma('/r:Friday', 'Friday', '/r', 'hc'),
+            arma('/r:Main', 'Main', '/r', 'server'),
+            arma('/r:Other', 'Other', '/r', 'server')
+        ]);
+
+        expect(runs[0].servers.map((group) => [group.server?.label ?? null, group.clients.map((client) => client.label)])).toEqual([
             ['Main', []],
-            [null, ['jarvis']]
+            ['Other', []],
+            [null, ['Friday']]
         ]);
     });
 

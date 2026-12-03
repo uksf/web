@@ -36,7 +36,7 @@ const definitions: ChartDefinition[] = [
         scale: 1,
         rules: ['arma-main-thread', 'arma-stuck']
     },
-    { title: 'Arma CPU (100% = one core)', unit: '%', max: null, matches: (key) => key.startsWith('arma.') && key.endsWith('.cpu'), field: 'avg', scale: 1, rules: [] },
+    { title: 'Arma CPU (cores)', unit: '', max: null, matches: (key) => key.startsWith('arma.') && key.endsWith('.cpu'), field: 'avg', scale: 0.01, rules: [] },
     { title: 'Players', unit: '', max: null, matches: (key) => key.startsWith('arma.') && key.endsWith('.players'), field: 'avg', scale: 1, rules: [] },
     {
         title: 'Memory (GiB)',
@@ -48,12 +48,12 @@ const definitions: ChartDefinition[] = [
         rules: ['memory-available', 'swap-growth', 'rss-growth']
     },
     {
-        title: 'Services and VMs CPU (100% = one core)',
-        unit: '%',
+        title: 'Services and VMs CPU (cores)',
+        unit: '',
         max: null,
         matches: (key) => key.startsWith('group.') && key.endsWith('.cpu'),
         field: 'avg',
-        scale: 1,
+        scale: 0.01,
         rules: ['vm-cpu', 'process-cpu']
     },
     { title: 'Pressure', unit: '', max: null, matches: (key) => key.startsWith('psi.'), field: 'max', scale: 0.01, rules: ['psi-cpu', 'psi-memory'] },

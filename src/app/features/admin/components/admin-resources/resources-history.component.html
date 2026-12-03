@@ -7,7 +7,7 @@
         @if (events().length > 0) {
         <section>
             <h3>Events</h3>
-            <app-resource-table [columns]="eventColumns" [rows]="eventRows()" sortBy="start" sortDirection="asc" [clickable]="true" (rowClicked)="selectEvent($event)"></app-resource-table>
+            <app-resource-table class="scroll" [columns]="eventColumns" [rows]="eventRows()" sortBy="start" sortDirection="asc" [clickable]="true" (rowClicked)="selectEvent($event)"></app-resource-table>
         </section>
         }
 
@@ -36,7 +36,7 @@
         @if (picked(); as sample) {
         <section>
             <h3>Processes at {{ view.ukTime(sample.at) }}</h3>
-            <app-resource-table [columns]="pickedColumns()" [rows]="pickedRows()" sortBy="cpu"></app-resource-table>
+            <app-resource-table [columns]="pickedColumns()" [rows]="pickedRows()" sortBy="cpu" [limit]="15"></app-resource-table>
         </section>
         }
     </div>

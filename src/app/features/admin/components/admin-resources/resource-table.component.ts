@@ -53,6 +53,7 @@ export class ResourceTableComponent<T> {
     sortBy = input<string>('');
     sortDirection = input<SortDirection>('desc');
     clickable = input(false);
+    limit = input<number | null>(null);
     rowClicked = output<T>();
 
     private chosen = signal<Sort | null>(null);
@@ -61,7 +62,8 @@ export class ResourceTableComponent<T> {
     shown = computed(() => {
         const column = this.columns().find((candidate) => candidate.id === this.sort().active);
         const order = (rows: TableRow<T>[]) => (column?.sort && this.sort().direction ? sortRows(rows, column.sort, this.sort().direction) : rows);
-        return order(this.rows()).flatMap((row): ShownRow<T>[] => [{ ...row, indent: false }, ...order(row.children ?? []).map((child) => ({ ...child, indent: true }))]);
+        const top = order(this.rows());
+        return (this.limit() === null ? top : top.slice(0, this.limit())).flatMap((row): ShownRow<T>[] => [{ ...row, indent: false }, ...order(row.children ?? []).map((child) => ({ ...child, indent: true }))]);
     });
 
     readonly trackRow = (_index: number, row: ShownRow<T>) => row.key;

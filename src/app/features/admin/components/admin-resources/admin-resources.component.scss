@@ -49,8 +49,8 @@
 }
 
 .run-select {
-    flex: 0 1 320px;
-    min-width: 200px;
+    flex: 0 1 300px;
+    min-width: 180px;
 }
 
 .custom {
@@ -60,10 +60,17 @@
     gap: 8px;
 
     .date {
-        width: 150px;
+        width: 112px;
+        min-width: 0;
     }
 
     .time {
-        width: 80px;
+        width: 52px;
+        margin-right: 8px;
+    }
+
+    ::ng-deep input,
+    ::ng-deep .form-field-label:not(.floating) {
+        font-size: 14px;
     }
 }

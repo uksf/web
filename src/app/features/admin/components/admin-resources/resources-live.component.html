@@ -100,8 +100,8 @@
     </section>
 
     <section>
-        <h3>Top processes</h3>
-        <app-resource-table [columns]="processColumns()" [rows]="processRows()" sortBy="cpu"></app-resource-table>
+        <h3>Top 15 processes</h3>
+        <app-resource-table [columns]="processColumns()" [rows]="processRows()" sortBy="cpu" [limit]="15"></app-resource-table>
     </section>
 
     <div class="muted">Last sample {{ view.ukTime(sample.at) }} · every {{ sample.interval }} s · collector {{ sample.collectorMs ?? '–' }} ms</div>

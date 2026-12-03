@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GroupSample, ProcessSample } from '@app/features/admin/models/resources';
-import { withTime } from './admin-resources.component';
+import { runElement, withTime } from './admin-resources.component';
 import { groupColumns, processColumns } from './resource-columns';
 import { sortRows, TableRow } from './resource-table.component';
 
@@ -15,10 +15,12 @@ function rows(processes: ProcessSample[]): TableRow<ProcessSample>[] {
 }
 
 describe('resource tables', () => {
-    it('shows process CPU as a percentage of one core with the host share below', () => {
+    it('shows process CPU as cores in use with the host share below', () => {
         const cpu = processColumns(host).find((column) => column.id === 'cpu');
 
-        expect(cpu.text(process(1, 250, 10))).toBe('250%');
+        expect(cpu.text(process(1, 250, 10))).toBe('2.50 cores');
+        expect(cpu.text(process(1, 100, 10))).toBe('1.00 core');
+        expect(cpu.text(process(1, 1240, 10))).toBe('12.4 cores');
         expect(cpu.sub(process(1, 250, 10))).toBe('7.8% of host');
     });
 
@@ -36,6 +38,13 @@ describe('resource tables', () => {
 
         expect(sortRows(input, memory, 'desc').map((row) => row.key)).toEqual(['3', '1', '2']);
         expect(sortRows(input, memory, 'asc').map((row) => row.key)).toEqual(['1', '3', '2']);
+    });
+
+    it('names a recorded run by its rig folder and start time', () => {
+        const run = { id: 'r', kind: 'untracked' as const, runKey: '/srv/uksf/flops-perf/altisops/profiles', label: 'x', start: '2026-12-03T19:46:08Z', end: null, instances: [] };
+
+        expect(runElement(run).displayValue).toBe('altisops · 03 Dec, 19:46:08 (running)');
+        expect(runElement({ ...run, kind: 'op', runKey: 'op', end: '2026-12-03T22:00:00Z' }).displayValue).toBe('Op · 03 Dec, 19:46:08');
     });
 
     it('combines a picked date with an HH:mm time and rejects bad times', () => {

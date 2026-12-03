@@ -2,6 +2,21 @@
 
 :host {
     display: block;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: var(--uksf-card);
+}
+
+:host(.scroll) {
+    max-height: 520px;
+    overflow-y: auto;
+}
+
+.mat-mdc-header-row {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--uksf-card);
 }
 
 .mat-mdc-table {
@@ -9,25 +24,31 @@
 }
 
 .mat-mdc-header-row {
-    min-height: 32px;
-    padding: 0 8px;
+    min-height: 40px;
 }
 
 .mat-mdc-row {
-    min-height: 44px;
-    padding: 0 8px;
+    min-height: 40px;
+
+    &:last-child .mat-mdc-cell {
+        border-bottom: none;
+    }
+
+    &:hover {
+        background: th.fg-divider();
+    }
 }
 
 .mat-mdc-header-cell,
 .mat-mdc-cell {
     min-width: 0;
-    padding: 0 8px 0 0;
-    border: none;
+    padding: 0 8px;
+    border-bottom: 1px solid th.fg-divider();
 }
 
 .mat-mdc-header-cell {
-    color: th.fg-secondary-text();
     font-size: 12px;
+    font-weight: 500;
 }
 
 .mat-mdc-cell {
@@ -50,7 +71,7 @@
     }
 
     &.indent {
-        padding-left: 20px;
+        padding-left: 28px;
     }
 }
 

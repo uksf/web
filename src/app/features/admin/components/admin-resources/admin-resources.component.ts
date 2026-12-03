@@ -107,8 +107,9 @@ export class AdminResourcesComponent implements OnInit {
     }
 }
 
-function runElement(run: ResourceRun): IDropdownElement {
-    return { value: run.id, displayValue: `${run.label}${run.end ? '' : ' (running)'}` };
+export function runElement(run: ResourceRun): IDropdownElement {
+    const name = run.kind === 'op' ? 'Op' : view.runLabel(run.runKey);
+    return { value: run.id, displayValue: `${name} · ${view.ukTime(run.start)}${run.end ? '' : ' (running)'}` };
 }
 
 function clock(date: Date): string {

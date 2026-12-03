@@ -54,8 +54,12 @@ export function percent(value: number | null): string {
     return value === null ? '–' : `${value}%`;
 }
 
-export function corePercent(centicores: number | null): string {
-    return centicores === null ? '–' : `${centicores}%`;
+export function coreCount(centicores: number | null): string {
+    if (centicores === null) {
+        return '–';
+    }
+    const value = centicores / 100;
+    return `${value.toFixed(value >= 10 ? 1 : 2)} ${value === 1 ? 'core' : 'cores'}`;
 }
 
 export function share(part: number | null, whole: number | null, digits = 1): number | null {
@@ -129,8 +133,13 @@ function runTitle(key: string): string {
     if (key === opRunKey) {
         return 'Managed servers';
     }
-    const name = key.split('/').filter((part) => part.length > 0).pop() ?? key;
-    return `Untracked Arma: ${name}`;
+    return `Untracked Arma: ${runLabel(key)}`;
+}
+
+export function runLabel(key: string): string {
+    const parts = key.split('/').filter((part) => part.length > 0);
+    const leaf = parts.pop() ?? key;
+    return leaf.toLowerCase() === 'profiles' && parts.length > 0 ? parts.pop() : leaf;
 }
 
 function armaServers(instances: ArmaSample[]): ArmaServerView[] {
@@ -142,6 +151,9 @@ function armaServers(instances: ArmaSample[]): ArmaServerView[] {
     }));
     const claimed = new Set(views.flatMap((view) => view.clients));
     const orphans = clients.filter((client) => !claimed.has(client)).sort((left, right) => left.label.localeCompare(right.label));
+    if (views.length === 1 && orphans.length > 0) {
+        return [{ server: views[0].server, clients: [...views[0].clients, ...orphans] }];
+    }
     return orphans.length > 0 ? [...views, { server: null, clients: orphans }] : views;
 }
 

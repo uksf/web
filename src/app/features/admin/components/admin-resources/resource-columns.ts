@@ -3,7 +3,7 @@ import { TableColumn, TableRow } from './resource-table.component';
 import { ArmaRunView } from './resource-view';
 import * as view from './resource-view';
 
-const cpuHint = '100% is one full core. Below it: the share of the whole host.';
+const cpuHint = 'CPU cores in use. 1.00 is one full core. Below it: the share of the whole host.';
 const memoryHint = 'Resident memory. Below it: the share of host RAM.';
 
 type Level = (target: string) => string;
@@ -19,7 +19,7 @@ function cpuColumn<T>(host: HostShape, cpu: (row: T) => number | null): TableCol
         header: 'CPU',
         width: '13%',
         hint: cpuHint,
-        text: (row) => view.corePercent(cpu(row)),
+        text: (row) => view.coreCount(cpu(row)),
         sub: (row) => hostShare(cpu(row), host.cpus * 100),
         sort: cpu
     };
