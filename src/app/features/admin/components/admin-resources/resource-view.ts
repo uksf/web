@@ -54,8 +54,12 @@ export function percent(value: number | null): string {
     return value === null ? '–' : `${value}%`;
 }
 
-export function ghz(mhz: number | null | undefined): string {
+export function clock(mhz: number | null | undefined): string {
     return mhz == null ? '–' : (mhz / 1000).toFixed(1);
+}
+
+export function ghz(mhz: number | null | undefined): string {
+    return mhz == null ? '–' : `${(mhz / 1000).toFixed(1)} GHz`;
 }
 
 export function coreCount(centicores: number | null): string {
@@ -89,6 +93,29 @@ const ruleNames: Record<string, string> = {
 
 export function ruleName(rule: string): string {
     return ruleNames[rule] ?? rule;
+}
+
+const peakFormats: Record<string, (value: number) => string> = {
+    'arma-main-thread': (value) => `${value}% of a core`,
+    'arma-stuck': (value) => `${value}% of a core`,
+    'host-cpu': percent,
+    'vm-cpu': (value) => `${value}% of vCPUs`,
+    'memory-available': (value) => `${value}% free`,
+    'disk-free': (value) => `${value}% free`,
+    'psi-cpu': pressure,
+    'psi-memory': pressure,
+    'swap-growth': (value) => `+${mib(value)}`,
+    'rss-growth': (value) => `+${mib(value)}`,
+    'process-cpu': coreCount,
+    tctl: degrees,
+    'nvme-temp': degrees
+};
+
+export function peakText(rule: string, peak: number | null): string {
+    if (peak === null) {
+        return '–';
+    }
+    return (peakFormats[rule] ?? String)(peak);
 }
 
 export function tile(text: string): string {

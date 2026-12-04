@@ -29,7 +29,7 @@ describe('resource tables', () => {
         const columns = groupColumns(host);
 
         expect(columns.find((column) => column.id === 'cpu').sub(vm)).toBe('50% of 8 vCPU');
-        expect(columns.find((column) => column.id === 'memory').sub(vm)).toBe('of 16.0 GiB');
+        expect(columns.find((column) => column.id === 'memory').sub(vm)).toBe('16.0 GiB allocated');
     });
 
     it('sorts in both directions and keeps missing values last', () => {

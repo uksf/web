@@ -77,7 +77,7 @@ export function groupColumns(host: HostShape): TableColumn<GroupSample>[] {
         },
         {
             ...memoryColumn<GroupSample>(host, (group) => group.memMiB),
-            sub: (group) => (group.memAllocatedMiB ? `of ${view.mib(group.memAllocatedMiB)}` : hostShare(group.memMiB, host.memTotalMiB)),
+            sub: (group) => (group.memAllocatedMiB ? `${view.mib(group.memAllocatedMiB)} allocated` : hostShare(group.memMiB, host.memTotalMiB)),
             width: '16%'
         },
         { id: 'read', header: 'Disk read', width: '14%', text: (group) => view.rate(group.readKiBs), sort: (group) => group.readKiBs },
@@ -111,8 +111,8 @@ export function eventColumns(duration: (event: ResourceEvent) => string): TableC
         { id: 'duration', header: 'Duration', width: '11%', text: duration, sort: (event) => (event.end ? Date.parse(event.end) : Date.now()) - Date.parse(event.start) },
         { id: 'rule', header: 'Alert', width: '18%', text: (event) => view.ruleName(event.rule), sort: (event) => view.ruleName(event.rule) },
         { id: 'target', header: 'Target', width: '18%', strong: true, text: (event) => event.label, sort: (event) => event.label },
-        { id: 'peak', header: 'Peak', width: '10%', text: (event) => (event.peak === null ? '–' : String(event.peak)), sort: (event) => event.peak },
-        { id: 'detail', header: 'Detail', width: '26%', text: (event) => event.detail ?? '' }
+        { id: 'peak', header: 'Peak', width: '14%', text: (event) => view.peakText(event.rule, event.peak), sort: (event) => event.peak },
+        { id: 'detail', header: 'Detail', width: '22%', text: (event) => event.detail ?? '' }
     ];
 }
 
