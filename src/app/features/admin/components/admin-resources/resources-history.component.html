@@ -7,7 +7,7 @@
         @if (events().length > 0) {
         <section>
             <h3>Events</h3>
-            <app-resource-table class="scroll" [columns]="eventColumns" [rows]="eventRows()" sortBy="start" sortDirection="asc" [clickable]="true" (rowClicked)="selectEvent($event)"></app-resource-table>
+            <app-resource-table class="scroll" [columns]="eventColumns" [rows]="eventRows()" sortBy="start" sortDirection="desc" [clickable]="true" (rowClicked)="selectEvent($event)"></app-resource-table>
         </section>
         }
 

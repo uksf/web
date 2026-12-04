@@ -17,6 +17,7 @@ export interface HostSample {
     cpus: number;
     cpu: number | null;
     cores: (number | null)[];
+    coreMhz?: (number | null)[];
     memTotalMiB: number;
     memAvailableMiB: number;
     swapTotalMiB: number;

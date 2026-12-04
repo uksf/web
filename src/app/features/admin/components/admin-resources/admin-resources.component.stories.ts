@@ -39,6 +39,7 @@ function sample(index: number): ResourceSample {
         host: {
             cpus: 32,
             cpu: wave(index, 1450, 400),
+            coreMhz: Array.from({ length: 32 }, (_, core) => 3000 + ((index + core * 13) % 28) * 100),
             cores: Array.from({ length: 32 }, (_, core) => Math.max(0, Math.min(100, wave(index + core * 7, 45, 40)))),
             memTotalMiB: 128302,
             memAvailableMiB: wave(index, 61000, 2000),

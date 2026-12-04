@@ -73,9 +73,10 @@
         <h3>CPU per thread</h3>
         <div class="cores" aria-label="CPU use per thread">
             @for (core of sample.host.cores; track $index) {
-            <div class="core" [title]="'Thread ' + $index + ': ' + view.percent(core)">
+            <div class="core" [title]="'Thread ' + $index + ': ' + view.percent(core) + ' at ' + view.ghz(sample.host.coreMhz?.[$index])">
                 <span class="core-value">{{ core ?? '–' }}</span>
                 <span class="core-bar" [style.--load]="(core ?? 0) / 100"></span>
+                <span class="core-clock">{{ view.ghz(sample.host.coreMhz?.[$index]) }}</span>
             </div>
             }
         </div>

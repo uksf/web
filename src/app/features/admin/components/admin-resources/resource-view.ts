@@ -54,6 +54,10 @@ export function percent(value: number | null): string {
     return value === null ? '–' : `${value}%`;
 }
 
+export function ghz(mhz: number | null | undefined): string {
+    return mhz == null ? '–' : (mhz / 1000).toFixed(1);
+}
+
 export function coreCount(centicores: number | null): string {
     if (centicores === null) {
         return '–';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ArmaSample, ResourceEvent, ResourceHistory, ResourceSample } from '@app/features/admin/models/resources';
-import { alertLevel, alertTarget, appendLive, armaRuns, hostCpuPercent, liveCharts, tile, ukTime, mib, rate } from './resource-view';
+import { alertLevel, alertTarget, appendLive, armaRuns, ghz, hostCpuPercent, liveCharts, tile, ukTime, mib, rate } from './resource-view';
 import { historyCharts } from './history-view';
 
 function arma(series: string, label: string, run: string, role: 'server' | 'hc', mainThread: number | null = 50): ArmaSample {
@@ -60,6 +60,12 @@ describe('resource view', () => {
         expect(mib(2048)).toBe('2.0 GiB');
         expect(rate(3072)).toBe('3.0 MiB/s');
         expect(tile(mib(null))).toBe('not available');
+    });
+
+    it('shows each thread clock in GHz to one decimal place', () => {
+        expect(ghz(5431)).toBe('5.4');
+        expect(ghz(null)).toBe('–');
+        expect(ghz(undefined)).toBe('–');
     });
 
     it('shows times in UK time', () => {
