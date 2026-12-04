@@ -17,6 +17,7 @@
                         "index": "src/index.html",
                         "tsConfig": "src/tsconfig.app.json",
                         "polyfills": ["zone.js"],
+                        "externalDependencies": ["marked-katex-extension"],
                         "assets": ["src/assets", "src/favicon.ico"],
                         "styles": [
                             "src/storybook-fonts.css",
