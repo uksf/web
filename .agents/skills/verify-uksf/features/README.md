@@ -8,7 +8,7 @@ This map lists what a user or the game does with UKSF, how they reach it, and ho
 - Shared `devLocal` data: real units, ranks, and accounts, read as-is.
 - Run data: the account `verify+<run-id>@uksf-verify.invalid` (password `Verify-<run-id>-pw`, name Verify Agent, display name `Agent.V`, `Cdt.Agent.V` after the Details submit), the application funnel events with `visitorId` `verify-<run-id>`, the application's comment threads and notifications by recorded id, and the mission session `verify-<run-id>`. `down` removes them all.
 
-Last clean pass: web `90ef9c38` with API `ce083531`, 2026-12-03. Not exercised live: the Teamspeak stored-true path, `down` exiting 7 after a failed submit, a passkey saved by the automatic attempt (`POST /passkeys`), the `comms_linked` event, and the `mission_started` paths without `mission` or `map` or on a configured game server.
+Last clean pass: web `a391a461` with API `c35e1f54`, 2026-12-05. Not exercised live: the Teamspeak stored-true path, `down` exiting 7 after a failed submit, a passkey saved by the automatic attempt (`POST /passkeys`), the `comms_linked` event, and the `mission_started` paths without `mission` or `map` or on a configured game server.
 
 ## Driving conventions
 
@@ -36,4 +36,4 @@ Last clean pass: web `90ef9c38` with API `ce083531`, 2026-12-03. Not exercised l
 
 ## Not yet mapped
 
-[unmapped.md](unmapped.md) lists every entry point that no feature file maps yet, by exact id. In words: passkey sign-up and sign-in, the real Communications step (Teamspeak, Steam, and Discord linking), editing a submitted application, recruitment review, the personnel roster, units, operations and campaigns, documents, modpack builds, admin pages, SignalR hubs, NPC events and the commands the API pushes to the game, persistence saves, server status, shutdown events, and mission stats events.
+[unmapped.md](unmapped.md) lists every entry point that no feature file maps yet, by exact id. In words: passkey sign-up and sign-in, the real Communications step (Teamspeak, Steam, and Discord linking), editing a submitted application, recruitment review, the personnel roster, units, operations and campaigns, documents, modpack builds, admin pages including the resource monitor, SignalR hubs, NPC events and the commands the API pushes to the game, persistence saves, server status, shutdown events, and mission stats events.
