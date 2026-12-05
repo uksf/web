@@ -114,6 +114,11 @@
 - `api:GET /recruitment/applications/{accountId}`
 - `api:GET /recruitment/recruiters`
 - `api:GET /recruitment/stats`
+- `api:GET /resources/events`
+- `api:GET /resources/history`
+- `api:GET /resources/live`
+- `api:GET /resources/runs`
+- `api:GET /resources/sample`
 - `api:GET /roles`
 - `api:GET /servers/infrastructure/current`
 - `api:GET /servers/infrastructure/installed`
@@ -274,6 +279,7 @@
 - `hub:CommandRequestsHub`
 - `hub:LauncherHub`
 - `hub:ModpackHub`
+- `hub:ResourcesHub`
 - `hub:ServersHub`
 - `web:/`
 - `web:/**`
@@ -286,6 +292,7 @@
 - `web:/admin/errors`
 - `web:/admin/launcher`
 - `web:/admin/logs`
+- `web:/admin/resources`
 - `web:/admin/servers`
 - `web:/admin/tools`
 - `web:/admin/variables`
