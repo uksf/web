@@ -22,9 +22,9 @@ type Chip = 'live' | number;
 const presets: { value: Chip; label: string }[] = [
     { value: 'live', label: 'Live' },
     { value: 1, label: 'Last 1 h' },
-    { value: 6, label: 'Last 6 h' },
-    { value: 24, label: 'Last 1 d' },
-    { value: 24 * 7, label: 'Last 7 d' }
+    { value: 4, label: 'Last 4 h' },
+    { value: 12, label: 'Last 12 h' },
+    { value: 24, label: 'Last 1 d' }
 ];
 
 @Component({
