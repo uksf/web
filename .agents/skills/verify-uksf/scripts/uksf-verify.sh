@@ -140,7 +140,10 @@ doctor() {
   check "verify mode skipped migrations" grep -q "verify mode: database migrations are not run" "$dir/api.log"
   check "verify mode skipped integrations" grep -q "verify mode: Teamspeak, Discord, the scheduler and queued builds are not started" "$dir/api.log"
   check "discord never connected" no_discord "$dir"
-  check "unauthenticated GET /accounts is rejected with 401" test "$(http_status "http://localhost:$API_PORT/accounts")" = "401"
+  local unauthenticated
+  unauthenticated="$(http_status "http://localhost:$API_PORT/accounts")"
+  echo "API answered unauthenticated GET /accounts with: ${unauthenticated:-nothing}"
+  check "unauthenticated GET /accounts is rejected with 401" test "$unauthenticated" = "401"
   local described reported expected mongo_ips mongo_port remotes
   described="$(data "$dir" doctor || true)"
   reported="$(sed -n 's/^verify mode: database \(.*\)$/\1/p' "$dir/api.log" | head -1)"
