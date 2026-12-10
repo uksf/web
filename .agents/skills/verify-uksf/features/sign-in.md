@@ -10,6 +10,7 @@ A member or applicant signs in to the website.
 - After a password sign-in, the app tries to save a passkey without a prompt (`PasskeyService.upgradeAfterPasswordSignIn`). It acts only when the browser reports `conditionalCreate` and `GET /passkeys` lists none, then calls `POST /passkeys/options/automatic` and `POST /passkeys`. The sign-in does not wait for it, and the method hides its own errors. In run `v20261019174154-57b8d422a728d3fa` the headless browser got 200 from `GET /passkeys` and `POST /passkeys/options/automatic`, created no credential, and never called `POST /passkeys`.
 - Password reset: `POST /auth/passwordReset` with the email mails a link to `/login?reset=<code>` (`RequestPasswordResetCommand.cs`), and `POST /auth/passwordReset/{code}` with the email and new password sets it and signs the user in (`AuthController.cs`).
 - After sign-in, the header shows the account's display name.
+- SignalR hubs: `SignalRService.connect` (`signalr.service.ts`) builds a `@microsoft/signalr` connection to `<apiUrl>/hub/<name>` with the WebSockets transport, and its `accessTokenFactory` returns the current session token each time the library calls it. A successful `GET /auth/refresh` stores the new token as the session token (`authentication.service.ts`, `refresh`). The sign-in drive (`scripts/drive-signup.mjs`) checks the header text and takes a screenshot. It does not record or check hub traffic.
 
 ## Entry points
 
