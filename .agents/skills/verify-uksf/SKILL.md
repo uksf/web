@@ -41,7 +41,7 @@ $S/uksf-verify.sh doctor
 Run it after `up`, and again whenever a result looks wrong. Every `PASS` or `FAIL` line must be `PASS`. The three lines that start `API answered unauthenticated GET /accounts with:`, `API reports database:`, and `API connections now:` are informational: they print what the next check compares, and that check passes or fails:
 
 - this run owns the lock, the API settings file is unchanged, the API process (by PID and start time) holds port 5500, and the run's web process group (by leader start time) holds port 4200 and serves this web checkout;
-- the API and web source ids still match the ones recorded at `up`;
+- the API and web source ids still match the ones recorded at `up`. The web source id covers this skill's own folder, so an edit to a feature file or script during a run fails this check (seen in run `v20261210120958-483b60b7937c4092`). Edit the skill only between `down` and `up`;
 - the API log shows both verify-mode skip lines and no Discord connection;
 - `GET /accounts` without a token is rejected with 401 (the sign-up drive proves that a valid sign-in works);
 - the database the API itself reports is `devLocal` on the server named in the settings file;
