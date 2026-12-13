@@ -423,11 +423,11 @@ import { SharedComponent } from '@app/shared/components/shared.component';
 - PrimeNG CSS bundled locally via `angular.json` styles array
 - Bootstrap replaced with `src/styles/_bootstrap-reset.scss` (extracted element-level resets)
 
-## Brain & skills
+## Knowledge and skills
 
-- **Vault:** `work/uksf-web/index.md` (hub) in the Brain vault (`E:/Workspace/workshop/Brain`).
-  `concepts/uksf-web-layout-system.md` is the canonical write-up of the Layout & Spacing
-  system above; `entities/uksf-api-stack.md` covers the frontend↔API contract.
-- **Skills:** `deep-review` with the UKSF web code review criteria in `uksf-knowledge`
-  (before `/code-review` on Angular/RxJS changes; add the API criteria for changes
-  spanning the API), `local-dev` (start/stop the frontend), `frontend-design` (new/reshaped UI).
+- **Knowledge:** install the UKSF agent kit from [`uksf/agents`](https://github.com/uksf/agents)
+  (its README has the steps for Claude Code and pi), then read the `uksf-knowledge` skill.
+  `references/concepts/uksf-web-layout-system.md` is the canonical write-up of the Layout & Spacing
+  system above; `references/entities/uksf-api-stack.md` covers the frontend↔API contract.
+- **Review:** apply `references/concepts/uksf-web-code-review-criteria.md` from `uksf-knowledge`
+  to Angular/RxJS changes. For changes spanning the API, also apply `uksf-api-code-review-criteria.md`.
