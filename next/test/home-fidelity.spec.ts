@@ -1,17 +1,23 @@
 import { expect, test } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { PNG } from 'pngjs';
 import { allHomeBoards } from '../src/home-boards';
 import { applyPick8B, compareElements, correspondences, diffImage, elements, pixelCount } from './home-gate-utils';
 import { renderPage } from './render';
 
-const image = (buffer: Buffer) => `data:image/png;base64,${buffer.toString('base64')}`;
 const escape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 test('Home generator and design fidelity', async ({ browser }) => {
     test.setTimeout(900_000);
     const failures: string[] = [];
     const rows: string[] = [];
+    const imagesByHash = new Map<string, string>();
+    const image = (buffer: Buffer) => {
+        const hash = createHash('sha256').update(buffer).digest('hex');
+        imagesByHash.set(hash, buffer.toString('base64'));
+        return hash;
+    };
     for (const board of allHomeBoards) {
         let livePixels = -1, styleDiffs: string[] = [], residual = -1, designDiffs: string[] = [], originalPixels = -1, pickCount = 0;
         let images = '', renderError = '';
@@ -25,7 +31,7 @@ test('Home generator and design fidelity', async ({ browser }) => {
                 livePixels = pixelCount(livePng, regenPng);
                 styleDiffs = compareElements(await elements(live.page, true), await elements(regen.page, true), false);
                 if (board.id === 'Home-1920-Home') {
-                    images = `<figure><figcaption>New, needs owner review</figcaption><img src="${image(regenBuffer)}"></figure>`;
+                    images = `<figure><figcaption>New, needs owner review</figcaption><img data-image="${image(regenBuffer)}"></figure>`;
                 } else {
                     const original = await renderPage(browser, `/design/originals/screens/${board.file}`, board.width, board.height);
                     try {
@@ -38,7 +44,10 @@ test('Home generator and design fidelity', async ({ browser }) => {
                         residual = pixelCount(expectedPng, regenPng);
                         const mapping = correspondences[board.id] ?? [];
                         designDiffs = compareElements(await elements(original.page, false, mapping.map(pair => pair.original)), await elements(regen.page, false, mapping.map(pair => pair.live)), true, mapping);
-                        images = [['Original', originalBuffer], ['Expected: pick 8B', expectedBuffer], ['Regenerated', regenBuffer], ['Residual diff', diffImage(expectedPng, regenPng)]].map(([label, data]) => `<figure><figcaption>${label}</figcaption><img src="${image(data as Buffer)}"></figure>`).join('');
+                        const displayedExpected = pixelCount(originalPng, expectedPng) === 0 ? originalBuffer : expectedBuffer;
+                        const displayedRegen = residual === 0 ? displayedExpected : regenBuffer;
+                        const displayedDiff = residual === 0 ? displayedExpected : diffImage(expectedPng, regenPng);
+                        images = [['Original', originalBuffer], ['Expected: pick 8B', displayedExpected], ['Regenerated', displayedRegen], ['Residual diff', displayedDiff]].map(([label, data]) => `<figure><figcaption>${label}</figcaption><img data-image="${image(data as Buffer)}"></figure>`).join('');
                     } finally { await original.context.close(); }
                 }
             } finally { await live.context.close(); await regen.context.close(); }
@@ -50,7 +59,7 @@ test('Home generator and design fidelity', async ({ browser }) => {
         if (livePixels !== 0 || styleDiffs.length || (board.id !== 'Home-1920-Home' && (residual !== 0 || designDiffs.length))) failures.push(`${summary}\n${[...styleDiffs, ...designDiffs].slice(0, 30).join('\n')}`);
         rows.push(`<section><h2>${escape(summary)}</h2><p>8B corrected controls: ${pickCount}; original pixels: ${originalPixels < 0 ? 'n/a' : originalPixels}</p><div>${images}</div><pre>${escape([renderError, ...styleDiffs, ...designDiffs].filter(Boolean).join('\n'))}</pre></section>`);
     }
-    await writeFile('design/reports/home.html', `<!doctype html><html lang="en"><meta charset="utf-8"><title>Home fidelity</title><style>body{font:14px sans-serif;background:#111;color:#eee}section{border-top:1px solid #555}section>div{display:flex;gap:8px}figure{margin:0;flex:1;min-width:0}img{width:100%}pre{white-space:pre-wrap}</style><h1>Home fidelity</h1><p>Expected renders correct only pick 8B. Residual differences are not approved.</p>${rows.join('')}</html>`);
+    await writeFile('design/reports/home.html', `<!doctype html><html lang="en"><meta charset="utf-8"><title>Home fidelity</title><style>body{font:14px sans-serif;background:#111;color:#eee}section{border-top:1px solid #555}section>div{display:flex;gap:8px}figure{margin:0;flex:1;min-width:0}img{width:100%}pre{white-space:pre-wrap}</style><h1>Home fidelity</h1><p>Expected renders correct only pick 8B. Residual differences are not approved.</p>${rows.join('')}<script>const images=${JSON.stringify(Object.fromEntries(imagesByHash))};document.querySelectorAll('[data-image]').forEach(img=>img.src='data:image/png;base64,'+images[img.dataset.image]);</script></html>`);
     expect(failures, 'fidelity failures').toEqual([]);
 });
 
