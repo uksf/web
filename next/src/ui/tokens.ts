@@ -14,6 +14,10 @@ export const color = {
     okStrong: '#6fb87a',
     danger: '#c94a40',
     live: '#e5484d',
+    menu: '#1d1a15',
+    faint: '#8f877a',
+    train: '#8aa4c0',
+    impersonate: '#4caf50',
 } as const;
 
 export const type = {
@@ -48,7 +52,7 @@ export const motion = {
     rise: 8,
     press: 120,
     state: 200,
-    fade: 160,
+    fade: 150,
 } as const;
 
 export const breakpoint = { phone: 640, tablet: 1024, desktop: 1280 } as const;

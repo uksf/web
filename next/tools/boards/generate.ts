@@ -3,12 +3,17 @@ import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
 import { Home } from '../../src/home';
+import { allHomeBoards } from '../../src/home-boards';
 import { paintCanvas } from '../../src/ui/paint';
 
 const cssImports = [
     '/fonts/fonts.css',
     '/src/ui/tokens.css',
     '/src/ui/logo.css',
+    '/src/ui/overlays.css',
+    '/src/ui/phone-home.css',
+    '/src/ui/phone-bits.css',
+    '/src/ui/loa-page.css',
     '/src/home.css',
     '/src/ui/button.css',
     '/src/ui/card.css',
@@ -36,6 +41,9 @@ export function boardDocument(markup: string, width: number, height: number, san
 <head>
 <meta charset="utf-8">
 <title>UKSF · Home</title>
+<link rel="stylesheet" href="../home.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
 <script src="../../originals/screens/support.js"></script>
 </head>
 <body>
@@ -65,17 +73,21 @@ class Component extends DCLogic {
 `;
 }
 
-export function writeHomeBoard(file: string, markup: string, width: number, height: number) {
+export function writeHomeBoard(file: string, markup: string, width: number, height: number, sand: string) {
     const dir = 'design/regenerated/screens';
     mkdirSync(dir, { recursive: true });
     mkdirSync('design/regenerated', { recursive: true });
     writeFileSync('design/regenerated/home.css', bundleCss());
-    const sand = readFileSync('src/particles.json', 'utf8');
     const path = join(dir, file);
     writeFileSync(path, boardDocument(markup, width, height, sand));
     return path;
 }
 
-const markup = renderToStaticMarkup(createElement(Home));
-const written = writeHomeBoard('Home-1-Home.dc.html', markup, 1440, 1388);
-console.log(written);
+const particles = JSON.parse(readFileSync('src/particles.json', 'utf8'));
+const extra = JSON.parse(readFileSync('src/sand-extra.json', 'utf8'));
+const sand = JSON.stringify({ ...particles, ...extra });
+for (const board of allHomeBoards) {
+    const markup = renderToStaticMarkup(createElement(Home, { id: board.id }));
+    const path = writeHomeBoard(board.file, markup, board.width, board.height, sand);
+    console.log(path);
+}

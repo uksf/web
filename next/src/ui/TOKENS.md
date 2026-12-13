@@ -44,7 +44,7 @@ Values come from the pick matrix or from the dominant declaration in the 379 boa
 | `--motion-rise` | `8px` | pick 165-1A |
 | `--motion-press` | `120ms` | pick 165-Rules |
 | `--motion-state` | `200ms` | pick 165-Rules |
-| `--motion-fade` | `160ms` | pick 165-Rules reduced-motion fade; duration not named |
+| `--motion-fade` | `150ms` | uksf.css reduced-motion `transition-duration`, line 694. Pick 165-Rules names a short fade and not the duration |
 | `--bp-phone` | `640px` | owner decision |
 | `--bp-tablet` | `1024px` | owner decision |
 | `--bp-desktop` | `1280px` | owner decision |
@@ -54,5 +54,20 @@ Values come from the pick matrix or from the dominant declaration in the 379 boa
 
 - Pick 1C says pending is amber and does not name the hex. `--pending` is the Home action-needed colour. `--amber` is the dominant other amber. They are not the same.
 - Pick 2B names one status ramp and does not name the steps. `--ok`, `--danger` and `--amber` are the dominant greens, reds and ambers.
-- Pick 165-Rules says a reduced-motion change is a short fade and does not name that duration. `--motion-fade` is 160ms.
+- Pick 165-Rules says a reduced-motion change is a short fade and does not name that duration. The board stylesheet sets it to 150ms, so `--motion-fade` is 150ms.
+
+## Measured on Home boards
+
+| Token | Value | Source |
+|---|---|---|
+| `--pending` | `#e8a33d` | action-needed icon, Home-1. Not the same as `--amber` `#e8b540` |
+| `--ok` | `#8fb08a` | side-op week marker and approved state |
+| `--train` | `#8aa4c0` | training week marker, Home-1 Wednesday |
+| `--danger` | `#c94a40` | destructive button fill, Home-4 menu styles |
+| `--live` | `#e5484d` | live-op marker, Home-9 |
+| `--gold` | `#fec400` | main-op week marker and primary action |
+| `--menu` | `#1d1a15` | profile menu panel, Home-4 |
+| `--faint` | `#8f877a` | notification time and menu email, Home-2 and Home-4 |
+| `--impersonate` | `#4caf50` | viewing-as avatar ring, Home-6 |
+| `--page-size` | `15px` | Home page font-size |
 - Pick 4C names a red outline and a filled red confirmation and does not name the red. `--danger` is the dominant red.
