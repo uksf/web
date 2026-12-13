@@ -1,0 +1,118 @@
+:root {
+    --bg: #0c0b09;
+    --bg-hero: #100e0b;
+    --panel: #1a1814;
+    --text: #f5f0e6;
+    --dust: #c9bfab;
+    --quiet: #a39880;
+    --brass: #e0c27a;
+    --gold: #fec400;
+    --on-gold: #16120a;
+    --pending: #e8a33d;
+    --amber: #e8b540;
+    --ok: #8fb08a;
+    --ok-strong: #6fb87a;
+    --danger: #c94a40;
+    --late: #e0b43c;
+    --train: #8aa4c0;
+    --approved: #7cc58a;
+    --rejected: #ff8a7d;
+    --panel-2: #211e19;
+    --error-line: #e57373;
+    --live: #e5484d;
+    --hairline: rgba(255, 240, 210, 0.1);
+    --line: rgba(255, 240, 210, 0.14);
+    --line-strong: rgba(255, 240, 210, 0.45);
+    --fill-quiet: rgba(255, 255, 255, 0.06);
+    --fill-soft: rgba(255, 240, 210, 0.04);
+    --scrim: rgba(8, 7, 5, 0.92);
+    --fill-faint: rgba(255, 240, 210, 0.03);
+    --fill-ghost: rgba(255, 255, 255, 0.02);
+    --fill-shade: rgba(0, 0, 0, 0.35);
+    --gold-ring: rgba(254, 196, 0, 0.6);
+    --gold-chip: rgba(254, 196, 0, 0.55);
+    --gold-step: rgba(254, 196, 0, 0.5);
+    --gold-glow: rgba(254, 196, 0, 0.18);
+    --pending-line: rgba(232, 163, 61, 0.55);
+    --live-wash: rgba(229, 72, 77, 0.12);
+    --live-line: rgba(229, 72, 77, 0.45);
+    --live-glow: rgba(229, 72, 77, 0.22);
+    --avatar: #2c2820;
+    --discord: #232634;
+    --discord-text: #c9ccff;
+    --presence: #3ba55d;
+    --icon: "Material Icons";
+    --font: Archivo, sans-serif;
+    --mono: "JetBrains Mono", monospace;
+    --text-size: 14px;
+    --text-line: 1.5;
+    --section-size: 13px;
+    --section-track: 0.04em;
+    --nav-size: 12px;
+    --rail-size: 11px;
+    --title-size: 32px;
+    --button-height: 36px;
+    --hero-button-height: 42px;
+    --radius: 6px;
+    --radius-control: 6px;
+    --radius-link: 2px;
+    --space-2: 2px;
+    --space-4: 4px;
+    --space-6: 6px;
+    --space-8: 8px;
+    --space-10: 10px;
+    --space-12: 12px;
+    --space-14: 14px;
+    --space-16: 16px;
+    --space-20: 20px;
+    --space-24: 24px;
+    --shadow-ring: inset 0 0 0 1px rgba(255, 240, 210, 0.22);
+    --shadow-overlay: 0 0 0 1px rgba(255, 240, 210, 0.14), 0 24px 60px rgba(0, 0, 0, 0.6);
+    --motion-in: 240ms;
+    --motion-out: 140ms;
+    --motion-rise: 8px;
+    --motion-press: 120ms;
+    --motion-state: 200ms;
+    --motion-fade: 150ms;
+    --page-size: 15px;
+    --menu: #1d1a15;
+    --faint: #8f877a;
+    --faint-icon: #6f685d;
+    --tip: #2c2924;
+    --menu-text: #e6dfd0;
+    --impersonate: #4caf50;
+    --impersonate-text: #8fd88f;
+    --train: #8aa4c0;
+    --fill-bell: rgba(255, 240, 210, 0.08);
+    --fill-row: rgba(255, 240, 210, 0.07);
+    --impersonate-wash: rgba(76, 175, 80, 0.16);
+    --on-danger: #ffffff;
+    --canvas: #121212;
+    --bp-phone: 640px;
+    --bp-tablet: 1024px;
+    --bp-desktop: 1280px;
+    --list-width: 300px;
+    --u-primary: var(--gold);
+    --u-bg: var(--bg);
+    --u-text: var(--text);
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: var(--text-size);
+    line-height: var(--text-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: var(--motion-fade) !important;
+        scroll-behavior: auto !important;
+    }
+}

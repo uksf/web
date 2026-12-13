@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone: Roster</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&amp;family=Archivo:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<link rel="stylesheet" href="../design-system/uksf.css">
+<style>body{margin:0;background:1}</style>
+</helmet>
+<style>
+
+@keyframes dr0{0%,100%{transform:translate(0,0)}50%{transform:translate(3px,-4px)}}
+@keyframes dr1{0%,100%{transform:translate(0,0)}50%{transform:translate(-4px,2px)}}
+.dr{animation:dr0 9s ease-in-out infinite}.d1{animation-name:dr1;animation-duration:11s}.d2{animation-duration:13s}.d3{animation-name:dr1;animation-duration:7s}
+@media (prefers-reduced-motion:reduce){.dr{animation:none}}
+
+.gr{position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='180'%20height='180'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.9'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%201%200%200%200%200%200.92%200%200%200%200%200.75%200%200%200%200.3%200'/%3E%3C/filter%3E%3Crect%20width='100%'%20height='100%'%20filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay;pointer-events:none;z-index:5}
+.vp{position:relative;overflow:hidden;background:1;color:#f5f0e6;font-family:'Archivo',sans-serif;line-height:1.5}
+.vp *{box-sizing:border-box}
+.vp .k{font-family:Archivo,sans-serif;letter-spacing:.04em;font-size:12px;text-transform:uppercase;color:#e0c27a;font-weight:500}
+.vp h1{font-family:'Archivo',sans-serif;font-weight:800;letter-spacing:-1px;color:#f5f0e6;margin:8px 0 12px}
+.vp .pn{background:#1a1814;border:1px solid rgba(255,240,210,.14);border-radius:6px}
+.vp .pn h2{font-family:Archivo,sans-serif;letter-spacing:.04em;font-size:12px;text-transform:uppercase;color:#e0c27a;font-weight:600;margin:0 0 6px}
+.vp .hero{background:#100e0b;border-color:rgba(255,240,210,.14)}
+.vp .hero canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.vp .hero .ov{position:absolute;left:0;top:0;pointer-events:none}
+.vp .scrim{position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(to top,rgba(8,7,5,.92),transparent);pointer-events:none}
+.vp .fx{position:absolute;inset:0;pointer-events:none;z-index:1}
+.wk{display:flex;align-items:center;gap:14px;padding:10px 0 10px 10px;border-top:1px solid rgba(255,240,210,.10)}
+.wk:first-of-type{border-top:0}
+.wk .dd{width:40px;flex:none}.wk .dd b{display:block;font-family:'Archivo',sans-serif;font-size:21px;line-height:1;font-weight:800}
+.wk .dd span{color:#c9bfab;font-family:Archivo,sans-serif;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.wk .ev{flex:1}.wk .ev b{display:block;font-weight:600;color:#f5f0e6}.wk .ev span{font-size:13px;color:#c9bfab}
+.wk .ch{font-style:normal;font-weight:600;margin-right:6px}
+.wk .tm{font-family:'JetBrains Mono',monospace;color:#f5f0e6;font-weight:500}.wk.k-main .ev b,.wk.k-main .tm{color:#fec400}.wk.today .dd b{color:#fec400}
+.on2{padding:3px 0}.on2 span{display:block;color:#e0c27a;font-family:Archivo,sans-serif;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.on2 b{display:inline-block;font-weight:500;font-size:14px;margin:0 12px 2px 0;color:#f5f0e6}
+.btn{height:42px;padding:0 20px;border-radius:6px;background:#fec400;color:#16120a;font-weight:700;display:inline-flex;align-items:center}
+.btn.q{background:rgba(255,255,255,.06);color:#f5f0e6;border:1px solid rgba(255,240,210,.45)}
+
+.vh-h{position:relative;z-index:2;height:64px;display:flex;align-items:center;gap:14px;padding:0 28px;background:#0c0b09;border-bottom:1px solid rgba(255,240,210,.14)}
+.vh-h .t{font-size:17px;font-weight:700;white-space:nowrap}.vh-h .f{flex:1}
+.vh-h .ic{font-family:'Material Icons';font-size:22px;color:#c9bfab;width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.av{width:36px;height:36px;border-radius:18px;border:1px solid rgba(254,196,0,.6);color:#fec400;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.vh-b{position:relative;z-index:2;display:flex;height:836px}
+.vh-n{width:84px;flex:none;padding:18px 14px;display:flex;flex-direction:column;gap:2px;background:#0c0b09;border-right:1px solid rgba(255,240,210,.14)}
+.vh-n a{display:flex;align-items:center;gap:14px;height:42px;padding:0 14px;border-radius:8px;color:#c9bfab;font-size:15px}
+.vh-n a .i{font-family:'Material Icons';font-size:20px}.vh-n a.on{color:#16120a;background:#fec400;font-weight:700}
+.vh-n{padding:12px 6px;gap:4px}.vh-n a{flex-direction:column;justify-content:center;gap:2px;height:58px;padding:0;font-size:11px;letter-spacing:.2px;text-align:center}.vh-n a .i{font-size:22px}
+.pg{position:relative;z-index:2;flex:1;min-width:0;padding:32px 44px;display:flex;flex-direction:column;gap:20px}
+.btn.sm{height:36px;padding:0 14px;font-size:14px}.btn.q.sm{color:#f5f0e6}.btn.wide{width:100%;justify-content:center}
+.btn.lg{height:46px;font-size:15px}.btn .i,.mi{font-family:'Material Icons';font-style:normal;font-weight:400;font-size:20px;line-height:1}
+.btn .i{margin-right:8px}.btn.off{opacity:.45}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}.fld label{font-size:13px;color:#c9bfab;font-weight:500}
+.fld label em{color:#fec400;font-style:normal}
+.inp{height:44px;border-radius:6px;padding:0 14px;display:flex;align-items:center;gap:10px;font-size:15px;color:#f5f0e6;
+background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,240,210,.22)}.inp.ph{color:rgba(201,191,171,.55)}
+.inp.ta{height:auto;min-height:72px;padding:12px 14px;align-items:flex-start;line-height:1.45}
+.inp.bad{box-shadow:inset 0 0 0 1px #ef5350}.inp .f{flex:1}.inp .mi{color:#c9bfab}.inp img{width:24px;height:16px;border-radius:2px}
+.hint{font-size:12px;color:#c9bfab}.err{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:6px;font-size:14px;color:#ff8a7d;
+background:rgba(239,83,80,.10);box-shadow:inset 0 0 0 1px rgba(239,83,80,.35)}.err .mi{font-size:18px}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px}.chk .bx{width:18px;height:18px;border-radius:4px;flex:none;
+box-shadow:inset 0 0 0 1.5px rgba(255,240,210,.5);display:flex;align-items:center;justify-content:center}
+.chk .bx.on{background:#fec400;box-shadow:none}.chk .bx.on:after{content:'check';font-family:'Material Icons';color:#16120a;font-size:15px;font-weight:700}
+.lk{color:#fec400;font-weight:600;font-size:14px}.or{display:flex;align-items:center;gap:12px;color:#c9bfab;font-size:13px}
+.or:before,.or:after{content:'';flex:1;height:1px;background:rgba(255,240,210,.10)}
+.row2{display:flex;gap:12px}.row2>*{flex:1}.sp{flex:1}.acts{display:flex;gap:10px;align-items:center}
+.pn{padding:24px 28px}.pn h3{color:#e0c27a;margin:0;font-family:Archivo,sans-serif;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.ttl{font-size:30px;font-weight:800;letter-spacing:-.6px;margin:0;line-height:1.1}.lead{color:#c9bfab;font-size:15px;margin:0}
+.lead a,.tx a{color:#fec400;font-weight:600}.tx p{margin:0 0 8px;font-size:15px;color:#c9bfab}.tx p b{color:#f5f0e6}
+.stack{display:flex;flex-direction:column;gap:16px}.warn{color:#ffb74d!important}
+.art{position:relative;overflow:hidden;background:#100e0b}.art canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.art .scrim{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(to top,rgba(8,7,5,.92),transparent)}
+.art .cap{position:absolute;left:28px;right:28px;bottom:26px;z-index:2}.art .cap b{display:block;font-size:26px;font-weight:800;line-height:1.15;margin:6px 0}
+.art .cap span{color:#c9bfab;font-size:14px}
+.vp .pg{padding:14px 16px 96px;gap:14px}.vp .pn{padding:18px}.vp .ttl{font-size:26px}
+.vp-h{position:relative;z-index:3;height:56px;display:flex;align-items:center;gap:8px;padding:0 14px;background:#0c0b09}
+.vp-h .t{font-weight:700}.vp-h .f{flex:1}.vp-h .ic{font-family:'Material Icons';font-size:22px;color:#c9bfab}
+.vp-h .av{width:36px;height:36px}.vp-h .btn.sm{height:36px;padding:0 12px;font-size:13px}
+.tbp{position:absolute;z-index:6;left:0;right:0;bottom:0;height:72px;display:flex;background:#0c0b09;border-top:1px solid rgba(255,240,210,.14);padding-bottom:12px}
+.tbp a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:#c9bfab;text-decoration:none}
+.tbp .i{font-family:'Material Icons';font-size:22px}.tbp a.on{color:#fec400;font-weight:700}
+a{text-decoration:none;color:inherit}
+
+.pg.flush{padding:0;gap:0;flex-direction:row}
+.ph{display:flex;align-items:flex-end;gap:16px}.ph h1{font-size:32px;font-weight:700;letter-spacing:-.4px;line-height:1.15;margin:0}.ph .sub{color:#c9bfab;font-size:15px;margin-top:6px}
+.ph .f{flex:1}.mi{font-family:'Material Icons';font-style:normal;font-weight:400;font-size:20px;line-height:1;color:#c9bfab}
+.k2{color:#e0c27a;font-family:Archivo,sans-serif;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.lb{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#c9bfab}
+.lb.dot:before{content:'';width:8px;height:8px;border-radius:4px;background:var(--lc)}
+.lb.tint{height:20px;padding:0 6px;border-radius:3px;background:color-mix(in srgb,var(--lc) 18%,transparent);color:color-mix(in srgb,var(--lc) 70%,#fff)}
+.lb.text{font-family:Archivo,sans-serif;letter-spacing:.04em;font-size:11px;text-transform:uppercase;color:color-mix(in srgb,var(--lc) 75%,#fff)}
+.lb.line{height:20px;padding:0 6px;border-radius:3px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lc) 60%,transparent);color:#f5f0e6;font-weight:500}
+.avs{width:22px;height:22px;border-radius:11px;background:#2c2820;color:#fec400;font-size:10px;font-weight:700;display:inline-flex;
+align-items:center;justify-content:center;flex:none}
+.who2{display:flex;align-items:center;gap:8px;font-size:13px;color:#c9bfab}
+.ovl{position:absolute;inset:0;background:rgba(0,0,0,.62);z-index:60}
+.inp2{height:40px;border-radius:6px;padding:0 12px;display:flex;align-items:center;gap:8px;font-size:14px;color:#c9bfab;
+background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,240,210,.22)}
+.gb{height:36px;padding:0 14px;border-radius:6px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;
+color:#f5f0e6;background:rgba(255,255,255,.06);border:1px solid rgba(255,240,210,.45)}.gb .mi{font-size:18px;color:inherit}
+.gd{height:36px;padding:0 16px;border-radius:6px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#16120a;background:#fec400}
+.ib{width:36px;height:36px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}
+.vp{width:375px;font-size:15px}
+.p1tabs{display:flex;gap:4px;border-bottom:1px solid rgba(255,240,210,.10);margin-top:-6px}.p1tabs a{padding:10px 14px;font-size:14px;font-weight:600;color:#c9bfab}
+.p1tabs a.on{color:#f5f0e6;box-shadow:inset 0 -2px 0 #fec400}.vp .p1tabs{margin:0 -16px;padding:0 6px}
+.pg .f{flex:1}
+.p1body{display:flex;flex-direction:column;gap:12px}.p1cnt{color:#c9bfab}
+.p1tb{padding:0;overflow:hidden}.p1tr{display:grid;grid-template-columns:1.3fr 1fr 1.4fr 1.4fr;gap:16px;align-items:center;padding:0 18px;
+height:44px;border-top:1px solid rgba(255,240,210,.10);font-size:14px;color:#f5f0e6}.p1tr:first-child{border-top:0}
+.p1th{height:38px;font-family:Archivo,sans-serif;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:#c9bfab}
+.p1n{display:flex;align-items:center;gap:12px}.p1n b{font-weight:600}.p1s{color:#c9bfab}
+.p1gh{display:flex;align-items:baseline;gap:10px;margin-top:10px}.p1gh h3{margin:0;font-size:18px;font-weight:700}
+.p1pl{padding:0}.p1pr{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid rgba(255,240,210,.10);color:#f5f0e6}
+.p1pr:first-child{border-top:0}.p1pr .fl{margin-top:2px;flex:none}
+.p1pn{display:flex;flex-direction:column;gap:2px;font-size:13px;color:#c9bfab;min-width:0}.p1pn b{font-size:15px;color:#f5f0e6;font-weight:600}
+.p1cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.vp .p1cards{grid-template-columns:1fr}
+.p1card{display:flex;gap:14px;align-items:flex-start;padding:16px;color:#f5f0e6}.p1card .fl{flex:none}
+.p1bar{display:flex;align-items:center;gap:10px}.p1f{width:280px}.p1pg{display:flex;align-items:center;gap:6px}.p1pg .k2{margin-right:6px}
+.vp .p1bar{flex-wrap:wrap}.vp .p1f{flex:1;width:auto}.vp .p1bar .f{display:none}
+.ib.gb{padding:0;width:36px}
+.p1dl{padding:0;overflow:hidden}.p1dr{display:flex;align-items:center;gap:12px;height:46px;padding:0 16px;border-top:1px solid rgba(255,240,210,.10);font-size:14px}
+.p1dr:first-child{border-top:0}.p1dr b{font-weight:600}.p1dr.on{background:rgba(255,240,210,.04)}
+.vp .p1dr{height:auto;min-height:50px;flex-wrap:wrap;padding:10px 14px;row-gap:4px}.vp .p1dr .f{flex:1}
+.p1dx{padding:4px 18px 18px 50px;background:rgba(255,240,210,.04);display:flex;flex-direction:column;gap:2px}.vp .p1dx{padding:4px 14px 16px}
+.p1hr{display:grid;grid-template-columns:90px 130px 140px 110px 160px 1fr;gap:14px;padding:9px 0;border-top:1px solid rgba(255,240,210,.10);font-size:14px}
+.p1hh{border-top:0;font-family:Archivo,sans-serif;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:#c9bfab}.p1why{color:#c9bfab}
+.p1hc{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-top:1px solid rgba(255,240,210,.10);font-size:13px;color:#c9bfab}
+.p1hc:first-child{border-top:0}.p1hc b{font-size:15px;color:#f5f0e6;font-weight:600}.p1hc p{margin:4px 0 0;color:#f5f0e6;font-size:14px}
+.p1act{display:flex;align-items:center;gap:10px;margin-top:12px}
+.p1dt{display:grid;grid-template-columns:24px 1.2fr 1fr 1fr 2fr;gap:14px;align-items:center;height:46px;padding:0 16px;
+border-top:1px solid rgba(255,240,210,.10);font-size:14px}.p1dt:first-child{border-top:0}.p1dt b{font-weight:600}.p1dt.on{background:rgba(255,240,210,.04)}
+.p1split{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;align-items:start}.p1split .p1dr{height:44px}
+.p1dd{display:flex;flex-direction:column;gap:6px;padding:22px 24px}.p1ddh{display:flex;align-items:center;gap:12px}.p1ddh h2{margin:0;font-size:24px}
+
+</style><div class="vp" data-px-host style="height:2960px"><div class="fx"><canvas data-px="page" width="375" height="2960" style="width:375px;height:2960px" aria-hidden="true"></canvas></div><div class="gr"></div><div class="vp-h"><span class="img-logo" role="img" aria-label="UKSF crest" style="display:inline-block;width:30px;height:30px;background-size:contain;background-repeat:no-repeat;background-position:center;flex:none"></span><span class="t">UKSF</span><span class="f"></span><a href="Mobile-16-Phone-Notifications.dc.html" class="ic">notifications_none</a><a href="Mobile-124-Phone-Profile-menu.dc.html" class="av">JH</a></div><main class="pg"><div class="ph"><div><h1>Personnel</h1></div></div><nav class="p1tabs"><a href="Pers-1-Roster.dc.html" class="on">Roster</a><a href="Pers-2-LOAs.dc.html" class="">LOAs</a><a href="Pers-4-Discharges.dc.html" class="">Discharges</a></nav><div class="p1body"><div class="pn p1pl"><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="United Kingdom"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/></g></svg><span class="p1pn"><b>Ashworth, Robert</b><span>Major &#183; Commanding Officer Sabre</span><span>Sabre Squadron</span></span></a><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="United Kingdom"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/></g></svg><span class="p1pn"><b>Hartley, James</b><span>Squadron Leader &#183; Commanding Officer JSFAW</span><span>Joint Special Forces Aviation Wing</span></span></a><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="United Kingdom"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/></g></svg><span class="p1pn"><b>Pemberton, Laura</b><span>Captain &#183; Commander Officer Strike</span><span>Strike Element</span></span></a><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="Ireland"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="10" height="20" fill="#169b62"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ff883e"/></g></svg><span class="p1pn"><b>Calloway, Emily</b><span>Flight Lieutenant &#183; 2iC JSFAW</span><span>Joint Special Forces Aviation Wing</span></span></a><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="United Kingdom"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/></g></svg><span class="p1pn"><b>Varley, Mark</b><span>Lieutenant &#183; Troop Leader</span><span>Air Troop</span></span></a><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="United Kingdom"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/></g></svg><span class="p1pn"><b>Kendrick, Daniel</b><span>Warrant Officer Class 2 &#183; NCOiC Sabre</span><span>Sabre Squadron</span></span></a><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="United Kingdom"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/></g></svg><span class="p1pn"><b>Moorcroft, Alan</b><span>Colour Sergeant &#183; Troop Leader</span><span>Boat Troop</span></span></a><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="United Kingdom"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/></g></svg><span class="p1pn"><b>Thackeray, Ben</b><span>Sergeant &#183; Team Leader</span><span>Air Troop</span></span></a><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="Netherlands"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="30" height="7" fill="#ae1c28"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#21468b"/></g></svg><span class="p1pn"><b>Holloway, Peter</b><span>Sergeant &#183; NCOiC SFM</span><span>SFM</span></span></a><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="United Kingdom"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/></g></svg><span class="p1pn"><b>Brennan, Chris</b><span>Flight Sergeant &#183; JSFAW Instructor</span><span>Combat Ready</span></span></a><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="United States"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="30" height="20" fill="#fff"/><rect y="0.00" width="30" height="1.54" fill="#b22234"/><rect y="3.08" width="30" height="1.54" fill="#b22234"/><rect y="6.15" width="30" height="1.54" fill="#b22234"/><rect y="9.23" width="30" height="1.54" fill="#b22234"/><rect y="12.31" width="30" height="1.54" fill="#b22234"/><rect y="15.38" width="30" height="1.54" fill="#b22234"/><rect y="18.46" width="30" height="1.54" fill="#b22234"/><rect width="13" height="10.8" fill="#3c3b6e"/></g></svg><span class="p1pn"><b>Whitlock, Sam</b><span>Corporal &#183; Section 2iC</span><span>Air Troop</span></span></a><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="United Kingdom"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/></g></svg><span class="p1pn"><b>Okafor, Nathan</b><span>Corporal &#183; Team Leader</span><span>Mobility Troop</span></span></a><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="Sweden"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="30" height="20" fill="#006aa7"/><path d="M11 0V20M0 10H30" stroke="#fecc00" stroke-width="3.4"/></g></svg><span class="p1pn"><b>Lindqvist, Erik</b><span>Corporal &#183; NCOiC SFC</span><span>SFC</span></span></a><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="Canada"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="30" height="20" fill="#fff"/><rect width="7.5" height="20" fill="#d80621"/><rect x="22.5" width="7.5" height="20" fill="#d80621"/><path d="M15 4.5L17 8.5L19.5 7.8L18.4 11.6L20 12.4L15 15.8L10 12.4L11.6 11.6L10.5 7.8L13 8.5Z" fill="#d80621"/></g></svg><span class="p1pn"><b>Draycott, Harvey</b><span>Senior Aircraftman &#183; JSFAW Pilot</span><span>Combat Ready</span></span></a><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="United Kingdom"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/></g></svg><span class="p1pn"><b>Fairbairn, Gavin</b><span>Lance Corporal &#183; Combat Medic</span><span>Boat Troop</span></span></a><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="Norway"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="30" height="20" fill="#ba0c2f"/><path d="M11 0V20M0 10H30" stroke="#fff" stroke-width="5"/><path d="M11 0V20M0 10H30" stroke="#00205b" stroke-width="2.4"/></g></svg><span class="p1pn"><b>Sinclair, Ryan</b><span>Lance Corporal &#183; Marksman</span><span>Air Troop</span></span></a><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="United Kingdom"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/></g></svg><span class="p1pn"><b>Ellingham, Owen</b><span>Private &#183; Rifleman</span><span>Air Troop</span></span></a><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="United Kingdom"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/></g></svg><span class="p1pn"><b>Rook, Daniel</b><span>Private &#183; Combat Medic</span><span>Air Troop</span></span></a><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="Germany"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="30" height="7" fill="#000"/><rect y="7" width="30" height="6" fill="#dd0000"/><rect y="13" width="30" height="7" fill="#ffce00"/></g></svg><span class="p1pn"><b>Kowalski, Jakub</b><span>Private &#183; Gunner</span><span>Boat Troop</span></span></a><a href="Profile-2-Member.dc.html" class="p1pr"><svg class="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="" role="img" aria-label="United Kingdom"><clipPath id="fc"><circle cx="15" cy="10" r="10"/></clipPath><g clip-path="url(#fc)"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/></g></svg><span class="p1pn"><b>Fenwick, Callum</b><span>Private &#183; Rifleman</span><span>Mobility Troop</span></span></a></div></div></main><nav class="tbp"><a href="Mobile-12-Phone-Home.dc.html" class=""><span class="i">home</span><span>Home</span></a><a href="Ops-01-Campaigns.dc.html" class=""><span class="i">public</span><span>Ops</span></a><a href="Pers-1-Roster.dc.html" class="on"><span class="i">people</span><span>Personnel</span></a><a href="Mobile-75-Phone-Guide.dc.html" class=""><span class="i">build</span><span>Modpack</span></a><a href="Info-1-Areas.dc.html" class=""><span class="i">menu</span><span>More</span></a></nav></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 375, "height": 2960}}'>
+const SAND_BOARDS = {"page":{"w":375,"h":2960,"r":120,"c":["#a08a62","#e2cd9f"],"p":[371,2053,12,33,0,26,280,14,25,0,364,104,12,35,0,71,765,11,23,0,306,1292,10,42,0,203,690,12,44,0,234,363,11,40,0,103,2037,13,27,0,107,888,12,37,0,166,1927,14,24,0,198,945,11,36,0,30,2700,14,41,0,48,2724,13,41,0,121,1757,11,40,0,56,780,12,44,0,172,2374,11,27,0,2,2375,11,27,0,186,16,12,30,0,274,1890,10,44,0,348,1749,13,48,0,60,124,13,42,0,8,255,14,38,0,8,1186,13,40,0,146,1898,11,27,0,112,1214,13,25,0,142,2294,13,27,0,110,1153,12,29,0,107,2044,14,25,0,193,2875,11,24,0,21,2757,12,23,0,151,2496,13,34,0,221,2352,14,33,0,304,2500,13,28,0,245,364,13,32,0,102,692,11,41,0,26,336,13,29,0,366,2399,11,25,0,14,2123,10,30,0,281,2339,11,27,0,302,2187,13,34,0,4,883,11,49,0,163,1698,12,47,0,136,2769,13,33,0,21,2592,12,36,0,158,1289,11,41,0,78,371,11,36,0,262,2874,14,39,0,342,1512,13,38,0,265,1798,13,27,0,317,2901,12,27,0,155,137,13,43,0,188,1855,13,31,0,63,2018,14,31,0,102,517,13,30,0,207,2580,11,22,0,212,103,12,26,0,210,2391,13,39,0,10,1026,13,31,0,111,2130,12,37,0,150,1923,12,31,0,59,1962,12,44,0,282,2129,12,33,0,338,1750,14,35,0,109,808,10,42,0,156,182,10,28,0,349,2041,11,23,0,253,2690,10,32,0,364,253,14,33,0,172,255,11,47,0,282,2725,14,47,0,345,2046,12,23,0,178,904,11,43,0,110,474,12,25,0,113,2595,14,29,0,357,374,11,48,0,206,776,13,43,0,168,1218,12,45,0,288,2894,12,23,0,74,332,12,30,0,151,2554,10,49,0,236,891,13,48,0,205,2233,12,50,0,163,505,11,29,0,248,1283,12,35,0,243,886,11,50,0,200,1979,11,27,0,201,871,13,30,0,291,1944,13,26,0,31,1730,10,41,0,256,2565,11,45,0,348,1167,11,27,0,153,1604,13,27,1,11,345,10,26,1,122,218,13,39,1,245,973,13,40,1,130,2426,13,23,1,84,43,13,40,1,373,1056,11,25,1,314,1796,10,34,1,232,869,13,30,1,312,827,14,29,1,192,2560,12,37,1,27,746,14,40,1,289,825,12,45,1,263,1658,10,30,1,52,2794,11,28,1,143,2849,13,41,1,83,2047,13,22,1,201,627,11,27,1,45,1158,12,40,1,6,2355,10,22,1,211,2539,14,26,1,353,2627,13,29,1,64,529,12,47,1,296,2039,14,36,1,180,1899,11,23,1,161,98,11,48,1,249,960,13,47,1,284,1008,13,48,1,299,1413,14,24,1,61,767,14,37,1,361,155,10,44,1,312,1469,14,31,1,331,1579,10,22,1,237,1711,12,41,1,200,334,12,48,1,96,814,11,45,1,32,1513,13,23,1,5,2061,12,22,1,72,1684,12,34,1,15,966,13,37,1,361,907,13,30,1,340,1348,12,50,1,90,2825,13,31,1,90,2489,13,46,1,344,1683,11,47,1,346,1627,12,37,1,29,136,10,47,1,131,2824,10,26,1,242,1236,13,37,1,173,2925,14,31,1,67,1281,12,34,1,139,2465,10,31,1,66,1342,10,48,1,17,374,11,22,1,89,2608,10,25,1,309,2761,14,28,1,320,2404,14,24,1,167,2469,11,43,1,221,926,11,29,1,35,1987,13,40,1,210,2194,13,28,1,293,1974,10,23,1,156,96,10,30,1,341,1823,11,45,1,252,471,13,36,1,303,2686,12,24,1,372,1422,10,41,1,298,2402,12,47,1,309,871,13,25,1,149,2629,13,25,1,72,1764,11,24,1,58,2959,10,29,1,286,1597,10,40,1,126,2838,12,22,1,360,2903,11,37,1,293,1815,12,37,1,76,1349,13,24,1,109,2274,12,47,1,66,825,10,36,1,182,300,13,22,1,76,2350,11,42,1,223,30,14,34,1,210,2580,12,40,1,63,956,10,39,1,174,2008,11,50,1,264,1078,10,48,1,348,2956,10,47,1,324,2294,11,44,1,113,1373,13,41,1,102,1513,11,43,1,312,2549,12,41,1,321,495,10,27,1,274,1820,11,23,1,134,2802,13,41,1,219,692,13,47,1,175,1464,12,50,1,321,1196,11,48,1,70,1541,13,32,1,296,2449,10,23,1,212,598,14,29,1,51,2669,11,30,1,76,249,13,24,1,9,1629,12,48,1,340,525,11,32,1,224,128,12,22,1,82,2536,13,37,1,16,812,14,45,1,298,1266,12,44,1,70,215,12,26,1,364,1839,11,49,1,235,432,10,22,1,104,1090,13,33,1,165,1730,13,50,1,148,1248,13,32,1,344,974,13,40,1,99,1597,13,49,1,23,2430,14,25,1,88,845,11,34,1,93,796,12,35,1,61,1413,13,28,1,120,1557,13,39,1,169,2800,12,46,1,150,874,13,37,1,2,2561,10,32,1,266,600,13,45,1,226,1607,12,34,1,313,1280,12,31,1,185,1567,14,38,1,320,1160,11,43,1],"g":{"p":0.002,"dur":260,"speed":0.2}}};
+
+function softDot(color) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const g = c.getContext('2d');
+  const r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  r.addColorStop(0, color);
+  r.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = r;
+  g.fillRect(0, 0, 32, 32);
+  return c;
+}
+
+function mountSand(doc, boards) {
+  const stops = [];
+  doc.querySelectorAll('canvas[data-px]').forEach((cv) => {
+    const d = boards[cv.dataset.px];
+    const G = { r: 80, p: 0.004, dur: 150, speed: 0.3, k: 0.025, curve: 0.5, drift: 0, lift: 0, vortex: 0, wander: 0, ...d.g };
+    const n = d.p.length / 5;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = d.w * dpr;
+    cv.height = d.h * dpr;
+    const g = cv.getContext('2d');
+    g.scale(dpr, dpr);
+    const sprites = d.shape === 'soft' ? d.c.map(softDot) : null;
+    const hx = new Float32Array(n), hy = new Float32Array(n), x = new Float32Array(n), y = new Float32Array(n);
+    const vx = new Float32Array(n), vy = new Float32Array(n), loose = new Float32Array(n), seed = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      hx[i] = x[i] = d.p[i * 5];
+      hy[i] = y[i] = d.p[i * 5 + 1];
+    }
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let mx = -1e4, my = -1e4, raf = 0, idle = 0, t = 0;
+    const draw = () => {
+      g.clearRect(0, 0, d.w, d.h);
+      let col = -1;
+      for (let i = 0; i < n; i++) {
+        const c = d.p[i * 5 + 4];
+        if (c !== col) { g.fillStyle = d.c[c]; col = c; }
+        const s = d.p[i * 5 + 2] / 10;
+        g.globalAlpha = d.p[i * 5 + 3] / 100;
+        if (sprites) g.drawImage(sprites[c], x[i] - s, y[i] - s, s * 2, s * 2);
+        else if (d.shape === 'streak') g.fillRect(x[i] - s * 1.8, y[i] - s * 0.3, s * 3.6, s * 0.6);
+        else g.fillRect(x[i] - s / 2, y[i] - s / 2, s, s);
+      }
+      g.globalAlpha = 1;
+    };
+    const centre = () => (G.wander ? [mx + Math.cos(t * 0.011) * G.wander, my + Math.sin(t * 0.017) * G.wander] : [mx, my]);
+    const gust = (i, cx, cy) => {
+      if (loose[i] <= 0 && mx > -1e3) {
+        const dx = x[i] - cx, dy = y[i] - cy;
+        if (dx * dx + dy * dy < G.r * G.r && Math.random() < G.p) {
+          loose[i] = G.dur * (0.6 + Math.random() * 0.8);
+          seed[i] = Math.random() * Math.PI * 2;
+        }
+      }
+      let tx, ty;
+      if (loose[i] > 0) {
+        loose[i] -= 1;
+        const a = seed[i] + Math.sin(x[i] * G.k + t * 0.01) * 2 + Math.cos(y[i] * G.k - t * 0.013) * 2;
+        tx = Math.cos(a) * G.speed + G.drift * G.speed;
+        ty = Math.sin(a) * G.speed - G.lift * G.speed;
+        if (G.vortex) {
+          const dx = x[i] - cx, dy = y[i] - cy, dd = Math.hypot(dx, dy) || 1;
+          tx += (-dy / dd) * G.vortex * G.speed;
+          ty += (dx / dd) * G.vortex * G.speed;
+        }
+      } else {
+        const dx = hx[i] - x[i], dy = hy[i] - y[i], dist = Math.hypot(dx, dy);
+        if (dist < 0.4) { x[i] = hx[i]; y[i] = hy[i]; vx[i] = vy[i] = 0; return; }
+        const s = Math.min(G.speed, 0.04 + dist * 0.03), bend = Math.sin(t * 0.006 + i * 1.7) * G.curve * Math.min(1, dist / 30);
+        tx = (dx / dist) * s - (dy / dist) * bend * s;
+        ty = (dy / dist) * s + (dx / dist) * bend * s;
+      }
+      vx[i] += (tx - vx[i]) * 0.04;
+      vy[i] += (ty - vy[i]) * 0.04;
+    };
+    const step = () => {
+      t += 1;
+      const [cx, cy] = centre();
+      let busy = 0;
+      for (let i = 0; i < n; i++) {
+        gust(i, cx, cy);
+        x[i] += vx[i];
+        y[i] += vy[i];
+        if (loose[i] > 0 || x[i] !== hx[i] || y[i] !== hy[i]) busy += 1;
+      }
+      idle = busy ? 0 : idle + 1;
+      draw();
+      raf = idle > 5 && mx < -1e3 ? 0 : requestAnimationFrame(step);
+    };
+    const wake = () => { if (!raf && !still) { idle = 0; raf = requestAnimationFrame(step); } };
+    const host = cv.closest('[data-px-host]') || cv.parentElement;
+    const move = (e) => {
+      const b = cv.getBoundingClientRect();
+      mx = ((e.clientX - b.left) * d.w) / b.width;
+      my = ((e.clientY - b.top) * d.h) / b.height;
+      wake();
+    };
+    const leave = () => { mx = my = -1e4; wake(); };
+    host.addEventListener('pointermove', move);
+    host.addEventListener('pointerdown', move);
+    host.addEventListener('pointerleave', leave);
+    draw();
+    stops.push(() => {
+      cancelAnimationFrame(raf);
+      host.removeEventListener('pointermove', move);
+      host.removeEventListener('pointerdown', move);
+      host.removeEventListener('pointerleave', leave);
+    });
+  });
+  return () => stops.forEach((s) => s());
+}
+
+class Component extends DCLogic {
+  componentDidMount() {
+    this.stopSand = mountSand(document, SAND_BOARDS);
+  }
+  componentWillUnmount() {
+    if (this.stopSand) this.stopSand();
+  }
+  renderVals() {
+    return {};
+  }
+}
+
+</script>
+</body>
+</html>

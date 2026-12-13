@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UFilter</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<link rel="stylesheet" href="../design-system/uksf.css">
+<style>body{margin:0;background:var(--u-bg)}</style>
+</helmet>
+<div class="u-boxed" style="{{ wst }}"><span class="mi">search</span><span class="{{ vcls }}">{{ text }}</span></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 355, "height": 36}, "d": {"editor": null, "default": {"ph": "Filter"}, "tsType": "object"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = this.props.d ?? {"ph": "Filter"};
+    return { text: d.value || d.ph || 'Filter', vcls: d.value ? '' : 'u-boxed-ph', wst: 'width:' + (d.w || '355px') };
+  }
+}
+</script>
+</body>
+</html>

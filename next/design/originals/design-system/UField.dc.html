@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UField</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<link rel="stylesheet" href="../design-system/uksf.css">
+<style>body{margin:0;background:var(--u-bg)}</style>
+</helmet>
+<div class="u-ff" style="{{ wst }}">
+<div class="{{ fcls }}">
+<sc-if value="{{ label }}"><span class="{{ lcls }}">{{ label }}</span></sc-if>
+<div class="{{ icls }}">{{ value }}</div>
+<sc-if value="{{ arrow }}"><span class="u-ff-arrow"><span class="mi">arrow_drop_down</span></span></sc-if>
+<sc-if value="{{ date }}"><span class="u-ff-arrow"><span class="mi" style="font-size:20px">calendar_today</span></span></sc-if>
+</div>
+<sc-if value="{{ msg }}"><div class="{{ mcls }}">{{ msg }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 320, "height": 60}, "d": {"editor": null, "default": {"label": "Email Address", "value": "", "req": true, "space": true}, "tsType": "object"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = this.props.d ?? {"label": "Email Address", "value": "", "req": true, "space": true};
+    const value = d.value ?? '';
+    const up = value !== '' || !!d.focus;
+    const state = d.err ? ' err' : d.focus ? ' focus' : d.dis ? ' dis' : '';
+    const label = d.label ? d.label + (d.req ? ' *' : '') : '';
+    return {
+      label, value, arrow: d.kind === 'select', date: d.kind === 'date',
+      wst: d.w ? 'width:' + d.w : '',
+      fcls: 'u-ff-field' + (d.kind === 'area' ? ' u-ff-area' : ''),
+      lcls: 'u-ff-label' + (up ? ' up' : '') + state,
+      icls: 'u-ff-input' + (d.kind === 'select' || d.kind === 'date' ? ' arrow' : '') + state,
+      msg: d.err || d.hint || (d.space ? '\u00a0' : ''), mcls: 'u-ff-msg' + (d.err ? ' err' : ''),
+    };
+  }
+}
+</script>
+</body>
+</html>

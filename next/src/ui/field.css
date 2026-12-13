@@ -1,0 +1,28 @@
+.ui-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    color: var(--dust);
+    font-size: 13px;
+}
+
+.ui-field input {
+    height: var(--button-height);
+    padding: 0 var(--space-12);
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+}
+
+.ui-field.bad input { border-color: var(--danger); }
+.ui-field small { color: var(--danger); }
+.ui-field small.hint { color: var(--quiet); }
+
+.ui-field input:focus-visible {
+    outline: 2px solid var(--dust);
+    outline-offset: 2px;
+    border-radius: var(--radius-link);
+}

@@ -1,0 +1,103 @@
+import { expect, test } from '@playwright/test';
+import { writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { PNG } from 'pngjs';
+import { sections } from './manifest';
+import { applyPicks, picks } from './picks';
+import { compareElements, diffImage, elements, pixelCount } from './gate-utils';
+import { renderPage } from './render';
+
+const escape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+for (const section of sections) {
+for (const board of section.boards) for (const id of board.picks) {
+    if (!Object.hasOwn(picks, id)) throw new Error(`${board.id}: unknown pick ${id}`);
+}
+test(`${section.id} generator fidelity`, async ({ browser }) => {
+    test.setTimeout(900_000);
+    const failures: string[] = [];
+    for (const board of section.boards) {
+        try {
+            const live = await renderPage(browser, board.route, board.width, board.height, false);
+            try {
+                const regen = await renderPage(browser, `/design/regenerated/screens/${board.file}`, board.width, board.height);
+                try {
+                    const livePng = PNG.sync.read(await live.page.screenshot({ animations: 'disabled' }));
+                    const regenPng = PNG.sync.read(await regen.page.screenshot({ animations: 'disabled' }));
+                    const pixels = pixelCount(livePng, regenPng);
+                    const differences = compareElements(await elements(live.page, true, [], board.root), await elements(regen.page, true, [], board.root), false);
+                    console.log(`${board.id}: generator pixels ${pixels}, style mismatches ${differences.length}`);
+                    if (pixels || differences.length) failures.push(`${board.id}: ${pixels} pixels; ${differences.join('; ')}`);
+                } finally { await regen.context.close(); }
+            } finally { await live.context.close(); }
+        } catch (error) { failures.push(`${board.id}: render error ${String(error)}`); }
+    }
+    expect(failures, 'generator fidelity failures').toEqual([]);
+});
+
+test(`${section.id} design fidelity and report`, async ({ browser }) => {
+    test.setTimeout(900_000);
+    const failures: string[] = [];
+    const rows: string[] = [];
+    const imagesByHash = new Map<string, string>();
+    const image = (buffer: Buffer) => {
+        const hash = createHash('sha256').update(buffer).digest('hex');
+        imagesByHash.set(hash, buffer.toString('base64'));
+        return hash;
+    };
+    for (const board of section.boards) {
+        let livePixels = -1, styleDiffs: string[] = [], residual = -1, designDiffs: string[] = [], originalPixels = -1;
+        let pickCounts: Record<string, number> = {};
+        let images = '', renderError = '';
+        try {
+            const live = await renderPage(browser, board.route, board.width, board.height, false);
+            const regen = await renderPage(browser, `/design/regenerated/screens/${board.file}`, board.width, board.height);
+            try {
+                const livePng = PNG.sync.read(await live.page.screenshot({ animations: 'disabled' }));
+                const regenBuffer = await regen.page.screenshot({ animations: 'disabled' });
+                const regenPng = PNG.sync.read(regenBuffer);
+                livePixels = pixelCount(livePng, regenPng);
+                styleDiffs = compareElements(await elements(live.page, true, [], board.root), await elements(regen.page, true, [], board.root), false);
+                if (board.original === null) {
+                    images = `<figure><figcaption>New, needs owner review</figcaption><img data-image="${image(regenBuffer)}"></figure>`;
+                } else {
+                    const original = await renderPage(browser, `/design/originals/screens/${board.original}`, board.width, board.height);
+                    try {
+                        const originalBuffer = await original.page.screenshot({ animations: 'disabled' });
+                        const originalPng = PNG.sync.read(originalBuffer);
+                        originalPixels = pixelCount(originalPng, regenPng);
+                        pickCounts = await applyPicks(original.page, board.picks);
+                        const expectedBuffer = await original.page.screenshot({ animations: 'disabled' });
+                        const expectedPng = PNG.sync.read(expectedBuffer);
+                        residual = pixelCount(expectedPng, regenPng);
+                        const mapping = board.correspondences;
+                        designDiffs = compareElements(await elements(original.page, false, mapping.map(pair => pair.original), board.root), await elements(regen.page, false, mapping.map(pair => pair.live), board.root), true, mapping, board.ignoredRootClasses);
+                        const displayedExpected = pixelCount(originalPng, expectedPng) === 0 ? originalBuffer : expectedBuffer;
+                        const displayedRegen = residual === 0 ? displayedExpected : regenBuffer;
+                        const displayedDiff = residual === 0 ? displayedExpected : diffImage(expectedPng, regenPng);
+                        images = [['Original', originalBuffer], [`Expected: ${board.picks.join(', ') || 'no picks'}`, displayedExpected], ['Regenerated', displayedRegen], ['Residual diff', displayedDiff]].map(([label, data]) => `<figure><figcaption>${label}</figcaption><img data-image="${image(data as Buffer)}"></figure>`).join('');
+                    } finally { await original.context.close(); }
+                }
+            } finally { await live.context.close(); await regen.context.close(); }
+        } catch (error) { renderError = String(error); failures.push(`${board.id}: render error ${renderError}`); }
+        const unmatched = designDiffs.filter(diff => diff.includes('unmatched element')).length;
+        const kind = renderError ? 'render error' : board.original === null ? 'new, needs owner review' : residual !== 0 || designDiffs.length ? 'residual' : originalPixels === 0 ? 'identical' : 'pick-only';
+        const summary = `${board.id}: live pixels ${livePixels}, style mismatches ${styleDiffs.length}, design residual pixels ${residual < 0 ? 'n/a' : residual}, unmatched elements ${unmatched}, design style mismatches ${designDiffs.length}, ${kind}`;
+        console.log(summary);
+        if (livePixels !== 0 || styleDiffs.length || (board.original !== null && (residual !== 0 || designDiffs.length))) failures.push(`${summary}\n${[...styleDiffs, ...designDiffs].slice(0, 30).join('\n')}`);
+        rows.push(`<section><h2>${escape(summary)}</h2><p>Pick corrections: ${escape(JSON.stringify(pickCounts))}; original pixels: ${originalPixels < 0 ? 'n/a' : originalPixels}</p><div>${images}</div><pre>${escape([renderError, ...styleDiffs, ...designDiffs].filter(Boolean).join('\n'))}</pre></section>`);
+    }
+    await writeFile(`design/reports/${section.id}.html`, `<!doctype html><html lang="en"><meta charset="utf-8"><title>${escape(section.id)} fidelity</title><style>body{font:14px sans-serif;background:#111;color:#eee}section{border-top:1px solid #555}section>div{display:flex;gap:8px}figure{margin:0;flex:1;min-width:0}img{width:100%}pre{white-space:pre-wrap}</style><h1>${escape(section.id)} fidelity</h1><p>Expected renders apply only the named picks. Residual differences are not approved.</p>${rows.join('')}<script>const images=${JSON.stringify(Object.fromEntries(imagesByHash))};document.querySelectorAll('[data-image]').forEach(img=>img.src='data:image/png;base64,'+images[img.dataset.image]);</script></html>`);
+    expect(failures, 'fidelity failures').toEqual([]);
+});
+}
+
+test('unrelated four-pixel growth and half-pixel sidebar movement fail', async ({ page }) => {
+    await page.setContent('<main class="vh"><div class="panel" style="height:32px"></div><aside class="side"></aside></main>');
+    const expected = await elements(page, false);
+    await page.locator('.panel').evaluate(node => (node as HTMLElement).style.height = '36px');
+    expect(compareElements(expected, await elements(page, false), true).some(diff => diff.includes('height'))).toBe(true);
+    await page.locator('.panel').evaluate(node => (node as HTMLElement).style.height = '32px');
+    await page.locator('.side').evaluate(node => (node as HTMLElement).style.marginTop = '-0.5px');
+    expect(compareElements(expected, await elements(page, false), true).some(diff => diff.includes('margin-top'))).toBe(true);
+});

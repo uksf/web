@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>URequestCard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<link rel="stylesheet" href="../design-system/uksf.css">
+<style>body{margin:0;background:var(--u-bg)}</style>
+</helmet>
+<div class="c-rq" style="{{ st }}">
+<div class="c-rq-head"><span class="mi ti">{{ icon }}</span><span class="c-chip">{{ label }}</span><span class="rc">{{ who }}</span><span class="meta">{{ meta }}</span></div>
+<div class="c-rq-body"><div><span class="{{ fcls }}">{{ from }}</span><span class="arrow">&rarr;</span><strong>{{ to }}</strong></div><div class="reason">"{{ reason }}"</div></div>
+<div class="c-rq-foot"><span class="lbl">Reviewers</span><sc-for list="{{ reviews }}" as="r" hint-placeholder-count="2"><span class="{{ r.cls }}"><span class="dot"></span>{{ r.n }}</span></sc-for>
+<div class="c-acts"><sc-if value="{{ review }}"><span class="a ok"><span class="mi">check_circle</span></span><span class="a no"><span class="mi">cancel</span></span></sc-if><sc-if value="{{ override }}"><span class="a ok ov"><span class="mi">report_problem</span></span><span class="a no ov"><span class="mi">report</span></span></sc-if></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 900, "height": 165}, "d": {"editor": null, "default": {"type": "loa", "who": "Pte.Fenwick.C", "meta": "17 Oct 2026, 14:23 \u00b7 by Pte.Fenwick.C", "from": "Oct 16, 2026", "to": "Oct 18, 2026", "reason": "Family wedding over the weekend", "reviews": [["CSgt.Moorcroft.A", 1], ["LCpl.Fairbairn.G", 0]], "override": true}, "tsType": "object"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = this.props.d ?? {"type": "loa", "who": "Pte.Fenwick.C", "meta": "17 Oct 2026, 14:23 \u00b7 by Pte.Fenwick.C", "from": "Oct 16, 2026", "to": "Oct 18, 2026", "reason": "Family wedding over the weekend", "reviews": [["CSgt.Moorcroft.A", 1], ["LCpl.Fairbairn.G", 0]], "override": true};
+    const T = {'loa':['#e8b540','event_busy','LOA'],'promotion':['#6fb87a','stars','Promotion'],'demotion':['#e8a070','mood_bad','Demotion'],'transfer':['#6498d4','swap_horiz','Transfer'],'role':['#9b85c8','assignment_ind','Role'],'cocp':['#b8966c','military_tech','Chain Of Command Position'],'unit-removal':['#d76b7c','group_off','Unit Removal'],'discharge':['#d04444','person_off','Discharge'],'reinstate':['#85a55c','person_add','Reinstate Member']};
+    const t = T[d.type] || T.loa;
+    const reviews = (d.reviews || []).map((r) => ({ n: r[0], cls: 'c-rv' + (r[1] === 1 ? ' ok' : r[1] === 2 ? ' no' : '') }));
+    return { st: '--type:' + t[0], icon: t[1], label: t[2], who: d.who || '', meta: d.meta || '', from: d.from || '', to: d.to || '',
+      fcls: d.type === 'loa' ? 'b' : '', reason: d.reason || '', reviews, review: !!d.review, override: !!d.override };
+  }
+}
+</script>
+</body>
+</html>

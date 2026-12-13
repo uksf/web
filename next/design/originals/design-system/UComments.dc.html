@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UComments</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<link rel="stylesheet" href="../design-system/uksf.css">
+<style>body{margin:0;background:var(--u-bg)}</style>
+</helmet>
+<div class="u-col">
+<sc-if value="{{ note }}"><div class="u-cm-note">{{ note }}</div></sc-if>
+<sc-if value="{{ post }}"><div class="u-cm-form"><div class="u-ff"><div class="u-ff-field u-ff-area"><span class="u-ff-label">Enter comment</span><div class="u-ff-input"></div></div></div><div style="align-self:flex-end;margin-top:8px"><button class="u-btn k-dis">Submit</button></div></div></sc-if>
+<sc-for list="{{ items }}" as="c" hint-placeholder-count="2"><div class="u-cm"><div class="u-cm-author"><span class="u-cm-name">{{ c.n }}</span><span class="u-cm-date">{{ c.t }}</span></div><div class="u-cm-text">{{ c.x }}</div></div></sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 560, "height": 260}, "d": {"editor": null, "default": {"note": "Visible to candidate", "items": [{"n": "Sgt.Thackeray.B", "t": "2 days ago", "x": "Hi Tom, welcome. Are you free for a candidate op this Saturday at 7:45pm UK time?"}, {"n": "Rct.Mercer.T", "t": "2 days ago", "x": "Yes, I can make Saturday. Modpack is installed."}]}, "tsType": "object"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = this.props.d ?? {"note": "Visible to candidate", "items": [{"n": "Sgt.Thackeray.B", "t": "2 days ago", "x": "Hi Tom, welcome. Are you free for a candidate op this Saturday at 7:45pm UK time?"}, {"n": "Rct.Mercer.T", "t": "2 days ago", "x": "Yes, I can make Saturday. Modpack is installed."}]};
+    return { note: d.note || '', post: d.post !== false, items: d.items || [] };
+  }
+}
+</script>
+</body>
+</html>

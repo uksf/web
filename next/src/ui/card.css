@@ -1,0 +1,19 @@
+.ui-card,
+.ui-panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: var(--space-16) 22px;
+    color: var(--text);
+}
+
+.ui-card h2,
+.ui-panel h2 {
+    margin: 0 0 var(--space-6);
+    color: var(--brass);
+    font-family: var(--font);
+    font-size: var(--section-size);
+    font-weight: 600;
+    letter-spacing: var(--section-track);
+    text-transform: uppercase;
+}

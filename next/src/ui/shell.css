@@ -1,0 +1,119 @@
+.ui-header {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-14);
+    padding: 0 28px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+}
+
+.ui-header.phone {
+    height: 56px;
+    gap: var(--space-8);
+    padding: 0 var(--space-14);
+}
+
+.ui-header .img-logo {
+    width: 36px;
+    height: 36px;
+    display: inline-block;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    flex: none;
+}
+
+.ui-header.phone .img-logo { width: 30px; height: 30px; }
+
+.ui-header .t { font-size: 17px; font-weight: 700; white-space: nowrap; }
+.ui-header .f { flex: 1; }
+
+.ui-header .ui-bell {
+    font-family: "Material Icons";
+    font-size: 22px;
+    color: var(--dust);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.ui-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+    flex: none;
+}
+
+.ui-rail {
+    width: 84px;
+    flex: none;
+    padding: var(--space-12) var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    background: var(--bg);
+    border-right: 1px solid var(--line);
+}
+
+.ui-rail a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    height: 58px;
+    border-radius: 8px;
+    color: var(--dust);
+    font-size: var(--rail-size);
+    letter-spacing: 0.2px;
+    text-align: center;
+    text-decoration: none;
+}
+
+.ui-rail a .i,
+.ui-tabbar a .i {
+    font-family: "Material Icons";
+    font-size: 22px;
+    font-style: normal;
+}
+
+.ui-rail a.on {
+    color: var(--on-gold);
+    background: var(--gold);
+    font-weight: 700;
+}
+
+.ui-tabbar {
+    height: 72px;
+    display: flex;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    padding-bottom: var(--space-12);
+}
+
+.ui-tabbar a {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    font-size: var(--nav-size);
+    color: var(--dust);
+    text-decoration: none;
+}
+
+.ui-tabbar a.on { color: var(--gold); font-weight: 700; }
