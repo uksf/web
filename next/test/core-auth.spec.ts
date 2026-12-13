@@ -20,7 +20,7 @@ test('loads runtime config without cache and validates it', async () => {
     const fetch = new FetchDouble();
     fetch.respond({ apiUrl: 'https://api.example/' });
     expect(await loadConfig(fetch.fetch)).toEqual({ apiUrl: 'https://api.example' });
-    expect(fetch.calls).toEqual([{ url: '/config.json', init: { cache: 'no-store' } }]);
+    expect(fetch.calls).toEqual([{ url: '/settings.json', init: { cache: 'no-store' } }]);
     fetch.respond({});
     await expect(loadConfig(fetch.fetch)).rejects.toThrow('Runtime config must contain apiUrl');
 });

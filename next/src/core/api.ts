@@ -10,7 +10,7 @@ export interface ApiError {
 }
 
 export async function loadConfig(fetcher: typeof fetch = fetch): Promise<RuntimeConfig> {
-    const response = await fetcher('/config.json', { cache: 'no-store' });
+    const response = await fetcher('/settings.json', { cache: 'no-store' });
     if (!response.ok) throw new Error(`Unable to load runtime config: ${response.status}`);
     const config: unknown = await response.json();
     if (!config || typeof config !== 'object' || !('apiUrl' in config) || typeof config.apiUrl !== 'string' || !config.apiUrl) {
