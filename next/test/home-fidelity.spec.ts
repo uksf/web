@@ -8,7 +8,29 @@ import { renderPage } from './render';
 
 const escape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-test('Home generator and design fidelity', async ({ browser }) => {
+test('Home generator fidelity', async ({ browser }) => {
+    test.setTimeout(900_000);
+    const failures: string[] = [];
+    for (const board of allHomeBoards) {
+        try {
+            const live = await renderPage(browser, `/home/${board.id}`, board.width, board.height, false);
+            try {
+                const regen = await renderPage(browser, `/design/regenerated/screens/${board.file}`, board.width, board.height);
+                try {
+                    const livePng = PNG.sync.read(await live.page.screenshot({ animations: 'disabled' }));
+                    const regenPng = PNG.sync.read(await regen.page.screenshot({ animations: 'disabled' }));
+                    const pixels = pixelCount(livePng, regenPng);
+                    const differences = compareElements(await elements(live.page, true), await elements(regen.page, true), false);
+                    console.log(`${board.id}: generator pixels ${pixels}, style mismatches ${differences.length}`);
+                    if (pixels || differences.length) failures.push(`${board.id}: ${pixels} pixels; ${differences.join('; ')}`);
+                } finally { await regen.context.close(); }
+            } finally { await live.context.close(); }
+        } catch (error) { failures.push(`${board.id}: render error ${String(error)}`); }
+    }
+    expect(failures, 'generator fidelity failures').toEqual([]);
+});
+
+test('Home design fidelity and report', async ({ browser }) => {
     test.setTimeout(900_000);
     const failures: string[] = [];
     const rows: string[] = [];
