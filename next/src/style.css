@@ -1,8 +1,5 @@
 @import url('/fonts/fonts.css');
-:root { font-family: Archivo, sans-serif; color: #f5f0e6; background: #0c0b09; }
-body { margin: 0; }
-header { height: 64px; padding: 0 28px; display: flex; align-items: center; border-bottom: 1px solid #38342c; }
-.layout { display: flex; }
-nav { width: 200px; padding: 20px; }
-nav div { padding: 10px; }
-main { padding: 24px; }
+@import url('../design/originals/design-system/uksf.css');
+@import url('./home.css');
+:root { --page-background: #0c0b09; --page-text: #f5f0e6; }
+body { margin: 0; background: var(--page-background); }
