@@ -1,0 +1,211 @@
+[
+  {
+    "id": "Home-1-Home",
+    "livePixels": [
+      0,
+      0
+    ],
+    "originalPixels": 28323,
+    "kind": "pick-only",
+    "picks": 9,
+    "unintended": []
+  },
+  {
+    "id": "Home-2-Notifications",
+    "livePixels": [
+      0,
+      0
+    ],
+    "originalPixels": 7757,
+    "kind": "pick-only",
+    "picks": 3,
+    "unintended": []
+  },
+  {
+    "id": "Home-3-Notifications-empty",
+    "livePixels": [
+      0,
+      0
+    ],
+    "originalPixels": 7757,
+    "kind": "pick-only",
+    "picks": 3,
+    "unintended": []
+  },
+  {
+    "id": "Home-4-Profile-menu",
+    "livePixels": [
+      0,
+      0
+    ],
+    "originalPixels": 7757,
+    "kind": "pick-only",
+    "picks": 3,
+    "unintended": []
+  },
+  {
+    "id": "Home-5-New-LOA",
+    "livePixels": [
+      0,
+      0
+    ],
+    "originalPixels": 0,
+    "kind": "identical",
+    "picks": 0,
+    "unintended": []
+  },
+  {
+    "id": "Home-6-Impersonating",
+    "livePixels": [
+      3,
+      3
+    ],
+    "originalPixels": 9905,
+    "kind": "pick-only",
+    "picks": 3,
+    "unintended": []
+  },
+  {
+    "id": "Home-7-New-version",
+    "livePixels": [
+      0,
+      0
+    ],
+    "originalPixels": 8297,
+    "kind": "pick-only",
+    "picks": 3,
+    "unintended": []
+  },
+  {
+    "id": "Home-8-Applicant",
+    "livePixels": [
+      0,
+      0
+    ],
+    "originalPixels": 28325,
+    "kind": "pick-only",
+    "picks": 3,
+    "unintended": []
+  },
+  {
+    "id": "Home-9-Live-op",
+    "livePixels": [
+      0,
+      0
+    ],
+    "originalPixels": 323670,
+    "kind": "pick-only",
+    "picks": 4,
+    "unintended": []
+  },
+  {
+    "id": "Home-10-No-main-op",
+    "livePixels": [
+      0,
+      0
+    ],
+    "originalPixels": 28325,
+    "kind": "pick-only",
+    "picks": 3,
+    "unintended": []
+  },
+  {
+    "id": "Home-11-No-action",
+    "livePixels": [
+      0,
+      0
+    ],
+    "originalPixels": 28324,
+    "kind": "pick-only",
+    "picks": 3,
+    "unintended": []
+  },
+  {
+    "id": "Home-12-TeamSpeak-empty",
+    "livePixels": [
+      0,
+      0
+    ],
+    "originalPixels": 16500,
+    "kind": "pick-only",
+    "picks": 3,
+    "unintended": []
+  },
+  {
+    "id": "Home-13-Stop-viewing",
+    "livePixels": [
+      3,
+      0
+    ],
+    "originalPixels": 9905,
+    "kind": "pick-only",
+    "picks": 3,
+    "unintended": []
+  },
+  {
+    "id": "Home-14-Funding-states",
+    "livePixels": [
+      0,
+      0
+    ],
+    "originalPixels": 64847,
+    "kind": "pick-only",
+    "picks": 4,
+    "unintended": []
+  },
+  {
+    "id": "W-Home-1-Home-fix",
+    "livePixels": [
+      0,
+      0
+    ],
+    "originalPixels": 1416,
+    "kind": "pick-only",
+    "picks": 3,
+    "unintended": []
+  },
+  {
+    "id": "Mobile-116-Tablet-Home",
+    "livePixels": [
+      0,
+      0
+    ],
+    "originalPixels": 35642,
+    "kind": "pick-only",
+    "picks": 3,
+    "unintended": []
+  },
+  {
+    "id": "Mobile-12-Phone-Home",
+    "livePixels": [
+      0,
+      0
+    ],
+    "originalPixels": 27870,
+    "kind": "pick-only",
+    "picks": 9,
+    "unintended": []
+  },
+  {
+    "id": "Mobile-22-Phone-Home-signed-out",
+    "livePixels": [
+      0,
+      0
+    ],
+    "originalPixels": 806,
+    "kind": "pick-only",
+    "picks": 2,
+    "unintended": []
+  },
+  {
+    "id": "Home-1920-Home",
+    "livePixels": [
+      0,
+      0
+    ],
+    "originalPixels": null,
+    "kind": "new",
+    "picks": 0,
+    "unintended": []
+  }
+]
