@@ -2,7 +2,8 @@
 .vh.frame{height:var(--frame-h)!important;width:100%}
 .vh.frame .vh-b{height:var(--body-h)!important}
 .stl{font-size:13px;font-weight:600;color:var(--dust);margin:6px 0 -12px}
-@media (max-width:1279px){.vh-m{grid-template-columns:minmax(0,1fr) 300px}.vh .hero .ov{left:61.1%;transform:translateX(-61.1%)}.cd{top:30px;bottom:auto}}
+@media (max-width:1279px){.vh-m{grid-template-columns:minmax(0,1fr) 300px}.cd{top:30px;bottom:auto}}
+@media (min-width:1024px) and (max-width:1279px){.vh .hero .ov{left:61.1%;transform:translateX(-61.1%)}}
 @media (max-width:1023px){.vh-m{grid-template-columns:minmax(0,1fr)}.hero{height:520px}.side{grid-row:auto;order:1}.vh .hero .ov{display:none}.cd{top:auto;right:30px;bottom:30px}}
 .vh-h .btn.q.sm{color:var(--text)}.vh-h .btn+.btn,.vp-h .btn+.btn{margin-left:4px}
 .pt{max-width:440px;color:var(--dust);margin:0 0 14px;font-size:15px}
