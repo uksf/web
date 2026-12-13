@@ -11,6 +11,7 @@ export async function renderPage(browser: Browser, path: string, width: number, 
     await page.clock.setFixedTime(new Date('2026-11-04T12:00:00Z'));
     const css = (await readFile('public/fonts/fonts.css', 'utf8')).replaceAll('/fonts/', 'http://127.0.0.1:4319/fonts/');
     await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: css }));
+    await page.route('https://fonts.gstatic.com/**', route => route.abort());
     await page.goto(`http://127.0.0.1:4319${path}`);
     await page.locator(board ? '#dc-root' : '#root > *').waitFor();
     await page.evaluate(() => document.fonts.ready);
@@ -18,6 +19,7 @@ export async function renderPage(browser: Browser, path: string, width: number, 
     expect(fonts.filter(font => font.endsWith(':error'))).toEqual([]);
     expect(fonts.some(font => font.startsWith('Archivo:') && font.endsWith(':loaded'))).toBe(true);
     expect(fonts.some(font => font.startsWith('Material Icons:') && font.endsWith(':loaded'))).toBe(true);
+    if (!board || path.includes('Home-1-Home')) expect(fonts.some(font => font.startsWith('JetBrains Mono:') && font.endsWith(':loaded'))).toBe(true);
     await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}::-webkit-scrollbar{display:none}' });
     return { page, context };
 }

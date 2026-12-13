@@ -6,8 +6,12 @@ import { renderPage } from './render';
 async function styles(page: Page, selector: string) {
     return page.locator(selector).evaluate(root => [root, ...root.querySelectorAll('*')].map(element => {
         const computed = getComputedStyle(element);
+        const path: number[] = [];
+        for (let node: Element | null = element; node && node !== root; node = node.parentElement) {
+            path.unshift(Array.prototype.indexOf.call(node.parentElement!.children, node));
+        }
         return {
-            name: `${element.tagName.toLowerCase()}.${element.getAttribute('class') || ''}`,
+            name: `${path.join('/')} ${element.tagName.toLowerCase()}.${element.getAttribute('class') || ''}`,
             properties: Object.fromEntries(Array.from(computed, property => [property, computed.getPropertyValue(property)])),
         };
     }));

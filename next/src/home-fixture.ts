@@ -1,3 +1,13 @@
+export const home = {
+    organisation: 'United Kingdom Special Forces',
+    initials: 'JH',
+    operation: { campaign: 'Operation Iron Wake', title: 'Iron Wake 2', date: 'Sat 7 Nov', time: '19:30', area: 'AO Kestrel Ridge, Altis', server: 'UKSF Main server', countdown: '2d 23h' },
+    actions: [['how_to_reg', 'Review 2 command requests'], ['person_add', 'Review 1 application']],
+    funding: { raised: '£72', target: '£100', percent: '72%', remaining: '19 days left' },
+    discord: '23',
+    teamSpeak: '8',
+};
+
 export const navigation = [
     ['home', 'Home'], ['memory', 'Units'], ['public', 'Operations'], ['people', 'Personnel'],
     ['person_add', 'Recruitment'], ['call_split', 'Command'], ['settings', 'Admin'],

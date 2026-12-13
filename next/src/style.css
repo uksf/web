@@ -3,3 +3,4 @@
 @import url('./home.css');
 :root { --page-background: #0c0b09; --page-text: #f5f0e6; }
 body { margin: 0; background: var(--page-background); }
+.vh .fx { display: flex; }
