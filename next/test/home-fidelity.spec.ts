@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 import { allHomeBoards } from '../src/home-boards';
-import { applyPick8B, compareElements, diffImage, elements, pixelCount, viewportScreenshot } from './home-gate-utils';
+import { applyPick8B, compareElements, diffImage, elements, pixelCount } from './home-gate-utils';
 import { renderPage } from './render';
 
 const image = (buffer: Buffer) => `data:image/png;base64,${buffer.toString('base64')}`;
@@ -19,8 +19,8 @@ test('Home generator and design fidelity', async ({ browser }) => {
             const live = await renderPage(browser, `/home/${board.id}`, board.width, board.height, false);
             const regen = await renderPage(browser, `/design/regenerated/screens/${board.file}`, board.width, board.height);
             try {
-                const livePng = PNG.sync.read(await viewportScreenshot(live.page, board.width, board.height));
-                const regenBuffer = await viewportScreenshot(regen.page, board.width, board.height);
+                const livePng = PNG.sync.read(await live.page.screenshot({ animations: 'disabled' }));
+                const regenBuffer = await regen.page.screenshot({ animations: 'disabled' });
                 const regenPng = PNG.sync.read(regenBuffer);
                 livePixels = pixelCount(livePng, regenPng);
                 styleDiffs = compareElements(await elements(live.page, true), await elements(regen.page, true), false);
@@ -29,11 +29,11 @@ test('Home generator and design fidelity', async ({ browser }) => {
                 } else {
                     const original = await renderPage(browser, `/design/originals/screens/${board.file}`, board.width, board.height);
                     try {
-                        const originalBuffer = await viewportScreenshot(original.page, board.width, board.height);
+                        const originalBuffer = await original.page.screenshot({ animations: 'disabled' });
                         const originalPng = PNG.sync.read(originalBuffer);
                         originalPixels = pixelCount(originalPng, regenPng);
                         pickCount = await applyPick8B(original.page);
-                        const expectedBuffer = await viewportScreenshot(original.page, board.width, board.height);
+                        const expectedBuffer = await original.page.screenshot({ animations: 'disabled' });
                         const expectedPng = PNG.sync.read(expectedBuffer);
                         residual = pixelCount(expectedPng, regenPng);
                         designDiffs = compareElements(await elements(original.page, false), await elements(regen.page, false), true);
