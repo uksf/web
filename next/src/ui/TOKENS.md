@@ -76,4 +76,20 @@ Values come from the pick matrix or from the dominant declaration in the 379 boa
 | `--panel-2` | `#211e19` | LOA gantt sticky column, Home-5 |
 | `--error-line` | `#e57373` | LOA invalid field outline, Home-5 |
 | `--canvas` | `#121212` | Home-5 page background. The original `background:1` is invalid, so the pinned Chromium paints `rgb(18, 18, 18)` |
+| `--fill-faint` | `rgba(255, 240, 210, 0.03)` | Home gallery footer wash |
+| `--fill-ghost` | `rgba(255, 255, 255, 0.02)` | Home stat tile fill |
+| `--fill-shade` | `rgba(0, 0, 0, 0.35)` | Home timezone chip |
+| `--gold-ring` | `rgba(254, 196, 0, 0.6)` | Home avatar ring |
+| `--gold-chip` | `rgba(254, 196, 0, 0.55)` | Home role chip border |
+| `--gold-step` | `rgba(254, 196, 0, 0.5)` | Home application step border |
+| `--gold-glow` | `rgba(254, 196, 0, 0.18)` | Home application step glow |
+| `--pending-line` | `rgba(232, 163, 61, 0.55)` | Home due tag border |
+| `--live-wash` | `rgba(229, 72, 77, 0.12)` | Home live banner fill |
+| `--live-line` | `rgba(229, 72, 77, 0.45)` | Home live banner border |
+| `--live-glow` | `rgba(229, 72, 77, 0.22)` | Home live dot glow |
+| `--avatar` | `#2c2820` | Home avatar stack fill |
+| `--discord` | `#232634` | Home Discord avatar fill |
+| `--discord-text` | `#c9ccff` | Home Discord avatar text |
+| `--presence` | `#3ba55d` | Home Discord presence dot |
+| `--icon` | `Material Icons` | icon font |
 - Pick 4C names a red outline and a filled red confirmation and does not name the red. `--danger` is the dominant red.

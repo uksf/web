@@ -1,7 +1,14 @@
 @import url('/fonts/fonts.css');
 @import url('./ui/tokens.css');
 @import url('./ui/logo.css');
-@import url('./home.css');
+@import url('./ui/home-frame.css');
+@import url('./ui/week.css');
+@import url('./ui/home-chrome.css');
+@import url('./ui/home-layout.css');
+@import url('./ui/action.css');
+@import url('./ui/home-panels.css');
+@import url('./ui/home-states.css');
+@import url('./ui/funding.css');
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; }

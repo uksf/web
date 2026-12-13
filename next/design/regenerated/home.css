@@ -6,7 +6,14 @@
 @import url('/src/ui/phone-bits.css');
 @import url('/src/ui/loa-page.css');
 @import url('/src/ui/loa-rules.css');
-@import url('/src/home.css');
+@import url('/src/ui/home-frame.css');
+@import url('/src/ui/week.css');
+@import url('/src/ui/home-chrome.css');
+@import url('/src/ui/home-layout.css');
+@import url('/src/ui/action.css');
+@import url('/src/ui/home-panels.css');
+@import url('/src/ui/home-states.css');
+@import url('/src/ui/funding.css');
 @import url('/src/ui/button.css');
 @import url('/src/ui/card.css');
 @import url('/src/ui/chip.css');
