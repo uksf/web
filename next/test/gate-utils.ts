@@ -6,16 +6,8 @@ const visual = /^(align|appearance|backface-visibility|background|border|bottom|
 export type ElementSnapshot = { path: string; tag: string; classes: string[]; properties: Record<string, string>; rect: number[]; selectors: string[] };
 export type Correspondence = { original: string; live: string };
 
-export const correspondences: Record<string, Correspondence[]> = {
-    'Home-2-Notifications': [
-        { original: '.nls > div.nr:nth-child(4)', live: '.nls > a.nr:nth-child(4)' },
-        { original: '.nls > div.nr:nth-child(5)', live: '.nls > a.nr:nth-child(5)' },
-    ],
-    'Home-8-Applicant': [{ original: '.vh-h > span.av', live: '.vh-h > a.av' }],
-};
-
-export async function elements(page: Page, all: boolean, selectors: string[] = []): Promise<ElementSnapshot[]> {
-    const snapshots = await page.locator('.vh, .vp').first().evaluate((root, selectors) => [root, ...root.querySelectorAll('*')].map(element => {
+export async function elements(page: Page, all: boolean, selectors: string[] = [], root = '.vh, .vp'): Promise<ElementSnapshot[]> {
+    const snapshots = await page.locator(root).first().evaluate((root, selectors) => [root, ...root.querySelectorAll('*')].map(element => {
         const path: number[] = [];
         for (let node: Element | null = element; node && node !== root; node = node.parentElement) path.unshift([...node.parentElement!.children].indexOf(node));
         const computed = getComputedStyle(element);
@@ -31,14 +23,14 @@ export async function elements(page: Page, all: boolean, selectors: string[] = [
     return snapshots;
 }
 
-export function compareElements(expected: ElementSnapshot[], actual: ElementSnapshot[], design: boolean, correspondence: Correspondence[] = []) {
+export function compareElements(expected: ElementSnapshot[], actual: ElementSnapshot[], design: boolean, correspondence: Correspondence[] = [], ignoredRootClasses: string[] = []) {
     const differences: string[] = [];
     const left = new Map(expected.map(item => [item.path, item]));
     const right = new Map(actual.map(item => [item.path, item]));
     for (const path of new Set([...left.keys(), ...right.keys()])) {
         const a = left.get(path), b = right.get(path);
         if (!a || !b) { differences.push(`${path}: unmatched element`); continue; }
-        const allowed = design && path === '' ? ['frame', 'loa', 'guest'] : [];
+        const allowed = design && path === '' ? ignoredRootClasses : [];
         const classes = (list: string[]) => list.filter(name => !allowed.includes(name)).join(' ');
         const allowedIdentity = correspondence.some(pair => a.selectors.includes(pair.original) && b.selectors.includes(pair.live));
         if ((a.tag !== b.tag && !allowedIdentity) || classes(a.classes) !== classes(b.classes)) differences.push(`${path}: unmatched element identity ${a.tag}.${classes(a.classes)} != ${b.tag}.${classes(b.classes)}`);
@@ -71,13 +63,3 @@ export function diffImage(a: PNG, b: PNG) {
     return PNG.sync.write(diff);
 }
 
-export async function applyPick8B(page: Page) {
-    return page.locator('.btn, .qb.sm').evaluateAll(nodes => {
-        let count = 0;
-        for (const node of nodes) if (getComputedStyle(node).height === '32px') {
-            (node as HTMLElement).style.setProperty('height', '36px', 'important');
-            count++;
-        }
-        return count;
-    });
-}
