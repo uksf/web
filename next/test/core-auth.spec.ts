@@ -3,6 +3,7 @@ import { ApiClient, loadConfig } from '../src/core/api';
 import { Auth } from '../src/core/auth';
 import { getPasskeyAssertion } from '../src/core/passkey';
 import { Session } from '../src/core/session';
+import { createCore } from '../src/core/core';
 import { FetchDouble, MemoryStorage } from './core-double';
 
 function setup() {
@@ -36,6 +37,27 @@ test('JSON client attaches auth and preserves API and network error shape', asyn
     await expect(api.request('GET', '/things')).rejects.toEqual({ error: 'Network error - unable to reach the server', statusCode: 0, detailCode: 0, validation: { reports: [] } });
 });
 
+test('unauthorized requests revoke session and preserve the destination', async () => {
+    const fetch = new FetchDouble();
+    const local = new MemoryStorage();
+    const session = new MemoryStorage();
+    const destinations: string[] = [];
+    let forbidden = 0;
+    fetch.respond({ apiUrl: 'https://api.example' });
+    const core = await createCore({ local, session, fetch: fetch.fetch, currentUrl: () => '/profile?x=1', navigate: path => destinations.push(path), forbidden: () => { forbidden++; } });
+    session.setItem('access_token', 'abc');
+    fetch.respond({ error: 'expired', statusCode: 401 }, 401);
+    await expect(core.api.request('GET', '/accounts')).rejects.toEqual({ error: 'expired', statusCode: 401 });
+    expect(destinations).toEqual(['/login']);
+    expect(local.getItem('auth_redirect_url')).toBe('/profile?x=1');
+    expect(session.getItem('access_token')).toBeNull();
+    expect(core.auth.getSnapshot().permissions).toEqual(['UNLOGGED']);
+    fetch.respond({ error: 'forbidden', statusCode: 403 }, 403);
+    await expect(core.api.request('GET', '/restricted')).rejects.toEqual({ error: 'forbidden', statusCode: 403 });
+    expect(forbidden).toBe(1);
+    await core.dispose();
+});
+
 test('login, refresh, permissions, impersonation and logout use Angular storage and requests', async () => {
     const { fetch, local, sessionStorage, auth } = setup();
     fetch.respond({ token: 'login-token' });
@@ -57,6 +79,33 @@ test('login, refresh, permissions, impersonation and logout use Angular storage 
     expect(local.getItem('access_token')).toBe('other');
     auth.logout();
     expect([local.getItem('access_token'), sessionStorage.getItem('access_token')]).toEqual([null, null]);
+    expect(auth.getSnapshot()).toEqual({ account: null, permissions: ['UNLOGGED'], impersonated: false });
+});
+
+test('refresh restores persistent token and keeps it on network failure', async () => {
+    const { fetch, auth, local, sessionStorage } = setup();
+    local.setItem('access_token', 'persisted');
+    fetch.responses.push(new Error('offline'));
+    await auth.refresh();
+    expect(fetch.calls).toEqual([{ url: 'https://api.example/auth/refresh', init: { method: 'GET', headers: { Authorization: 'Bearer persisted' } } }]);
+    expect(sessionStorage.getItem('access_token')).toBe('persisted');
+    expect(local.getItem('access_token')).toBe('persisted');
+    expect(auth.getSnapshot()).toEqual({ account: null, permissions: ['UNLOGGED'], impersonated: false });
+});
+
+test('logout prevents an in-flight refresh from restoring a session', async () => {
+    const local = new MemoryStorage();
+    const storage = new MemoryStorage();
+    const session = new Session(storage, local);
+    session.set('old');
+    let resolve!: (response: Response) => void;
+    const fetcher = (() => new Promise<Response>(done => { resolve = done; })) as typeof fetch;
+    const auth = new Auth(new ApiClient('https://api.example', () => session.token, fetcher), session);
+    const pending = auth.refresh();
+    auth.logout();
+    resolve(new Response(JSON.stringify({ token: 'new' })));
+    await pending;
+    expect(storage.getItem('access_token')).toBeNull();
     expect(auth.getSnapshot()).toEqual({ account: null, permissions: ['UNLOGGED'], impersonated: false });
 });
 

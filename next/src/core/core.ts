@@ -43,6 +43,7 @@ export async function createCore(environment: CoreEnvironment) {
             accountHub.onReconnect(update);
         }
     });
+    await auth.refresh();
     return {
         api, auth, session,
         connectHub: (endpoint: string) => new Hub(createConnection(apiUrl, endpoint, () => session.token)),
