@@ -24,6 +24,25 @@ test('membership states do not grant member roles to nonmembers', () => {
     expect(permissionsFor(2, null)).toEqual(['MEMBER']);
 });
 
+test('hub retries a failed start and restarts after close', async () => {
+    const connection = new FakeConnection();
+    connection.start = async () => {
+        connection.started++;
+        if (connection.started === 1) throw new Error('offline');
+    };
+    const hub = new Hub(connection);
+    await hub.connected;
+    expect(connection.started).toBe(2);
+    let reconnects = 0;
+    hub.onReconnect(() => { reconnects++; });
+    connection.close();
+    await new Promise(resolve => setTimeout(resolve, 5100));
+    expect(connection.started).toBe(3);
+    expect(reconnects).toBe(1);
+    await hub.disconnect();
+    expect(connection.stopped).toBe(1);
+});
+
 test('hub relays events, reconnects, lets consumers resubscribe, and stops', async () => {
     const connection = new FakeConnection();
     const hub = new Hub(connection);

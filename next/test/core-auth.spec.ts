@@ -4,7 +4,7 @@ import { Auth } from '../src/core/auth';
 import { getPasskeyAssertion } from '../src/core/passkey';
 import { Session } from '../src/core/session';
 import { createCore } from '../src/core/core';
-import { FetchDouble, MemoryStorage } from './core-double';
+import { FakeConnection, FetchDouble, MemoryStorage } from './core-double';
 
 function setup() {
     const fetch = new FetchDouble();
@@ -43,18 +43,41 @@ test('unauthorized requests revoke session and preserve the destination', async 
     const session = new MemoryStorage();
     const destinations: string[] = [];
     let forbidden = 0;
+    local.setItem('access_token', 'abc');
     fetch.respond({ apiUrl: 'https://api.example' });
-    const core = await createCore({ local, session, fetch: fetch.fetch, currentUrl: () => '/profile?x=1', navigate: path => destinations.push(path), forbidden: () => { forbidden++; } });
-    session.setItem('access_token', 'abc');
+    fetch.respond({ token: 'refreshed' });
+    fetch.respond({ id: 'user-1', membershipState: 2 });
+    const connection = new FakeConnection();
+    const endpoints: string[] = [];
+    const core = await createCore({ local, session, fetch: fetch.fetch, currentUrl: () => '/profile?x=1', navigate: path => destinations.push(path), forbidden: () => { forbidden++; }, connection: (url, endpoint) => { endpoints.push(`${url}/hub/${endpoint}`); return connection; } });
+    expect(endpoints).toEqual(['https://api.example/hub/account?userId=user-1']);
+    expect(core.auth.getSnapshot().permissions).toEqual(['MEMBER']);
     fetch.respond({ error: 'expired', statusCode: 401 }, 401);
     await expect(core.api.request('GET', '/accounts')).rejects.toEqual({ error: 'expired', statusCode: 401 });
     expect(destinations).toEqual(['/login']);
     expect(local.getItem('auth_redirect_url')).toBe('/profile?x=1');
     expect(session.getItem('access_token')).toBeNull();
+    expect(local.getItem('access_token')).toBeNull();
+    expect(connection.stopped).toBe(1);
     expect(core.auth.getSnapshot().permissions).toEqual(['UNLOGGED']);
     fetch.respond({ error: 'forbidden', statusCode: 403 }, 403);
     await expect(core.api.request('GET', '/restricted')).rejects.toEqual({ error: 'forbidden', statusCode: 403 });
     expect(forbidden).toBe(1);
+    await core.dispose();
+});
+
+test('a failed sign-in does not revoke an already signed-out session', async () => {
+    const fetch = new FetchDouble();
+    const local = new MemoryStorage();
+    const session = new MemoryStorage();
+    const destinations: string[] = [];
+    fetch.respond({ apiUrl: 'https://api.example' });
+    const core = await createCore({ local, session, fetch: fetch.fetch, currentUrl: () => '/login', navigate: path => destinations.push(path), forbidden: () => {} });
+    fetch.respond({ error: 'Invalid credentials', statusCode: 401 }, 401);
+    await expect(core.auth.login('a@example.com', 'bad', false)).rejects.toEqual({ error: 'Invalid credentials', statusCode: 401 });
+    expect(destinations).toEqual([]);
+    expect(local.getItem('auth_redirect_url')).toBeNull();
+    expect(core.auth.getSnapshot().permissions).toEqual(['UNLOGGED']);
     await core.dispose();
 });
 

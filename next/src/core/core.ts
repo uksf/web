@@ -1,6 +1,6 @@
 import { ApiClient, loadConfig } from './api';
 import { Auth } from './auth';
-import { createConnection, Hub } from './hub';
+import { createConnection, Hub, type Connection } from './hub';
 import { Session } from './session';
 
 export interface CoreEnvironment {
@@ -10,17 +10,22 @@ export interface CoreEnvironment {
     navigate: (path: string) => void;
     forbidden: () => void;
     fetch: typeof fetch;
+    connection?: (apiUrl: string, endpoint: string, token: () => string | null) => Connection;
 }
 
 export async function createCore(environment: CoreEnvironment) {
     const { apiUrl } = await loadConfig(environment.fetch);
     const session = new Session(environment.session, environment.local);
     let auth: Auth;
+    let initializing = true;
+    const connection = environment.connection ?? createConnection;
     const api = new ApiClient(apiUrl, () => session.token, environment.fetch, () => {
         const url = environment.currentUrl();
         if (url && !url.startsWith('/login')) environment.local.setItem('auth_redirect_url', url);
-        auth.logout();
-        environment.navigate('/login');
+        if (!auth.getSnapshot().permissions.includes('UNLOGGED') || (initializing && session.hasToken)) {
+            auth.logout();
+            environment.navigate('/login');
+        }
     }, environment.forbidden);
     auth = new Auth(api, session);
     let accountHub: Hub | undefined;
@@ -38,15 +43,16 @@ export async function createCore(environment: CoreEnvironment) {
         accountHub = undefined;
         accountId = id;
         if (id) {
-            accountHub = new Hub(createConnection(apiUrl, `account?userId=${encodeURIComponent(id)}`, () => session.token));
+            accountHub = new Hub(connection(apiUrl, `account?userId=${encodeURIComponent(id)}`, () => session.token));
             accountHub.on('ReceiveAccountUpdate', update);
             accountHub.onReconnect(update);
         }
     });
     await auth.refresh();
+    initializing = false;
     return {
         api, auth, session,
-        connectHub: (endpoint: string) => new Hub(createConnection(apiUrl, endpoint, () => session.token)),
+        connectHub: (endpoint: string) => new Hub(connection(apiUrl, endpoint, () => session.token)),
         dispose: async () => {
             unsubscribe();
             if (updateTimer !== undefined) clearTimeout(updateTimer);
