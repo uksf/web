@@ -1,5 +1,6 @@
 import { expect, type Browser } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { origin } from './origin';
 
 export async function renderPage(browser: Browser, path: string, width: number, height: number, board = true) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'Europe/London', reducedMotion: 'reduce' });
@@ -9,10 +10,10 @@ export async function renderPage(browser: Browser, path: string, width: number, 
     });
     const page = await context.newPage();
     await page.clock.setFixedTime(new Date('2026-11-04T12:00:00Z'));
-    const css = (await readFile('public/fonts/fonts.css', 'utf8')).replaceAll('/fonts/', 'http://127.0.0.1:4319/fonts/');
+    const css = (await readFile('public/fonts/fonts.css', 'utf8')).replaceAll('/fonts/', `${origin}/fonts/`);
     await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: css }));
     await page.route('https://fonts.gstatic.com/**', route => route.abort());
-    await page.goto(`http://127.0.0.1:4319${path}`);
+    await page.goto(`${origin}${path}`);
     await page.locator(board ? '#dc-root' : '#root > *').waitFor();
     await page.evaluate(() => document.fonts.ready);
     const fonts = await page.evaluate(() => [...document.fonts].map(font => `${font.family}:${font.weight}:${font.status}`));
