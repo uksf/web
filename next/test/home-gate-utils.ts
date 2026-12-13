@@ -41,7 +41,10 @@ export function compareElements(expected: ElementSnapshot[], actual: ElementSnap
 }
 
 export async function viewportScreenshot(page: Page, width: number, height: number) {
-    const capture = PNG.sync.read(await page.screenshot({ animations: 'disabled', clip: { x: 0, y: 0, width, height: height + 1 } }));
+    const session = await page.context().newCDPSession(page);
+    const result = await session.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: height + 1, scale: 1 } });
+    await session.detach();
+    const capture = PNG.sync.read(Buffer.from(result.data, 'base64'));
     if (capture.width !== width || capture.height !== height + 1) throw new Error('Extended capture dimensions differ');
     const viewport = new PNG({ width, height });
     PNG.bitblt(capture, viewport, 0, 0, width, height, 0, 0);
