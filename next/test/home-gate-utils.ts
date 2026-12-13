@@ -40,6 +40,14 @@ export function compareElements(expected: ElementSnapshot[], actual: ElementSnap
     return differences;
 }
 
+export async function viewportScreenshot(page: Page, width: number, height: number) {
+    const capture = PNG.sync.read(await page.screenshot({ animations: 'disabled', clip: { x: 0, y: 0, width, height: height + 1 } }));
+    if (capture.width !== width || capture.height !== height + 1) throw new Error('Extended capture dimensions differ');
+    const viewport = new PNG({ width, height });
+    PNG.bitblt(capture, viewport, 0, 0, width, height, 0, 0);
+    return PNG.sync.write(viewport);
+}
+
 export function pixelCount(a: PNG, b: PNG) {
     if (a.width !== b.width || a.height !== b.height) throw new Error('Screenshot dimensions differ');
     let count = 0;
