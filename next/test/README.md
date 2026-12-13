@@ -1,0 +1,7 @@
+# Render setup
+
+Install with `bun install` and `bunx playwright install chromium`. Run `bun run build` and `bun run test`. The test runner starts and stops its own Vite server on 127.0.0.1:4319; it refuses to reuse an existing server. Playwright is pinned to 1.58.2, which pins its bundled Chromium revision. Tests use at most two workers.
+
+Each board is rendered in two fresh contexts at its declared preview dimensions. The context uses device scale 1, locale en-GB, timezone Europe/London, a fixed 2026-11-04 clock, and reduced motion. An initialisation script seeds `Math.random`. CSS animations and transitions are disabled and scrollbars are hidden. Google Fonts stylesheet requests are fulfilled with `public/fonts/fonts.css` pointing at the committed local font files, and requests to fonts.gstatic.com are blocked. Loaded font faces are checked before capture. Home's sand script draws the provided particle positions once in reduced-motion mode and does not start its animation loop; its noise is a static SVG filter. No masks or pixel tolerances are used.
+
+The Home test compares every RGBA pixel and writes `test-results/.../home-diff.png` on a difference. Its style comparison walks the board's `.vh` subtree and the React `[data-testid=home]` subtree in document order. Relative child-index paths, tags, classes, element counts, and all exposed computed CSS properties must match. Mismatches name the element and property in `test-results/.../home-styles.txt`. This does not compare pseudo-element styles, accessibility, interaction, or responsive Home layouts.

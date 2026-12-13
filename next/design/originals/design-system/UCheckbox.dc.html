@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UCheckbox</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<link rel="stylesheet" href="../design-system/uksf.css">
+<style>body{margin:0;background:var(--u-bg)}</style>
+</helmet>
+<div class="u-check"><span class="{{ bcls }}"><sc-if value="{{ on }}"><span class="mi">check</span></sc-if></span><span class="u-check-label">{{ t }}</span></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 200, "height": 40}, "d": {"editor": null, "default": {"t": "Stay signed in", "on": true}, "tsType": "object"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = this.props.d ?? {"t": "Stay signed in", "on": true};
+    return { t: d.t || '', on: !!d.on, bcls: 'u-check-box' + (d.on ? ' on' : '') };
+  }
+}
+</script>
+</body>
+</html>

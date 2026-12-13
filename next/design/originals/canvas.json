@@ -1,0 +1,4715 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "design-system/UButton.dc.html": {
+      "h": 36,
+      "page": "components",
+      "title": "UButton",
+      "w": 160,
+      "x": 0,
+      "y": 3608
+    },
+    "design-system/UCheckbox.dc.html": {
+      "h": 40,
+      "page": "components",
+      "title": "UCheckbox",
+      "w": 200,
+      "x": 1195,
+      "y": 3608
+    },
+    "design-system/UChip.dc.html": {
+      "h": 32,
+      "page": "components",
+      "title": "UChip",
+      "w": 90,
+      "x": 1515,
+      "y": 3608
+    },
+    "design-system/UComments.dc.html": {
+      "h": 260,
+      "page": "components",
+      "title": "UComments",
+      "w": 560,
+      "x": 1320,
+      "y": 4614
+    },
+    "design-system/UDiscordWidget.dc.html": {
+      "h": 560,
+      "page": "components",
+      "title": "UDiscordWidget",
+      "w": 345,
+      "x": 2465,
+      "y": 4614
+    },
+    "design-system/UField.dc.html": {
+      "h": 60,
+      "page": "components",
+      "title": "UField",
+      "w": 320,
+      "x": 280,
+      "y": 3608
+    },
+    "design-system/UFilter.dc.html": {
+      "h": 36,
+      "page": "components",
+      "title": "UFilter",
+      "w": 355,
+      "x": 720,
+      "y": 3608
+    },
+    "design-system/UHeader.dc.html": {
+      "h": 75,
+      "page": "components",
+      "title": "UHeader",
+      "w": 1440,
+      "x": 0,
+      "y": 842
+    },
+    "design-system/UOrgNode.dc.html": {
+      "h": 190,
+      "page": "components",
+      "title": "UOrgNode",
+      "w": 180,
+      "x": 1020,
+      "y": 4614
+    },
+    "design-system/UPaginator.dc.html": {
+      "h": 36,
+      "page": "components",
+      "title": "UPaginator",
+      "w": 330,
+      "x": 1335,
+      "y": 2613
+    },
+    "design-system/URequestCard.dc.html": {
+      "h": 165,
+      "page": "components",
+      "title": "URequestCard",
+      "w": 900,
+      "x": 0,
+      "y": 4614
+    },
+    "design-system/USideBar.dc.html": {
+      "h": 825,
+      "page": "components",
+      "title": "USideBar",
+      "w": 225,
+      "x": 1560,
+      "y": 842
+    },
+    "design-system/UTabs.dc.html": {
+      "h": 49,
+      "page": "components",
+      "title": "UTabs",
+      "w": 1215,
+      "x": 0,
+      "y": 2613
+    },
+    "design-system/UTeamspeak.dc.html": {
+      "h": 440,
+      "page": "components",
+      "title": "UTeamspeak",
+      "w": 345,
+      "x": 2000,
+      "y": 4614
+    },
+    "screens/Admin-1-Audit.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Audit",
+      "w": 1440,
+      "x": 0,
+      "y": 116655
+    },
+    "screens/Admin-10-Backups.dc.html": {
+      "h": 1250,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Backups",
+      "w": 1440,
+      "x": 0,
+      "y": 120147
+    },
+    "screens/Admin-11-Backups-browse.dc.html": {
+      "h": 1250,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Backups, browsing a drive",
+      "w": 1440,
+      "x": 1560,
+      "y": 120147
+    },
+    "screens/Admin-12-Logs-no-matches.dc.html": {
+      "h": 900,
+      "page": "flows",
+      "title": "Logs, no matches",
+      "w": 1440,
+      "x": 7800,
+      "y": 113689
+    },
+    "screens/Admin-13-Backup-running.dc.html": {
+      "h": 1250,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Backup running",
+      "w": 1440,
+      "x": 3120,
+      "y": 120147
+    },
+    "screens/Admin-14-Backup-failed.dc.html": {
+      "h": 1250,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Backup failed",
+      "w": 1440,
+      "x": 4680,
+      "y": 120147
+    },
+    "screens/Admin-15-Backups-no-runs.dc.html": {
+      "h": 1250,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "No backup runs",
+      "w": 1440,
+      "x": 6240,
+      "y": 120147
+    },
+    "screens/Admin-16-Tools-running.dc.html": {
+      "h": 900,
+      "page": "flows",
+      "title": "Tools, Get Discord Roles running",
+      "w": 1440,
+      "x": 6240,
+      "y": 115435
+    },
+    "screens/Admin-17-Servers-up-to-date.dc.html": {
+      "h": 900,
+      "page": "flows",
+      "title": "Arma server version, up to date",
+      "w": 1440,
+      "x": 7800,
+      "y": 115435
+    },
+    "screens/Admin-18-Errors-open.dc.html": {
+      "h": 900,
+      "page": "flows",
+      "title": "Errors entry open",
+      "w": 1440,
+      "x": 9360,
+      "y": 113689
+    },
+    "screens/Admin-19-Backups-add-rule.dc.html": {
+      "h": 1250,
+      "page": "flows",
+      "title": "Backups, adding a rule",
+      "w": 1440,
+      "x": 7800,
+      "y": 117905
+    },
+    "screens/Admin-2-Errors.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Errors",
+      "w": 1440,
+      "x": 1560,
+      "y": 116655
+    },
+    "screens/Admin-20-Channels.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Channels",
+      "w": 1440,
+      "x": 9360,
+      "y": 117905
+    },
+    "screens/Admin-21-Channels-not-published.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Channels, not published yet",
+      "w": 1440,
+      "x": 10920,
+      "y": 117905
+    },
+    "screens/Admin-22-Channels-add.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Channels, adding a channel",
+      "w": 1440,
+      "x": 12480,
+      "y": 117905
+    },
+    "screens/Admin-23-Resources.dc.html": {
+      "h": 2060,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Resources, live",
+      "w": 1440,
+      "x": 7800,
+      "y": 120147
+    },
+    "screens/Admin-24-Resources-hover.dc.html": {
+      "h": 2060,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Resources, hovering a chart",
+      "w": 1440,
+      "x": 9360,
+      "y": 120147
+    },
+    "screens/Admin-25-Resources-op.dc.html": {
+      "h": 2200,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Resources, a recorded op",
+      "w": 1440,
+      "x": 10920,
+      "y": 120147
+    },
+    "screens/Admin-26-Resources-ops.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Resources, op summary",
+      "w": 1440,
+      "x": 12480,
+      "y": 120147
+    },
+    "screens/Admin-27-Resources-waiting.dc.html": {
+      "h": 600,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Resources, waiting for the first sample",
+      "w": 1440,
+      "x": 14040,
+      "y": 120147
+    },
+    "screens/Admin-28-Resources-no-samples.dc.html": {
+      "h": 600,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Resources, no samples in a range",
+      "w": 1440,
+      "x": 15600,
+      "y": 120147
+    },
+    "screens/Admin-29-Resources-unsupported.dc.html": {
+      "h": 600,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Resources, host not supported",
+      "w": 1440,
+      "x": 17160,
+      "y": 120147
+    },
+    "screens/Admin-3-Logs.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Logs",
+      "w": 1440,
+      "x": 3120,
+      "y": 116655
+    },
+    "screens/Admin-30-Tools-confirm.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tools: Emergency cleanup asks first",
+      "w": 1440,
+      "x": 6240,
+      "y": 118401
+    },
+    "screens/Admin-4-Audit-open.dc.html": {
+      "h": 1100,
+      "page": "flows",
+      "title": "Audit entry open",
+      "w": 1440,
+      "x": 4680,
+      "y": 113689
+    },
+    "screens/Admin-5-Discord.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Discord events",
+      "w": 1440,
+      "x": 6240,
+      "y": 116655
+    },
+    "screens/Admin-6-Tools.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tools",
+      "w": 1440,
+      "x": 0,
+      "y": 118401
+    },
+    "screens/Admin-7-Variables.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Variables",
+      "w": 1440,
+      "x": 1560,
+      "y": 118401
+    },
+    "screens/Admin-8-Variables-key-taken.dc.html": {
+      "h": 1100,
+      "page": "flows",
+      "title": "Variables, key already in use",
+      "w": 1440,
+      "x": 4640,
+      "y": 115435
+    },
+    "screens/Admin-9-Servers.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Arma server version, update needed",
+      "w": 1440,
+      "x": 4680,
+      "y": 118401
+    },
+    "screens/Apply-1-Information.dc.html": {
+      "h": 1380,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "1 Information",
+      "w": 1440,
+      "x": 0,
+      "y": 10917
+    },
+    "screens/Apply-10-Identity-passkey.dc.html": {
+      "h": 1340,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "2 Identity with passkey",
+      "w": 1440,
+      "x": 0,
+      "y": 13233
+    },
+    "screens/Apply-11-Steam.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "4 Communications: Steam",
+      "w": 1440,
+      "x": 6240,
+      "y": 10917
+    },
+    "screens/Apply-12-Communications-loading.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "4 Communications: loading",
+      "w": 1440,
+      "x": 1560,
+      "y": 13233
+    },
+    "screens/Apply-2-Identity.dc.html": {
+      "h": 1390,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "2 Identity",
+      "w": 1440,
+      "x": 1560,
+      "y": 10917
+    },
+    "screens/Apply-3-Email.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "3 Email confirmation",
+      "w": 1440,
+      "x": 3120,
+      "y": 10917
+    },
+    "screens/Apply-4-TeamSpeak.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "4 Communications: TeamSpeak",
+      "w": 1440,
+      "x": 4680,
+      "y": 10917
+    },
+    "screens/Apply-5-Discord.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "4 Communications: Discord",
+      "w": 1440,
+      "x": 7800,
+      "y": 10917
+    },
+    "screens/Apply-6-Details.dc.html": {
+      "h": 1310,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "5 Details",
+      "w": 1440,
+      "x": 9360,
+      "y": 10917
+    },
+    "screens/Apply-7-Submitted.dc.html": {
+      "h": 1200,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Submitted",
+      "w": 1440,
+      "x": 0,
+      "y": 15499
+    },
+    "screens/Apply-8-Accepted.dc.html": {
+      "h": 1260,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Accepted",
+      "w": 1440,
+      "x": 1560,
+      "y": 15499
+    },
+    "screens/Apply-9-Rejected.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Rejected",
+      "w": 1440,
+      "x": 3120,
+      "y": 15499
+    },
+    "screens/Cmd-01-Requests.dc.html": {
+      "h": 1400,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Requests",
+      "w": 1440,
+      "x": 0,
+      "y": 97567
+    },
+    "screens/Cmd-02-Requests-empty.dc.html": {
+      "h": 1400,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Requests, none waiting",
+      "w": 1440,
+      "x": 1560,
+      "y": 97567
+    },
+    "screens/Cmd-03-1-Request-dialog.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New request: promote or demote",
+      "w": 1440,
+      "x": 0,
+      "y": 102674
+    },
+    "screens/Cmd-03-2-Request-dialog.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New request: transfer",
+      "w": 1440,
+      "x": 3120,
+      "y": 102674
+    },
+    "screens/Cmd-03-3-Request-dialog.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New request: role",
+      "w": 1440,
+      "x": 4680,
+      "y": 102674
+    },
+    "screens/Cmd-03-4-Request-dialog.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New request: chain of command position",
+      "w": 1440,
+      "x": 6240,
+      "y": 102674
+    },
+    "screens/Cmd-03-5-Request-dialog.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New request: unit removal",
+      "w": 1440,
+      "x": 7800,
+      "y": 102674
+    },
+    "screens/Cmd-03-6-Request-dialog.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New request: medic attachment",
+      "w": 1440,
+      "x": 9360,
+      "y": 102674
+    },
+    "screens/Cmd-03-7-Request-dialog.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New request: discharge",
+      "w": 1440,
+      "x": 10920,
+      "y": 102674
+    },
+    "screens/Cmd-03-8-Request-filled.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New request: promotion filled in",
+      "w": 1440,
+      "x": 1560,
+      "y": 102674
+    },
+    "screens/Cmd-04-Members.dc.html": {
+      "h": 1200,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Members, one open",
+      "w": 1440,
+      "x": 0,
+      "y": 100767
+    },
+    "screens/Cmd-05-Member-expanded.dc.html": {
+      "h": 1200,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Member outside SFM, open",
+      "w": 1440,
+      "x": 4680,
+      "y": 100767
+    },
+    "screens/Cmd-06-Members-view-mode.dc.html": {
+      "h": 1200,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Members, My CoC",
+      "w": 1440,
+      "x": 1560,
+      "y": 100767
+    },
+    "screens/Cmd-07-Members-grouped.dc.html": {
+      "h": 1200,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Members by unit",
+      "w": 1440,
+      "x": 3120,
+      "y": 100767
+    },
+    "screens/Cmd-08-Edit-training.dc.html": {
+      "h": 1200,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Update training from a member",
+      "w": 1440,
+      "x": 6240,
+      "y": 100767
+    },
+    "screens/Cmd-09-Units.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Units",
+      "w": 1440,
+      "x": 0,
+      "y": 105714
+    },
+    "screens/Cmd-10-Edit-unit.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Edit unit",
+      "w": 1440,
+      "x": 1560,
+      "y": 105714
+    },
+    "screens/Cmd-11-Add-unit.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Add unit",
+      "w": 1440,
+      "x": 3120,
+      "y": 105714
+    },
+    "screens/Cmd-12-Ranks.dc.html": {
+      "h": 1583,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Ranks",
+      "w": 1440,
+      "x": 0,
+      "y": 107621
+    },
+    "screens/Cmd-13-Add-rank.dc.html": {
+      "h": 1622,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Adding a rank at the top",
+      "w": 1440,
+      "x": 1560,
+      "y": 107621
+    },
+    "screens/Cmd-14-Roles.dc.html": {
+      "h": 1660,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Roles",
+      "w": 1440,
+      "x": 9360,
+      "y": 107621
+    },
+    "screens/Cmd-15-Training.dc.html": {
+      "h": 2324,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Training",
+      "w": 1440,
+      "x": 0,
+      "y": 110288
+    },
+    "screens/Cmd-16-Add-training.dc.html": {
+      "h": 2382,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Adding training, TeamSpeak ID taken",
+      "w": 1440,
+      "x": 1560,
+      "y": 110288
+    },
+    "screens/Cmd-17-Insert-rank.dc.html": {
+      "h": 1642,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Inserting a rank below Sergeant, TeamSpeak ID taken",
+      "w": 1440,
+      "x": 3120,
+      "y": 107621
+    },
+    "screens/Cmd-18-Edit-rank.dc.html": {
+      "h": 1583,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Editing Corporal",
+      "w": 1440,
+      "x": 4680,
+      "y": 107621
+    },
+    "screens/Cmd-19-Delete-rank.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Deleting a rank in use",
+      "w": 1440,
+      "x": 6240,
+      "y": 107621
+    },
+    "screens/Cmd-20-Delete-unused-rank.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Deleting a rank with no members",
+      "w": 1440,
+      "x": 7800,
+      "y": 107621
+    },
+    "screens/Cmd-21-Add-role.dc.html": {
+      "h": 1660,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Adding a role",
+      "w": 1440,
+      "x": 10920,
+      "y": 107621
+    },
+    "screens/Cmd-22-Delete-training.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Deleting training in use",
+      "w": 1440,
+      "x": 3120,
+      "y": 110288
+    },
+    "screens/Cmd-23-Requests-history.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Request history, one row open",
+      "w": 1440,
+      "x": 3120,
+      "y": 97567
+    },
+    "screens/Cmd-24-Request-from-member.dc.html": {
+      "h": 1200,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New request from a member: rank",
+      "w": 1440,
+      "x": 12480,
+      "y": 102674
+    },
+    "screens/Cmd-25-Medic-from-member.dc.html": {
+      "h": 1200,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New request from a member: medic attachment",
+      "w": 1440,
+      "x": 14040,
+      "y": 102674
+    },
+    "screens/Cmd-26-Update-training.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Update training, four members",
+      "w": 1440,
+      "x": 15600,
+      "y": 102674
+    },
+    "screens/Cmd-27-Member-not-attached.dc.html": {
+      "h": 1200,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "SFM medic with no troop",
+      "w": 1440,
+      "x": 7800,
+      "y": 100767
+    },
+    "screens/Cmd-28-Edit-unit-changed.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Edit unit, changed",
+      "w": 1440,
+      "x": 4680,
+      "y": 105714
+    },
+    "screens/Cmd-29-Move-unit.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Move a unit (admins)",
+      "w": 1440,
+      "x": 7800,
+      "y": 105714
+    },
+    "screens/Cmd-30-Delete-unit.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Delete unit",
+      "w": 1440,
+      "x": 9360,
+      "y": 105714
+    },
+    "screens/Cmd-31-Units-auxiliary.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Units, Auxiliary",
+      "w": 1440,
+      "x": 10920,
+      "y": 105714
+    },
+    "screens/Cmd-32-Add-unit-name-taken.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Add unit, name taken",
+      "w": 1440,
+      "x": 6240,
+      "y": 105714
+    },
+    "screens/Dialogs-3-Confirmations.dc.html": {
+      "h": 3450,
+      "page": "flows",
+      "title": "All confirmation dialogs",
+      "w": 1440,
+      "x": 0,
+      "y": 123309
+    },
+    "screens/Dialogs-4-Messages.dc.html": {
+      "h": 3020,
+      "page": "flows",
+      "title": "All message dialogs",
+      "w": 1440,
+      "x": 1560,
+      "y": 123309
+    },
+    "screens/Dialogs-6-Connect-TeamSpeak-prompt.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "TeamSpeak not connected prompt",
+      "w": 1440,
+      "x": 1560,
+      "y": 25372
+    },
+    "screens/Dlg-2-Validation-report.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Mission uploaded with warnings",
+      "w": 1440,
+      "x": 7800,
+      "y": 58953
+    },
+    "screens/Email-1-Reset-password.dc.html": {
+      "h": 1360,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Reset password email",
+      "w": 1155,
+      "x": 0,
+      "y": 148335
+    },
+    "screens/Email-2-Confirm-email.dc.html": {
+      "h": 1360,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Confirm email",
+      "w": 1155,
+      "x": 1315,
+      "y": 148335
+    },
+    "screens/Email-3-Notifications-light.dc.html": {
+      "h": 2000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Notification emails, light inbox",
+      "w": 2700,
+      "x": 2630,
+      "y": 148335
+    },
+    "screens/Email-4-Notifications-dark.dc.html": {
+      "h": 2000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Notification emails, dark inbox",
+      "w": 2700,
+      "x": 5490,
+      "y": 148335
+    },
+    "screens/Home-1-Home.dc.html": {
+      "h": 1388,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Home",
+      "w": 1440,
+      "x": 0,
+      "y": 19679
+    },
+    "screens/Home-10-No-main-op.dc.html": {
+      "h": 1388,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Home: no main op scheduled",
+      "w": 1440,
+      "x": 3120,
+      "y": 21652
+    },
+    "screens/Home-11-No-action.dc.html": {
+      "h": 1317,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Home: no action needed",
+      "w": 1440,
+      "x": 4680,
+      "y": 21652
+    },
+    "screens/Home-12-TeamSpeak-empty.dc.html": {
+      "h": 1209,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Home: nobody on TeamSpeak",
+      "w": 1440,
+      "x": 6240,
+      "y": 21652
+    },
+    "screens/Home-13-Stop-viewing.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Impersonating: Stop viewing in the profile menu",
+      "w": 1440,
+      "x": 3120,
+      "y": 23707
+    },
+    "screens/Home-14-Funding-states.dc.html": {
+      "h": 1208,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Server funding card states",
+      "w": 1440,
+      "x": 4680,
+      "y": 23707
+    },
+    "screens/Home-2-Notifications.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Notifications",
+      "w": 1440,
+      "x": 1560,
+      "y": 19679
+    },
+    "screens/Home-3-Notifications-empty.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Notifications: none",
+      "w": 1440,
+      "x": 3120,
+      "y": 19679
+    },
+    "screens/Home-4-Profile-menu.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Profile menu",
+      "w": 1440,
+      "x": 4680,
+      "y": 19679
+    },
+    "screens/Home-5-New-LOA.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New LOA",
+      "w": 1440,
+      "x": 9360,
+      "y": 76431
+    },
+    "screens/Home-6-Impersonating.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Impersonating another member",
+      "w": 1440,
+      "x": 0,
+      "y": 23707
+    },
+    "screens/Home-7-New-version.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New site version",
+      "w": 1440,
+      "x": 1560,
+      "y": 23707
+    },
+    "screens/Home-8-Applicant.dc.html": {
+      "h": 1171,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Home: applicant waiting for review",
+      "w": 1440,
+      "x": 0,
+      "y": 21652
+    },
+    "screens/Home-9-Live-op.dc.html": {
+      "h": 1470,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Home: main op live",
+      "w": 1440,
+      "x": 1560,
+      "y": 21652
+    },
+    "screens/Info-1-Areas.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Information",
+      "w": 1440,
+      "x": 0,
+      "y": 35774
+    },
+    "screens/Info-10-Board-create.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Create board",
+      "w": 1440,
+      "x": 3120,
+      "y": 40726
+    },
+    "screens/Info-11-Board.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Board",
+      "w": 1440,
+      "x": 0,
+      "y": 42472
+    },
+    "screens/Info-12-Card-details.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Card details",
+      "w": 1440,
+      "x": 1560,
+      "y": 42472
+    },
+    "screens/Info-13-Board-settings.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Board settings",
+      "w": 1440,
+      "x": 3120,
+      "y": 42472
+    },
+    "screens/Info-16-Docs-new-document.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Docs: create document",
+      "w": 1440,
+      "x": 4680,
+      "y": 38980
+    },
+    "screens/Info-17-Boards-empty.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "No boards",
+      "w": 1440,
+      "x": 4680,
+      "y": 40726
+    },
+    "screens/Info-18-Board-access-denied.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Board access denied",
+      "w": 1440,
+      "x": 6240,
+      "y": 40726
+    },
+    "screens/Info-19-Docs-tree-hidden.dc.html": {
+      "h": 900,
+      "page": "flows",
+      "title": "Docs: tree hidden",
+      "w": 1440,
+      "x": 7800,
+      "y": 38980
+    },
+    "screens/Info-2-About.dc.html": {
+      "h": 2360,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "About",
+      "w": 1440,
+      "x": 1560,
+      "y": 35774
+    },
+    "screens/Info-3-Docs.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Docs: nothing selected",
+      "w": 1440,
+      "x": 0,
+      "y": 38980
+    },
+    "screens/Info-4-Docs-folder.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Docs: folder menu",
+      "w": 1440,
+      "x": 1560,
+      "y": 38980
+    },
+    "screens/Info-5-Docs-document.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Docs: document",
+      "w": 1440,
+      "x": 6240,
+      "y": 38980
+    },
+    "screens/Info-6-Docs-editing.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Docs: editing",
+      "w": 1440,
+      "x": 9360,
+      "y": 38980
+    },
+    "screens/Info-7-Docs-new-folder.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Docs: create folder",
+      "w": 1440,
+      "x": 3120,
+      "y": 38980
+    },
+    "screens/Info-8-Boards.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Boards",
+      "w": 1440,
+      "x": 0,
+      "y": 40726
+    },
+    "screens/Info-9-Boards-menu.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Boards: board menu",
+      "w": 1440,
+      "x": 1560,
+      "y": 40726
+    },
+    "screens/Mobile-100-Tablet-Audit.dc.html": {
+      "h": 1400,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Audit",
+      "w": 768,
+      "x": 0,
+      "y": 139847
+    },
+    "screens/Mobile-101-Tablet-Errors.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Errors",
+      "w": 768,
+      "x": 888,
+      "y": 139847
+    },
+    "screens/Mobile-102-Tablet-Logs.dc.html": {
+      "h": 1220,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Logs",
+      "w": 768,
+      "x": 1776,
+      "y": 139847
+    },
+    "screens/Mobile-103-Tablet-Discord.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Discord events",
+      "w": 768,
+      "x": 2664,
+      "y": 139847
+    },
+    "screens/Mobile-104-Tablet-Servers.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Servers",
+      "w": 768,
+      "x": 3552,
+      "y": 139847
+    },
+    "screens/Mobile-105-Tablet-Edit-server.dc.html": {
+      "h": 2020,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Edit server",
+      "w": 768,
+      "x": 4440,
+      "y": 139847
+    },
+    "screens/Mobile-106-Tablet-NPCs.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: NPC voices",
+      "w": 768,
+      "x": 5328,
+      "y": 139847
+    },
+    "screens/Mobile-107-Tablet-Releases.dc.html": {
+      "h": 1300,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Releases",
+      "w": 768,
+      "x": 6216,
+      "y": 139847
+    },
+    "screens/Mobile-108-Tablet-Dev-build.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Dev build",
+      "w": 768,
+      "x": 7104,
+      "y": 139847
+    },
+    "screens/Mobile-109-Tablet-Members.dc.html": {
+      "h": 1140,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Members",
+      "w": 768,
+      "x": 7992,
+      "y": 139847
+    },
+    "screens/Mobile-11-Tablet-Requests.dc.html": {
+      "h": 2280,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Command requests",
+      "w": 768,
+      "x": 4440,
+      "y": 131013
+    },
+    "screens/Mobile-110-Tablet-Variables.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Variables",
+      "w": 768,
+      "x": 8880,
+      "y": 139847
+    },
+    "screens/Mobile-111-Tablet-Channels.dc.html": {
+      "h": 1040,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Channels",
+      "w": 768,
+      "x": 9768,
+      "y": 139847
+    },
+    "screens/Mobile-116-Tablet-Home.dc.html": {
+      "h": 2190,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Home",
+      "w": 768,
+      "x": 0,
+      "y": 129143
+    },
+    "screens/Mobile-117-Tablet-Sign-in.dc.html": {
+      "h": 1024,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Sign in",
+      "w": 768,
+      "x": 888,
+      "y": 129143
+    },
+    "screens/Mobile-118-Tablet-Apply.dc.html": {
+      "h": 1420,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Application: information",
+      "w": 768,
+      "x": 1776,
+      "y": 129143
+    },
+    "screens/Mobile-119-Tablet-Profile.dc.html": {
+      "h": 4250,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: My profile",
+      "w": 768,
+      "x": 2664,
+      "y": 129143
+    },
+    "screens/Mobile-12-Phone-Home.dc.html": {
+      "h": 1964,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Home",
+      "w": 375,
+      "x": 0,
+      "y": 142675
+    },
+    "screens/Mobile-120-Tablet-Campaigns.dc.html": {
+      "h": 1400,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Campaigns",
+      "w": 768,
+      "x": 0,
+      "y": 134111
+    },
+    "screens/Mobile-121-Tablet-Operation.dc.html": {
+      "h": 1024,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Operation detail",
+      "w": 768,
+      "x": 888,
+      "y": 134111
+    },
+    "screens/Mobile-122-Tablet-Roster.dc.html": {
+      "h": 1200,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Roster",
+      "w": 768,
+      "x": 1776,
+      "y": 134111
+    },
+    "screens/Mobile-123-Tablet-LOAs.dc.html": {
+      "h": 1260,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: LOAs",
+      "w": 768,
+      "x": 2664,
+      "y": 134111
+    },
+    "screens/Mobile-124-Phone-Profile-menu.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Profile menu",
+      "w": 375,
+      "x": 41085,
+      "y": 142675
+    },
+    "screens/Mobile-125-Phone-Confirmation.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Confirmation dialog",
+      "w": 375,
+      "x": 41580,
+      "y": 142675
+    },
+    "screens/Mobile-126-Phone-Message.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Message dialog",
+      "w": 375,
+      "x": 42075,
+      "y": 142675
+    },
+    "screens/Mobile-127-Phone-Connect.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: TeamSpeak not connected prompt",
+      "w": 375,
+      "x": 42570,
+      "y": 142675
+    },
+    "screens/Mobile-128-Phone-Impersonating.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Impersonating another member",
+      "w": 375,
+      "x": 43065,
+      "y": 142675
+    },
+    "screens/Mobile-129-Phone-New-build.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: New build",
+      "w": 375,
+      "x": 43560,
+      "y": 142675
+    },
+    "screens/Mobile-13-Phone-Sign-in.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Sign in",
+      "w": 375,
+      "x": 495,
+      "y": 142675
+    },
+    "screens/Mobile-130-Phone-Intel.dc.html": {
+      "h": 1420,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Intel page",
+      "w": 375,
+      "x": 44055,
+      "y": 142675
+    },
+    "screens/Mobile-131-Phone-New-version.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: New site version",
+      "w": 375,
+      "x": 44550,
+      "y": 142675
+    },
+    "screens/Mobile-14-Phone-Apply.dc.html": {
+      "h": 1880,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Application: information",
+      "w": 375,
+      "x": 990,
+      "y": 142675
+    },
+    "screens/Mobile-15-Phone-Profile.dc.html": {
+      "h": 4640,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: My profile",
+      "w": 375,
+      "x": 1485,
+      "y": 142675
+    },
+    "screens/Mobile-16-Phone-Notifications.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Notifications",
+      "w": 375,
+      "x": 1980,
+      "y": 142675
+    },
+    "screens/Mobile-17-Phone-Campaigns.dc.html": {
+      "h": 1515,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Campaigns · All operations",
+      "w": 375,
+      "x": 2475,
+      "y": 142675
+    },
+    "screens/Mobile-18-Phone-Operation.dc.html": {
+      "h": 1110,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Operation · All missions",
+      "w": 375,
+      "x": 2970,
+      "y": 142675
+    },
+    "screens/Mobile-19-Phone-Roster.dc.html": {
+      "h": 2960,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Roster",
+      "w": 375,
+      "x": 3465,
+      "y": 142675
+    },
+    "screens/Mobile-20-Phone-LOAs.dc.html": {
+      "h": 1260,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: LOAs",
+      "w": 375,
+      "x": 4375,
+      "y": 142675
+    },
+    "screens/Mobile-21-Phone-Requests.dc.html": {
+      "h": 1400,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Command requests",
+      "w": 375,
+      "x": 5285,
+      "y": 142675
+    },
+    "screens/Mobile-22-Phone-Home-signed-out.dc.html": {
+      "h": 1862,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Home (signed out)",
+      "w": 375,
+      "x": 5740,
+      "y": 142675
+    },
+    "screens/Mobile-23-Phone-About.dc.html": {
+      "h": 3560,
+      "page": "flows",
+      "title": "Phone: About (signed out)",
+      "w": 375,
+      "x": 6195,
+      "y": 142675
+    },
+    "screens/Mobile-24-Phone-Information.dc.html": {
+      "h": 1110,
+      "page": "flows",
+      "title": "Phone: Information",
+      "w": 375,
+      "x": 6650,
+      "y": 142675
+    },
+    "screens/Mobile-25-Phone-Docs.dc.html": {
+      "h": 812,
+      "page": "flows",
+      "title": "Phone: Docs folders",
+      "w": 375,
+      "x": 7105,
+      "y": 142675
+    },
+    "screens/Mobile-26-Phone-Docs-document.dc.html": {
+      "h": 1040,
+      "page": "flows",
+      "title": "Phone: Docs document",
+      "w": 375,
+      "x": 7560,
+      "y": 142675
+    },
+    "screens/Mobile-27-Phone-Boards.dc.html": {
+      "h": 1410,
+      "page": "flows",
+      "title": "Phone: Boards",
+      "w": 375,
+      "x": 8015,
+      "y": 142675
+    },
+    "screens/Mobile-28-Phone-Board.dc.html": {
+      "h": 812,
+      "page": "flows",
+      "title": "Phone: Board",
+      "w": 375,
+      "x": 8470,
+      "y": 142675
+    },
+    "screens/Mobile-29-Phone-Card-details.dc.html": {
+      "h": 812,
+      "page": "flows",
+      "title": "Phone: Card details",
+      "w": 375,
+      "x": 8925,
+      "y": 142675
+    },
+    "screens/Mobile-30-Phone-ORBAT.dc.html": {
+      "h": 2000,
+      "page": "flows",
+      "title": "Phone: ORBAT",
+      "w": 375,
+      "x": 9380,
+      "y": 142675
+    },
+    "screens/Mobile-31-Phone-Unit.dc.html": {
+      "h": 812,
+      "page": "flows",
+      "title": "Phone: Unit page",
+      "w": 375,
+      "x": 9835,
+      "y": 142675
+    },
+    "screens/Mobile-32-Phone-Discharges.dc.html": {
+      "h": 1440,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Discharges",
+      "w": 375,
+      "x": 10290,
+      "y": 142675
+    },
+    "screens/Mobile-33-Phone-LOA-open.dc.html": {
+      "h": 1480,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: LOA open",
+      "w": 375,
+      "x": 10745,
+      "y": 142675
+    },
+    "screens/Mobile-34-Phone-LOAs-next-op.dc.html": {
+      "h": 1240,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: LOAs, next op picked",
+      "w": 375,
+      "x": 11200,
+      "y": 142675
+    },
+    "screens/Mobile-35-Phone-LOAs-next-training.dc.html": {
+      "h": 1240,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: LOAs, next training picked",
+      "w": 375,
+      "x": 11655,
+      "y": 142675
+    },
+    "screens/Mobile-36-Phone-LOAs-date.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: LOAs, date picked",
+      "w": 375,
+      "x": 12110,
+      "y": 142675
+    },
+    "screens/Mobile-37-Phone-New-LOA.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: New LOA",
+      "w": 375,
+      "x": 12565,
+      "y": 142675
+    },
+    "screens/Mobile-38-Phone-New-LOA-late.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: New LOA, late",
+      "w": 375,
+      "x": 13020,
+      "y": 142675
+    },
+    "screens/Mobile-39-Phone-Admin.dc.html": {
+      "h": 1300,
+      "page": "flows",
+      "title": "Phone Admin audit",
+      "w": 375,
+      "x": 13365,
+      "y": 130803
+    },
+    "screens/Mobile-40-Phone-New-request.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: New request, pick a type",
+      "w": 375,
+      "x": 13860,
+      "y": 142675
+    },
+    "screens/Mobile-41-Phone-Request-rank.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: New request, promote or demote",
+      "w": 375,
+      "x": 14355,
+      "y": 142675
+    },
+    "screens/Mobile-42-Phone-Request-transfer.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: New request, transfer",
+      "w": 375,
+      "x": 14850,
+      "y": 142675
+    },
+    "screens/Mobile-43-Phone-Request-role.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: New request, assign role",
+      "w": 375,
+      "x": 15345,
+      "y": 142675
+    },
+    "screens/Mobile-44-Phone-Request-position.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: New request, chain of command position",
+      "w": 375,
+      "x": 15840,
+      "y": 142675
+    },
+    "screens/Mobile-45-Phone-Request-unit-removal.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: New request, unit removal",
+      "w": 375,
+      "x": 16335,
+      "y": 142675
+    },
+    "screens/Mobile-46-Phone-Request-medic.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: New request, medic attachment",
+      "w": 375,
+      "x": 16830,
+      "y": 142675
+    },
+    "screens/Mobile-47-Phone-Request-discharge.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: New request, discharge",
+      "w": 375,
+      "x": 17325,
+      "y": 142675
+    },
+    "screens/Mobile-48-Phone-Update-training.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: New request, update training",
+      "w": 375,
+      "x": 17820,
+      "y": 142675
+    },
+    "screens/Mobile-49-Phone-Request-open.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: request waiting on you, open",
+      "w": 375,
+      "x": 18315,
+      "y": 142675
+    },
+    "screens/Mobile-5-Tablet-Notifications.dc.html": {
+      "h": 1024,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Notifications",
+      "w": 768,
+      "x": 3552,
+      "y": 129143
+    },
+    "screens/Mobile-50-Phone-Request-override.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: request you can override, open",
+      "w": 375,
+      "x": 18810,
+      "y": 142675
+    },
+    "screens/Mobile-51-Phone-History-open.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: finished request, open",
+      "w": 375,
+      "x": 19305,
+      "y": 142675
+    },
+    "screens/Mobile-52-Phone-Members.dc.html": {
+      "h": 1250,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Members",
+      "w": 375,
+      "x": 19800,
+      "y": 142675
+    },
+    "screens/Mobile-53-Phone-Members-by-unit.dc.html": {
+      "h": 1250,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Members by unit",
+      "w": 375,
+      "x": 20295,
+      "y": 142675
+    },
+    "screens/Mobile-54-Phone-Member-open.dc.html": {
+      "h": 920,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: SFM member, open",
+      "w": 375,
+      "x": 20790,
+      "y": 142675
+    },
+    "screens/Mobile-55-Phone-Member-outside-SFM.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: member outside SFM, open",
+      "w": 375,
+      "x": 21285,
+      "y": 142675
+    },
+    "screens/Mobile-56-Phone-Member-no-troop.dc.html": {
+      "h": 920,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: SFM medic with no troop, open",
+      "w": 375,
+      "x": 21780,
+      "y": 142675
+    },
+    "screens/Mobile-57-Phone-Units.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Units",
+      "w": 375,
+      "x": 22275,
+      "y": 142675
+    },
+    "screens/Mobile-58-Phone-Unit-open.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: unit open",
+      "w": 375,
+      "x": 22770,
+      "y": 142675
+    },
+    "screens/Mobile-59-Phone-Add-unit.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: add unit",
+      "w": 375,
+      "x": 23265,
+      "y": 142675
+    },
+    "screens/Mobile-60-Phone-Ranks.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Ranks",
+      "w": 375,
+      "x": 23760,
+      "y": 142675
+    },
+    "screens/Mobile-61-Phone-Rank-open.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: rank open",
+      "w": 375,
+      "x": 24255,
+      "y": 142675
+    },
+    "screens/Mobile-62-Phone-Add-rank.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: add rank",
+      "w": 375,
+      "x": 24750,
+      "y": 142675
+    },
+    "screens/Mobile-63-Phone-Roles.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Roles",
+      "w": 375,
+      "x": 25245,
+      "y": 142675
+    },
+    "screens/Mobile-64-Phone-Role-open.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: role open",
+      "w": 375,
+      "x": 25740,
+      "y": 142675
+    },
+    "screens/Mobile-65-Phone-Add-role.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: add role",
+      "w": 375,
+      "x": 26235,
+      "y": 142675
+    },
+    "screens/Mobile-66-Phone-Training.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Training",
+      "w": 375,
+      "x": 26730,
+      "y": 142675
+    },
+    "screens/Mobile-67-Phone-Training-open.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: training open",
+      "w": 375,
+      "x": 27225,
+      "y": 142675
+    },
+    "screens/Mobile-68-Phone-Add-training.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: add training",
+      "w": 375,
+      "x": 27720,
+      "y": 142675
+    },
+    "screens/Mobile-69-Phone-Reset-password.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Reset your password",
+      "w": 375,
+      "x": 28215,
+      "y": 142675
+    },
+    "screens/Mobile-70-Phone-Check-email.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Check your email",
+      "w": 375,
+      "x": 28710,
+      "y": 142675
+    },
+    "screens/Mobile-71-Phone-New-password.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Set a new password",
+      "w": 375,
+      "x": 29205,
+      "y": 142675
+    },
+    "screens/Mobile-72-Phone-Recruitment.dc.html": {
+      "h": 1150,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Recruitment, SR1 lead",
+      "w": 375,
+      "x": 29700,
+      "y": 142675
+    },
+    "screens/Mobile-73-Phone-Recruitment-SR1.dc.html": {
+      "h": 1150,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Recruitment, SR1 without lead",
+      "w": 375,
+      "x": 30195,
+      "y": 142675
+    },
+    "screens/Mobile-74-Phone-Application.dc.html": {
+      "h": 1340,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Application",
+      "w": 375,
+      "x": 30690,
+      "y": 142675
+    },
+    "screens/Mobile-75-Phone-Guide.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Setup guide",
+      "w": 375,
+      "x": 31185,
+      "y": 142675
+    },
+    "screens/Mobile-76-Phone-Releases.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Releases",
+      "w": 375,
+      "x": 32175,
+      "y": 142675
+    },
+    "screens/Mobile-77-Phone-Release-open.dc.html": {
+      "h": 1500,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Release open",
+      "w": 375,
+      "x": 32670,
+      "y": 142675
+    },
+    "screens/Mobile-78-Phone-Dev-builds.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Dev builds",
+      "w": 375,
+      "x": 33165,
+      "y": 142675
+    },
+    "screens/Mobile-79-Phone-Dev-build-open.dc.html": {
+      "h": 1250,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Dev build open",
+      "w": 375,
+      "x": 33660,
+      "y": 142675
+    },
+    "screens/Mobile-80-Phone-RC-builds.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: RC builds",
+      "w": 375,
+      "x": 34155,
+      "y": 142675
+    },
+    "screens/Mobile-81-Phone-RC-build-open.dc.html": {
+      "h": 1250,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: RC build open",
+      "w": 375,
+      "x": 34650,
+      "y": 142675
+    },
+    "screens/Mobile-82-Phone-Workshop.dc.html": {
+      "h": 2000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Workshop",
+      "w": 375,
+      "x": 35145,
+      "y": 142675
+    },
+    "screens/Mobile-83-Phone-Build-log.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Build log",
+      "w": 375,
+      "x": 31680,
+      "y": 142675
+    },
+    "screens/Mobile-84-Phone-Resources.dc.html": {
+      "h": 2290,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone · Resources, live",
+      "w": 375,
+      "x": 13860,
+      "y": 130803
+    },
+    "screens/Mobile-85-Phone-Resources-op.dc.html": {
+      "h": 1420,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone · Resources, a recorded op",
+      "w": 375,
+      "x": 14355,
+      "y": 130803
+    },
+    "screens/Mobile-86-Phone-Mission.dc.html": {
+      "h": 1500,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Mission",
+      "w": 375,
+      "x": 3920,
+      "y": 142675
+    },
+    "screens/Mobile-87-Phone-Mission-edit.dc.html": {
+      "h": 1670,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Edit mission",
+      "w": 375,
+      "x": 4830,
+      "y": 142675
+    },
+    "screens/Mobile-88-Phone-Missions.dc.html": {
+      "h": 1420,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Missions",
+      "w": 375,
+      "x": 35640,
+      "y": 142675
+    },
+    "screens/Mobile-89-Phone-NPCs.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: NPC voices",
+      "w": 375,
+      "x": 36135,
+      "y": 142675
+    },
+    "screens/Mobile-90-Phone-NPC-voice.dc.html": {
+      "h": 812,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: NPC voice",
+      "w": 375,
+      "x": 36630,
+      "y": 142675
+    },
+    "screens/Mobile-91-Phone-Upload-voice.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Upload voice",
+      "w": 375,
+      "x": 37125,
+      "y": 142675
+    },
+    "screens/Mobile-92-Phone-Servers.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Game servers",
+      "w": 375,
+      "x": 37620,
+      "y": 142675
+    },
+    "screens/Mobile-93-Phone-Server.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Running server",
+      "w": 375,
+      "x": 38115,
+      "y": 142675
+    },
+    "screens/Mobile-94-Phone-Server-offline.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Offline server",
+      "w": 375,
+      "x": 38610,
+      "y": 142675
+    },
+    "screens/Mobile-95-Phone-Launch-failed.dc.html": {
+      "h": 1340,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Launch failed",
+      "w": 375,
+      "x": 39105,
+      "y": 142675
+    },
+    "screens/Mobile-96-Phone-Server-log.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Server log",
+      "w": 375,
+      "x": 39600,
+      "y": 142675
+    },
+    "screens/Mobile-97-Phone-Edit-server.dc.html": {
+      "h": 2200,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Edit server",
+      "w": 375,
+      "x": 40095,
+      "y": 142675
+    },
+    "screens/Mobile-98-Phone-Add-server.dc.html": {
+      "h": 2200,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Phone: Add server",
+      "w": 375,
+      "x": 40590,
+      "y": 142675
+    },
+    "screens/Mobile-99-Tablet-Resources.dc.html": {
+      "h": 2580,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Tablet: Resources",
+      "w": 768,
+      "x": 5328,
+      "y": 131013
+    },
+    "screens/Mod-1-Guide.dc.html": {
+      "h": 2700,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Setup guide",
+      "w": 1440,
+      "x": 0,
+      "y": 81847
+    },
+    "screens/Mod-10-Workshop-info.dc.html": {
+      "h": 1270,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Workshop mod menu",
+      "w": 1440,
+      "x": 1560,
+      "y": 90325
+    },
+    "screens/Mod-11-Install-mod.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Install a Workshop mod",
+      "w": 1440,
+      "x": 3120,
+      "y": 90325
+    },
+    "screens/Mod-12-Release-draft.dc.html": {
+      "h": 1250,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Release draft",
+      "w": 1440,
+      "x": 4680,
+      "y": 81847
+    },
+    "screens/Mod-13-Dev-build-running.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Dev build running",
+      "w": 1440,
+      "x": 4560,
+      "y": 84667
+    },
+    "screens/Mod-14-Release-draft-edit.dc.html": {
+      "h": 1250,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Release draft, editing",
+      "w": 1440,
+      "x": 6240,
+      "y": 81847
+    },
+    "screens/Mod-15-Release-draft-preview.dc.html": {
+      "h": 1250,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Release draft, preview",
+      "w": 1440,
+      "x": 7800,
+      "y": 81847
+    },
+    "screens/Mod-16-Dev-build-failed.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Dev build failed",
+      "w": 1440,
+      "x": 7600,
+      "y": 84667
+    },
+    "screens/Mod-17-Dev-build-failed-log.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Dev build log, failed",
+      "w": 1440,
+      "x": 9120,
+      "y": 84667
+    },
+    "screens/Mod-18-Dev-build-cancelled.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Dev build cancelled",
+      "w": 1440,
+      "x": 10640,
+      "y": 84667
+    },
+    "screens/Mod-19-Workshop-intervention.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Select PBOs to install",
+      "w": 1440,
+      "x": 6240,
+      "y": 90325
+    },
+    "screens/Mod-2-Releases.dc.html": {
+      "h": 1250,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Releases",
+      "w": 1440,
+      "x": 1560,
+      "y": 81847
+    },
+    "screens/Mod-20-Dev-builds-none.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Dev builds: none",
+      "w": 1440,
+      "x": 0,
+      "y": 86673
+    },
+    "screens/Mod-21-Dev-build-none-selected.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Dev builds: none selected",
+      "w": 1440,
+      "x": 1560,
+      "y": 86673
+    },
+    "screens/Mod-22-RC-none.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "RC builds: none",
+      "w": 1440,
+      "x": 3120,
+      "y": 88499
+    },
+    "screens/Mod-23-Workshop-needs-attention.dc.html": {
+      "h": 1250,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Workshop: mods need attention",
+      "w": 1440,
+      "x": 4680,
+      "y": 90325
+    },
+    "screens/Mod-3-New-release.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New release",
+      "w": 1440,
+      "x": 3120,
+      "y": 81847
+    },
+    "screens/Mod-4-Dev-build.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Dev build",
+      "w": 1440,
+      "x": 1520,
+      "y": 84667
+    },
+    "screens/Mod-5-New-build.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New build",
+      "w": 1440,
+      "x": 3040,
+      "y": 84667
+    },
+    "screens/Mod-6-Dev-build-log.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Dev build log, running",
+      "w": 1440,
+      "x": 6080,
+      "y": 84667
+    },
+    "screens/Mod-7-RC-build.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Release candidate",
+      "w": 1440,
+      "x": 0,
+      "y": 88499
+    },
+    "screens/Mod-8-RC-build-log.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "RC build log",
+      "w": 1440,
+      "x": 1560,
+      "y": 88499
+    },
+    "screens/Mod-9-Workshop.dc.html": {
+      "h": 1250,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Workshop mods",
+      "w": 1440,
+      "x": 0,
+      "y": 90325
+    },
+    "screens/Ops-01-Campaigns.dc.html": {
+      "h": 1300,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Campaigns · All operations",
+      "w": 1440,
+      "x": 0,
+      "y": 49157
+    },
+    "screens/Ops-02-Campaign.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "All campaigns",
+      "w": 1440,
+      "x": 0,
+      "y": 50983
+    },
+    "screens/Ops-03-Campaign-delete.dc.html": {
+      "h": 1360,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Delete campaign",
+      "w": 1440,
+      "x": 3120,
+      "y": 50983
+    },
+    "screens/Ops-04-New-campaign.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New campaign",
+      "w": 1440,
+      "x": 1560,
+      "y": 49157
+    },
+    "screens/Ops-05-Operation.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Operation · All missions",
+      "w": 1440,
+      "x": 0,
+      "y": 54635
+    },
+    "screens/Ops-07-Edit-operation.dc.html": {
+      "h": 1160,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Edit operation",
+      "w": 1440,
+      "x": 1560,
+      "y": 54635
+    },
+    "screens/Ops-08-Mission.dc.html": {
+      "h": 1990,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Mission",
+      "w": 1440,
+      "x": 0,
+      "y": 56461
+    },
+    "screens/Ops-10-New-intel.dc.html": {
+      "h": 1300,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New intel page",
+      "w": 1440,
+      "x": 6240,
+      "y": 50983
+    },
+    "screens/Ops-11-AAR.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "AAR",
+      "w": 1440,
+      "x": 9360,
+      "y": 56461
+    },
+    "screens/Ops-12-Missions.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Missions",
+      "w": 1440,
+      "x": 0,
+      "y": 58953
+    },
+    "screens/Ops-13-Missions-grouped.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Missions by map",
+      "w": 1440,
+      "x": 1560,
+      "y": 58953
+    },
+    "screens/Ops-14-NPCs.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "NPC voices",
+      "w": 1440,
+      "x": 0,
+      "y": 61245
+    },
+    "screens/Ops-15-NPC-moods.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "NPC voice with no source sample",
+      "w": 1440,
+      "x": 1560,
+      "y": 61245
+    },
+    "screens/Ops-16-Upload-voice.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Upload voice",
+      "w": 1440,
+      "x": 4680,
+      "y": 61245
+    },
+    "screens/Ops-17-Servers.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Game servers",
+      "w": 1440,
+      "x": 0,
+      "y": 64095
+    },
+    "screens/Ops-18-Add-server.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Add server",
+      "w": 1440,
+      "x": 9360,
+      "y": 64095
+    },
+    "screens/Ops-19-Edit-server.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Edit server",
+      "w": 1440,
+      "x": 10920,
+      "y": 64095
+    },
+    "screens/Ops-21-Edit-campaign.dc.html": {
+      "h": 1360,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Edit campaign",
+      "w": 1440,
+      "x": 1560,
+      "y": 50983
+    },
+    "screens/Ops-22-New-operation.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New operation",
+      "w": 1440,
+      "x": 4680,
+      "y": 50983
+    },
+    "screens/Ops-23-New-mission.dc.html": {
+      "h": 860,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New mission",
+      "w": 1440,
+      "x": 4680,
+      "y": 54635
+    },
+    "screens/Ops-24-Edit-mission.dc.html": {
+      "h": 1450,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Edit mission",
+      "w": 1440,
+      "x": 1560,
+      "y": 56461
+    },
+    "screens/Ops-25-WARNO-edit.dc.html": {
+      "h": 860,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Write the WARNO",
+      "w": 1440,
+      "x": 4680,
+      "y": 56461
+    },
+    "screens/Ops-26-Intel.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Intel page",
+      "w": 1440,
+      "x": 7800,
+      "y": 50983
+    },
+    "screens/Ops-27-Missions-uploading.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Missions uploading",
+      "w": 1440,
+      "x": 6240,
+      "y": 58953
+    },
+    "screens/Ops-28-Missions-drop.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Drop missions to upload",
+      "w": 1440,
+      "x": 4680,
+      "y": 58953
+    },
+    "screens/Ops-29-Missions-no-match.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Missions filter, no match",
+      "w": 1440,
+      "x": 3120,
+      "y": 58953
+    },
+    "screens/Ops-30-Servers-control-disabled.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Server control disabled",
+      "w": 1440,
+      "x": 4680,
+      "y": 65921
+    },
+    "screens/Ops-31-Servers-running.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Server stopping",
+      "w": 1440,
+      "x": 0,
+      "y": 65921
+    },
+    "screens/Ops-32-Servers-empty.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "No game servers",
+      "w": 1440,
+      "x": 6240,
+      "y": 65921
+    },
+    "screens/Ops-33-Servers-drop.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Drop missions on servers",
+      "w": 1440,
+      "x": 7800,
+      "y": 65921
+    },
+    "screens/Ops-34-Campaigns-empty.dc.html": {
+      "h": 700,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "No campaigns",
+      "w": 1440,
+      "x": 3120,
+      "y": 49157
+    },
+    "screens/Ops-35-Campaign-not-found.dc.html": {
+      "h": 700,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Campaign not found",
+      "w": 1440,
+      "x": 0,
+      "y": 52809
+    },
+    "screens/Ops-36-Campaign-past.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Past campaign, read only",
+      "w": 1440,
+      "x": 1560,
+      "y": 52809
+    },
+    "screens/Ops-37-Mission-played.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Mission played, with AAR",
+      "w": 1440,
+      "x": 7800,
+      "y": 56461
+    },
+    "screens/Ops-38-WARNO-none.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "No WARNO",
+      "w": 1440,
+      "x": 6240,
+      "y": 56461
+    },
+    "screens/Ops-39-NPC-generating.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "NPC moods generating and failed",
+      "w": 1440,
+      "x": 3120,
+      "y": 61245
+    },
+    "screens/Ops-40-NPCs-empty.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "No NPC voices",
+      "w": 1440,
+      "x": 6240,
+      "y": 61245
+    },
+    "screens/Ops-41-Operation-menu.dc.html": {
+      "h": 1120,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Operation menu",
+      "w": 1440,
+      "x": 10920,
+      "y": 56461
+    },
+    "screens/Ops-42-Mission-menu.dc.html": {
+      "h": 1120,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Mission menu",
+      "w": 1440,
+      "x": 12480,
+      "y": 56461
+    },
+    "screens/Ops-43-Operation-delete.dc.html": {
+      "h": 1160,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Delete operation",
+      "w": 1440,
+      "x": 6240,
+      "y": 54635
+    },
+    "screens/Ops-44-Mission-delete.dc.html": {
+      "h": 1990,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Delete mission",
+      "w": 1440,
+      "x": 3120,
+      "y": 56461
+    },
+    "screens/Ops-45-Missions-archived.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Archived missions",
+      "w": 1440,
+      "x": 9360,
+      "y": 58953
+    },
+    "screens/Ops-46-Missions-delete.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Delete mission file",
+      "w": 1440,
+      "x": 10920,
+      "y": 58953
+    },
+    "screens/Ops-47-Missions-scrolled.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Archived missions, scrolled down",
+      "w": 1440,
+      "x": 12480,
+      "y": 58953
+    },
+    "screens/Ops-48-Intel-delete.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Delete intel page",
+      "w": 1440,
+      "x": 10920,
+      "y": 50983
+    },
+    "screens/Ops-48-Upload-voice-invalid.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Upload voice, problems",
+      "w": 1440,
+      "x": 7800,
+      "y": 61245
+    },
+    "screens/Ops-49-Edit-intel.dc.html": {
+      "h": 1300,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Editing an intel page",
+      "w": 1440,
+      "x": 9360,
+      "y": 50983
+    },
+    "screens/Ops-49-NPC-delete.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Delete NPC voice",
+      "w": 1440,
+      "x": 9360,
+      "y": 61245
+    },
+    "screens/Ops-50-NPCs-no-match.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "NPC filter, no match",
+      "w": 1440,
+      "x": 10920,
+      "y": 61245
+    },
+    "screens/Ops-51-NPC-error.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "NPC action failed",
+      "w": 1440,
+      "x": 12480,
+      "y": 61245
+    },
+    "screens/Ops-52-Server-offline.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Offline server",
+      "w": 1440,
+      "x": 1560,
+      "y": 64095
+    },
+    "screens/Ops-53-Mission-picker.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Choose a mission",
+      "w": 1440,
+      "x": 3120,
+      "y": 64095
+    },
+    "screens/Ops-54-Launch-failed.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Launch failed",
+      "w": 1440,
+      "x": 4680,
+      "y": 64095
+    },
+    "screens/Ops-55-Launched-warnings.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Launched with a warning",
+      "w": 1440,
+      "x": 6240,
+      "y": 64095
+    },
+    "screens/Ops-56-Server-log.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Server log",
+      "w": 1440,
+      "x": 7800,
+      "y": 64095
+    },
+    "screens/Ops-57-Stop-server.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Stop a server with players",
+      "w": 1440,
+      "x": 1560,
+      "y": 65921
+    },
+    "screens/Ops-58-Server-delete.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Delete server",
+      "w": 1440,
+      "x": 3120,
+      "y": 65921
+    },
+    "screens/Ops-59-Kill-all.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Kill all servers",
+      "w": 1440,
+      "x": 9360,
+      "y": 65921
+    },
+    "screens/Ops-60-Servers-load-failed.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Servers did not load",
+      "w": 1440,
+      "x": 12480,
+      "y": 64095
+    },
+    "screens/Ops-61-Servers-live-stopped.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Live updates stopped",
+      "w": 1440,
+      "x": 14040,
+      "y": 64095
+    },
+    "screens/Pers-1-Roster.dc.html": {
+      "h": 1720,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Roster",
+      "w": 1440,
+      "x": 0,
+      "y": 70519
+    },
+    "screens/Pers-10-LOAs-next-op.dc.html": {
+      "h": 1280,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "LOAs: next op picked",
+      "w": 1440,
+      "x": 3120,
+      "y": 76431
+    },
+    "screens/Pers-11-LOAs-next-training.dc.html": {
+      "h": 1280,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "LOAs: next training picked",
+      "w": 1440,
+      "x": 4680,
+      "y": 76431
+    },
+    "screens/Pers-12-LOAs-date.dc.html": {
+      "h": 1280,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "LOAs: date picked",
+      "w": 1440,
+      "x": 6240,
+      "y": 76431
+    },
+    "screens/Pers-13-New-LOA-filled.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New LOA: filled in",
+      "w": 1440,
+      "x": 10920,
+      "y": 76431
+    },
+    "screens/Pers-14-New-LOA-late.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New LOA: late",
+      "w": 1440,
+      "x": 12480,
+      "y": 76431
+    },
+    "screens/Pers-15-New-LOA-invalid.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "New LOA: end before start",
+      "w": 1440,
+      "x": 14040,
+      "y": 76431
+    },
+    "screens/Pers-2-LOAs.dc.html": {
+      "h": 1140,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "LOAs",
+      "w": 1440,
+      "x": 0,
+      "y": 76431
+    },
+    "screens/Pers-3-LOA-detail.dc.html": {
+      "h": 1260,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "LOA open",
+      "w": 1440,
+      "x": 1560,
+      "y": 76431
+    },
+    "screens/Pers-4-Discharges.dc.html": {
+      "h": 940,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Discharges",
+      "w": 1440,
+      "x": 0,
+      "y": 78637
+    },
+    "screens/Pers-5-Discharge-detail.dc.html": {
+      "h": 1260,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Discharge expanded",
+      "w": 1440,
+      "x": 1560,
+      "y": 78637
+    },
+    "screens/Pers-7-Reinstate-request.dc.html": {
+      "h": 1260,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Request reinstate",
+      "w": 1440,
+      "x": 3120,
+      "y": 78637
+    },
+    "screens/Pers-8-Reinstate-requested.dc.html": {
+      "h": 1260,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Reinstate request created",
+      "w": 1440,
+      "x": 4680,
+      "y": 78637
+    },
+    "screens/Pers-9-LOAs-no-matches.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "LOAs: filter has no matches",
+      "w": 1440,
+      "x": 7800,
+      "y": 76431
+    },
+    "screens/Profile-1-Mine.dc.html": {
+      "h": 2900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "My profile",
+      "w": 1440,
+      "x": 0,
+      "y": 27848
+    },
+    "screens/Profile-10-TeamSpeak-connected.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Connect TeamSpeak: success",
+      "w": 1440,
+      "x": 3120,
+      "y": 31513
+    },
+    "screens/Profile-11-TeamSpeak-failed.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Connect TeamSpeak: failed",
+      "w": 1440,
+      "x": 4680,
+      "y": 31513
+    },
+    "screens/Profile-12-Passkeys-unsupported.dc.html": {
+      "h": 2900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Passkeys not supported",
+      "w": 1440,
+      "x": 6240,
+      "y": 27848
+    },
+    "screens/Profile-13-Discharged-public.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Discharged profile, seen by another member",
+      "w": 1440,
+      "x": 4680,
+      "y": 73165
+    },
+    "screens/Profile-14-Member-public.dc.html": {
+      "h": 2340,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Member profile, seen by another member",
+      "w": 1440,
+      "x": 6240,
+      "y": 73165
+    },
+    "screens/Profile-2-Member.dc.html": {
+      "h": 2340,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Another member",
+      "w": 1440,
+      "x": 0,
+      "y": 73165
+    },
+    "screens/Profile-3-Change-name.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Change name",
+      "w": 1440,
+      "x": 1560,
+      "y": 27848
+    },
+    "screens/Profile-4-Change-password.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Change password",
+      "w": 1440,
+      "x": 3120,
+      "y": 27848
+    },
+    "screens/Profile-5-TeamSpeak-select.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Connect TeamSpeak: select name",
+      "w": 1440,
+      "x": 0,
+      "y": 31513
+    },
+    "screens/Profile-6-TeamSpeak-code.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Connect TeamSpeak: enter code",
+      "w": 1440,
+      "x": 1560,
+      "y": 31513
+    },
+    "screens/Profile-7-Applicant.dc.html": {
+      "h": 920,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Applicant profile, nothing connected",
+      "w": 1440,
+      "x": 1560,
+      "y": 73165
+    },
+    "screens/Profile-8-Discharged.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Discharged member profile",
+      "w": 1440,
+      "x": 3120,
+      "y": 73165
+    },
+    "screens/Profile-9-Passkey-remove.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Remove passkey",
+      "w": 1440,
+      "x": 4680,
+      "y": 27848
+    },
+    "screens/Public-1-Home.dc.html": {
+      "h": 991,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Home (signed out)",
+      "w": 1440,
+      "x": 0,
+      "y": 2398
+    },
+    "screens/Public-10-Reset-password-failed.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Set a new password: reset failed",
+      "w": 1440,
+      "x": 6240,
+      "y": 4315
+    },
+    "screens/Public-2-Sign-in.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Sign in",
+      "w": 1440,
+      "x": 1560,
+      "y": 2398
+    },
+    "screens/Public-3-Sign-in-filled.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Sign in (filled)",
+      "w": 1440,
+      "x": 3120,
+      "y": 2398
+    },
+    "screens/Public-4-Sign-in-error.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Sign in (failed)",
+      "w": 1440,
+      "x": 4680,
+      "y": 2398
+    },
+    "screens/Public-5-Request-reset.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Reset your password",
+      "w": 1440,
+      "x": 0,
+      "y": 4315
+    },
+    "screens/Public-6-Reset-requested.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Check your email",
+      "w": 1440,
+      "x": 1560,
+      "y": 4315
+    },
+    "screens/Public-7-Reset-password.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Set a new password",
+      "w": 1440,
+      "x": 3120,
+      "y": 4315
+    },
+    "screens/Public-8-About.dc.html": {
+      "h": 2360,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "About (signed out)",
+      "w": 1440,
+      "x": 0,
+      "y": 6607
+    },
+    "screens/Public-9-Reset-password-mismatch.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Set a new password: passwords not the same",
+      "w": 1440,
+      "x": 4680,
+      "y": 4315
+    },
+    "screens/Rec-1-Recruitment.dc.html": {
+      "h": 1400,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Recruitment, SR1 lead",
+      "w": 1440,
+      "x": 0,
+      "y": 94646
+    },
+    "screens/Rec-2-No-active.dc.html": {
+      "h": 1200,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "No active applications",
+      "w": 1440,
+      "x": 1560,
+      "y": 94646
+    },
+    "screens/Rec-3-Application-submitted.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Application, waiting",
+      "w": 1440,
+      "x": 3120,
+      "y": 94646
+    },
+    "screens/Rec-4-Application-accepted.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Application, accepted",
+      "w": 1440,
+      "x": 4680,
+      "y": 94646
+    },
+    "screens/Rec-5-Application-rejected.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Application, rejected",
+      "w": 1440,
+      "x": 6240,
+      "y": 94646
+    },
+    "screens/Rec-6-Recruitment-SR1.dc.html": {
+      "h": 1400,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Recruitment, SR1 without lead",
+      "w": 1440,
+      "x": 7800,
+      "y": 94646
+    },
+    "screens/Rec-7-Reject-confirm.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Reject an application",
+      "w": 1440,
+      "x": 9360,
+      "y": 94646
+    },
+    "screens/Units-1-ORBAT.dc.html": {
+      "h": 1200,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "ORBAT",
+      "w": 1900,
+      "x": 0,
+      "y": 44659
+    },
+    "screens/Units-2-Secondary.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Secondary ORBAT",
+      "w": 1440,
+      "x": 2020,
+      "y": 44659
+    },
+    "screens/Units-3-Auxiliary.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Auxiliary ORBAT",
+      "w": 1440,
+      "x": 3580,
+      "y": 44659
+    },
+    "screens/Units-4-Unit.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "Unit page",
+      "w": 1440,
+      "x": 5140,
+      "y": 44659
+    },
+    "screens/W-Apply-7-Submitted-fix.dc.html": {
+      "h": 1200,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "1024: Application submitted",
+      "w": 1024,
+      "x": 0,
+      "y": 136229
+    },
+    "screens/W-Cmd-23-Requests-history-fix.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "1024: Requests history",
+      "w": 1024,
+      "x": 1144,
+      "y": 136229
+    },
+    "screens/W-Home-1-Home-fix.dc.html": {
+      "h": 1388,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "1024: Home",
+      "w": 1024,
+      "x": 2288,
+      "y": 136229
+    },
+    "screens/W-Mod-1-Guide-fix.dc.html": {
+      "h": 2700,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "1024: Modpack guide",
+      "w": 1024,
+      "x": 3432,
+      "y": 136229
+    },
+    "screens/W-Mod-12-Release-draft-fix.dc.html": {
+      "h": 1250,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "1024: Release draft",
+      "w": 1024,
+      "x": 4576,
+      "y": 136229
+    },
+    "screens/W-Ops-12-Missions-fix.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "1024: Missions",
+      "w": 1024,
+      "x": 5720,
+      "y": 136229
+    },
+    "screens/W-Ops-14-NPCs-fix.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "1024: NPCs",
+      "w": 1024,
+      "x": 6864,
+      "y": 136229
+    },
+    "screens/W-Profile-1-Mine-fix.dc.html": {
+      "h": 2900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "1024: Profile",
+      "w": 1024,
+      "x": 8008,
+      "y": 136229
+    },
+    "screens/W-Public-2-Sign-in-fix.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "flows",
+      "title": "1024: Sign in",
+      "w": 1024,
+      "x": 9152,
+      "y": 136229
+    }
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "review",
+    "view": "canvas"
+  },
+  "notes": {
+    "components-0": {
+      "kind": "title1",
+      "maxW": 2810,
+      "page": "components",
+      "size": 160,
+      "text": "Design system",
+      "w": 2810,
+      "x": 0,
+      "y": 0
+    },
+    "components-1": {
+      "kind": "title1",
+      "maxW": 1785,
+      "page": "components",
+      "size": 96,
+      "text": "Shell",
+      "w": 1785,
+      "x": 0,
+      "y": 496
+    },
+    "components-2": {
+      "kind": "title1",
+      "maxW": 1665,
+      "page": "components",
+      "size": 96,
+      "text": "Navigation",
+      "w": 1665,
+      "x": 0,
+      "y": 2267
+    },
+    "components-3": {
+      "kind": "title1",
+      "maxW": 1605,
+      "page": "components",
+      "size": 96,
+      "text": "Forms",
+      "w": 1605,
+      "x": 0,
+      "y": 3262
+    },
+    "components-4": {
+      "kind": "title1",
+      "maxW": 2810,
+      "page": "components",
+      "size": 96,
+      "text": "Data",
+      "w": 2810,
+      "x": 0,
+      "y": 4268
+    },
+    "flows-0": {
+      "kind": "title1",
+      "maxW": 10800,
+      "page": "flows",
+      "size": 338,
+      "text": "Visitors and applicants",
+      "w": 10800,
+      "x": 0,
+      "y": 0
+    },
+    "flows-1": {
+      "kind": "title1",
+      "maxW": 6120,
+      "page": "flows",
+      "size": 240,
+      "text": "Sign in",
+      "w": 6120,
+      "x": 0,
+      "y": 1048
+    },
+    "flows-10": {
+      "kind": "title1",
+      "maxW": 7680,
+      "page": "flows",
+      "size": 171,
+      "text": "Home",
+      "w": 7680,
+      "x": 0,
+      "y": 18703
+    },
+    "flows-1024": {
+      "kind": "title1",
+      "maxW": 10176,
+      "page": "flows",
+      "size": 87,
+      "text": "1024 px",
+      "w": 10176,
+      "x": 0,
+      "y": 135911
+    },
+    "flows-11": {
+      "kind": "title1",
+      "maxW": 7680,
+      "page": "flows",
+      "size": 128,
+      "text": "From the header",
+      "w": 7680,
+      "x": 0,
+      "y": 19234
+    },
+    "flows-12": {
+      "kind": "title1",
+      "maxW": 3000,
+      "page": "flows",
+      "size": 128,
+      "text": "Shell states",
+      "w": 3000,
+      "x": 0,
+      "y": 23262
+    },
+    "flows-13": {
+      "kind": "title1",
+      "maxW": 4560,
+      "page": "flows",
+      "size": 128,
+      "text": "Site-wide prompts",
+      "w": 4560,
+      "x": 0,
+      "y": 24927
+    },
+    "flows-14": {
+      "kind": "title1",
+      "maxW": 7680,
+      "page": "flows",
+      "size": 171,
+      "text": "Profile",
+      "w": 7680,
+      "x": 0,
+      "y": 26872
+    },
+    "flows-15": {
+      "kind": "title1",
+      "maxW": 7680,
+      "page": "flows",
+      "size": 128,
+      "text": "From My profile",
+      "w": 7680,
+      "x": 0,
+      "y": 27403
+    },
+    "flows-16": {
+      "kind": "title1",
+      "maxW": 6120,
+      "page": "flows",
+      "size": 128,
+      "text": "From My profile: connect TeamSpeak",
+      "w": 6120,
+      "x": 0,
+      "y": 31068
+    },
+    "flows-17": {
+      "kind": "title1",
+      "maxW": 9240,
+      "page": "flows",
+      "size": 289,
+      "text": "Members: information and units",
+      "w": 9240,
+      "x": 0,
+      "y": 33713
+    },
+    "flows-18": {
+      "kind": "title1",
+      "maxW": 10800,
+      "page": "flows",
+      "size": 206,
+      "text": "Information",
+      "w": 10800,
+      "x": 0,
+      "y": 34609
+    },
+    "flows-19": {
+      "kind": "title1",
+      "maxW": 6120,
+      "page": "flows",
+      "size": 154,
+      "text": "Areas",
+      "w": 6120,
+      "x": 0,
+      "y": 35248
+    },
+    "flows-2": {
+      "kind": "title1",
+      "maxW": 6120,
+      "page": "flows",
+      "size": 180,
+      "text": "From Home: sign in",
+      "w": 6120,
+      "x": 0,
+      "y": 1792
+    },
+    "flows-20": {
+      "kind": "title1",
+      "maxW": 10800,
+      "page": "flows",
+      "size": 154,
+      "text": "Docs",
+      "w": 10800,
+      "x": 0,
+      "y": 38454
+    },
+    "flows-21": {
+      "kind": "title1",
+      "maxW": 7680,
+      "page": "flows",
+      "size": 154,
+      "text": "Boards list",
+      "w": 7680,
+      "x": 0,
+      "y": 40200
+    },
+    "flows-22": {
+      "kind": "title1",
+      "maxW": 4560,
+      "page": "flows",
+      "size": 154,
+      "text": "From Boards list: a board",
+      "w": 4560,
+      "x": 0,
+      "y": 41946
+    },
+    "flows-23": {
+      "kind": "title1",
+      "maxW": 6580,
+      "page": "flows",
+      "size": 206,
+      "text": "Units",
+      "w": 6580,
+      "x": 0,
+      "y": 43972
+    },
+    "flows-24": {
+      "kind": "title1",
+      "maxW": 10800,
+      "page": "flows",
+      "size": 338,
+      "text": "Members: operations",
+      "w": 10800,
+      "x": 0,
+      "y": 46759
+    },
+    "flows-25": {
+      "kind": "title1",
+      "maxW": 10800,
+      "page": "flows",
+      "size": 240,
+      "text": "Campaigns and operations",
+      "w": 10800,
+      "x": 0,
+      "y": 47807
+    },
+    "flows-26": {
+      "kind": "title1",
+      "maxW": 4560,
+      "page": "flows",
+      "size": 180,
+      "text": "Campaigns",
+      "w": 4560,
+      "x": 0,
+      "y": 48551
+    },
+    "flows-27": {
+      "kind": "title1",
+      "maxW": 9240,
+      "page": "flows",
+      "size": 180,
+      "text": "From Campaigns: a campaign",
+      "w": 9240,
+      "x": 0,
+      "y": 50377
+    },
+    "flows-28": {
+      "kind": "title1",
+      "maxW": 3000,
+      "page": "flows",
+      "size": 180,
+      "text": "Campaign states",
+      "w": 3000,
+      "x": 0,
+      "y": 52203
+    },
+    "flows-29": {
+      "kind": "title1",
+      "maxW": 6120,
+      "page": "flows",
+      "size": 180,
+      "text": "From a campaign: an operation",
+      "w": 6120,
+      "x": 0,
+      "y": 54029
+    },
+    "flows-3": {
+      "kind": "title1",
+      "maxW": 4560,
+      "page": "flows",
+      "size": 180,
+      "text": "From Sign in: reset password",
+      "w": 4560,
+      "x": 0,
+      "y": 3709
+    },
+    "flows-30": {
+      "kind": "title1",
+      "maxW": 10800,
+      "page": "flows",
+      "size": 180,
+      "text": "From an operation: a mission",
+      "w": 10800,
+      "x": 0,
+      "y": 55855
+    },
+    "flows-31": {
+      "kind": "title1",
+      "maxW": 9240,
+      "page": "flows",
+      "size": 240,
+      "text": "Missions",
+      "w": 9240,
+      "x": 0,
+      "y": 58161
+    },
+    "flows-32": {
+      "kind": "title1",
+      "maxW": 7680,
+      "page": "flows",
+      "size": 240,
+      "text": "NPC voices",
+      "w": 7680,
+      "x": 0,
+      "y": 60453
+    },
+    "flows-33": {
+      "kind": "title1",
+      "maxW": 7680,
+      "page": "flows",
+      "size": 240,
+      "text": "Game servers",
+      "w": 7680,
+      "x": 0,
+      "y": 62745
+    },
+    "flows-34": {
+      "kind": "title1",
+      "maxW": 12360,
+      "page": "flows",
+      "size": 180,
+      "text": "Servers",
+      "w": 12360,
+      "x": 0,
+      "y": 63489
+    },
+    "flows-35": {
+      "kind": "title1",
+      "maxW": 6120,
+      "page": "flows",
+      "size": 180,
+      "text": "Server states",
+      "w": 6120,
+      "x": 0,
+      "y": 65315
+    },
+    "flows-36": {
+      "kind": "title1",
+      "maxW": 10800,
+      "page": "flows",
+      "size": 338,
+      "text": "Members: personnel and modpack",
+      "w": 10800,
+      "x": 0,
+      "y": 68121
+    },
+    "flows-37": {
+      "kind": "title1",
+      "maxW": 6120,
+      "page": "flows",
+      "size": 240,
+      "text": "Personnel",
+      "w": 6120,
+      "x": 0,
+      "y": 69169
+    },
+    "flows-38": {
+      "kind": "title1",
+      "maxW": 3000,
+      "page": "flows",
+      "size": 180,
+      "text": "Roster and activity",
+      "w": 3000,
+      "x": 0,
+      "y": 69913
+    },
+    "flows-39": {
+      "kind": "title1",
+      "maxW": 4560,
+      "page": "flows",
+      "size": 180,
+      "text": "From the roster: member profiles",
+      "w": 4560,
+      "x": 0,
+      "y": 72559
+    },
+    "flows-4": {
+      "kind": "title1",
+      "maxW": 2035,
+      "page": "flows",
+      "size": 240,
+      "text": "Read about UKSF",
+      "w": 2035,
+      "x": 0,
+      "y": 5815
+    },
+    "flows-40": {
+      "kind": "title1",
+      "maxW": 15480,
+      "page": "flows",
+      "size": 180,
+      "text": "LOAs",
+      "w": 15480,
+      "x": 0,
+      "y": 75825
+    },
+    "flows-41": {
+      "kind": "title1",
+      "maxW": 6120,
+      "page": "flows",
+      "size": 180,
+      "text": "Discharges",
+      "w": 6120,
+      "x": 0,
+      "y": 78031
+    },
+    "flows-42": {
+      "kind": "title1",
+      "maxW": 10800,
+      "page": "flows",
+      "size": 240,
+      "text": "Modpack",
+      "w": 10800,
+      "x": 0,
+      "y": 80497
+    },
+    "flows-43": {
+      "kind": "title1",
+      "maxW": 9240,
+      "page": "flows",
+      "size": 180,
+      "text": "Guide and releases",
+      "w": 9240,
+      "x": 0,
+      "y": 81241
+    },
+    "flows-44": {
+      "kind": "title1",
+      "maxW": 10800,
+      "page": "flows",
+      "size": 180,
+      "text": "Dev builds",
+      "w": 10800,
+      "x": 0,
+      "y": 83067
+    },
+    "flows-45": {
+      "kind": "title1",
+      "maxW": 3000,
+      "page": "flows",
+      "size": 180,
+      "text": "Dev build states",
+      "w": 3000,
+      "x": 0,
+      "y": 86067
+    },
+    "flows-46": {
+      "kind": "title1",
+      "maxW": 4560,
+      "page": "flows",
+      "size": 180,
+      "text": "RC builds",
+      "w": 4560,
+      "x": 0,
+      "y": 87893
+    },
+    "flows-47": {
+      "kind": "title1",
+      "maxW": 7680,
+      "page": "flows",
+      "size": 180,
+      "text": "Workshop",
+      "w": 7680,
+      "x": 0,
+      "y": 89719
+    },
+    "flows-48": {
+      "kind": "title1",
+      "maxW": 12360,
+      "page": "flows",
+      "size": 387,
+      "text": "Staff: recruitment and command",
+      "w": 12360,
+      "x": 0,
+      "y": 92545
+    },
+    "flows-49": {
+      "kind": "title1",
+      "maxW": 7680,
+      "page": "flows",
+      "size": 275,
+      "text": "Recruitment",
+      "w": 7680,
+      "x": 0,
+      "y": 93745
+    },
+    "flows-5": {
+      "kind": "title1",
+      "maxW": 10800,
+      "page": "flows",
+      "size": 240,
+      "text": "Apply to join",
+      "w": 10800,
+      "x": 0,
+      "y": 9567
+    },
+    "flows-50": {
+      "kind": "title1",
+      "maxW": 3000,
+      "page": "flows",
+      "size": 275,
+      "text": "Command requests",
+      "w": 3000,
+      "x": 0,
+      "y": 96666
+    },
+    "flows-51": {
+      "kind": "title1",
+      "maxW": 12360,
+      "page": "flows",
+      "size": 275,
+      "text": "Command members",
+      "w": 12360,
+      "x": 0,
+      "y": 99227
+    },
+    "flows-52": {
+      "kind": "title1",
+      "maxW": 7680,
+      "page": "flows",
+      "size": 206,
+      "text": "Members",
+      "w": 7680,
+      "x": 0,
+      "y": 100080
+    },
+    "flows-53": {
+      "kind": "title1",
+      "maxW": 12360,
+      "page": "flows",
+      "size": 206,
+      "text": "From Requests or a member card: new request",
+      "w": 12360,
+      "x": 0,
+      "y": 101987
+    },
+    "flows-54": {
+      "kind": "title1",
+      "maxW": 4560,
+      "page": "flows",
+      "size": 275,
+      "text": "Command setup",
+      "w": 4560,
+      "x": 0,
+      "y": 104174
+    },
+    "flows-55": {
+      "kind": "title1",
+      "maxW": 4560,
+      "page": "flows",
+      "size": 206,
+      "text": "Units",
+      "w": 4560,
+      "x": 0,
+      "y": 105027
+    },
+    "flows-56": {
+      "kind": "title1",
+      "maxW": 4560,
+      "page": "flows",
+      "size": 206,
+      "text": "Ranks and roles",
+      "w": 4560,
+      "x": 0,
+      "y": 106934
+    },
+    "flows-57": {
+      "kind": "title1",
+      "maxW": 3000,
+      "page": "flows",
+      "size": 206,
+      "text": "Training",
+      "w": 3000,
+      "x": 0,
+      "y": 109601
+    },
+    "flows-58": {
+      "kind": "title1",
+      "maxW": 9240,
+      "page": "flows",
+      "size": 289,
+      "text": "Staff: admin",
+      "w": 9240,
+      "x": 0,
+      "y": 113870
+    },
+    "flows-59": {
+      "kind": "title1",
+      "maxW": 9240,
+      "page": "flows",
+      "size": 206,
+      "text": "Admin",
+      "w": 9240,
+      "x": 0,
+      "y": 114766
+    },
+    "flows-6": {
+      "kind": "title1",
+      "maxW": 10800,
+      "page": "flows",
+      "size": 180,
+      "text": "Application steps",
+      "w": 10800,
+      "x": 0,
+      "y": 10311
+    },
+    "flows-60": {
+      "kind": "title1",
+      "maxW": 9240,
+      "page": "flows",
+      "size": 154,
+      "text": "Logs",
+      "w": 9240,
+      "x": 0,
+      "y": 115405
+    },
+    "flows-61": {
+      "kind": "title1",
+      "maxW": 6120,
+      "page": "flows",
+      "size": 154,
+      "text": "Tools and variables",
+      "w": 6120,
+      "x": 0,
+      "y": 117875
+    },
+    "flows-62": {
+      "kind": "title1",
+      "maxW": 7680,
+      "page": "flows",
+      "size": 154,
+      "text": "Backups",
+      "w": 7680,
+      "x": 0,
+      "y": 119621
+    },
+    "flows-63": {
+      "kind": "title1",
+      "maxW": 3000,
+      "page": "flows",
+      "size": 160,
+      "text": "Dialog catalog",
+      "w": 3000,
+      "x": 0,
+      "y": 122467
+    },
+    "flows-64": {
+      "kind": "title1",
+      "maxW": 3000,
+      "page": "flows",
+      "size": 96,
+      "text": "Every confirmation and message",
+      "w": 3000,
+      "x": 0,
+      "y": 122963
+    },
+    "flows-65": {
+      "kind": "title1",
+      "maxW": 9780,
+      "page": "flows",
+      "size": 163,
+      "text": "Mobile",
+      "w": 9780,
+      "x": 0,
+      "y": 127959
+    },
+    "flows-66": {
+      "kind": "title1",
+      "maxW": 5208,
+      "page": "flows",
+      "size": 116,
+      "text": "Tablet, 768 px",
+      "w": 5208,
+      "x": 0,
+      "y": 128465
+    },
+    "flows-67": {
+      "kind": "title1",
+      "maxW": 4320,
+      "page": "flows",
+      "size": 87,
+      "text": "Public pages, home and profile",
+      "w": 4320,
+      "x": 0,
+      "y": 128825
+    },
+    "flows-68": {
+      "kind": "title1",
+      "maxW": 3432,
+      "page": "flows",
+      "size": 87,
+      "text": "Operations and personnel",
+      "w": 3432,
+      "x": 0,
+      "y": 133793
+    },
+    "flows-69": {
+      "kind": "title1",
+      "maxW": 13245,
+      "page": "flows",
+      "size": 116,
+      "text": "Phone, 375 px",
+      "w": 13245,
+      "x": 0,
+      "y": 142267
+    },
+    "flows-7": {
+      "kind": "title1",
+      "maxW": 3000,
+      "page": "flows",
+      "size": 180,
+      "text": "Step variants",
+      "w": 3000,
+      "x": 0,
+      "y": 12627
+    },
+    "flows-8": {
+      "kind": "title1",
+      "maxW": 4560,
+      "page": "flows",
+      "size": 180,
+      "text": "After submitting",
+      "w": 4560,
+      "x": 0,
+      "y": 14893
+    },
+    "flows-9": {
+      "kind": "title1",
+      "maxW": 7680,
+      "page": "flows",
+      "size": 240,
+      "text": "Members: home and profile",
+      "w": 7680,
+      "x": 0,
+      "y": 17959
+    },
+    "flows-emails": {
+      "kind": "title1",
+      "maxW": 5208,
+      "page": "flows",
+      "size": 163,
+      "text": "Emails",
+      "w": 5208,
+      "x": 0,
+      "y": 147915
+    },
+    "flows-home-states": {
+      "kind": "title1",
+      "page": "flows",
+      "size": 128,
+      "text": "Home states",
+      "w": 845,
+      "x": 0,
+      "y": 21207
+    },
+    "flows-tablet-shrink": {
+      "kind": "title1",
+      "maxW": 10536,
+      "page": "flows",
+      "size": 87,
+      "text": "Admin tables and list and detail pages",
+      "w": 10536,
+      "x": 0,
+      "y": 139529
+    }
+  },
+  "order": [
+    "screens/Mobile-116-Tablet-Home.dc.html",
+    "screens/Mobile-117-Tablet-Sign-in.dc.html",
+    "screens/Mobile-118-Tablet-Apply.dc.html",
+    "screens/Mobile-119-Tablet-Profile.dc.html",
+    "screens/Mobile-120-Tablet-Campaigns.dc.html",
+    "screens/Mobile-121-Tablet-Operation.dc.html",
+    "screens/Mobile-122-Tablet-Roster.dc.html",
+    "screens/Mobile-123-Tablet-LOAs.dc.html",
+    "screens/W-Home-1-Home-fix.dc.html",
+    "screens/W-Public-2-Sign-in-fix.dc.html",
+    "screens/W-Apply-7-Submitted-fix.dc.html",
+    "screens/W-Ops-12-Missions-fix.dc.html",
+    "screens/W-Ops-14-NPCs-fix.dc.html",
+    "screens/W-Cmd-23-Requests-history-fix.dc.html",
+    "screens/W-Mod-1-Guide-fix.dc.html",
+    "screens/W-Mod-12-Release-draft-fix.dc.html",
+    "screens/W-Profile-1-Mine-fix.dc.html",
+    "screens/Mobile-100-Tablet-Audit.dc.html",
+    "screens/Mobile-101-Tablet-Errors.dc.html",
+    "screens/Mobile-102-Tablet-Logs.dc.html",
+    "screens/Mobile-103-Tablet-Discord.dc.html",
+    "screens/Mobile-104-Tablet-Servers.dc.html",
+    "screens/Mobile-105-Tablet-Edit-server.dc.html",
+    "screens/Mobile-106-Tablet-NPCs.dc.html",
+    "screens/Mobile-107-Tablet-Releases.dc.html",
+    "screens/Mobile-108-Tablet-Dev-build.dc.html",
+    "screens/Mobile-109-Tablet-Members.dc.html",
+    "screens/Mobile-110-Tablet-Variables.dc.html",
+    "screens/Mobile-111-Tablet-Channels.dc.html",
+    "screens/Mobile-99-Tablet-Resources.dc.html",
+    "screens/Mobile-92-Phone-Servers.dc.html",
+    "screens/Mobile-93-Phone-Server.dc.html",
+    "screens/Mobile-94-Phone-Server-offline.dc.html",
+    "screens/Mobile-95-Phone-Launch-failed.dc.html",
+    "screens/Mobile-96-Phone-Server-log.dc.html",
+    "screens/Mobile-97-Phone-Edit-server.dc.html",
+    "screens/Mobile-98-Phone-Add-server.dc.html",
+    "screens/Ops-52-Server-offline.dc.html",
+    "screens/Ops-53-Mission-picker.dc.html",
+    "screens/Ops-54-Launch-failed.dc.html",
+    "screens/Ops-55-Launched-warnings.dc.html",
+    "screens/Ops-56-Server-log.dc.html",
+    "screens/Ops-57-Stop-server.dc.html",
+    "screens/Ops-58-Server-delete.dc.html",
+    "screens/Ops-48-Upload-voice-invalid.dc.html",
+    "screens/Ops-49-NPC-delete.dc.html",
+    "screens/Ops-50-NPCs-no-match.dc.html",
+    "screens/Ops-51-NPC-error.dc.html",
+    "screens/Mobile-89-Phone-NPCs.dc.html",
+    "screens/Mobile-90-Phone-NPC-voice.dc.html",
+    "screens/Mobile-91-Phone-Upload-voice.dc.html",
+    "screens/Ops-47-Missions-scrolled.dc.html",
+    "screens/Ops-45-Missions-archived.dc.html",
+    "screens/Ops-46-Missions-delete.dc.html",
+    "screens/Mobile-88-Phone-Missions.dc.html",
+    "screens/Ops-43-Operation-delete.dc.html",
+    "screens/Ops-44-Mission-delete.dc.html",
+    "screens/Mobile-86-Phone-Mission.dc.html",
+    "screens/Mobile-87-Phone-Mission-edit.dc.html",
+    "screens/Ops-41-Operation-menu.dc.html",
+    "screens/Ops-42-Mission-menu.dc.html",
+    "screens/Mobile-84-Phone-Resources.dc.html",
+    "screens/Mobile-85-Phone-Resources-op.dc.html",
+    "screens/Admin-23-Resources.dc.html",
+    "screens/Admin-24-Resources-hover.dc.html",
+    "screens/Admin-25-Resources-op.dc.html",
+    "screens/Admin-26-Resources-ops.dc.html",
+    "screens/Admin-27-Resources-waiting.dc.html",
+    "screens/Admin-28-Resources-no-samples.dc.html",
+    "screens/Admin-29-Resources-unsupported.dc.html",
+    "screens/Mobile-75-Phone-Guide.dc.html",
+    "screens/Mobile-83-Phone-Build-log.dc.html",
+    "screens/Mobile-76-Phone-Releases.dc.html",
+    "screens/Mobile-77-Phone-Release-open.dc.html",
+    "screens/Mobile-78-Phone-Dev-builds.dc.html",
+    "screens/Mobile-79-Phone-Dev-build-open.dc.html",
+    "screens/Mobile-80-Phone-RC-builds.dc.html",
+    "screens/Mobile-81-Phone-RC-build-open.dc.html",
+    "screens/Mobile-82-Phone-Workshop.dc.html",
+    "screens/Rec-6-Recruitment-SR1.dc.html",
+    "screens/Mobile-72-Phone-Recruitment.dc.html",
+    "screens/Mobile-73-Phone-Recruitment-SR1.dc.html",
+    "screens/Mobile-74-Phone-Application.dc.html",
+    "screens/Public-9-Reset-password-mismatch.dc.html",
+    "screens/Public-10-Reset-password-failed.dc.html",
+    "screens/Mobile-69-Phone-Reset-password.dc.html",
+    "screens/Mobile-70-Phone-Check-email.dc.html",
+    "screens/Mobile-71-Phone-New-password.dc.html",
+    "screens/Public-1-Home.dc.html",
+    "screens/Public-2-Sign-in.dc.html",
+    "screens/Public-3-Sign-in-filled.dc.html",
+    "screens/Public-4-Sign-in-error.dc.html",
+    "screens/Public-5-Request-reset.dc.html",
+    "screens/Public-6-Reset-requested.dc.html",
+    "screens/Public-7-Reset-password.dc.html",
+    "screens/Public-8-About.dc.html",
+    "screens/Apply-1-Information.dc.html",
+    "screens/Apply-2-Identity.dc.html",
+    "screens/Apply-3-Email.dc.html",
+    "screens/Apply-4-TeamSpeak.dc.html",
+    "screens/Apply-11-Steam.dc.html",
+    "screens/Apply-5-Discord.dc.html",
+    "screens/Apply-6-Details.dc.html",
+    "screens/Apply-10-Identity-passkey.dc.html",
+    "screens/Apply-12-Communications-loading.dc.html",
+    "screens/Apply-7-Submitted.dc.html",
+    "screens/Apply-8-Accepted.dc.html",
+    "screens/Apply-9-Rejected.dc.html",
+    "screens/Home-1-Home.dc.html",
+    "screens/Home-2-Notifications.dc.html",
+    "screens/Home-3-Notifications-empty.dc.html",
+    "screens/Home-4-Profile-menu.dc.html",
+    "screens/Home-5-New-LOA.dc.html",
+    "screens/Home-8-Applicant.dc.html",
+    "screens/Home-9-Live-op.dc.html",
+    "screens/Home-10-No-main-op.dc.html",
+    "screens/Home-11-No-action.dc.html",
+    "screens/Home-12-TeamSpeak-empty.dc.html",
+    "screens/Home-6-Impersonating.dc.html",
+    "screens/Home-7-New-version.dc.html",
+    "screens/Dialogs-6-Connect-TeamSpeak-prompt.dc.html",
+    "screens/Profile-1-Mine.dc.html",
+    "screens/Profile-3-Change-name.dc.html",
+    "screens/Profile-4-Change-password.dc.html",
+    "screens/Profile-9-Passkey-remove.dc.html",
+    "screens/Profile-12-Passkeys-unsupported.dc.html",
+    "screens/Profile-5-TeamSpeak-select.dc.html",
+    "screens/Profile-6-TeamSpeak-code.dc.html",
+    "screens/Profile-10-TeamSpeak-connected.dc.html",
+    "screens/Profile-11-TeamSpeak-failed.dc.html",
+    "screens/Info-1-Areas.dc.html",
+    "screens/Info-2-About.dc.html",
+    "screens/Info-3-Docs.dc.html",
+    "screens/Info-4-Docs-folder.dc.html",
+    "screens/Info-7-Docs-new-folder.dc.html",
+    "screens/Info-16-Docs-new-document.dc.html",
+    "screens/Info-5-Docs-document.dc.html",
+    "screens/Info-19-Docs-tree-hidden.dc.html",
+    "screens/Info-6-Docs-editing.dc.html",
+    "screens/Info-8-Boards.dc.html",
+    "screens/Info-9-Boards-menu.dc.html",
+    "screens/Info-10-Board-create.dc.html",
+    "screens/Info-17-Boards-empty.dc.html",
+    "screens/Info-18-Board-access-denied.dc.html",
+    "screens/Info-11-Board.dc.html",
+    "screens/Info-12-Card-details.dc.html",
+    "screens/Info-13-Board-settings.dc.html",
+    "screens/Units-1-ORBAT.dc.html",
+    "screens/Units-2-Secondary.dc.html",
+    "screens/Units-3-Auxiliary.dc.html",
+    "screens/Units-4-Unit.dc.html",
+    "screens/Ops-01-Campaigns.dc.html",
+    "screens/Ops-04-New-campaign.dc.html",
+    "screens/Ops-34-Campaigns-empty.dc.html",
+    "screens/Ops-02-Campaign.dc.html",
+    "screens/Ops-21-Edit-campaign.dc.html",
+    "screens/Ops-03-Campaign-delete.dc.html",
+    "screens/Ops-22-New-operation.dc.html",
+    "screens/Ops-10-New-intel.dc.html",
+    "screens/Ops-26-Intel.dc.html",
+    "screens/Ops-35-Campaign-not-found.dc.html",
+    "screens/Ops-36-Campaign-past.dc.html",
+    "screens/Ops-05-Operation.dc.html",
+    "screens/Ops-07-Edit-operation.dc.html",
+    "screens/Ops-23-New-mission.dc.html",
+    "screens/Ops-08-Mission.dc.html",
+    "screens/Ops-24-Edit-mission.dc.html",
+    "screens/Ops-25-WARNO-edit.dc.html",
+    "screens/Ops-38-WARNO-none.dc.html",
+    "screens/Ops-37-Mission-played.dc.html",
+    "screens/Ops-11-AAR.dc.html",
+    "screens/Ops-12-Missions.dc.html",
+    "screens/Ops-13-Missions-grouped.dc.html",
+    "screens/Ops-29-Missions-no-match.dc.html",
+    "screens/Ops-28-Missions-drop.dc.html",
+    "screens/Ops-27-Missions-uploading.dc.html",
+    "screens/Dlg-2-Validation-report.dc.html",
+    "screens/Ops-14-NPCs.dc.html",
+    "screens/Ops-15-NPC-moods.dc.html",
+    "screens/Ops-39-NPC-generating.dc.html",
+    "screens/Ops-16-Upload-voice.dc.html",
+    "screens/Ops-40-NPCs-empty.dc.html",
+    "screens/Ops-17-Servers.dc.html",
+    "screens/Ops-18-Add-server.dc.html",
+    "screens/Ops-19-Edit-server.dc.html",
+    "screens/Ops-31-Servers-running.dc.html",
+    "screens/Ops-33-Servers-drop.dc.html",
+    "screens/Ops-30-Servers-control-disabled.dc.html",
+    "screens/Ops-32-Servers-empty.dc.html",
+    "screens/Pers-1-Roster.dc.html",
+    "screens/Profile-2-Member.dc.html",
+    "screens/Profile-7-Applicant.dc.html",
+    "screens/Profile-8-Discharged.dc.html",
+    "screens/Pers-2-LOAs.dc.html",
+    "screens/Pers-3-LOA-detail.dc.html",
+    "screens/Pers-9-LOAs-no-matches.dc.html",
+    "screens/Pers-4-Discharges.dc.html",
+    "screens/Pers-5-Discharge-detail.dc.html",
+    "screens/Pers-7-Reinstate-request.dc.html",
+    "screens/Pers-8-Reinstate-requested.dc.html",
+    "screens/Mod-1-Guide.dc.html",
+    "screens/Mod-2-Releases.dc.html",
+    "screens/Mod-3-New-release.dc.html",
+    "screens/Mod-12-Release-draft.dc.html",
+    "screens/Mod-14-Release-draft-edit.dc.html",
+    "screens/Mod-15-Release-draft-preview.dc.html",
+    "screens/Mod-4-Dev-build.dc.html",
+    "screens/Mod-5-New-build.dc.html",
+    "screens/Mod-13-Dev-build-running.dc.html",
+    "screens/Mod-6-Dev-build-log.dc.html",
+    "screens/Mod-16-Dev-build-failed.dc.html",
+    "screens/Mod-17-Dev-build-failed-log.dc.html",
+    "screens/Mod-18-Dev-build-cancelled.dc.html",
+    "screens/Mod-20-Dev-builds-none.dc.html",
+    "screens/Mod-21-Dev-build-none-selected.dc.html",
+    "screens/Mod-7-RC-build.dc.html",
+    "screens/Mod-8-RC-build-log.dc.html",
+    "screens/Mod-22-RC-none.dc.html",
+    "screens/Mod-9-Workshop.dc.html",
+    "screens/Mod-10-Workshop-info.dc.html",
+    "screens/Mod-11-Install-mod.dc.html",
+    "screens/Mod-23-Workshop-needs-attention.dc.html",
+    "screens/Mod-19-Workshop-intervention.dc.html",
+    "screens/Rec-1-Recruitment.dc.html",
+    "screens/Rec-2-No-active.dc.html",
+    "screens/Rec-3-Application-submitted.dc.html",
+    "screens/Rec-4-Application-accepted.dc.html",
+    "screens/Rec-5-Application-rejected.dc.html",
+    "screens/Cmd-01-Requests.dc.html",
+    "screens/Cmd-02-Requests-empty.dc.html",
+    "screens/Cmd-04-Members.dc.html",
+    "screens/Cmd-06-Members-view-mode.dc.html",
+    "screens/Cmd-07-Members-grouped.dc.html",
+    "screens/Cmd-05-Member-expanded.dc.html",
+    "screens/Cmd-08-Edit-training.dc.html",
+    "screens/Cmd-03-1-Request-dialog.dc.html",
+    "screens/Cmd-03-8-Request-filled.dc.html",
+    "screens/Cmd-03-2-Request-dialog.dc.html",
+    "screens/Cmd-03-3-Request-dialog.dc.html",
+    "screens/Cmd-03-4-Request-dialog.dc.html",
+    "screens/Cmd-03-5-Request-dialog.dc.html",
+    "screens/Cmd-03-6-Request-dialog.dc.html",
+    "screens/Cmd-03-7-Request-dialog.dc.html",
+    "screens/Cmd-09-Units.dc.html",
+    "screens/Cmd-10-Edit-unit.dc.html",
+    "screens/Cmd-11-Add-unit.dc.html",
+    "screens/Cmd-12-Ranks.dc.html",
+    "screens/Cmd-13-Add-rank.dc.html",
+    "screens/Cmd-14-Roles.dc.html",
+    "screens/Cmd-15-Training.dc.html",
+    "screens/Cmd-16-Add-training.dc.html",
+    "screens/Admin-1-Audit.dc.html",
+    "screens/Admin-2-Errors.dc.html",
+    "screens/Admin-3-Logs.dc.html",
+    "screens/Admin-5-Discord.dc.html",
+    "screens/Admin-6-Tools.dc.html",
+    "screens/Admin-7-Variables.dc.html",
+    "screens/Admin-9-Servers.dc.html",
+    "screens/Admin-10-Backups.dc.html",
+    "screens/Admin-11-Backups-browse.dc.html",
+    "screens/Admin-13-Backup-running.dc.html",
+    "screens/Admin-14-Backup-failed.dc.html",
+    "screens/Admin-15-Backups-no-runs.dc.html",
+    "screens/Dialogs-3-Confirmations.dc.html",
+    "screens/Dialogs-4-Messages.dc.html",
+    "screens/Mobile-5-Tablet-Notifications.dc.html",
+    "screens/Mobile-11-Tablet-Requests.dc.html",
+    "screens/Mobile-12-Phone-Home.dc.html",
+    "screens/Mobile-13-Phone-Sign-in.dc.html",
+    "screens/Mobile-14-Phone-Apply.dc.html",
+    "screens/Mobile-15-Phone-Profile.dc.html",
+    "screens/Mobile-16-Phone-Notifications.dc.html",
+    "screens/Mobile-17-Phone-Campaigns.dc.html",
+    "screens/Mobile-18-Phone-Operation.dc.html",
+    "screens/Mobile-19-Phone-Roster.dc.html",
+    "screens/Mobile-20-Phone-LOAs.dc.html",
+    "screens/Mobile-21-Phone-Requests.dc.html",
+    "screens/Mobile-22-Phone-Home-signed-out.dc.html",
+    "screens/Mobile-23-Phone-About.dc.html",
+    "screens/Mobile-24-Phone-Information.dc.html",
+    "screens/Mobile-25-Phone-Docs.dc.html",
+    "screens/Mobile-26-Phone-Docs-document.dc.html",
+    "screens/Mobile-27-Phone-Boards.dc.html",
+    "screens/Mobile-28-Phone-Board.dc.html",
+    "screens/Mobile-29-Phone-Card-details.dc.html",
+    "screens/Mobile-30-Phone-ORBAT.dc.html",
+    "screens/Mobile-31-Phone-Unit.dc.html",
+    "design-system/UHeader.dc.html",
+    "design-system/USideBar.dc.html",
+    "design-system/UTabs.dc.html",
+    "design-system/UPaginator.dc.html",
+    "design-system/UButton.dc.html",
+    "design-system/UField.dc.html",
+    "design-system/UFilter.dc.html",
+    "design-system/UCheckbox.dc.html",
+    "design-system/UChip.dc.html",
+    "design-system/URequestCard.dc.html",
+    "design-system/UOrgNode.dc.html",
+    "design-system/UComments.dc.html",
+    "design-system/UTeamspeak.dc.html",
+    "design-system/UDiscordWidget.dc.html",
+    "screens/Mobile-32-Phone-Discharges.dc.html",
+    "screens/Pers-10-LOAs-next-op.dc.html",
+    "screens/Pers-11-LOAs-next-training.dc.html",
+    "screens/Pers-12-LOAs-date.dc.html",
+    "screens/Mobile-33-Phone-LOA-open.dc.html",
+    "screens/Mobile-34-Phone-LOAs-next-op.dc.html",
+    "screens/Mobile-35-Phone-LOAs-next-training.dc.html",
+    "screens/Mobile-36-Phone-LOAs-date.dc.html",
+    "screens/Pers-13-New-LOA-filled.dc.html",
+    "screens/Pers-14-New-LOA-late.dc.html",
+    "screens/Pers-15-New-LOA-invalid.dc.html",
+    "screens/Mobile-37-Phone-New-LOA.dc.html",
+    "screens/Mobile-38-Phone-New-LOA-late.dc.html",
+    "screens/Admin-4-Audit-open.dc.html",
+    "screens/Admin-12-Logs-no-matches.dc.html",
+    "screens/Admin-18-Errors-open.dc.html",
+    "screens/Admin-8-Variables-key-taken.dc.html",
+    "screens/Admin-16-Tools-running.dc.html",
+    "screens/Admin-17-Servers-up-to-date.dc.html",
+    "screens/Mobile-39-Phone-Admin.dc.html",
+    "screens/Admin-19-Backups-add-rule.dc.html",
+    "screens/Admin-20-Channels.dc.html",
+    "screens/Admin-21-Channels-not-published.dc.html",
+    "screens/Admin-22-Channels-add.dc.html",
+    "screens/Cmd-17-Insert-rank.dc.html",
+    "screens/Cmd-18-Edit-rank.dc.html",
+    "screens/Cmd-19-Delete-rank.dc.html",
+    "screens/Cmd-20-Delete-unused-rank.dc.html",
+    "screens/Cmd-21-Add-role.dc.html",
+    "screens/Cmd-22-Delete-training.dc.html",
+    "screens/Cmd-23-Requests-history.dc.html",
+    "screens/Cmd-24-Request-from-member.dc.html",
+    "screens/Cmd-25-Medic-from-member.dc.html",
+    "screens/Cmd-26-Update-training.dc.html",
+    "screens/Mobile-40-Phone-New-request.dc.html",
+    "screens/Mobile-41-Phone-Request-rank.dc.html",
+    "screens/Mobile-42-Phone-Request-transfer.dc.html",
+    "screens/Mobile-43-Phone-Request-role.dc.html",
+    "screens/Mobile-44-Phone-Request-position.dc.html",
+    "screens/Mobile-45-Phone-Request-unit-removal.dc.html",
+    "screens/Mobile-46-Phone-Request-medic.dc.html",
+    "screens/Mobile-47-Phone-Request-discharge.dc.html",
+    "screens/Mobile-48-Phone-Update-training.dc.html",
+    "screens/Mobile-49-Phone-Request-open.dc.html",
+    "screens/Mobile-50-Phone-Request-override.dc.html",
+    "screens/Mobile-51-Phone-History-open.dc.html",
+    "screens/Cmd-27-Member-not-attached.dc.html",
+    "screens/Mobile-52-Phone-Members.dc.html",
+    "screens/Mobile-53-Phone-Members-by-unit.dc.html",
+    "screens/Mobile-54-Phone-Member-open.dc.html",
+    "screens/Mobile-55-Phone-Member-outside-SFM.dc.html",
+    "screens/Mobile-56-Phone-Member-no-troop.dc.html",
+    "screens/Cmd-28-Edit-unit-changed.dc.html",
+    "screens/Cmd-32-Add-unit-name-taken.dc.html",
+    "screens/Cmd-29-Move-unit.dc.html",
+    "screens/Cmd-30-Delete-unit.dc.html",
+    "screens/Cmd-31-Units-auxiliary.dc.html",
+    "screens/Mobile-57-Phone-Units.dc.html",
+    "screens/Mobile-58-Phone-Unit-open.dc.html",
+    "screens/Mobile-59-Phone-Add-unit.dc.html",
+    "screens/Mobile-60-Phone-Ranks.dc.html",
+    "screens/Mobile-61-Phone-Rank-open.dc.html",
+    "screens/Mobile-62-Phone-Add-rank.dc.html",
+    "screens/Mobile-63-Phone-Roles.dc.html",
+    "screens/Mobile-64-Phone-Role-open.dc.html",
+    "screens/Mobile-65-Phone-Add-role.dc.html",
+    "screens/Mobile-66-Phone-Training.dc.html",
+    "screens/Mobile-67-Phone-Training-open.dc.html",
+    "screens/Mobile-68-Phone-Add-training.dc.html",
+    "screens/Mobile-124-Phone-Profile-menu.dc.html",
+    "screens/Mobile-125-Phone-Confirmation.dc.html",
+    "screens/Mobile-126-Phone-Message.dc.html",
+    "screens/Mobile-127-Phone-Connect.dc.html",
+    "screens/Mobile-128-Phone-Impersonating.dc.html",
+    "screens/Ops-49-Edit-intel.dc.html",
+    "screens/Ops-48-Intel-delete.dc.html",
+    "screens/Mobile-129-Phone-New-build.dc.html",
+    "screens/Mobile-130-Phone-Intel.dc.html",
+    "screens/Mobile-131-Phone-New-version.dc.html",
+    "screens/Ops-59-Kill-all.dc.html",
+    "screens/Rec-7-Reject-confirm.dc.html",
+    "screens/Home-13-Stop-viewing.dc.html",
+    "screens/Profile-13-Discharged-public.dc.html",
+    "screens/Profile-14-Member-public.dc.html",
+    "screens/Ops-60-Servers-load-failed.dc.html",
+    "screens/Ops-61-Servers-live-stopped.dc.html",
+    "screens/Admin-30-Tools-confirm.dc.html",
+    "screens/Email-1-Reset-password.dc.html",
+    "screens/Email-2-Confirm-email.dc.html",
+    "screens/Email-3-Notifications-light.dc.html",
+    "screens/Email-4-Notifications-dark.dc.html",
+    "screens/Home-14-Funding-states.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "review",
+      "name": "In review"
+    },
+    {
+      "id": "flows",
+      "name": "Flows"
+    },
+    {
+      "id": "components",
+      "name": "Design system"
+    }
+  ],
+  "title": "UKSF Website"
+}

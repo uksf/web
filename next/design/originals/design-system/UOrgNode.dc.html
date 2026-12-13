@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UOrgNode</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<link rel="stylesheet" href="../design-system/uksf.css">
+<style>body{margin:0;background:var(--u-bg)}</style>
+</helmet>
+<a class="{{ cls }}" href="{{ href }}">
+<sc-if value="{{ two }}"><div class="u-node-head two"><span>{{ l1 }}</span><span>{{ l2 }}</span></div></sc-if>
+<sc-if value="{{ one }}"><div class="u-node-head">{{ name }}</div></sc-if>
+<sc-if value="{{ body }}"><div class="u-node-body"><sc-for list="{{ members }}" as="m" hint-placeholder-count="3"><div class="u-node-row"><span class="{{ m.ncls }}">{{ m.n }}</span><sc-if value="{{ m.p }}"><span class="u-pill">{{ m.p }}</span></sc-if><sc-if value="{{ m.medic }}"><span class="mi u-medic">medical_services</span></sc-if><sc-if value="{{ m.troop }}"><span class="u-troop"><span class="mi">medical_services</span>{{ m.troop }}</span></sc-if></div></sc-for></div></sc-if>
+</a>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 180, "height": 190}, "d": {"editor": null, "default": {"name": "Air Troop", "members": [{"n": "Lt.Varley.M", "p": "1iC"}, {"n": "Sgt.Thackeray.B", "p": "2iC"}, {"n": "Cpl.Whitlock.S", "p": "3iC"}, {"n": "LCpl.Sinclair.R"}, {"n": "Pte.Ellingham.O"}, {"n": "Pte.Rook.D", "medic": true}]}, "tsType": "object"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = this.props.d ?? {"name": "Air Troop", "members": [{"n": "Lt.Varley.M", "p": "1iC"}, {"n": "Sgt.Thackeray.B", "p": "2iC"}, {"n": "Cpl.Whitlock.S", "p": "3iC"}, {"n": "LCpl.Sinclair.R"}, {"n": "Pte.Ellingham.O"}, {"n": "Pte.Rook.D", "medic": true}]};
+    const members = (d.members || []).map((m) => ({ n: m.n, p: m.p || '', medic: !!m.medic, troop: m.troop || '', ncls: 'n' + (m.medic ? ' att' : '') }));
+    const two = !!d.l2;
+    return { href: d.href || '', cls: 'u-a u-node' + (members.length ? ' body' : '') + (d.sel ? ' sel' : ''), two, one: !two, l1: d.l1 || '', l2: d.l2 || '', name: d.name || '', body: members.length > 0, members };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UTabs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<link rel="stylesheet" href="../design-system/uksf.css">
+<style>body{margin:0;background:var(--u-bg)}</style>
+</helmet>
+<div class="u-tabs">
+<sc-if value="{{ arrows }}"><div class="u-tab-arrow off"><span class="mi">chevron_left</span></div></sc-if>
+<div class="u-tab-list"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><a class="{{ t.cls }}" href="{{ t.href }}">{{ t.t }}</a></sc-for></div>
+<sc-if value="{{ arrows }}"><div class="u-tab-arrow"><span class="mi">chevron_right</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1215, "height": 49}, "d": {"editor": null, "default": {"items": ["Requests", "Members", "Units", "Ranks", "Roles", "Training"], "on": "Members"}, "tsType": "object"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = this.props.d ?? {"items": ["Requests", "Members", "Units", "Ranks", "Roles", "Training"], "on": "Members"};
+    const tabs = (d.items || []).map((t) => ({ t, href: (d.links || {})[t] || '', cls: 'u-tab u-a' + (t === d.on ? ' on' : '') }));
+    return { tabs, arrows: !!d.arrows };
+  }
+}
+</script>
+</body>
+</html>

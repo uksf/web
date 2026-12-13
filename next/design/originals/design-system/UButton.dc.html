@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UButton</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<link rel="stylesheet" href="../design-system/uksf.css">
+<style>body{margin:0;background:var(--u-bg)}</style>
+</helmet>
+<sc-if value="{{ href }}"><a class="{{ cls }}" href="{{ href }}"><sc-if value="{{ icon }}"><span class="mi">{{ icon }}</span></sc-if>{{ t }}</a></sc-if>
+<sc-if value="{{ plain }}"><button class="{{ cls }}"><sc-if value="{{ icon }}"><span class="mi">{{ icon }}</span></sc-if>{{ t }}</button></sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 160, "height": 36}, "d": {"editor": null, "default": {"t": "Submit", "k": "pri"}, "tsType": "object"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = this.props.d ?? {"t": "Submit", "k": "pri"};
+    return { t: d.t || '', icon: d.icon || '', cls: 'u-btn k-' + (d.k || 'pri'), href: d.href || '', plain: !d.href };
+  }
+}
+</script>
+</body>
+</html>

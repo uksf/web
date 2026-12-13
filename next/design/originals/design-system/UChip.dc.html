@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UChip</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<link rel="stylesheet" href="../design-system/uksf.css">
+<style>body{margin:0;background:var(--u-bg)}</style>
+</helmet>
+<span class="{{ cls }}">{{ t }}</span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 90, "height": 32}, "d": {"editor": null, "default": {"t": "INFO", "on": true}, "tsType": "object"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = this.props.d ?? {"t": "INFO", "on": true};
+    return { t: d.t || '', cls: 'u-chip' + (d.on ? ' on' : '') + (d.sm ? ' sm' : '') };
+  }
+}
+</script>
+</body>
+</html>
