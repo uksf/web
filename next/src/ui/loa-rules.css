@@ -33,6 +33,7 @@ height:44px;border-top:1px solid var(--hairline);font-size:14px;color:var(--text
 .loa .p1card .fl{flex:none}
 .loa .p1bar{display:flex;align-items:center;gap:10px}
 .loa .p1f{width:280px}
+.loa .k2{color:var(--brass);font-family:var(--font);font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .loa .p1pg{display:flex;align-items:center;gap:6px}
 .loa .p1pg .k2{margin-right:6px}
 .loa .vp .p1bar{flex-wrap:wrap}
@@ -114,6 +115,7 @@ border-top:1px solid var(--hairline);font-size:14px}
 .loa .p4marks i, .loa .p4lg i.op, .loa .p4lg i.tr, .loa .p4lg i.nw{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed rgba(254,196,0,.35)}
 .loa .p4marks i.tr, .loa .p4lg i.tr{border-left-color:rgba(111,160,220,.45)}
 .loa .p4marks i.nw, .loa .p4lg i.nw{border-left:2px solid var(--gold)}
+.loa .p4marks i.nw{display:block;height:auto}
 .loa .p4gs{padding:12px 16px 6px;border-top:1px solid var(--hairline);color:var(--dust)}
 .loa .p4bar{position:absolute;top:8px;height:24px;border-radius:4px;background:color-mix(in srgb,var(--bc) 20%,transparent);border:1px solid color-mix(in srgb,var(--bc) 55%,transparent);
 font-size:12px;line-height:22px;padding:0 10px;white-space:nowrap;overflow:hidden;color:var(--text);display:flex;align-items:center;gap:4px}
