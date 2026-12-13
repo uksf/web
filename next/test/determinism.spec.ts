@@ -12,12 +12,18 @@ const boards = [
 
 async function render(browser: Browser, name: string, width: number, height: number) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'Europe/London', reducedMotion: 'reduce' });
+    await context.addInitScript(() => {
+        let seed = 1;
+        Math.random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    });
     const page = await context.newPage();
     await page.clock.setFixedTime(new Date('2026-11-04T12:00:00Z'));
-    const css = await readFile('public/fonts/fonts.css', 'utf8');
+    const css = (await readFile('public/fonts/fonts.css', 'utf8')).replaceAll('/fonts/', 'http://127.0.0.1:4319/fonts/');
     await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: css }));
     await page.goto(`http://127.0.0.1:4319/design/originals/screens/${name}.dc.html`);
+    await page.locator('#dc-root').waitFor();
     await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.fonts.check('700 16px Archivo') && document.fonts.check('400 16px "Material Icons"'))).toBe(true);
     await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}::-webkit-scrollbar{display:none}' });
     const image = await page.screenshot({ animations: 'disabled' });
     await context.close();
