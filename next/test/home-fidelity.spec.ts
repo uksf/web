@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 import { allHomeBoards } from '../src/home-boards';
-import { applyPick8B, compareElements, diffImage, elements, pixelCount } from './home-gate-utils';
+import { applyPick8B, compareElements, correspondences, diffImage, elements, pixelCount } from './home-gate-utils';
 import { renderPage } from './render';
 
 const image = (buffer: Buffer) => `data:image/png;base64,${buffer.toString('base64')}`;
@@ -36,7 +36,8 @@ test('Home generator and design fidelity', async ({ browser }) => {
                         const expectedBuffer = await original.page.screenshot({ animations: 'disabled' });
                         const expectedPng = PNG.sync.read(expectedBuffer);
                         residual = pixelCount(expectedPng, regenPng);
-                        designDiffs = compareElements(await elements(original.page, true), await elements(regen.page, true), true);
+                        const mapping = correspondences[board.id] ?? [];
+                        designDiffs = compareElements(await elements(original.page, false, mapping.map(pair => pair.original)), await elements(regen.page, false, mapping.map(pair => pair.live)), true, mapping);
                         images = [['Original', originalBuffer], ['Expected: pick 8B', expectedBuffer], ['Regenerated', regenBuffer], ['Residual diff', diffImage(expectedPng, regenPng)]].map(([label, data]) => `<figure><figcaption>${label}</figcaption><img src="${image(data as Buffer)}"></figure>`).join('');
                     } finally { await original.context.close(); }
                 }

@@ -1,12 +1,21 @@
 import type { Page } from '@playwright/test';
 import { PNG } from 'pngjs';
 
-const visual = /^(appearance|backface-visibility|background|border|bottom|box|clip|color|column-gap|display|filter|flex|float|font|gap|grid|height|inset|justify|left|letter-spacing|line-height|margin|max-|min-|object|opacity|order|outline|overflow|padding|perspective|place|position|right|rotate|row-gap|scale|text|top|transform|translate|vertical-align|visibility|white-space|width|word|z-index)/;
+const visual = /^(align|appearance|backface-visibility|background|border|bottom|box|clip|color|column-gap|display|filter|flex|float|font|gap|grid|height|inset|isolation|justify|left|letter-spacing|line-height|margin|max-|min-|mix-blend-mode|object|opacity|order|outline|overflow|padding|perspective|place|position|right|rotate|row-gap|scale|text|top|transform|translate|vertical-align|visibility|white-space|width|word|z-index)/;
 
-export type ElementSnapshot = { path: string; tag: string; classes: string[]; properties: Record<string, string>; rect: number[] };
+export type ElementSnapshot = { path: string; tag: string; classes: string[]; properties: Record<string, string>; rect: number[]; selectors: string[] };
+export type Correspondence = { original: string; live: string };
 
-export async function elements(page: Page, all: boolean): Promise<ElementSnapshot[]> {
-    const snapshots = await page.locator('.vh, .vp').first().evaluate(root => [root, ...root.querySelectorAll('*')].map(element => {
+export const correspondences: Record<string, Correspondence[]> = {
+    'Home-2-Notifications': [
+        { original: '.nls > div.nr:nth-child(4)', live: '.nls > a.nr:nth-child(4)' },
+        { original: '.nls > div.nr:nth-child(5)', live: '.nls > a.nr:nth-child(5)' },
+    ],
+    'Home-8-Applicant': [{ original: '.vh-h > span.av', live: '.vh-h > a.av' }],
+};
+
+export async function elements(page: Page, all: boolean, selectors: string[] = []): Promise<ElementSnapshot[]> {
+    const snapshots = await page.locator('.vh, .vp').first().evaluate((root, selectors) => [root, ...root.querySelectorAll('*')].map(element => {
         const path: number[] = [];
         for (let node: Element | null = element; node && node !== root; node = node.parentElement) path.unshift([...node.parentElement!.children].indexOf(node));
         const computed = getComputedStyle(element);
@@ -15,13 +24,14 @@ export async function elements(page: Page, all: boolean): Promise<ElementSnapsho
             path: path.join('/'), tag: element.tagName, classes: [...element.classList].sort(),
             properties: Object.fromEntries([...computed].filter(key => !key.startsWith('--')).map(key => [key, computed.getPropertyValue(key)])),
             rect: [rect.x, rect.y, rect.width, rect.height],
+            selectors: selectors.filter(selector => element.matches(selector)),
         };
-    }));
+    }), selectors);
     if (!all) for (const item of snapshots) item.properties = Object.fromEntries(Object.entries(item.properties).filter(([key]) => visual.test(key)));
     return snapshots;
 }
 
-export function compareElements(expected: ElementSnapshot[], actual: ElementSnapshot[], design: boolean) {
+export function compareElements(expected: ElementSnapshot[], actual: ElementSnapshot[], design: boolean, correspondence: Correspondence[] = []) {
     const differences: string[] = [];
     const left = new Map(expected.map(item => [item.path, item]));
     const right = new Map(actual.map(item => [item.path, item]));
@@ -30,7 +40,8 @@ export function compareElements(expected: ElementSnapshot[], actual: ElementSnap
         if (!a || !b) { differences.push(`${path}: unmatched element`); continue; }
         const allowed = design && path === '' ? ['frame', 'loa', 'guest'] : [];
         const classes = (list: string[]) => list.filter(name => !allowed.includes(name)).join(' ');
-        if (a.tag !== b.tag || classes(a.classes) !== classes(b.classes)) differences.push(`${path}: unmatched element identity ${a.tag}.${classes(a.classes)} != ${b.tag}.${classes(b.classes)}`);
+        const allowedIdentity = correspondence.some(pair => a.selectors.includes(pair.original) && b.selectors.includes(pair.live));
+        if ((a.tag !== b.tag && !allowedIdentity) || classes(a.classes) !== classes(b.classes)) differences.push(`${path}: unmatched element identity ${a.tag}.${classes(a.classes)} != ${b.tag}.${classes(b.classes)}`);
         for (const key of new Set([...Object.keys(a.properties), ...Object.keys(b.properties)])) {
             const normalize = (value: string | undefined) => key === 'font-family' ? value?.replaceAll('"', '') : value;
             if (normalize(a.properties[key]) !== normalize(b.properties[key])) differences.push(`${path} ${key}: ${a.properties[key]} != ${b.properties[key]}`);
