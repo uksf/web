@@ -15,6 +15,7 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@microsoft/signalr": "^11.0.0",
     "react": "19",
     "react-dom": "19",
     "react-router-dom": "^7.18.7"
