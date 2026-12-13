@@ -85,7 +85,7 @@ test('Home-1 regenerated render classifies original drift', async ({ browser }) 
     ];
     await mkdir('design/reports', { recursive: true });
     await writeFile('design/reports/home.md', lines.join('\n'));
-    expect(pixels, 'pixel diff').toBeGreaterThanOrEqual(0);
+    expect(pixels, 'pixel diff').toBeGreaterThan(0);
     expect(unintended, 'unintended visual differences').toEqual([]);
     expect(classified.some(row => row.pick === '8B'), 'pick 8B correction is present').toBe(true);
 });
