@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UHeader</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<link rel="stylesheet" href="../design-system/uksf.css">
+<style>body{margin:0;background:var(--u-bg)}</style>
+</helmet>
+<div class="u-header">
+<a class="u-logo-wrap u-a" href="{{ h.home }}"><span class="u-logo img-logo" role="img" aria-label="Logo"></span><span>United Kingdom Special Forces</span></a>
+<div class="u-fill"></div>
+<sc-if value="{{ user }}"><a class="u-hname u-a" href="{{ h.name }}">{{ user }}</a></sc-if>
+<sc-if value="{{ signedin }}"><a class="u-bell-wrap u-a" href="{{ h.bell }}"><span class="mi">{{ bell }}</span><sc-if value="{{ count }}"><span class="u-badge">{{ count }}</span></sc-if></a></sc-if>
+<sc-if value="{{ anon }}"><a class="u-btn k-pri u-head-btn" href="{{ h.signin }}"><span class="mi">person</span>Sign in</a></sc-if>
+<sc-if value="{{ apply }}"><a class="u-btn k-pri u-head-btn" href="{{ h.apply }}"><span class="mi">contact_mail</span>Apply</a></sc-if>
+<sc-if value="{{ signedin }}"><a class="{{ avcls }}" href="{{ h.avatar }}"><span class="mi">account_circle</span></a></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 75}, "d": {"editor": null, "default": {"mode": "member", "user": "Maj.Hartley.J", "unread": 0}, "tsType": "object"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = this.props.d ?? {"mode": "member", "user": "Maj.Hartley.J", "unread": 0};
+    const anon = d.mode === 'anon';
+    const count = d.unread ? String(d.unread) : '';
+    return { user: anon ? '' : (d.user || ''), signedin: !anon, anon, apply: d.mode === 'confirmed', count, bell: d.unread ? 'notifications' : (d.notes ? 'notifications' : 'notifications_none'),
+      h: d.links || {}, avcls: 'u-avatar u-a' + (d.env ? ' ' + d.env : '') };
+  }
+}
+</script>
+</body>
+</html>
