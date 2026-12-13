@@ -17,12 +17,13 @@ test('phone section tabs keep the active tab in view', async ({ browser }) => {
     const row = page.locator('.ui-gallery-tabs .ui-tabs');
     const active = row.locator('[aria-selected="true"]');
     await expect(active).toHaveText('Training');
-    const inside = await active.evaluate(element => {
+    const box = await active.evaluate(element => {
         const scroller = element.parentElement!;
         const tab = element.getBoundingClientRect();
-        const box = scroller.getBoundingClientRect();
-        return tab.left >= box.left - 1 && tab.right <= box.right + 1;
+        const frame = scroller.getBoundingClientRect();
+        return { tabLeft: tab.left, tabRight: tab.right, boxLeft: frame.left, boxRight: frame.right, scroll: scroller.scrollLeft, client: scroller.clientWidth, scrollWidth: scroller.scrollWidth };
     });
-    expect(inside).toBe(true);
+    const inside = box.tabLeft >= box.boxLeft - 1 && box.tabRight <= box.boxRight + 1;
+    expect(inside, JSON.stringify(box)).toBe(true);
     await context.close();
 });

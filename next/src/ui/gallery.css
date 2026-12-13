@@ -30,6 +30,6 @@
     width: min(720px, 100%);
 }
 
-.ui-gallery-tabs { width: 280px; }
+.ui-gallery-tabs { width: 280px; max-width: 100%; min-width: 0; }
 .ui-gallery-dialog { position: relative; min-height: 280px; width: min(720px, 100%); }
 .ui-gallery-dialog .ui-scrim { position: relative; min-height: 240px; }
