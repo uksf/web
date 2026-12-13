@@ -428,6 +428,6 @@ import { SharedComponent } from '@app/shared/components/shared.component';
 - **Vault:** `work/uksf-web/index.md` (hub) in the Brain vault (`E:/Workspace/workshop/Brain`).
   `concepts/uksf-web-layout-system.md` is the canonical write-up of the Layout & Spacing
   system above; `entities/uksf-api-stack.md` covers the frontend↔API contract.
-- **Skills:** `web-deep-review` (run before `/code-review` on Angular/RxJS changes),
-  `local-dev` (start/stop the frontend), `frontend-design` (new/reshaped UI),
-  `fullstack-deep-review` for changes spanning the API.
+- **Skills:** `deep-review` with the UKSF web code review criteria in `uksf-knowledge`
+  (before `/code-review` on Angular/RxJS changes; add the API criteria for changes
+  spanning the API), `local-dev` (start/stop the frontend), `frontend-design` (new/reshaped UI).
