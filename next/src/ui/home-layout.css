@@ -8,4 +8,4 @@
 .cta{display:flex;gap:12px;margin-top:22px}
 .cd{position:absolute;right:30px;bottom:30px;text-align:right;z-index:2}
 .cd b{display:block;font-size:40px;font-weight:600;color:var(--u-primary);font-family:var(--mono)}
-.side{display:flex;flex-direction:column;gap:20px;grid-row:span 3;margin-top:-0.5px}.side .pn{padding:18px 22px}
+.side{display:flex;flex-direction:column;gap:20px;grid-row:span 3;}.side .pn{padding:18px 22px}
