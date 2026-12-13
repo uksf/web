@@ -23,7 +23,10 @@ async function render(browser: Browser, name: string, width: number, height: num
     await page.goto(`http://127.0.0.1:4319/design/originals/screens/${name}.dc.html`);
     await page.locator('#dc-root').waitFor();
     await page.evaluate(() => document.fonts.ready);
-    expect(await page.evaluate(() => document.fonts.check('700 16px Archivo') && document.fonts.check('400 16px "Material Icons"'))).toBe(true);
+    const fonts = await page.evaluate(() => [...document.fonts].map(font => `${font.family}:${font.weight}:${font.status}`));
+    expect(fonts.filter(font => font.endsWith(':error'))).toEqual([]);
+    expect(fonts.some(font => font.startsWith('Archivo:') && font.endsWith(':loaded'))).toBe(true);
+    expect(fonts.some(font => font.startsWith('Material Icons:') && font.endsWith(':loaded'))).toBe(true);
     await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}::-webkit-scrollbar{display:none}' });
     const image = await page.screenshot({ animations: 'disabled' });
     await context.close();
