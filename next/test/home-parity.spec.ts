@@ -42,7 +42,7 @@ test('Home-1 pixels and computed styles match the board', async ({ browser }, in
         const expectedElement = expectedStyles[i];
         const actualElement = actualStyles[i];
         if (expectedElement.name.trim() !== actualElement.name.trim()) differences.push(`element ${i}: board=${expectedElement.name} app=${actualElement.name}`);
-        for (const property of Object.keys(expectedElement.properties)) {
+        for (const property of new Set([...Object.keys(expectedElement.properties), ...Object.keys(actualElement.properties)])) {
             if (expectedElement.properties[property] !== actualElement.properties[property]) differences.push(`${i} ${expectedElement.name} ${property}: board=${expectedElement.properties[property]} app=${actualElement.properties[property]}`);
         }
     }
