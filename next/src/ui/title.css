@@ -1,0 +1,23 @@
+.ui-title .k {
+    color: var(--brass);
+    font-size: var(--section-size);
+    font-weight: 600;
+    letter-spacing: var(--section-track);
+    text-transform: uppercase;
+}
+
+.ui-title h1 {
+    margin: var(--space-8) 0 var(--space-12);
+    font-size: var(--title-size);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    color: var(--text);
+}
+
+.ui-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--space-8);
+}

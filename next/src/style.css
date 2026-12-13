@@ -1,5 +1,8 @@
 @import url('/fonts/fonts.css');
-@import url('../design/originals/design-system/uksf.css');
+@import url('./ui/tokens.css');
+@import url('./ui/logo.css');
 @import url('./home.css');
-body { margin: 0; background: #0c0b09; }
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
 .vh .fx { display: flex; }

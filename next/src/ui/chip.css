@@ -1,0 +1,44 @@
+.ui-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    height: 20px;
+    padding: 0 var(--space-8);
+    border-radius: 10px;
+    border: 1px solid var(--hairline);
+    color: var(--dust);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.ui-chip.square {
+    width: 20px;
+    padding: 0;
+    justify-content: center;
+    border-radius: var(--radius);
+}
+
+.ui-chip.count {
+    min-width: 20px;
+    justify-content: center;
+    background: var(--pending);
+    color: var(--on-gold);
+    border: 0;
+}
+
+.ui-chip.gold { color: var(--gold); border-color: var(--gold); }
+.ui-chip.ok { color: var(--ok); border-color: var(--ok); }
+.ui-chip.pending { color: var(--pending); border-color: var(--pending); }
+
+.ui-chip i {
+    font-family: "Material Icons";
+    font-style: normal;
+    font-size: 14px;
+    line-height: 1;
+}
+
+.ui-chip.square.gold i { color: var(--gold); }
+.ui-chip.square.ok i { color: var(--ok); }
+.ui-chip.square.pending i { color: var(--pending); }
+.ui-chip.square.neutral { color: var(--text); }

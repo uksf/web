@@ -1,0 +1,37 @@
+.ui-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-8);
+    padding: 28px var(--space-16);
+    text-align: center;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--dust);
+}
+
+.ui-state i {
+    font-family: "Material Icons";
+    font-style: normal;
+    font-size: 32px;
+    color: var(--brass);
+}
+
+.ui-state b { color: var(--text); font-size: 16px; }
+.ui-state-actions { display: flex; gap: var(--space-8); justify-content: flex-end; }
+
+.ui-spin {
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
+    border: 2px solid var(--line);
+    border-top-color: var(--gold);
+    animation: ui-spin 0.8s linear infinite;
+}
+
+@keyframes ui-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-spin { animation: none; border-top-color: var(--gold); }
+}

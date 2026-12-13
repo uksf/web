@@ -1,0 +1,39 @@
+.ui-split {
+    display: grid;
+    grid-template-columns: var(--list-width) minmax(0, 1fr);
+    gap: var(--space-16);
+    min-height: 240px;
+}
+
+.ui-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-height: 320px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    padding: var(--space-8);
+}
+
+.ui-list button {
+    height: var(--button-height);
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    padding: 0 var(--space-12);
+    font-family: var(--font);
+}
+
+.ui-list button.add { color: var(--gold); font-weight: 700; }
+.ui-list button.on { background: var(--fill-soft); }
+
+.ui-detail {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    padding: var(--space-16);
+}
