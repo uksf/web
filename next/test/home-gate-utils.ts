@@ -30,7 +30,7 @@ export function compareElements(expected: ElementSnapshot[], actual: ElementSnap
         if (!a || !b) { differences.push(`${path}: unmatched element`); continue; }
         const allowed = design && path === '' ? ['frame', 'loa', 'guest'] : [];
         const classes = (list: string[]) => list.filter(name => !allowed.includes(name)).join(' ');
-        if (a.tag !== b.tag || classes(a.classes) !== classes(b.classes)) differences.push(`${path}: ${a.tag}.${classes(a.classes)} != ${b.tag}.${classes(b.classes)}`);
+        if (a.tag !== b.tag || classes(a.classes) !== classes(b.classes)) differences.push(`${path}: unmatched element identity ${a.tag}.${classes(a.classes)} != ${b.tag}.${classes(b.classes)}`);
         for (const key of new Set([...Object.keys(a.properties), ...Object.keys(b.properties)])) {
             const normalize = (value: string | undefined) => key === 'font-family' ? value?.replaceAll('"', '') : value;
             if (normalize(a.properties[key]) !== normalize(b.properties[key])) differences.push(`${path} ${key}: ${a.properties[key]} != ${b.properties[key]}`);
