@@ -55,7 +55,7 @@ jobs:
     strategy:
       max-parallel: 1
       matrix:
-        env: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.env) || '["dev","prod"]') }}
+        env: ${{ fromJSON(github.ref != 'refs/heads/main' && '["dev"]' || github.event_name != 'workflow_dispatch' && '["dev","prod"]' || inputs.env == 'prod' && '["prod"]' || '["dev"]') }}
     environment: ${{ matrix.env }}
     steps:
       - name: Download (actions/download-artifact v8.0.2)
