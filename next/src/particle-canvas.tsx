@@ -1,23 +1,15 @@
 import { useLayoutEffect, useRef } from 'react';
 import boards from './particles.json';
+import { paintCanvas } from './ui/paint';
 
 type Board = keyof typeof boards;
 
-export function ParticleCanvas({ board }: { board: Board }) {
+export function ParticleCanvas({ board, frame }: { board: Board; frame?: { width: number; height: number } }) {
     const ref = useRef<HTMLCanvasElement>(null);
+    const data = boards[board];
     useLayoutEffect(() => {
-        const canvas = ref.current!;
-        const data = boards[board];
-        canvas.width = data.w;
-        canvas.height = data.h;
-        const context = canvas.getContext('2d')!;
-        for (let i = 0; i < data.p.length; i += 5) {
-            context.fillStyle = data.c[data.p[i + 4]];
-            context.globalAlpha = data.p[i + 3] / 100;
-            const size = data.p[i + 2] / 10;
-            context.fillRect(data.p[i] - size / 2, data.p[i + 1] - size / 2, size, size);
-        }
-        context.globalAlpha = 1;
-    }, [board]);
-    return <canvas ref={ref} aria-hidden="true" style={board === 'page' ? { width: 1440, height: 1388 } : undefined} />;
+        if (ref.current) paintCanvas(ref.current, data);
+    }, [board, data]);
+    const style = frame ?? (board === 'page' ? { width: 1440, height: 1388 } : undefined);
+    return <canvas ref={ref} data-sand={board} width={data.w} height={data.h} aria-hidden="true" style={style} />;
 }
