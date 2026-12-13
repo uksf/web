@@ -5,7 +5,7 @@
 .loa .ph h1{font-size:32px;line-height:1.15;font-weight:700;letter-spacing:-0.4px;color:var(--text)}
 .loa .inp2.ta{height:72px;align-items:flex-start;padding:12px 14px;line-height:1.45}
 .loa .pg{position:relative;z-index:2;flex:1;min-width:0;padding:32px 44px;margin:0;display:flex;flex-direction:column;align-items:stretch;gap:20px;font-size:var(--page-size);color:var(--text)}
-.loa .pg i{flex:none;width:auto;height:auto;border-radius:0;background:none}
+.loa .pg i{flex:0 1 auto;width:auto;height:auto;border-radius:0;background:none}
 .loa .pg .f{flex:1}
 .ph h1{font-size:32px;font-weight:700;letter-spacing:-.4px;line-height:1.15;margin:0}
 .p1tabs{display:flex;gap:4px;border-bottom:1px solid var(--hairline)}
@@ -40,3 +40,11 @@
 .p4gt{position:relative;height:40px}
 .p4ax .p4gt span{position:absolute;top:10px;font-family:var(--mono);font-size:12px;color:var(--dust)}
 .p4bar{position:absolute;top:8px;height:24px;border-radius:4px;background:color-mix(in srgb,var(--bc) 20%,transparent);border:1px solid color-mix(in srgb,var(--bc) 55%,transparent);color:var(--text);font-size:12px;line-height:24px;padding:0 8px;white-space:nowrap}
+body:has(.loa){background:var(--canvas)}
+.loa.vh{background:transparent!important}
+.loa .pg{align-items:normal}
+.loa .ph{display:flex;align-items:flex-end;gap:16px}
+.loa .mi{flex-shrink:1;white-space:nowrap}
+.loa .qpn{display:flex;align-items:center;gap:8px;width:260px}
+.loa .qpn b{width:auto!important}
+.loa .inp2.ta{min-height:72px}
