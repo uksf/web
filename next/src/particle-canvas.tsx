@@ -19,5 +19,5 @@ export function ParticleCanvas({ board }: { board: Board }) {
         }
         context.globalAlpha = 1;
     }, [board]);
-    return <canvas ref={ref} aria-hidden="true" />;
+    return <canvas ref={ref} aria-hidden="true" style={board === 'page' ? { width: 1440, height: 1388 } : undefined} />;
 }
