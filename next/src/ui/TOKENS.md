@@ -70,4 +70,9 @@ Values come from the pick matrix or from the dominant declaration in the 379 boa
 | `--faint` | `#8f877a` | notification time and menu email, Home-2 and Home-4 |
 | `--impersonate` | `#4caf50` | viewing-as avatar ring, Home-6 |
 | `--page-size` | `15px` | Home page font-size |
+| `--late` | `#e0b43c` | LOA late tag, Home-5 |
+| `--approved` | `#7cc58a` | LOA approved bar, Home-5. Not the same as `--ok` |
+| `--rejected` | `#ff8a7d` | LOA rejected and emergency tag, Home-5 |
+| `--panel-2` | `#211e19` | LOA gantt sticky column, Home-5 |
+| `--error-line` | `#e57373` | LOA invalid field outline, Home-5 |
 - Pick 4C names a red outline and a filled red confirmation and does not name the red. `--danger` is the dominant red.

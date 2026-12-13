@@ -13,6 +13,12 @@
     --ok: #8fb08a;
     --ok-strong: #6fb87a;
     --danger: #c94a40;
+    --late: #e0b43c;
+    --train: #8aa4c0;
+    --approved: #7cc58a;
+    --rejected: #ff8a7d;
+    --panel-2: #211e19;
+    --error-line: #e57373;
     --live: #e5484d;
     --hairline: rgba(255, 240, 210, 0.1);
     --line: rgba(255, 240, 210, 0.14);

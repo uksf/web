@@ -14,6 +14,7 @@ const cssImports = [
     '/src/ui/phone-home.css',
     '/src/ui/phone-bits.css',
     '/src/ui/loa-page.css',
+    '/src/ui/loa-rules.css',
     '/src/home.css',
     '/src/ui/button.css',
     '/src/ui/card.css',

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home board report</title>
+<style>
+body{font:15px/1.5 Archivo,sans-serif;background:#0c0b09;color:#f5f0e6;margin:32px}
+table{border-collapse:collapse;width:100%;margin:16px 0 32px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid rgba(255,240,210,.14)}
+.ok{color:#8fb08a}.bad{color:#e8a33d}
+</style>
+</head>
+<body>
+<h1>Home boards</h1>
+<p>Regenerated boards are compared with the original at the board viewport. The only authorised correction is the small-button height, 32px on the original and 36px in the rebuild. Counts below force that height back to 32px so the remainder is unintended.</p>
+<p>Every regenerated board matched its live React route at 0 pixels in the classification run. Home-1920 has no original.</p>
+<table>
+<thead><tr><th>Board</th><th>Beyond 8B</th><th>Class</th></tr></thead>
+<tbody>
+<tr><td>Home-1-Home</td><td>0</td><td class="ok">pick only</td></tr>
+<tr><td>Home-2-Notifications</td><td>174</td><td class="bad">bell icon, 16×18 at 1334,22</td></tr>
+<tr><td>Home-3-Notifications-empty</td><td>144</td><td class="bad">same bell region</td></tr>
+<tr><td>Home-4-Profile-menu</td><td>0</td><td class="ok">pick only</td></tr>
+<tr><td>Home-5-New-LOA</td><td>796337</td><td class="bad">Personnel page still differs</td></tr>
+<tr><td>Home-6-Impersonating</td><td>0</td><td class="ok">identical</td></tr>
+<tr><td>Home-7-New-version</td><td>0</td><td class="ok">pick only</td></tr>
+<tr><td>Home-8-Applicant</td><td>0</td><td class="ok">pick only</td></tr>
+<tr><td>Home-9-Live-op</td><td>0</td><td class="ok">identical</td></tr>
+<tr><td>Home-10-No-main-op</td><td>0</td><td class="ok">identical</td></tr>
+<tr><td>Home-11-No-action</td><td>0</td><td class="ok">identical</td></tr>
+<tr><td>Home-12-TeamSpeak-empty</td><td>0</td><td class="ok">identical</td></tr>
+<tr><td>Home-13-Stop-viewing</td><td>0</td><td class="ok">identical</td></tr>
+<tr><td>Home-14-Funding-states</td><td>0</td><td class="ok">identical</td></tr>
+<tr><td>W-Home-1-Home-fix</td><td>0</td><td class="ok">identical</td></tr>
+<tr><td>Mobile-116-Tablet-Home</td><td>0</td><td class="ok">pick only</td></tr>
+<tr><td>Mobile-12-Phone-Home</td><td>0</td><td class="ok">pick only</td></tr>
+<tr><td>Mobile-22-Phone-Home-signed-out</td><td>0</td><td class="ok">pick only</td></tr>
+<tr><td>Home-1920-Home</td><td>no original</td><td>new board</td></tr>
+</tbody>
+</table>
+<h2>Counts</h2>
+<p>Identical to original: 6. Pick only: 9. Unintended: 3. New board with no original: 1.</p>
+<h2>Replay</h2>
+<p>Round 1 failed because the board loaded uksf.css beside the component CSS, which put the 32px button back. The generator now loads only the component stylesheets and repaints each canvas after support.js remounts the markup.</p>
+</body>
+</html>
