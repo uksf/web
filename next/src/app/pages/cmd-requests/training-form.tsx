@@ -1,6 +1,5 @@
-import { useQueries } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { Fragment, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { useCore } from '../../core-context';
 import { apiKey, useApiQuery } from '../../query';
 import { ChipPicker } from './chip-picker';
 import type { FooterState } from './request-form';
@@ -10,10 +9,11 @@ import { useSend, type Call } from './send';
 type Training = { id: string; name: string };
 type Cell = { member: string; training: string };
 
+const heldPath = (members: string[]) => members.length ? `/accounts/training?${new URLSearchParams(members.map(id => ['ids', id]))}` : null;
+
 function useHeld(members: string[]): Record<string, string[]> {
-    const { api } = useCore();
-    const accounts = useQueries({ queries: members.map(id => ({ queryKey: apiKey(`/accounts/${id}`), queryFn: () => api.request<{ trainings?: Training[] }>('GET', `/accounts/${id}`) })) });
-    return Object.fromEntries(members.map((id, index) => [id, (accounts[index]?.data?.trainings ?? []).map(training => training.id)]));
+    const held = useApiQuery<{ id: string; trainings: string[] }[]>(heldPath(members));
+    return Object.fromEntries((held.data ?? []).map(account => [account.id, account.trainings]));
 }
 
 function Grid({ members, trainings, labels, fixed, chosen, onToggle, remove }: { members: string[]; trainings: string[]; labels: Record<string, string>; fixed: (cell: Cell) => boolean; chosen: (cell: Cell) => boolean; onToggle: (cell: Cell) => void; remove: boolean }) {
@@ -50,10 +50,15 @@ export function TrainingForm({ memberIds, onDone, footer, phone }: { memberIds: 
     const memberOptions = useMembers();
     const trainingOptions = (useApiQuery<Training[]>('/trainings').data ?? []).map(training => ({ value: training.id, label: training.name }));
     const held = useHeld(members);
-    const { pending, send } = useSend(onDone);
+    const client = useQueryClient();
+    const { pending, send } = useSend(() => {
+        const path = heldPath(members);
+        if (path) void client.invalidateQueries({ queryKey: apiKey(path) });
+        onDone();
+    });
     const labels = Object.fromEntries([...memberOptions, ...trainingOptions].map(option => [option.value, option.label]));
     const cellKey = (cell: Cell) => `${cell.member}:${cell.training}`;
-    const fixed = (cell: Cell) => held[cell.member]?.includes(cell.training) !== remove;
+    const fixed = (cell: Cell) => (held[cell.member] ?? []).includes(cell.training) !== remove;
     const chosen = (cell: Cell) => !excluded.includes(cellKey(cell));
     const toggle = (cell: Cell) => setExcluded(current => current.includes(cellKey(cell)) ? current.filter(item => item !== cellKey(cell)) : [...current, cellKey(cell)]);
     const cells = members.flatMap(member => trainings.map(training => ({ member, training }))).filter(cell => !fixed(cell) && chosen(cell));

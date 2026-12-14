@@ -44,10 +44,7 @@ export function requestHandlers(sent: Sent[], mock: RequestsMock = {}): RequestH
             if (!params.get('accountId')) return HttpResponse.json(units);
             return HttpResponse.json(filter === 'auxiliary' ? memberUnits.slice(1) : filter === 'secondary' ? [] : memberUnits);
         }),
-        http.get(`${apiUrl}/accounts/:id`, ({ params }) => {
-            const id = String(params.id);
-            return HttpResponse.json({ id, displayName: members.find(member => member.id === id)?.displayName ?? 'SqnLdr.Hartley.J', trainings: (heldTraining[id] ?? []).map(training => ({ id: training, name: training })) });
-        })
+        http.get(`${apiUrl}/accounts/training`, ({ request }) => HttpResponse.json(new URL(request.url).searchParams.getAll('ids').map(id => ({ id, trainings: heldTraining[id] ?? [] }))))
     ];
 }
 
