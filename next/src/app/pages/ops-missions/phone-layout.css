@@ -1,0 +1,28 @@
+@media (max-width: 639px) {
+    #ops-root.opc.ops-app .pg { padding: 12px 16px 24px; gap: 14px; }
+    #ops-root.opc.ops-app .p1tabs { margin: 0 -16px; padding: 0 6px; overflow-x: auto; white-space: nowrap; flex-wrap: nowrap; }
+    #ops-root.opc.ops-app .p1tabs a { flex: 0 0 auto; }
+    #ops-root.opc.ops-app .nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    #ops-root.opc.ops-app .nav > .sep { display: none; }
+    #ops-root.opc.ops-app .nav > .pk { min-width: 0; height: 50px; }
+    #ops-root.opc.ops-app .nav > .pk:nth-of-type(3) { grid-column: 1 / -1; }
+    #ops-root.opc.ops-app .pk span { min-width: 0; flex: 1; }
+    #ops-root.opc.ops-app .pk b { overflow: hidden; text-overflow: ellipsis; }
+    #ops-root.opc.ops-app .nav .menu { left: 0 !important; max-width: 100%; }
+    #ops-root.opc.ops-app .cq .trd, #ops-root.opc.ops-app .cq .nxl { padding: 16px; gap: 16px; }
+    #ops-root.opc.ops-app .ch { flex-wrap: wrap; gap: 10px; }
+    #ops-root.opc.ops-app .ch .h2x { font-size: 22px; }
+    #ops-root.opc.ops-app .facts { flex-direction: column; gap: 6px; font-size: 13.5px; }
+    #ops-root.opc.ops-app .nxl .ac { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    #ops-root.opc.ops-app .nxl .ac a { justify-content: center; padding: 0 8px; }
+    #ops-root.opc.ops-app .galw { overflow-x: auto; scrollbar-width: none; }
+    #ops-root.opc.ops-app .galw::after { display: none; }
+    #ops-root.opc.ops-app .gal { width: max-content; overflow: visible; gap: 12px; }
+    #ops-root.opc.ops-app .gal > .pn { flex: 0 0 280px; }
+    #ops-root.opc.ops-app .cq .oc, #ops-root.opc.ops-app .cq .mc { padding: 14px; }
+    #ops-root.opc.ops-app .ef.g2 { grid-template-columns: minmax(0, 1fr); }
+    #ops-root.opc.ops-app .ef.g3 { grid-template-columns: minmax(0, 1fr) 96px; }
+    #ops-root.opc.ops-app .ef.g3 > :first-child { grid-column: 1 / -1; }
+    #ops-root.opc.ops-app .trd > :is(.sec2, .wd, .ilist) { width: 100%; max-width: 100%; }
+    #ops-root.opc.ops-app .wd { min-width: 0; overflow-x: auto; }
+}
