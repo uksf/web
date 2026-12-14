@@ -46,7 +46,7 @@ test('an admin creates a new release with the patch version by default', async (
     await page.getByRole('button', { name: 'New release' }).click();
     const dialog = page.getByRole('dialog', { name: 'New release' });
     await expect(dialog).toContainText('Previous version5.24.2');
-    await expect(dialog.getByRole('radio', { checked: true })).toContainText('5.24.3');
+    await expect(dialog.getByRole('radio', { name: /5\.24\.3/ })).toBeChecked();
     await dialog.getByRole('radio', { name: /5\.25\.0/ }).click();
     await dialog.getByRole('button', { name: 'Create' }).click();
     await expect(dialog).toHaveCount(0);

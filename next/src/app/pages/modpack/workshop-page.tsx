@@ -46,7 +46,7 @@ function Row({ mod, section, actions }: { mod: WorkshopMod; section: SectionKey;
             ? <button type="button" className="gd" key={action.key} onClick={action.run}>{action.label}</button>
             : <button type="button" className={`ibn${action.tone ? ` ${action.tone}` : ''}`} title={action.label} aria-label={`${action.label} ${mod.name}`} key={action.key} onClick={action.run}><i className="mi">{action.icon}</i></button>)}</span>
         <SteamLink mod={mod} />
-        {info ? <span className="mpk-info">{infoLinks(mod).map(link => <a key={link.key} href={link.href} target="_blank" rel="nofollow noreferrer"><i className="mi">{link.icon}</i>{link.label}</a>)}</span> : null}
+        {info ? <span className="mpk-info">{infoLinks(mod).map(link => <a key={link.key} href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'nofollow noreferrer' : undefined}><i className="mi" aria-hidden="true">{link.icon}</i>{link.label}</a>)}</span> : null}
     </div>;
 }
 

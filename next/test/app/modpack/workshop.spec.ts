@@ -129,8 +129,8 @@ test('the mod name opens its Steam and release links', async ({ page }) => {
     await mockModpack(page, 'member');
     await page.goto('/modpack/workshop');
     await row(page, '@CBA_A3').getByRole('button', { name: '@CBA_A3' }).click();
-    await expect(row(page, '@CBA_A3').getByRole('link', { name: /Steam Workshop450815000/ })).toHaveAttribute('href', 'https://steamcommunity.com/sharedfiles/filedetails/?id=450815000');
-    await expect(row(page, '@CBA_A3').getByRole('link', { name: /Added with5\.19\.0/ })).toHaveAttribute('href', '/modpack/releases?version=5.19.0');
+    await expect(row(page, '@CBA_A3').getByRole('link', { name: /^Steam Workshop ?450815000$/ })).toHaveAttribute('href', 'https://steamcommunity.com/sharedfiles/filedetails/?id=450815000');
+    await expect(row(page, '@CBA_A3').getByRole('link', { name: /^Added with ?5\.19\.0$/ })).toHaveAttribute('href', '/modpack/releases?version=5.19.0');
 });
 
 test('phone rows keep uninstall in the actions menu', async ({ page }) => {

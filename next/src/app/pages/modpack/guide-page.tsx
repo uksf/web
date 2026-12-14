@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Select } from '../../../ui/select';
 import { usePhone } from '../../shell/use-phone';
 import { ModpackFrame } from './frame';
@@ -25,9 +25,14 @@ function Troubleshooting() {
 
 function useActiveSection(ids: string[]): [string, (id: string) => void] {
     const [active, setActive] = useState(ids[0]);
+    const chosen = useRef(false);
     useEffect(() => {
         if (typeof IntersectionObserver === 'undefined') return;
+        const release = () => { chosen.current = false; };
+        const userScrollEvents = ['wheel', 'touchmove', 'keydown'] as const;
+        for (const name of userScrollEvents) window.addEventListener(name, release, { passive: true });
         const observer = new IntersectionObserver(entries => {
+            if (chosen.current) return;
             const shown = entries.filter(entry => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
             if (shown) setActive(shown.target.id);
         }, { rootMargin: '0px 0px -70% 0px' });
@@ -35,9 +40,12 @@ function useActiveSection(ids: string[]): [string, (id: string) => void] {
             const element = document.getElementById(id);
             if (element) observer.observe(element);
         }
-        return () => observer.disconnect();
+        return () => {
+            observer.disconnect();
+            for (const name of userScrollEvents) window.removeEventListener(name, release);
+        };
     }, [ids.join('|')]);
-    return [active, setActive];
+    return [active, id => { chosen.current = true; setActive(id); }];
 }
 
 const sectionIds = [...guideSteps.map((_, index) => `guide-${index + 1}`), 'guide-help'];
