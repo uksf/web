@@ -71,7 +71,7 @@ export function handlers(options: MockOptions, hubs = new MockHubs()): RequestHa
     ];
 }
 
-const corsFor = (origin: string) => ({ 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'access-control-allow-headers': 'authorization, content-type, x-requested-with, x-signalr-user-agent', 'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE' });
+const corsFor = (origin: string) => ({ 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'access-control-allow-headers': 'authorization, content-type, x-requested-with, x-signalr-user-agent, hub-connection-id', 'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE' });
 
 export async function mockApi(page: Page, options: MockOptions): Promise<{ calls: string[]; hubs: MockHubs }> {
     const hubs = new MockHubs();

@@ -1,0 +1,50 @@
+.app-main:has(> #ops-root) { padding: 0; }
+#ops-root.ops-app { background: transparent; overflow: visible; min-width: 0; }
+#ops-root.vh.ops-app { width: 100% !important; height: auto !important; }
+#ops-root.vp.ops-app { width: 100%; height: auto; }
+#ops-root.ops-app .pg { min-width: 0; }
+#ops-root.vp.ops-app .pg { display: flex; flex-direction: column; gap: 14px; padding: 12px 16px 24px; }
+@media (max-width: 1279px) { #ops-root.vh.ops-app .pg { padding: 28px; } }
+@media (max-width: 1023px) { #ops-root.vh.ops-app .pg { padding: 24px 20px; } }
+#ops-root.ops-app .galw { overflow: hidden; }
+#ops-root.ops-app .prose .ql-editor, #ops-root.ops-app .wd .ql-editor { padding: 0; }
+#ops-root.ops-app .rich-view .ql-container { font: inherit; }
+#ops-root.ops-app .rich-view .ql-editor { padding: 0; white-space: normal; }
+#ops-root.ops-app .rich-view .table-up-toolbox { display: none; }
+#ops-root.ops-app .rich-view .ql-editor > * { cursor: text; }
+#ops-root.ops-app .menu a, #ops-root.ops-app .menu button { cursor: pointer; }
+#ops-root.ops-app .arr button { width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; box-shadow: rgba(255, 240, 210, 0.2) 0px 0px 0px 1px inset; }
+#ops-root.ops-app .arr button .mi { font-size: 20px; color: var(--menu-text); }
+#ops-root.ops-app .arr button.off { cursor: default; }
+#ops-root.ops-app .arr button.off .mi { color: rgb(93, 87, 76); }
+#ops-root.ops-app .dlg3.cc { margin-left: 0 !important; transform: translateX(-50%); max-width: calc(100% - 32px); }
+#ops-root.ops-app .ovl { cursor: default; }
+#ops-root.ops-app .ilist .emp { display: flex; align-items: center; gap: 10px; padding: 12px 14px; font-size: 13.5px; color: var(--quiet); font-style: italic; }
+#ops-root.ops-app .prose.emp { color: var(--quiet); font-style: italic; }
+.ops-state { padding: 0 44px 32px; }
+@media (max-width: 1279px) { .ops-state { padding: 0 28px 28px; } }
+@media (max-width: 1023px) {
+    #ops-root.vh.ops-app .cq .nxl { grid-template-columns: minmax(0px, 1fr); gap: 16px; }
+    #ops-root.vh.ops-app .nxl .ac { display: flex; gap: 10px; justify-content: flex-end; }
+    .ops-state { padding: 0 20px 24px; }
+}
+@media (max-width: 639px) { .ops-state { padding: 0 16px 24px; } }
+.app-shell.vh:has(#ops-root), .app-shell.vh:has(#ops-root) .vh-b { height: auto !important; }
+#ops-root.ops-app .rich-view.wd .ql-editor { display: flex; flex-direction: column; gap: 10px; }
+#ops-root.ops-app .rich-view.wd .ql-editor > :first-child { margin-top: 0; }
+.app-shell.vh:has(#ops-root) > .vh-h { position: sticky; top: 0; z-index: 6; }
+.app-shell.vh:has(#ops-root) .vh-n { position: sticky; top: 64px; align-self: flex-start; height: calc(100vh - 64px); }
+@media (max-width: 1279px) {
+    #ops-root.opm.ops-app .mission-files-page .tr { grid-template-columns: 110px minmax(0px, 1fr) 108px 260px 100px !important; }
+    #ops-root.opm.ops-app .mission-files-page .tr > span:nth-child(3) { display: none; }
+    #ops-root.opm.ops-app .mission-files-page .tr > span { white-space: nowrap; }
+    #ops-root.opm.ops-app .mission-files-page .lp { flex-wrap: nowrap; }
+}
+#ops-root.ops-app .fmw { position: relative; }
+#ops-root.ops-app .fmenu { position: absolute; right: 0; top: 100%; z-index: 20; display: flex; flex-direction: column; min-width: 160px; padding: 6px; border-radius: 8px; background: var(--avatar); box-shadow: rgba(0, 0, 0, 0.5) 0px 6px 18px, rgba(255, 240, 210, 0.14) 0px 0px 0px 1px inset; }
+#ops-root.ops-app .fmenu button { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 10px; border-radius: 6px; font-size: 14px; color: var(--menu-text); text-align: left; }
+#ops-root.ops-app .fmenu button:hover { background: var(--fill-ghost); }
+#ops-root.ops-app .fmenu .mi { font-size: 20px; }
+#ops-root.ops-app .p1body.aarw { display: flex; flex-direction: column; }
+#ops-root.vh.ops-app .aar { flex: none; height: calc(100vh - 220px); min-height: 480px; }
+#ops-root.vp.ops-app .aar { flex: none; height: calc(100vh - 260px); min-height: 400px; }
