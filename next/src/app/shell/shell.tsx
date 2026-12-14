@@ -5,7 +5,7 @@ import { MessageHost } from '../messages';
 import { isSelected, navItems, phoneTabs, type NavItem } from './nav-items';
 import { Notifications } from './notifications';
 import { ProfileMenu, ViewingTag } from './profile-menu';
-import { Sand } from './sand';
+import { Sand } from '../../ui/sand';
 import { UpdateBanner } from './update-banner';
 import { usePhone } from './use-phone';
 import './shell.css';
@@ -43,7 +43,7 @@ export function Shell() {
     const items = navItems(permissions, account);
     const guest = permissions.includes('UNLOGGED');
     if (phone) {
-        return <div className={guest ? 'vp app-shell guest' : 'vp app-shell'} data-testid="shell">
+        return <div className={guest ? 'vp app-shell guest' : 'vp app-shell'} data-testid="shell" data-px-host>
             <div className="fx"><Sand name={guest ? 'page-out' : 'page-phone'} className="app-sand" /></div>
             <div className="gr" />
             <header className="vp-h" data-testid="header"><Link to="/home" className="app-brand" aria-label="UKSF home"><span className="img-logo" role="img" aria-label="UKSF crest" /><span className="t">UKSF</span></Link><span className="f" /><UpdateBanner compact /><GuestActions /><Notifications phone /><ProfileMenu /></header>
@@ -52,7 +52,7 @@ export function Shell() {
             <MessageHost />
         </div>;
     }
-    return <div className="vh app-shell" data-testid="shell">
+    return <div className="vh app-shell" data-testid="shell" data-px-host>
         <div className="fx"><Sand name="page" className="app-sand" /></div>
         <div className="gr" />
         <header className="vh-h" data-testid="header"><Link to="/home" className="app-brand"><span className="img-logo" role="img" aria-label="UKSF crest" /><span className="t">United Kingdom Special Forces</span></Link><span className="f" /><ViewingTag /><UpdateBanner compact={false} /><GuestActions /><Notifications phone={false} /><ProfileMenu /></header>
