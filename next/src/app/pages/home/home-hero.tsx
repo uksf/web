@@ -6,7 +6,7 @@ import { applicationStates, type Application } from './home-data';
 
 const zones = [['Greenwich Mean Time', 'GMT', 'Europe/London'], ['Central European Time', 'CET', 'Europe/Berlin'], ['US Eastern Standard Time', 'EST', 'America/New_York']] as const;
 
-function useNow(): Date {
+export function useNow(): Date {
     const [now, setNow] = useState(() => new Date());
     useEffect(() => {
         const timer = setInterval(() => setNow(new Date()), 1000);
@@ -15,16 +15,17 @@ function useNow(): Date {
     return now;
 }
 
-function HeroFrame({ phone, guest, children }: { phone: boolean; guest?: boolean; children: React.ReactNode }) {
-    return <section className="hero pn" data-testid="hero"><Sand name={phone ? (guest ? 'phone-guest' : 'phone') : 'home'} className="app-hero-sand" /><div className="scrim" /><div className="tx">{children}</div></section>;
+export function HeroFrame({ phone, guest, children, corner }: { phone: boolean; guest?: boolean; children: React.ReactNode; corner?: React.ReactNode }) {
+    return <section className="hero pn" data-testid="hero"><Sand name={phone ? (guest ? 'phone-guest' : 'phone') : 'home'} className="app-hero-sand" /><div className="scrim" /><div className="tx">{children}</div>{corner}</section>;
 }
 
-export function MemberHero({ phone }: { phone: boolean }) {
+export function MemberHero({ phone, noOp = false }: { phone: boolean; noOp?: boolean }) {
     const now = useNow();
     return <HeroFrame phone={phone}>
-        <div className="k">Your local time</div>
+        <div className="k">{noOp ? 'No main op scheduled · Your local time' : 'Your local time'}</div>
         <h1><time dateTime={now.toISOString()}>{zonedTime(now, 'Local')}</time></h1>
         <div className="meta app-zones">{zones.map(([name, short, zone]) => <span key={short} title={name}><b>{short}</b> · {zonedTime(now, zone, true)}</span>)}</div>
+        {noOp ? <div className="cta"><Link className="btn q" to="/operations/campaigns">Past campaigns</Link></div> : null}
     </HeroFrame>;
 }
 

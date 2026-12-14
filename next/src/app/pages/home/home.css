@@ -24,3 +24,12 @@
 .app-home.phone > .pn { padding: 14px 16px; }
 .app-home.phone .gal.mos { grid-template-columns: 1fr 1fr; grid-template-rows: 200px 120px 120px; }
 .app-home.phone .gal.mos img:first-child { grid-column: span 2; grid-row: auto; }
+.app-home .tl, .app-home .wk { --kc: var(--u-primary); }
+.app-home .wk .ch { color: var(--kc); }
+.app-home a.nd { color: inherit; text-decoration: none; }
+.app-home a.nd:focus-visible { outline: 2px solid var(--u-primary); outline-offset: 2px; border-radius: 4px; }
+.app-home .td .skl { display: block; height: 12px; width: 180px; }
+.app-home .hero .app-hero-skl { display: block; height: 56px; width: 320px; max-width: 100%; }
+.app-home .app-meta-line { margin-top: 6px; }
+.app-home .lb { min-width: 0; flex-wrap: wrap; }
+@media (max-width: 1023px) { .app-home .meta .app-server { flex-basis: 100%; } }

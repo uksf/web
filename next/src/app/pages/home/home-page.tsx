@@ -1,7 +1,12 @@
 import { useAuthState } from '../../../core/auth-context';
+import { useApiQuery } from '../../query';
 import { usePhone } from '../../shell/use-phone';
-import { discordUrl, onlineCount, teamspeakGroups, teamspeakUrl, useDiscordOnline, useInstagram, useTeamspeakOnline, type Application } from './home-data';
-import { ApplicantHero, GuestHero, MemberHero } from './home-hero';
+import { useActionCounts, useFunding } from './home-actions';
+import { discordUrl, onlineCount, teamspeakGroups, teamspeakUrl, useDiscordOnline, useInstagram, useTeamspeakOnline, type Application, type OnlineAccounts } from './home-data';
+import { ApplicantHero, GuestHero, HeroFrame, MemberHero } from './home-hero';
+import { LiveBanner, OpHero } from './home-op-hero';
+import { nextMainOp, useSchedule } from './home-schedule';
+import { ActionNeeded, Funding, Week } from './home-side';
 import './home.css';
 
 function Discord() {
@@ -28,13 +33,32 @@ function Gallery() {
     return <section className="gal mos" aria-label="UKSF in action" data-testid="gallery">{images.map(image => <img key={image.id} src={image.base64 || image.media_url} alt="UKSF in action" />)}</section>;
 }
 
+function MemberHome({ phone }: { phone: boolean }) {
+    const { account, permissions } = useAuthState();
+    const schedule = useSchedule();
+    const online = useApiQuery<OnlineAccounts>('/teamspeak/onlineAccounts', { staleTime: 0 });
+    const funding = useFunding();
+    const reviewer = permissions.includes('COMMAND') || permissions.includes('RECRUITER');
+    const counts = useActionCounts(account?.id ?? '', permissions.includes('COMMAND'), permissions.includes('RECRUITER'));
+    const now = new Date();
+    const op = schedule.data ? nextMainOp(schedule.data, now) : null;
+    const hero = schedule.isPending ? <HeroFrame phone={phone}><div className="k">Next main op</div><h1><span className="skl app-hero-skl" /></h1></HeroFrame>
+        : op ? <OpHero op={op} phone={phone} /> : <MemberHero phone={phone} noOp={schedule.isSuccess} />;
+    const live = op?.launchedAt ? <LiveBanner title={op.title} launchedAt={op.launchedAt} online={online.data ? onlineCount(online.data) : null} /> : null;
+    const action = reviewer ? <ActionNeeded counts={counts} /> : null;
+    const week = schedule.data ? <Week ops={schedule.data} now={now} phone={phone} /> : null;
+    const fund = funding.data ? <Funding month={funding.data} /> : null;
+    if (phone) return <div className="app-home phone" data-testid="home">{action}{live}{hero}{week}{fund}<Discord /><Teamspeak /></div>;
+    return <div className="vh-m app-home" data-testid="home">{live}{hero}<aside className="side" data-testid="sidebar">{action}{week}{fund}<Discord /><Teamspeak /></aside></div>;
+}
+
 export function HomePage() {
     const phone = usePhone();
     const { account, permissions } = useAuthState();
+    if (permissions.includes('MEMBER')) return <MemberHome phone={phone} />;
     const application = account?.application as Application | undefined;
-    const hero = permissions.includes('UNLOGGED') ? <GuestHero phone={phone} />
-        : !permissions.includes('MEMBER') && application ? <ApplicantHero phone={phone} application={application} />
-            : <MemberHero phone={phone} />;
-    if (phone) return <div className="app-home phone" data-testid="home">{hero}<Gallery /><Discord /><Teamspeak /></div>;
-    return <div className="vh-m app-home" data-testid="home"><div className="app-home-main">{hero}<Gallery /></div><aside className="side" data-testid="sidebar"><Discord /><Teamspeak /></aside></div>;
+    const hero = permissions.includes('UNLOGGED') ? <GuestHero phone={phone} /> : application ? <ApplicantHero phone={phone} application={application} /> : <MemberHero phone={phone} />;
+    const gallery = permissions.includes('UNLOGGED') ? <Gallery /> : null;
+    if (phone) return <div className="app-home phone" data-testid="home">{hero}{gallery}<Discord /><Teamspeak /></div>;
+    return <div className="vh-m app-home" data-testid="home"><div className="app-home-main">{hero}{gallery}</div><aside className="side" data-testid="sidebar"><Discord /><Teamspeak /></aside></div>;
 }
