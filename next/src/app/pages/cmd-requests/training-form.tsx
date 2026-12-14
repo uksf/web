@@ -1,0 +1,81 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { Fragment, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { apiKey, useApiQuery } from '../../query';
+import { ChipPicker } from './chip-picker';
+import type { FooterState } from './request-form';
+import { useMembers } from './request-kinds';
+import { useSend, type Call } from './send';
+
+type Training = { id: string; name: string };
+type Cell = { member: string; training: string };
+
+const heldPath = (members: string[]) => members.length ? `/accounts/training?${new URLSearchParams(members.map(id => ['ids', id]))}` : null;
+
+function useHeld(members: string[]): Record<string, string[]> {
+    const held = useApiQuery<{ id: string; trainings: string[] }[]>(heldPath(members));
+    return Object.fromEntries((held.data ?? []).map(account => [account.id, account.trainings]));
+}
+
+function Grid({ members, trainings, labels, fixed, chosen, onToggle, remove }: { members: string[]; trainings: string[]; labels: Record<string, string>; fixed: (cell: Cell) => boolean; chosen: (cell: Cell) => boolean; onToggle: (cell: Cell) => void; remove: boolean }) {
+    const key = (event: KeyboardEvent<HTMLSpanElement>, cell: Cell) => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); onToggle(cell); } };
+    return <div className="grd" role="group" aria-label="Training records" style={{ '--cols': trainings.length } as CSSProperties}>
+        <span className="gh">Member</span>{trainings.map(training => <span className="gh c" key={training}>{labels[training]}</span>)}
+        {members.map(member => <Fragment key={member}><span>{labels[member]}</span>{trainings.map(training => {
+            const cell = { member, training };
+            if (fixed(cell)) return <span className="c" key={training}><span className="has">{remove ? 'Not held' : 'Has it'}</span></span>;
+            const on = chosen(cell);
+            return <span className="c" key={training}><span className={`cbx${on ? ' on' : ''}`} role="checkbox" aria-label={`${labels[member]}: ${labels[training]}`} aria-checked={on} tabIndex={0} onClick={() => onToggle(cell)} onKeyDown={event => key(event, cell)}>{on ? <i className="mi" aria-hidden="true">check</i> : null}</span></span>;
+        })}</Fragment>)}
+    </div>;
+}
+
+function calls(cells: Cell[], remove: boolean): Call[] {
+    const byMember = new Map<string, string[]>();
+    for (const cell of cells) byMember.set(cell.member, [...(byMember.get(cell.member) ?? []), cell.training]);
+    const groups = new Map<string, { accountIds: string[]; trainingIds: string[] }>();
+    for (const [member, trainingIds] of byMember) {
+        const signature = trainingIds.join('|');
+        const group = groups.get(signature) ?? { accountIds: [], trainingIds };
+        group.accountIds.push(member);
+        groups.set(signature, group);
+    }
+    return [...groups.values()].map(group => ['PATCH', '/accounts/training', { ...group, remove }]);
+}
+
+export function TrainingForm({ memberIds, onDone, footer, phone }: { memberIds: string[]; onDone: () => void; footer: (state: FooterState) => ReactNode; phone: boolean }) {
+    const [members, setMembers] = useState(memberIds);
+    const [trainings, setTrainings] = useState<string[]>([]);
+    const [remove, setRemove] = useState(false);
+    const [excluded, setExcluded] = useState<string[]>([]);
+    const memberOptions = useMembers();
+    const trainingOptions = (useApiQuery<Training[]>('/trainings').data ?? []).map(training => ({ value: training.id, label: training.name }));
+    const held = useHeld(members);
+    const client = useQueryClient();
+    const { pending, send } = useSend(() => {
+        const path = heldPath(members);
+        if (path) void client.invalidateQueries({ queryKey: apiKey(path) });
+        onDone();
+    });
+    const labels = Object.fromEntries([...memberOptions, ...trainingOptions].map(option => [option.value, option.label]));
+    const cellKey = (cell: Cell) => `${cell.member}:${cell.training}`;
+    const fixed = (cell: Cell) => (held[cell.member] ?? []).includes(cell.training) !== remove;
+    const chosen = (cell: Cell) => !excluded.includes(cellKey(cell));
+    const toggle = (cell: Cell) => setExcluded(current => current.includes(cellKey(cell)) ? current.filter(item => item !== cellKey(cell)) : [...current, cellKey(cell)]);
+    const cells = members.flatMap(member => trainings.map(training => ({ member, training }))).filter(cell => !fixed(cell) && chosen(cell));
+    const formId = 'cmdreq-form-training';
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        if (!cells.length || pending) return;
+        void send(calls(cells, remove));
+    };
+    const grid = members.length > (phone ? 0 : 1) && trainings.length > 0;
+    return <>
+        <form id={formId} className="frm" onSubmit={submit} aria-label="Update training">
+            <ChipPicker label="Members" placeholder="Add member" options={memberOptions} value={members} onChange={setMembers} />
+            <ChipPicker label="Training" placeholder="Add training" options={trainingOptions} value={trainings} onChange={setTrainings} />
+            <div className="seg3" role="radiogroup" aria-label="Action">{[false, true].map(value => <button type="button" role="radio" aria-checked={remove === value} key={String(value)} className={remove === value ? 'on' : undefined} onClick={() => setRemove(value)}>{value ? 'Remove' : 'Add'}</button>)}</div>
+            {grid ? <Grid members={members} trainings={trainings} labels={labels} fixed={fixed} chosen={chosen} onToggle={toggle} remove={remove} /> : null}
+        </form>
+        {footer({ formId, disabled: !cells.length || pending, pending, label: `${remove ? 'Remove' : 'Add'} ${cells.length} training record${cells.length === 1 ? '' : 's'}`, danger: false })}
+    </>;
+}
