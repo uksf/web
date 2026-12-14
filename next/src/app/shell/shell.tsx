@@ -12,9 +12,10 @@ import './shell.css';
 
 function GuestActions() {
     const { permissions } = useAuthState();
-    if (permissions.includes('UNLOGGED')) return <><Link className="btn q sm" to="/login">Sign in</Link><Link className="btn sm" to="/application">Apply</Link></>;
-    if (permissions.includes('CONFIRMED')) return <Link className="btn sm" to="/application">Apply</Link>;
-    return null;
+    const { pathname } = useLocation();
+    const signIn = permissions.includes('UNLOGGED') && pathname !== '/login' ? <Link className="btn q sm" to="/login">Sign in</Link> : null;
+    const apply = (permissions.includes('UNLOGGED') || permissions.includes('CONFIRMED')) && pathname !== '/application' ? <Link className="btn sm" to="/application">Apply</Link> : null;
+    return <>{signIn}{apply}</>;
 }
 
 function Rail({ items }: { items: NavItem[] }) {

@@ -26,12 +26,13 @@ const identity = async (page: Page) => {
     await page.mouse.click(1, 300);
 };
 const held = () => http.post(`${apiUrl}/discordcode/3111`, () => new Promise<Response>(() => undefined));
+const typePassword = async (page: Page, id: string, value: string) => { await page.locator(`#${id}`).locator('..').click(); await page.keyboard.type(value); };
 const resetFill = (confirm: string) => async (page: Page) => {
     await page.getByLabel('Email').fill('tom.mercer@example.com');
-    await page.getByLabel(/^New password/).fill('a-long-password');
-    await page.getByLabel(/^Confirm new password/).fill(confirm);
+    await typePassword(page, 'password', 'a-long-password');
+    await typePassword(page, 'confirm', confirm);
 };
-const signInFill = async (page: Page) => { await page.getByLabel('Email').fill('tom.mercer@example.com'); await page.getByLabel(/^Password/).fill('a-long-password'); };
+const signInFill = async (page: Page) => { await page.getByLabel('Email').fill('tom.mercer@example.com'); await typePassword(page, 'password', 'a-long-password'); };
 const requestReset = async (page: Page) => { await page.getByRole('button', { name: 'Reset Password' }).click(); await page.getByRole('heading', { name: 'Reset your password' }).waitFor(); };
 
 const pairs: Pair[] = [
@@ -61,7 +62,7 @@ const pairs: Pair[] = [
     { board: 'Public-6-Reset-requested', width: 1440, height: 900, stage: null, path: '/login', extra: [http.post(`${apiUrl}/auth/passwordReset`, () => ok())], act: async page => { await requestReset(page); await page.getByLabel('Email').fill('tom.mercer@example.com'); await page.getByRole('button', { name: 'Send reset link' }).click(); await page.getByRole('heading', { name: 'Check your email' }).waitFor(); } },
     { board: 'Public-7-Reset-password', width: 1440, height: 900, stage: null, path: '/login?reset=reset-code' },
     { board: 'Public-9-Reset-password-mismatch', width: 1440, height: 900, stage: null, path: '/login?reset=reset-code', act: resetFill('a-long-passwort') },
-    { board: 'Public-10-Reset-password-failed', width: 1440, height: 900, stage: null, path: '/login?reset=reset-code', extra: [http.post(`${apiUrl}/auth/passwordReset/reset-code`, () => apiError('Password reset failed. The link may have expired', 400))], act: async page => { await resetFill('a-long-password')(page); await page.getByRole('button', { name: 'Set password and sign in' }).click(); await page.getByRole('alert').waitFor(); } }
+    { board: 'Public-10-Reset-password-failed', width: 1440, height: 900, stage: null, path: '/login?reset=reset-code', extra: [http.post(`${apiUrl}/auth/passwordReset/reset-code`, () => apiError('Password reset failed (Invalid code)', 400))], act: async page => { await resetFill('a-long-password')(page); await page.getByRole('button', { name: 'Set password and sign in' }).click(); await page.getByRole('dialog').waitFor(); } }
 ];
 
 function sideBySide(left: Buffer, right: Buffer): Buffer {

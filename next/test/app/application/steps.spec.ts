@@ -42,6 +42,8 @@ test('TeamSpeak sends a code to the chosen name and connects it', async ({ page 
     const request = page.getByRole('button', { name: 'Request Code' });
     await expect(request).toBeDisabled();
     await expect.poll(() => hubs.connected('teamspeakClients')).toBe(true);
+    await expect.poll(() => called(calls, 'GET', '/teamspeak/online').length).toBe(1);
+    await page.waitForLoadState('networkidle');
     hubs.send('teamspeakClients', 'ReceiveClients', [{ clientDbId: 5, clientName: 'Tom Mercer' }, { clientDbId: 12, clientName: 'New Arrival' }]);
     await page.getByRole('combobox', { name: 'TeamSpeak name' }).click();
     await expect(page.getByRole('option', { name: 'New Arrival' })).toBeVisible();
