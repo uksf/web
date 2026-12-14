@@ -1,0 +1,99 @@
+import { useState, type FormEvent } from 'react';
+import type { ApiClient } from '../../../core/api';
+import { useApiMutation, useApiQuery, useSetApiData } from '../../query';
+import { usePhone } from '../../shell/use-phone';
+import { QueryView } from '../../states';
+import { CommandFrame } from './command-frame';
+import { ConfirmDialog, holdersSummary } from './confirm-dialog';
+import { barWidth, holders, useCensus, useDelete, useIsAdmin, useShowError } from './data';
+import { Sheet } from './sheet';
+import type { Role, RolesDataset } from './types';
+import { useCheck } from './use-check';
+
+const columns = 'minmax(0,1fr) 150px 64px';
+const checkRole = (body: Partial<Role>) => (api: ApiClient, value: string) => api.request<Role | null>('POST', `/roles/${encodeURIComponent(value)}`, body);
+
+export function RolesPage() {
+    const query = useApiQuery<RolesDataset>('/roles');
+    return <CommandFrame><QueryView query={query} failed="Roles did not load">{data => <Roles roles={data.roles} />}</QueryView></CommandFrame>;
+}
+
+function useRoleName(initial: string, editing?: Role) {
+    const [name, setName] = useState(initial);
+    const taken = useCheck(name, name.trim() !== initial.trim(), checkRole(editing ?? {}));
+    const error = taken ? 'That role is already in use' : null;
+    return { name, setName, error, valid: Boolean(name.trim()) && name.trim() !== initial.trim() && !error };
+}
+
+function RoleRowForm({ initial, editing, pending, onSubmit, onCancel }: { initial: string; editing?: Role; pending: boolean; onSubmit: (name: string) => void; onCancel: () => void }) {
+    const { name, setName, error, valid } = useRoleName(initial, editing);
+    const submit = (event: FormEvent) => { event.preventDefault(); if (valid && !pending) onSubmit(name.trim()); };
+    const input = <span className={`ki${error ? ' bad' : ' on'}`}><span><input name="name" aria-label="Role name" aria-invalid={error ? true : undefined} value={name} autoFocus onChange={event => setName(event.target.value)} /></span></span>;
+    return <form className="kr add top" style={{ gridTemplateColumns: columns }} onSubmit={submit} aria-label={editing ? `Edit ${editing.name}` : 'New role'} onKeyDown={event => { if (event.key === 'Escape') onCancel(); }}>
+        {error ? <span className="kib">{input}<span className="ferr" role="alert"><i className="mi">error_outline</i>{error}</span></span> : input}
+        <span className="ac wd ctl"><button type="submit" className={`sbg${valid && !pending ? '' : ' off'}`} disabled={!valid || pending}>{editing ? 'Save' : 'Add'}</button><button type="button" className="sbc" onClick={onCancel}>Cancel</button></span>
+    </form>;
+}
+
+function RoleSheet({ editing, subtitle, pending, onSubmit, onCancel, onDelete }: { editing?: Role; subtitle?: string; pending: boolean; onSubmit: (name: string) => void; onCancel: () => void; onDelete?: () => void }) {
+    const { name, setName, error, valid } = useRoleName(editing?.name ?? '', editing);
+    return <Sheet title={editing ? 'Role' : 'New role'} onBack={onCancel} footer={<><button type="button" className={`gd wide${valid && !pending ? '' : ' off'}`} disabled={!valid || pending} onClick={() => onSubmit(name.trim())}>{editing ? 'Save' : 'Add role'}</button><button type="button" className="gb wide" onClick={onCancel}>Cancel</button></>}>
+        <div className="u7q"><div className="u7p"><div className="r7h"><b>{editing ? editing.name : 'New role'}</b>{subtitle ? <small>{subtitle}</small> : null}</div>
+            <div style={{ marginTop: 16 }}><div className="u7g"><div className="cf"><label htmlFor="role-name">Role name</label><div className={`inp2${error ? ' er' : ''}`}><input id="role-name" value={name} placeholder={editing ? undefined : 'Required'} aria-invalid={error ? true : undefined} onChange={event => setName(event.target.value)} /></div>{error ? <span className="u7e" role="alert">{error}</span> : null}</div></div></div>
+        </div>{onDelete ? <div style={{ marginTop: 18 }}><button type="button" className="gx" onClick={onDelete}><i className="mi">delete_outline</i>Delete role</button></div> : null}</div>
+    </Sheet>;
+}
+
+function Roles({ roles }: { roles: Role[] }) {
+    const admin = useIsAdmin();
+    const phone = usePhone();
+    const census = useCensus();
+    const setData = useSetApiData();
+    const showError = useShowError();
+    const [form, setForm] = useState<{ role?: Role } | null>(null);
+    const [deleting, setDeleting] = useState<Role | null>(null);
+    const add = useApiMutation<{ name: string }, RolesDataset>('PUT', '/roles');
+    const edit = useApiMutation<Role, RolesDataset>('PATCH', '/roles');
+    const remove = useDelete<RolesDataset>(id => `/roles/${id}`);
+    const store = (next: RolesDataset) => setData<RolesDataset>('/roles', () => next);
+    const count = (role: Role) => census.data?.data.filter(member => member.roleObject?.name === role.name).length ?? 0;
+    const most = Math.max(0, ...roles.map(count));
+    const pending = add.isPending || edit.isPending;
+    const done = (next: RolesDataset) => { store(next); setForm(null); };
+    const submit = (name: string) => {
+        if (form?.role) edit.mutate({ ...form.role, name }, { onSuccess: done, onError: showError });
+        else add.mutate({ name }, { onSuccess: done, onError: showError });
+    };
+    const confirmation = deleting ? (() => {
+        const names = holders(census.data, member => member.roleObject?.name === deleting.name);
+        return { title: `Delete ${deleting.name}?`, ...holdersSummary(names.length, 'role', 'They lose the role and get a notification'), members: names, action: 'Delete role' };
+    })() : null;
+    const dialog = confirmation && deleting ? <ConfirmDialog confirmation={confirmation} pending={remove.isPending} onConfirm={() => remove.mutate(deleting.id, { onSuccess: next => { store(next); setDeleting(null); setForm(null); }, onError: error => { setDeleting(null); showError(error); } })} onClose={() => setDeleting(null)} /> : null;
+
+    if (phone) return <div className="r7" data-testid="roles">
+        {admin ? <button type="button" className="gd" onClick={() => setForm({})}><i className="mi">add</i>Add role</button> : null}
+        <div className="pn r7l">{roles.map(role => {
+            const members = count(role);
+            const body = <><span><b>{role.name}</b>{members ? <span className="ab">{members} {members === 1 ? 'member' : 'members'}</span> : null}</span>{admin ? <i className="mi">chevron_right</i> : null}</>;
+            return admin ? <button type="button" className="r7r" key={role.id} onClick={() => setForm({ role })}>{body}</button> : <div className="r7r" key={role.id}>{body}</div>;
+        })}</div>
+        {form ? <RoleSheet key={form.role?.id ?? 'new'} editing={form.role} subtitle={form.role ? `${count(form.role)} members` : undefined} pending={pending} onSubmit={submit} onCancel={() => setForm(null)} onDelete={form.role ? () => setDeleting(form.role!) : undefined} /> : null}
+        {dialog}
+    </div>;
+
+    return <div className="k5" style={{ maxWidth: 760 }} data-testid="roles"><div className="pn kt">
+        <div className="kr kh" style={{ gridTemplateColumns: columns }}><span>Role</span><span className="nr">Members</span><span /></div>
+        {admin ? form && !form.role ? <RoleRowForm initial="" pending={pending} onSubmit={submit} onCancel={() => setForm(null)} />
+            : <div className="kr" style={{ gridTemplateColumns: columns }}><button type="button" className="ki ph" onClick={() => setForm({})}>New role name</button></div> : null}
+        {roles.map(role => {
+            if (form?.role?.id === role.id) return <RoleRowForm key={role.id} initial={role.name} editing={role} pending={pending} onSubmit={submit} onCancel={() => setForm(null)} />;
+            const members = count(role);
+            const width = barWidth(members, most);
+            return <div className="kr" style={{ gridTemplateColumns: columns }} key={role.id} data-testid="role-row">
+                <span className="nm">{role.name}</span>
+                <span className="mbar">{width ? <i style={{ width }} /> : null}<span className={`nr${members ? '' : ' n0'}`}>{members}</span></span>
+                <span className="ac">{admin ? <><button type="button" aria-label={`Edit ${role.name}`} onClick={() => setForm({ role })}><i className="mi">edit</i></button><button type="button" className="del" aria-label={`Delete ${role.name}`} onClick={() => setDeleting(role)}><i className="mi">delete_outline</i></button></> : null}</span>
+            </div>;
+        })}
+    </div>{dialog}</div>;
+}
