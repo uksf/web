@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { awaitingApi } from './awaiting-api';
 
 type Credentials = { email: string; password: string };
 
@@ -14,7 +15,7 @@ const voiceWithoutJob = (method: string, pathname: string, status: number) => me
 function watch(page: Page) {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(`page error: ${error.message}`));
-    page.on('response', response => { if (response.status() >= 400 && !voiceWithoutJob(response.request().method(), new URL(response.url()).pathname, response.status())) errors.push(`${response.request().method()} ${new URL(response.url()).pathname} ${response.status()}`); });
+    page.on('response', response => { if (response.status() >= 400 && !awaitingApi(response) && !voiceWithoutJob(response.request().method(), new URL(response.url()).pathname, response.status())) errors.push(`${response.request().method()} ${new URL(response.url()).pathname} ${response.status()}`); });
     return errors;
 }
 

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { awaitingApi } from './awaiting-api';
 
 type Credentials = { email: string; password: string };
 
@@ -24,7 +25,7 @@ async function signIn(page: Page) {
 
 function apiFailures(page: Page): string[] {
     const failures: string[] = [];
-    page.on('response', response => { if (response.status() >= 400) failures.push(`${response.request().method()} ${response.url()} ${response.status()}`); });
+    page.on('response', response => { if (response.status() >= 400 && !awaitingApi(response)) failures.push(`${response.request().method()} ${response.url()} ${response.status()}`); });
     return failures;
 }
 

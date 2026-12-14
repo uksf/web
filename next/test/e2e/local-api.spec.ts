@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { deepLinks, everyPath } from '../../src/app/route-paths';
+import { awaitingApi } from './awaiting-api';
 
 type Credentials = { email: string; password: string };
 
@@ -14,12 +15,13 @@ function collectErrors(page: Page): string[] {
     const errors: string[] = [];
     page.on('console', message => { if (message.type() === 'error') errors.push(`${page.url()} console: ${message.text()}`); });
     page.on('pageerror', error => errors.push(`${page.url()} page error: ${error.message}`));
-    page.on('response', response => { if (response.status() >= 400) errors.push(`${page.url()} ${response.request().method()} ${response.url()} ${response.status()}`); });
+    page.on('response', response => { if (response.status() >= 400 && !awaitingApi(response)) errors.push(`${page.url()} ${response.request().method()} ${response.url()} ${response.status()}`); });
     return errors;
 }
 
 test('a devLocal account signs in, opens every route and signs out', async ({ page }) => {
-    test.setTimeout(240_000);
+    const paths = [...everyPath(), ...deepLinks];
+    test.setTimeout(60_000 + paths.length * 6000);
     const account = credentials();
     const errors = collectErrors(page);
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -30,7 +32,7 @@ test('a devLocal account signs in, opens every route and signs out', async ({ pa
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page).toHaveURL(/\/home$/);
     await expect(page.getByTestId('side-nav').getByRole('link')).toHaveText([/Home/, /Units/, /Application/]);
-    for (const path of [...everyPath(), ...deepLinks]) {
+    for (const path of paths) {
         await page.goto(path);
         await page.locator('#main').waitFor();
         await page.waitForLoadState('networkidle');

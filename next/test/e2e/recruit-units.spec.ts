@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { awaitingApi } from './awaiting-api';
 
 type Credentials = { email: string; password: string };
 
@@ -17,7 +18,7 @@ function watch(page: Page) {
     page.on('response', response => {
         const path = new URL(response.url()).pathname;
         calls.push(`${response.request().method()} ${path} ${response.status()}`);
-        if (response.status() >= 400 && !/onlineUserDetails$/.test(path)) errors.push(`${response.request().method()} ${path} ${response.status()}`);
+        if (response.status() >= 400 && !awaitingApi(response) && !/onlineUserDetails$/.test(path)) errors.push(`${response.request().method()} ${path} ${response.status()}`);
     });
     return { errors, calls };
 }

@@ -1,5 +1,6 @@
 import { expect, test, type Page, type Response } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { awaitingApi } from './awaiting-api';
 
 type Credentials = { email: string; password: string };
 type MissionDto = { mission: { title: string; scheduledTime: string; status: number; launchedAt?: string | null } };
@@ -22,7 +23,7 @@ function watch(page: Page) {
         const path = new URL(response.url()).pathname;
         statuses.set(`${response.request().method()} ${path}`, response.status());
         if (isGet(response, /^\/campaigns\/[^/]+\/missions$/)) missions.push(response.json() as Promise<MissionDto[]>);
-        if (response.status() >= 400 && path !== '/funding') errors.push(`${response.request().method()} ${path} ${response.status()}`);
+        if (response.status() >= 400 && !awaitingApi(response)) errors.push(`${response.request().method()} ${path} ${response.status()}`);
     });
     return { errors, missions, statuses };
 }

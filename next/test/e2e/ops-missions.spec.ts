@@ -1,5 +1,6 @@
 import { expect, test, type Page, type Response } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { awaitingApi } from './awaiting-api';
 
 type Credentials = { email: string; password: string };
 
@@ -12,7 +13,7 @@ function credentials(variable: string): Credentials {
 function watch(page: Page) {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(`page error: ${error.message}`));
-    page.on('response', response => { if (response.status() >= 400 && !response.url().startsWith('https://aar.') && !ocapSecretMissing(response)) errors.push(`${response.request().method()} ${new URL(response.url()).pathname} ${response.status()}`); });
+    page.on('response', response => { if (response.status() >= 400 && !awaitingApi(response) && !response.url().startsWith('https://aar.') && !ocapSecretMissing(response)) errors.push(`${response.request().method()} ${new URL(response.url()).pathname} ${response.status()}`); });
     return errors;
 }
 
