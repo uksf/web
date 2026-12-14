@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
-import { useApiQuery } from '../../query';
 import { NationFlag, ProcessingChip } from './applicant-cards';
 import { countryName } from './countries';
-import { ApplicationState, days, type DetailedApplication, mediumDate, type OnlineState, paths } from './recruitment-data';
+import { ApplicationState, days, type DetailedApplication, mediumDate, type OnlineState, paths, useOnline } from './recruitment-data';
 
 const field = (label: string, value: ReactNode) => <div key={label}><small>{label}</small><span>{value}</span></div>;
 
@@ -16,12 +15,12 @@ export function ageColour(application: DetailedApplication): string {
 export const ageText = ({ years, months }: DetailedApplication['age']) => `${years} ${years === 1 ? 'year' : 'years'}${months > 0 ? ` ${months} ${months === 1 ? 'month' : 'months'}` : ''}`;
 
 export function useContacts(id: string) {
-    const teamspeak = useApiQuery<OnlineState>(paths.teamspeak(id)).data;
-    const discord = useApiQuery<OnlineState>(paths.discord(id)).data;
+    const teamspeak = useOnline(paths.teamspeak(id)).data;
+    const discord = useOnline(paths.discord(id)).data;
     return { teamspeak, discord };
 }
 
-export function discordText(state: OnlineState | undefined, displayName: string): string {
+export function discordText(state: OnlineState | null | undefined, displayName: string): string {
     if (!state) return 'Offline';
     if (state.online) return state.nickname !== displayName ? `Online as ${state.nickname}` : 'Online';
     return state.nickname === '' ? 'Offline (not in server)' : 'Offline';

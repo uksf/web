@@ -1,4 +1,7 @@
-import { useApiQuery } from '../../query';
+import { useQuery } from '@tanstack/react-query';
+import type { ApiError } from '../../../core/api';
+import { useCore } from '../../core-context';
+import { apiKey } from '../../query';
 
 export const ApplicationState = { Accepted: 0, Rejected: 1, Waiting: 2 } as const;
 export type ApplicationStateValue = typeof ApplicationState[keyof typeof ApplicationState];
@@ -48,7 +51,12 @@ export const paths = {
     discord: (id: string) => `/discord/${id}/onlineUserDetails`
 };
 
-export const useTeamspeak = (id: string) => useApiQuery<OnlineState>(paths.teamspeak(id));
+export function useOnline(path: string) {
+    const { api } = useCore();
+    return useQuery<OnlineState | null, ApiError>({ queryKey: apiKey(path), queryFn: async () => await api.request<OnlineState | undefined>('GET', path) ?? null });
+}
+
+export const useTeamspeak = (id: string) => useOnline(paths.teamspeak(id));
 
 export function processingColour(difference: number): string {
     if (difference < 0) return 'var(--ok-strong)';
