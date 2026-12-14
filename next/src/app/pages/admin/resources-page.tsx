@@ -1,0 +1,60 @@
+import { type FormEvent, useEffect, useId, useState } from 'react';
+import { Select } from '../../../ui/select';
+import { useApiQuery } from '../../query';
+import { AdminPage, useLayout } from './admin-layout';
+import { HistoryView, type Range } from './resource-history-view';
+import { LiveView } from './resource-live-view';
+import { runLabel, type ResourceRun } from './resource-model';
+import { shortDate } from './format';
+import '../../../ui/admin-resources.css';
+import '../../../ui/admin-resources-small.css';
+
+const chips = [['Live', 0], ['Last 1 h', 1], ['Last 4 h', 4], ['Last 12 h', 12], ['Last 1 d', 24]] as const;
+type Chip = typeof chips[number][0];
+
+const runName = (run: ResourceRun) => `${run.kind === 'op' ? 'Op' : runLabel(run.runKey)} · ${shortDate(run.start, false)}${run.end ? '' : ' (running)'}`;
+const localInput = (at: number) => { const date = new Date(at - new Date(at).getTimezoneOffset() * 60000); return date.toISOString().slice(0, 16); };
+
+function CustomRange({ range, onShow, onClose }: { range?: Range; onShow: (range: Range) => void; onClose: () => void }) {
+    const id = useId();
+    const [from, setFrom] = useState(range ? localInput(range.from) : '');
+    const [to, setTo] = useState(range ? localInput(range.to) : '');
+    useEffect(() => {
+        const key = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', key);
+        return () => window.removeEventListener('keydown', key);
+    }, [onClose]);
+    const start = Date.parse(from);
+    const end = Date.parse(to);
+    const valid = !Number.isNaN(start) && !Number.isNaN(end) && end > start;
+    const submit = (event: FormEvent) => { event.preventDefault(); if (valid) { onShow({ from: start, to: end }); onClose(); } };
+    return <><div className="qov" onClick={onClose} /><form className="qdl rng" role="dialog" aria-modal="true" aria-labelledby={id} onSubmit={submit}><span className="qic"><i className="mi">date_range</i></span><h3 id={id}>Custom range</h3>
+        <label className="lb2">From<input type="datetime-local" value={from} onChange={event => setFrom(event.target.value)} autoFocus /></label>
+        <label className="lb2">To<input type="datetime-local" value={to} onChange={event => setTo(event.target.value)} /></label>
+        <div className="qft"><button type="button" className="qb" onClick={onClose}>Cancel</button><button type="submit" className="qb r" disabled={!valid}>Show</button></div></form></>;
+}
+
+export function ResourcesPage() {
+    const layout = useLayout();
+    const phone = layout === 'phone';
+    const runs = useApiQuery<ResourceRun[]>('/resources/runs');
+    const [chip, setChip] = useState<Chip | undefined>('Live');
+    const [run, setRun] = useState('');
+    const [range, setRange] = useState<Range>();
+    const [custom, setCustom] = useState(false);
+    const show = (next: Range | undefined, nextChip?: Chip, nextRun = '') => { setRange(next); setChip(nextChip); setRun(nextRun); };
+    const pickChip = (name: Chip) => { const hours = chips.find(([label]) => label === name)?.[1] ?? 0; const now = Date.now(); show(hours ? { from: now - hours * 3600000, to: now } : undefined, name); };
+    const pickRun = (id: string) => { const found = runs.data?.find(item => item.id === id); if (found) show({ from: Date.parse(found.start), to: found.end ? Date.parse(found.end) : Date.now() }, undefined, found.id); };
+    const options = (runs.data ?? []).map(item => ({ value: item.id, label: runName(item) }));
+    const selected = options.find(option => option.value === run);
+    const chipBar = <div className={phone ? 'prb' : 'chs'} role="group" aria-label="Time range">{chips.map(([name]) => <button type="button" className={name === chip ? 'on' : ''} aria-pressed={name === chip} onClick={() => pickChip(name)} key={name}>{name}</button>)}</div>;
+    const picker = <Select className={selected ? 'sel' : 'sel ph'} value={run} options={options} onChange={pickRun} label="Recorded run"><span className="f">{selected?.label ?? 'Recorded run'}</span><i className="mi">arrow_drop_down</i></Select>;
+    const customLabel = range && !chip && !run ? `${shortDate(new Date(range.from), false)} – ${shortDate(new Date(range.to), false)}` : 'Custom range';
+    const bar = phone
+        ? <>{chipBar}<div className="prr">{picker}<button type="button" className="ib" aria-label="Custom range" onClick={() => setCustom(true)}><i className="mi">date_range</i></button></div></>
+        : <div className="rb">{chipBar}{picker}<button type="button" className="sel" style={{ minWidth: 0 }} onClick={() => setCustom(true)}><i className="mi">date_range</i><span>{customLabel}</span></button><span className="f" /></div>;
+    const content = <>{bar}{range ? <HistoryView range={range} runs={runs.data ?? []} layout={layout} onZoom={next => show(next)} key={`${range.from}-${range.to}`} /> : <LiveView layout={layout} />}</>;
+    return <AdminPage tab="Resources" body={phone ? 'pr' : 'p1body'} overlay={custom ? <CustomRange range={range} onShow={next => show(next)} onClose={() => setCustom(false)} /> : null}>
+        {phone ? content : <div className="rs">{content}</div>}
+    </AdminPage>;
+}

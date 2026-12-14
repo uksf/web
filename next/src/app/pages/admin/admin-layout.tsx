@@ -5,6 +5,7 @@ import '../../../ui/admin-frame.css';
 import '../../../ui/admin-lists.css';
 import '../../../ui/admin-tablet.css';
 import '../../../ui/admin-phone.css';
+import '../../../ui/select.css';
 import './admin.css';
 
 export type Layout = 'desk' | 'tablet' | 'phone';
