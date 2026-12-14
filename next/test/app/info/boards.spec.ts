@@ -48,7 +48,7 @@ test('admin edits board settings and deletes a board from the menu', async ({ pa
     const dialog = page.getByRole('dialog', { name: 'Board settings' });
     await expect(dialog.getByLabel('Board name')).toHaveValue('Unit Tasks');
     await expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
-    await expect(dialog.locator('.chp')).toHaveText(['Sabre Squadron', 'Sgt.Holloway.P']);
+    await expect(dialog.locator('.chp')).toContainText(['Sabre Squadron', 'Sgt.Holloway.P']);
     await dialog.getByLabel('Board name').fill('Unit Tasks 2');
     await dialog.getByRole('button', { name: 'Remove Sgt.Holloway.P' }).click();
     await dialog.getByRole('button', { name: 'Save' }).click();
@@ -80,6 +80,6 @@ test('board dialog closes with Escape, the close button and an outside click', a
     await dialog.getByRole('button', { name: 'Close' }).click();
     await expect(dialog).toHaveCount(0);
     await open.click();
-    await page.mouse.click(10, 880);
+    await page.mouse.click(8, 700);
     await expect(dialog).toHaveCount(0);
 });

@@ -13,10 +13,6 @@ import { boardPath, doneColumn, useRefetch, type Board, type BoardCard } from '.
 import { Columns, PhoneColumns } from './kanban';
 import './info.css';
 
-function Denied() {
-    return <div className="kden" data-state="denied"><i className="mi">lock</i><b>You don&apos;t have access to this board</b><Link to="/information/boards" className="gb"><i className="mi">arrow_back</i>Back to Boards</Link></div>;
-}
-
 function NewCard({ boardId, onCreated }: { boardId: string; onCreated: () => void }) {
     const { messages } = useCore();
     const [title, setTitle] = useState('');
@@ -76,7 +72,7 @@ export function BoardPage() {
     if (query.isPending) return <div className="info info-board"><PageLoading label="Loading board" /></div>;
     if (query.isError) {
         const status = query.error?.statusCode;
-        return <div className="info info-board">{status === 403 || status === 401 ? <Denied /> : status === 404 ? <PageNotFound title="Board not found" detail="This board does not exist or was deleted" back={{ label: 'Back to Boards', to: '/information/boards' }} /> : <PageFailed title="Board did not load" onRetry={reload} />}</div>;
+        return <div className="info info-board">{status === 404 ? <PageNotFound title="Board not found" detail="This board does not exist or was deleted" back={{ label: 'Back to Boards', to: '/information/boards' }} /> : <PageFailed title="Board did not load" onRetry={reload} />}</div>;
     }
     const board = query.data;
     const opened = findCard(board, params.get('card'));

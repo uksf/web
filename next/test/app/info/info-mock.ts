@@ -10,6 +10,7 @@ export type InfoState = {
     boards: typeof boardList;
     board: ReturnType<typeof unitTasks>;
     boardStatus: number;
+    moveFails: boolean;
     moreDone: ReturnType<typeof unitTasks>['columns'][number]['cards'];
     comments: Record<string, { id: string; author: string; content: string; displayName: string; timestamp: string }[]>;
     docs: ReturnType<typeof docsState>;
@@ -20,6 +21,7 @@ export function infoState(): InfoState {
         boards: boardList.map(board => ({ ...board })),
         board: unitTasks(),
         boardStatus: 200,
+        moveFails: false,
         moreDone: [],
         comments: { 'thread-c4': [{ id: 'k1', author: 'm-okafor', content: 'First session booked for Thursday.', displayName: 'Cpl.Okafor.N', timestamp: '2026-12-12T10:00:00Z' }] },
         docs: docsState()
@@ -73,7 +75,7 @@ export function boardHandlers(state: InfoState, sent: Sent[]): RequestHandler[] 
             todo.totalCards++;
             return HttpResponse.json(created);
         }),
-        http.put(`${apiUrl}/boards/:id/cards/:card/move`, ({ params }) => state.boardStatus === 409 ? HttpResponse.json({ error: 'Move failed', statusCode: 400 }, { status: 400 }) : HttpResponse.json({ id: params.card })),
+        http.put(`${apiUrl}/boards/:id/cards/:card/move`, ({ params }) => state.moveFails ? HttpResponse.json({ error: 'Move failed', statusCode: 400 }, { status: 400 }) : HttpResponse.json({ id: params.card })),
         http.put(`${apiUrl}/boards/:id/cards/:card`, async ({ request, params }) => {
             const body = await bodyOf(request) as { title: string; detail: string; labels: string[]; assigneeId: string | null };
             for (const column of state.board.columns) column.cards = column.cards.map(item => item.id === params.card ? { ...item, ...body, assigneeName: members.find(member => member.id === body.assigneeId)?.displayName ?? null } : item);
