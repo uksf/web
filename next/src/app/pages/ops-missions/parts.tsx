@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { usePhone } from '../../shell/use-phone';
 import { Link } from 'react-router-dom';
 import { DeleteDialog, Icon } from '../../../ops-missions-bits';
 import type { IntelPage } from './data';
@@ -16,8 +17,25 @@ export function StateCard({ icon, title, detail, action }: { icon: string; title
     return <div className="pn nf" data-state="empty"><Icon name={icon} className="big" /><b>{title}</b><span>{detail}</span>{action}</div>;
 }
 
-export function Gallery<T>({ title, items, render, empty, extra }: { title: string; items: T[]; render: (item: T) => ReactNode; empty: ReactNode; extra?: ReactNode }) {
+export function Gallery<T>({ title, items, render, empty, extra, initial = 0 }: { title: string; items: T[]; render: (item: T) => ReactNode; empty: ReactNode; extra?: ReactNode; initial?: number }) {
+    const phone = usePhone();
+    const gallery = useRef<HTMLDivElement>(null);
+    const [selected, setSelected] = useState(Math.max(0, initial));
     const [start, setStart] = useState(0);
+    useEffect(() => {
+        if (!phone || !gallery.current) return;
+        const container = gallery.current;
+        const card = container.querySelector<HTMLElement>('.gal > .pn');
+        if (card) container.scrollLeft = selected * (card.offsetWidth + 12);
+    }, [phone, selected]);
+    if (phone) return <>
+        <div className="sec2"><h4>{title}</h4>{extra}{items.length ? <><span className="f" /><span className="cnt">{`${selected + 1} of ${items.length}`}</span></> : null}</div>
+        {items.length ? <><div className="galw phone-gallery" ref={gallery} onScroll={event => {
+            const card = event.currentTarget.querySelector<HTMLElement>('.gal > .pn');
+            if (card) setSelected(Math.min(items.length - 1, Math.round(event.currentTarget.scrollLeft / (card.offsetWidth + 12))));
+        }}><div className="gal">{items.map(render)}</div></div><div className="gallery-dots" aria-label={`${title} pages`}>{items.map((_, index) => <button type="button" key={index} aria-label={`${title} ${index + 1}`} aria-current={index === selected ? 'true' : undefined} onClick={() => setSelected(index)} />)}</div></> : empty}
+    </>;
+
     const size = 3;
     const last = Math.max(0, items.length - size);
     const from = Math.min(start, last);

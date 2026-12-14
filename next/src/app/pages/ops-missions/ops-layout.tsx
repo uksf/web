@@ -8,6 +8,7 @@ import '../../../ui/ops-missions-list.css';
 import '../../../ui/ops-missions-phone.css';
 import '../../../ui/ops-missions-scroll.css';
 import './ops-missions.css';
+import './phone-layout.css';
 
 export type OpsTab = 'Campaigns' | 'AAR' | 'Missions';
 

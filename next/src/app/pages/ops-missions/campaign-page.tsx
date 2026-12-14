@@ -43,11 +43,11 @@ function CampaignDetail({ campaign, operations, missions }: { campaign: Campaign
     return <>
         {next ? <NextMission campaign={campaign} operations={operations} next={next} /> : null}
         <div className="pn trd">
-            <div className="ch"><b className="h2x">{campaign.name}</b><Pill status={campaignStatus(campaign.status)} />{can.command ? <><span className="f" /><LinkButton kind="b2" icon="edit" label="Edit" to={`${campaignPath(campaign.id)}/edit`} />{past ? null : <LinkButton kind="b1" icon="add" label="New operation" to={`${campaignPath(campaign.id)}/operations/new`} />}</> : null}</div>
+            <div className="ch detail-heading"><div className="detail-title"><b className="h2x">{campaign.name}</b><Pill status={campaignStatus(campaign.status)} /></div>{can.command ? <div className="detail-actions"><LinkButton kind="b2" icon="edit" label="Edit" to={`${campaignPath(campaign.id)}/edit`} />{past ? null : <LinkButton kind="b1" icon="add" label="New operation" to={`${campaignPath(campaign.id)}/operations/new`} />}</div> : null}</div>
             <Facts items={facts} />
             <Section title="Brief" />
             {campaign.summary ? <RichView value={campaign.summary} className="prose" label="Campaign brief" /> : <div className="prose emp">No brief</div>}
-            <Gallery title="Operations" items={ordered} render={operation => <OperationTile campaignId={campaign.id} operation={operation} missions={missions} key={operation.id} />} empty={<div className="pn oc emp eic"><Icon name="flag" />No operations yet</div>} />
+            <Gallery title="Operations" items={ordered} initial={ordered.findIndex(operation => operation.status === 1)} render={operation => <OperationTile campaignId={campaign.id} operation={operation} missions={missions} key={operation.id} />} empty={<div className="pn oc emp eic"><Icon name="flag" />No operations yet</div>} />
             <Section title="Campaign intel">{can.command && !past ? <><span className="f" /><Link className="lk2" to={`${campaignPath(campaign.id)}/intel/new`}><Icon name="add" />Add intel</Link></> : null}</Section>
             <IntelList pages={intel.data ?? []} base={campaignPath(campaign.id)} />
         </div>
