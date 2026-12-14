@@ -27,9 +27,10 @@ test('phone campaign retains its facts, actions and scrollable operations', asyn
     await expect(page.locator('.trd').first()).toContainText('5 operations · 12 missions');
     await expect(page.getByRole('link', { name: 'New operation' })).toBeVisible();
     await expect(page.getByTestId('next-mission')).toContainText('Iron Wake 3');
-    await expect(page.getByRole('button', { name: 'Later operations' })).toBeVisible();
-    await page.getByRole('button', { name: 'Later operations' }).click();
-    await expect(page.getByTestId('operation-tile').first()).toContainText('Iron Wake');
+    await expect(page.getByRole('button', { name: 'Operations 3' })).toHaveAttribute('aria-current', 'true');
+    await page.getByRole('button', { name: 'Operations 5' }).click();
+    await expect(page.getByRole('button', { name: 'Operations 5' })).toHaveAttribute('aria-current', 'true');
+    await expect(page.getByTestId('operation-tile').last()).toContainText('First Light');
     await fits(page);
 });
 
@@ -38,6 +39,7 @@ test('phone operation retains mission information and navigation', async ({ page
     await expect(page.locator('.trd').first()).toContainText('2 played · 3 to come');
     await expect(page.getByRole('link', { name: 'New mission' })).toBeVisible();
     await expect(page.getByTestId('mission-tile').first()).toContainText('No mission file');
+    await expect(page.getByRole('button', { name: 'Missions 3' })).toHaveAttribute('aria-current', 'true');
     await page.getByRole('button', { name: /Mission All missions/ }).click();
     await page.getByRole('menuitem', { name: /Iron Wake 3/ }).click();
     await expect(page).toHaveURL(/m-iw3$/);

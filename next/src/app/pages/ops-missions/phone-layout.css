@@ -28,6 +28,10 @@
     #ops-root.opc.ops-app .galw::after { display: none; }
     #ops-root.opc.ops-app .gal { width: max-content; overflow: visible; gap: 12px; }
     #ops-root.opc.ops-app .gal > .pn { flex: 0 0 280px; }
+    #ops-root.opc.ops-app .phone-gallery .gal { padding: 0 max(0px, calc((100vw - 280px - 64px) / 2)); }
+    #ops-root.opc.ops-app .gallery-dots { display: flex; justify-content: center; gap: 5px; }
+    #ops-root.opc.ops-app .gallery-dots button { width: 7px; height: 7px; border-radius: 4px; background: var(--quiet); }
+    #ops-root.opc.ops-app .gallery-dots button[aria-current] { width: 16px; background: var(--brass); }
     #ops-root.opc.ops-app .cq .oc, #ops-root.opc.ops-app .cq .mc { padding: 14px; }
     #ops-root.opc.ops-app .ef.g2 { grid-template-columns: minmax(0, 1fr); }
     #ops-root.opc.ops-app .ef.g3 { grid-template-columns: minmax(0, 1fr) 96px; }

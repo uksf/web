@@ -45,7 +45,7 @@ function OperationDetail({ campaignId, operation, missions }: { campaignId: stri
         <Facts items={facts} />
         <Section title="Brief" />
         {operation.brief ? <RichView value={operation.brief} className="prose" label="Operation brief" /> : <div className="prose emp">No brief</div>}
-        <Gallery title="Missions" items={ordered} render={dto => <MissionTile campaignId={campaignId} dto={dto} next={next} key={dto.mission.id} />} empty={<div className="pn mc emp eic"><Icon name="description" />No missions yet</div>} />
+        <Gallery title="Missions" items={ordered} initial={ordered.findIndex(dto => dto.mission.id === next?.mission.id)} render={dto => <MissionTile campaignId={campaignId} dto={dto} next={next} key={dto.mission.id} />} empty={<div className="pn mc emp eic"><Icon name="description" />No missions yet</div>} />
         <Section title="Operation intel">{can.command && !past ? <><span className="f" /><Link className="lk2" to={`${base}/intel/new`}><Icon name="add" />Add intel</Link></> : null}</Section>
         <IntelList pages={intel.data ?? []} base={base} />
     </div>;
