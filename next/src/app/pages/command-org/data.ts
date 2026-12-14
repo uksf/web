@@ -5,7 +5,7 @@ import type { ApiError } from '../../../core/api';
 import { isApiError, useApiQuery } from '../../query';
 import { memberName, type Member, type Paged } from './types';
 
-export const censusPath = '/command/members?page=1&pageSize=1000&query=&sortMode=Name&sortDirection=0&viewMode=All';
+export const censusPath = '/command/members?page=1&pageSize=1000&query=&sortMode=Name&sortDirection=1&viewMode=All';
 
 export function useCensus() {
     return useApiQuery<Paged<Member>>(censusPath);
