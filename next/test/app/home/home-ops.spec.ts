@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mockApi } from '../mock-api';
+import { http, HttpResponse } from 'msw';
+import { apiUrl, mockApi } from '../mock-api';
 import { homeData, homeNow, ironWake1, ironWake2, liveIronWake2, liveNow, scheduleHandlers } from './home-fixtures';
 
 async function open(page: Page, now: Date, extra = homeData()) {
@@ -49,6 +50,20 @@ test('the week ahead lists this week from Monday with the main op on its day', a
     await expect(week.locator('.tl.today .d')).toHaveText('Wed 4');
     await expect(week.locator('.tl:not(.empty)')).toHaveText(['Sat 7Iron Wake 2Main op · 19:30']);
     await expect(week.locator('.tl.empty')).toHaveCount(6);
+});
+
+test('the hero and Action needed show placeholders until their data arrives', async ({ page }) => {
+    let release = () => {};
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const held = [http.get(`${apiUrl}/campaigns`, async () => { await gate; return HttpResponse.json([]); }), http.get(`${apiUrl}/commandrequests`, async () => { await gate; return HttpResponse.json({ myRequests: [], otherRequests: [] }); })];
+    await open(page, homeNow, [...held, ...homeData()]);
+    await expect(page.getByTestId('hero').locator('h1 .skl')).toBeVisible();
+    await expect(page.getByTestId('action-needed').locator('.skl')).toBeVisible();
+    await expect(page.getByTestId('week')).toHaveCount(0);
+    release();
+    await expect(page.getByTestId('hero').locator('.k')).toHaveText('No main op scheduled · Your local time');
+    await expect(page.getByTestId('action-needed')).toContainText('Review 1 application');
+    await expect(page.getByTestId('week').locator('.tl.empty')).toHaveCount(7);
 });
 
 test('the week ahead and hero stay quiet when the campaigns fail to load', async ({ page }) => {

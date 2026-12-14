@@ -20,11 +20,10 @@ export class MockHubs {
         const host = new URL(apiUrl).host;
         await page.routeWebSocket(url => url.host === host && url.pathname.startsWith('/hub/'), socket => {
             const endpoint = MockHubs.endpoint(socket.url().replace(/^ws/, 'http'));
-            const list = this.sockets.get(endpoint) ?? [];
-            list.push(socket);
-            this.sockets.set(endpoint, list);
             socket.onMessage(message => {
-                if (String(message).includes('"protocol"')) socket.send(`{}${separator}`);
+                if (!String(message).includes('"protocol"')) return;
+                socket.send(`{}${separator}`);
+                this.sockets.set(endpoint, [...(this.sockets.get(endpoint) ?? []), socket]);
             });
             socket.onClose(() => this.sockets.set(endpoint, (this.sockets.get(endpoint) ?? []).filter(item => item !== socket)));
         });
