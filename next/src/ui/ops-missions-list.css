@@ -1,0 +1,134 @@
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .fx { display: flex; }
+@keyframes dr0 { 
+  0%, 100% { transform: translate(0px, 0px); }
+  50% { transform: translate(3px, -4px); }
+}
+@keyframes dr1 { 
+  0%, 100% { transform: translate(0px, 0px); }
+  50% { transform: translate(-4px, 2px); }
+}
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .gr { position: absolute; inset: 0px; background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='180'%20height='180'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.9'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%201%200%200%200%200%200.92%200%200%200%200%200.75%200%200%200%200.3%200'/%3E%3C/filter%3E%3Crect%20width='100%'%20height='100%'%20filter='url(%23n)'/%3E%3C/svg%3E"); mix-blend-mode: overlay; pointer-events: none; z-index: 5; }
+#ops-root.vh.opm:is(.m1, .m2, .m3, .m4, .m5) { position: relative; overflow: hidden; color: var(--text); font-family: Archivo, sans-serif; line-height: 1.5; }
+#ops-root.vh.opm:is(.m1, .m2, .m3, .m4, .m5) * { box-sizing: border-box; }
+#ops-root.vh.opm:is(.m1, .m2, .m3, .m4, .m5) h1 { font-family: Archivo, sans-serif; font-weight: 800; letter-spacing: -1px; color: var(--text); margin: 8px 0px 12px; }
+#ops-root.vh.opm:is(.m1, .m2, .m3, .m4, .m5) .pn { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+#ops-root.vh.opm:is(.m1, .m2, .m3, .m4, .m5) .fx { position: absolute; inset: 0px; pointer-events: none; z-index: 1; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .vh-h { position: relative; z-index: 2; height: 64px; display: flex; align-items: center; gap: 14px; padding: 0px 28px; background: var(--bg); border-bottom: 1px solid var(--line); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .vh-h .t { font-size: 17px; font-weight: 700; white-space: nowrap; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .vh-h .f { flex: 1 1 0%; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .vh-h .ic { font-family: "Material Icons"; font-size: 22px; color: var(--dust); width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .av { width: 36px; height: 36px; border-radius: 18px; border: 1px solid var(--gold-ring); color: var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex: 0 0 auto; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .vh-b { position: relative; z-index: 2; display: flex; height: 836px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .vh-n { width: 84px; flex: 0 0 auto; padding: 18px 14px; display: flex; flex-direction: column; gap: 2px; background: var(--bg); border-right: 1px solid var(--line); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .vh-n a { display: flex; align-items: center; gap: 14px; height: 42px; padding: 0px 14px; border-radius: 8px; color: var(--dust); font-size: 15px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .vh-n a .i { font-family: "Material Icons"; font-size: 20px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .vh-n a.on { color: var(--on-gold); background: var(--gold); font-weight: 700; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .vh-n { padding: 12px 6px; gap: 4px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .vh-n a { flex-direction: column; justify-content: center; gap: 2px; height: 58px; padding: 0px; font-size: 11px; letter-spacing: 0.2px; text-align: center; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .vh-n a .i { font-size: 22px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .pg { position: relative; z-index: 2; flex: 1 1 0%; min-width: 0px; padding: 32px 44px; display: flex; flex-direction: column; gap: 20px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .btn .i, #ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .mi { font-family: "Material Icons"; font-style: normal; font-weight: 400; font-size: 20px; line-height: 1; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .pn { padding: 24px 28px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) a { text-decoration: none; color: inherit; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .ph { display: flex; align-items: flex-end; gap: 16px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .ph h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.15; margin: 0px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .mi { font-family: "Material Icons"; font-style: normal; font-weight: 400; font-size: 20px; line-height: 1; color: var(--dust); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .p1tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--hairline); margin-top: -6px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .pg .f { flex: 1 1 0%; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .p1body { display: flex; flex-direction: column; gap: 12px; }
+@keyframes sp { 
+  100% { transform: rotate(360deg); }
+}
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .spin { animation: 1s linear 0s infinite normal none running sp; }
+#ops-root.opm:is(.m3) .hpg .lbl { margin-right: auto; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .p1tabs a { padding: 10px 14px; font-size: 14px; font-weight: 600; color: var(--dust); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .p1tabs a.on { color: var(--text); box-shadow: var(--gold) 0px -2px 0px inset; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .b1 { color: var(--on-gold); background: var(--gold); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .b1, #ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .b2, #ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .b3 { height: 36px; padding: 0px 16px; border-radius: 6px; display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .b2 { color: var(--menu-text); box-shadow: rgba(255, 240, 210, 0.24) 0px 0px 0px 1px inset; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .b1 .mi, #ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .b2 .mi, #ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .b3 .mi { font-size: 18px; color: inherit; }
+#ops-root.opm:is(.m1, .m3, .m4, .m5) .stp { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0px 10px; border-radius: 12px; font-size: 12.5px; font-weight: 700; line-height: 1; color: var(--c); background: color-mix(in srgb,var(--c) 15%,transparent); white-space: nowrap; }
+#ops-root.opm:is(.m1, .m3, .m4, .m5) .stp i { width: 7px; height: 7px; border-radius: 4px; background: var(--c); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .ovl { position: absolute; inset: 0px; background: rgba(0, 0, 0, 0.62); z-index: 60; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .dlg3 { position: absolute; z-index: 61; left: 50%; top: 96px; max-height: calc(100% - 160px); background: var(--panel); border-radius: 10px; box-shadow: var(--line) 0px 0px 0px 1px, rgba(0, 0, 0, 0.6) 0px 24px 60px; display: flex; flex-direction: column; padding: 22px 24px; gap: 18px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .dbd { display: flex; flex-direction: column; gap: 16px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .ms { display: flex; flex-direction: column; gap: 12px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .ms .f { flex: 1 1 0%; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .mtb { display: flex; align-items: center; gap: 10px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .dlg3 { position: absolute; top: 150px; left: 50%; z-index: 20; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .ovl { position: absolute; inset: 0px; z-index: 19; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .rel { position: relative; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .b1.red { background: var(--danger); color: rgb(255, 255, 255); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .inp3 { width: 300px; height: 40px; border-radius: 6px; padding: 0px 12px; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--quiet); box-shadow: rgba(255, 240, 210, 0.22) 0px 0px 0px 1px inset; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .inp3 .mi { font-size: 20px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .seg3 { display: inline-flex; height: 36px; padding: 3px; border-radius: 6px; box-shadow: rgba(255, 240, 210, 0.22) 0px 0px 0px 1px inset; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .inp3 .val { color: var(--text); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .seg3 span { display: inline-flex; align-items: center; gap: 6px; padding: 0px 12px; border-radius: 4px; font-size: 13.5px; font-weight: 600; color: var(--dust); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .seg3 span small { font-size: 12.5px; font-weight: 600; color: var(--quiet); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .seg3 .on { background: var(--gold); color: var(--on-gold); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .seg3 .on small { color: var(--on-gold); opacity: 0.7; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .tgl { height: 36px; padding: 0px 14px; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--menu-text); box-shadow: rgba(255, 240, 210, 0.22) 0px 0px 0px 1px inset; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .tgl .mi { font-size: 18px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .pn.tbl { padding: 0px; overflow: hidden; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .tgl.on { background: rgba(254, 196, 0, 0.16); color: var(--gold); box-shadow: none; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .tr { display: grid; align-items: center; gap: 16px; min-height: 46px; padding: 0px 10px 0px 18px; border-top: 1px solid var(--fill-bell); font-size: 14px; color: var(--menu-text); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .tr:first-child { border-top: 0px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .tr > span { min-width: 0px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .tr.th { min-height: 38px; font-size: 12px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--dust); background: rgba(255, 255, 255, 0.02); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .tr.th .so { color: var(--gold); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .tr.th .so .mi { font-size: 16px; vertical-align: -3px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .tr .nm { font-weight: 600; color: var(--text); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .tr .dim { color: var(--quiet); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .tr .mono { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--dust); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .mp { display: inline-flex; align-items: center; gap: 8px; }
+#ops-root.opm:is(.m1, .m3, .m4, .m5) .mp i { width: 9px; height: 9px; border-radius: 5px; background: var(--c); flex: 0 0 auto; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .acts3 { display: flex; justify-content: flex-end; gap: 2px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .ib3 { width: 34px; height: 34px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: var(--dust); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .ib3 .mi { font-size: 19px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .lp { display: flex; align-items: center; gap: 10px; min-width: 0px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .lp .np { color: var(--quiet); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .lp small { color: var(--quiet); font-size: inherit; line-height: inherit; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .lp .stp { flex: 0 0 auto; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .gp3 { display: flex; flex-direction: column; gap: 8px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .fh3 { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0px 18px 0px 12px; border-radius: 6px; background: rgb(28, 26, 22); box-shadow: var(--hairline) 0px 0px 0px 1px inset; font-size: 15px; font-weight: 700; color: var(--text); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .fh3 > .mi { font-size: 22px; color: var(--dust); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .fh3 small { font-size: 13px; font-weight: 600; color: var(--quiet); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .fh3 .f { flex: 1 1 0%; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .fh3 span.dim { font-size: 13px; font-weight: 500; color: var(--quiet); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .fold3 { display: flex; flex-direction: column; gap: 6px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .fold3 .gp3 { gap: 0px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .fold3 .gp3 .fh3 { border-radius: 6px 6px 0px 0px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .fold3 .gp3 .pn { border-radius: 0px 0px 6px 6px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .b1.busy { flex: 0 0 auto; background: rgba(254, 196, 0, 0.35); color: var(--on-gold); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .drop { height: 520px; border-radius: 8px; border: 2px dashed rgba(254, 196, 0, 0.55); background: rgba(254, 196, 0, 0.05); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--menu-text); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .drop .mi { font-size: 44px; color: var(--gold); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .drop b { font-size: 18px; color: var(--text); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .drop span { font-size: 14px; color: var(--quiet); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .empty3 { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 48px 0px; color: var(--quiet); font-size: 14px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .empty3 .mi { font-size: 32px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .empty3 b { color: var(--menu-text); font-size: 15px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .rel .dlg3 { top: 70px; }
+#ops-root.opm:is(.m4) .dlg3.cc { gap: 14px; border-radius: 14px; background: rgb(29, 26, 21); padding: 22px 24px 18px; }
+#ops-root.opm:is(.m4) .cic { width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; align-self: center; background: rgba(208, 68, 68, 0.14); color: rgb(239, 138, 128); flex: 0 0 auto; }
+#ops-root.opm:is(.m4) .cic .mi { font-size: 24px; }
+#ops-root.opm:is(.m4) .cc h3 { margin: 0px; font-size: 18px; font-weight: 700; color: var(--text); text-align: center; }
+#ops-root.opm:is(.m4) .cc .cbd { margin: 0px; font-size: 14px; line-height: 1.5; color: var(--dust); text-align: center; }
+#ops-root.opm:is(.m4) .cc .cbd b { color: var(--text); font-weight: 600; }
+#ops-root.opm:is(.m4) .cc .dbd { display: flex; flex-direction: column; gap: 10px; }
+#ops-root.opm:is(.m4) .cc .cft { display: flex; justify-content: center; gap: 10px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .sk3 { position: relative; z-index: 3; display: flex; flex-direction: column; gap: 12px; margin: -24px -32px 0px; padding: 16px 32px 0px; background: rgb(21, 19, 15); box-shadow: rgba(0, 0, 0, 0.7) 0px 10px 18px -8px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .sk3 .pn.tbl { border-radius: 6px 6px 0px 0px; box-shadow: var(--hairline) 0px 0px 0px 1px inset; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .rows3 { border-radius: 0px 0px 6px 6px; margin-top: -12px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .psb { position: fixed; right: 2px; top: 66px; bottom: 4px; width: 8px; border-radius: 4px; background: rgba(255, 240, 210, 0.05); z-index: 30; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .psb i { position: absolute; left: 0px; right: 0px; top: 41%; height: 34px; border-radius: 4px; background: rgba(255, 240, 210, 0.32); }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .top3 { position: fixed; right: 40px; bottom: 28px; z-index: 31; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0px 14px; border-radius: 19px; background: var(--avatar); box-shadow: rgba(0, 0, 0, 0.5) 0px 6px 18px, rgba(255, 240, 210, 0.18) 0px 0px 0px 1px inset; font-size: 13.5px; font-weight: 600; color: var(--text); }
+#ops-root.opm:is(.m1, .m3, .m4, .m5) .mi.dlx { color: rgb(239, 138, 128) !important; }
+#ops-root.opm:is(.m3) .hpg { display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding: 14px 4px 6px; font-size: 13.5px; color: var(--quiet); }
+#ops-root.opm:is(.m3) .hpg a { min-width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; color: var(--menu-text); }
+#ops-root.opm:is(.m3) .hpg a.on { background: rgba(254, 196, 0, 0.12); color: var(--gold); font-weight: 700; }
+#ops-root.opm:is(.m3) .hpg .mi { font-size: 20px; }
+#ops-root.opm:is(.m1, .m2, .m3, .m4, .m5) .top3 .mi { font-size: 18px; }
+#ops-root.opm:is(.m5) .tr { grid-template-columns: 110px minmax(0px, 1fr) 108px 260px 100px !important; }
+#ops-root.opm:is(.m5) .tr > span:nth-child(3) { display: none; }
+#ops-root.opm:is(.m5) .tr > span { white-space: nowrap; }
+#ops-root.opm:is(.m5) .lp { flex-wrap: nowrap; }

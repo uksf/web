@@ -44,3 +44,29 @@
     from { opacity: 0; }
     to { opacity: 1; }
 }
+
+.dialogs .qscr{position:absolute;inset:0;z-index:7;background:rgba(6,5,4,.66)}
+.dialogs .qdl{position:absolute;z-index:8;left:50%;top:230px;transform:translateX(-50%);width:460px;background:var(--menu);border-radius:14px;box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.65);padding:22px 24px 18px;display:flex;flex-direction:column;gap:14px;color:var(--text);font-family:var(--font);font-size:var(--page-size);line-height:1.5}
+.dialogs .qdl .qic{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;align-self:center}
+.dialogs .qdl .qic.red{background:rgba(208,68,68,.14);color:#ef8a80}
+.dialogs .qdl .qic.gold{background:rgba(254,196,0,.12);color:var(--gold)}
+.dialogs .qdl .qic.amber{background:rgba(232,181,64,.14);color:var(--amber)}
+.dialogs .qdl h3{margin:0;font-size:18px;font-weight:700;color:var(--text);text-align:center}
+.dialogs .qdl p{margin:0;font-size:14px;line-height:1.55;color:var(--dust);text-align:center}
+.dialogs .qdl .qft{display:flex;gap:10px;justify-content:center;padding-top:6px}
+.dialogs .qdl pre{margin:0;padding:10px 12px;border-radius:8px;background:var(--bg);color:var(--dust);font:12px/1.5 var(--mono);white-space:pre-wrap;text-align:left}
+.dialogs .qcat{position:absolute;inset:0;z-index:9;background:var(--bg);padding:48px 56px;overflow:hidden}
+.dialogs .qcat h1{margin:0 0 6px;font-size:32px;letter-spacing:-.4px;font-weight:800;color:var(--text)}
+.dialogs .qcat .qlead{margin:0 0 28px;font-size:14px;color:var(--dust);max-width:900px;line-height:1.5}
+.dialogs .qcat h2{font-family:var(--mono);letter-spacing:.04em;margin:30px 0 14px;font-size:13px;font-weight:700;text-transform:uppercase;color:var(--brass)}
+.dialogs .qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 24px;align-items:start}
+.dialogs .qcell{display:flex;flex-direction:column;gap:8px}
+.dialogs .qcat .qdl{position:relative;left:auto;top:auto;transform:none;width:auto}
+.dialogs .qsrc{font-family:var(--mono);font-size:11px;color:#7d7566;line-height:1.4;padding:0 4px}
+.dialogs .qelse{margin:0;padding:0 0 0 18px;font-size:14px;line-height:1.8;color:var(--dust)}
+.dialogs.vp .qdl,.vp.dialogs .qdl{width:auto;left:16px;right:16px;transform:none;top:190px}
+.qdl .qft > .qb{height:var(--button-height)}
+.dialogs .qdl button.qb{appearance:none;border:0;margin:0;font-family:inherit;line-height:inherit;letter-spacing:inherit;text-align:inherit;cursor:pointer;justify-content:normal}
+.dialogs .qdl button.qb.p{background:var(--gold);color:var(--on-gold)}
+.dialogs .qdl button.qb.r{background:var(--danger);color:var(--on-danger)}
+.dialogs .qdl button.qb.s{background:transparent;color:var(--menu-text);box-shadow:inset 0 0 0 1px rgba(255,240,210,.24)}

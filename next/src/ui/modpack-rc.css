@@ -1,0 +1,6 @@
+.modpack .mrv:has(.sub) { padding: 8px; gap: 2px; }
+.modpack .mrv:has(.sub) a small .mi { display: inline-block; }
+.modpack .mrv .sub { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px 0 30px; border-radius: 6px; font-size: 13.5px; color: var(--menu-text); }
+.modpack .mrv .sub .mi { font-size: 18px; color: var(--c); }
+.modpack .mrv .sub.on { background: rgba(254,196,0,.1); color: var(--gold); font-weight: 700; }
+.modpack .mbs a.cur { box-shadow: inset 0 0 0 1px rgba(90,160,240,.5); }

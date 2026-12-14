@@ -1,0 +1,15 @@
+.vh.rec-dialog.rec-dialog .dlc{width:440px;background:var(--menu);border-radius:14px;padding:22px 24px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.55)}
+.vh.rec-dialog.rec-dialog .dlc .ic{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;align-self:center}
+.vh.rec-dialog.rec-dialog .dlc .ic .mi{font-size:24px}
+.vh.rec-dialog.rec-dialog .dlc .ic.red{background:rgba(208,68,68,.14);color:var(--discharged)}
+.vh.rec-dialog.rec-dialog .dlc h3{margin:0;font-size:18px;font-weight:700;text-align:center}
+.vh.rec-dialog.rec-dialog .dlc p{margin:0;font-size:14px;line-height:1.5;color:var(--dust);text-align:center}
+.vh.rec-dialog.rec-dialog .dlc .dlf{justify-content:center}
+.vh.rec-dialog.rec-dialog .bt .mi{font-size:18px}
+.vh.rec-dialog.rec-dialog .dt{display:grid;grid-template-columns:200px 1fr;gap:10px 24px;font-size:14px}
+.vh.rec-dialog.rec-dialog .dt span:nth-child(odd){color:var(--quiet)}
+.vh.rec-dialog.rec-dialog .dt span:nth-child(even){font-family:inherit;color:var(--text)}
+.vh.rec-dialog.rec-dialog .bt{display:inline-flex;align-items:center;gap:8px;padding:0 16px;font-size:14px;font-weight:700;white-space:nowrap;box-sizing:border-box}
+.vh.rec-dialog.rec-dialog .bt.s{color:var(--menu-text);box-shadow:inset 0 0 0 1px rgba(255,240,210,.24)}
+.vh.rec-dialog.rec-dialog .bt.rf{background:var(--danger);color:#fff}
+.vh.rec-dialog.rec-dialog .ovl.c154{display:flex;align-items:center;justify-content:center}

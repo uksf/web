@@ -1,0 +1,5458 @@
+{
+  "views": {
+    "Pers-2-LOAs": {
+      "bar": {
+        "people": "All",
+        "dates": "All dates",
+        "filter": "",
+        "date": null
+      },
+      "gantt": {
+        "axis": [
+          {
+            "left": 0.0,
+            "text": "19 Oct"
+          },
+          {
+            "left": 16.667,
+            "text": "26 Oct"
+          },
+          {
+            "left": 33.333,
+            "text": "2 Nov"
+          },
+          {
+            "left": 50.0,
+            "text": "9 Nov"
+          },
+          {
+            "left": 66.667,
+            "text": "16 Nov"
+          },
+          {
+            "left": 83.333,
+            "text": "23 Nov"
+          }
+        ],
+        "selected": null,
+        "marks": [
+          {
+            "kind": "tr",
+            "left": 5.952
+          },
+          {
+            "kind": "op",
+            "left": 13.095
+          },
+          {
+            "kind": "tr",
+            "left": 22.619
+          },
+          {
+            "kind": "op",
+            "left": 29.762
+          },
+          {
+            "kind": "tr",
+            "left": 39.286
+          },
+          {
+            "kind": "op",
+            "left": 46.429
+          },
+          {
+            "kind": "tr",
+            "left": 55.952
+          },
+          {
+            "kind": "op",
+            "left": 63.095
+          },
+          {
+            "kind": "tr",
+            "left": 72.619
+          },
+          {
+            "kind": "op",
+            "left": 79.762
+          },
+          {
+            "kind": "tr",
+            "left": 89.286
+          },
+          {
+            "kind": "op",
+            "left": 96.429
+          },
+          {
+            "kind": "nw",
+            "left": 20.238
+          }
+        ],
+        "rows": [
+          {
+            "name": "Pte.Dunmore.W",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Tue 1 Dec",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Wren.B",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Thu 31 Dec",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                },
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Cpl.Whitlock.S",
+            "link": true,
+            "bar": {
+              "left": 0.0,
+              "width": 40.476,
+              "colour": "approved",
+              "west": true,
+              "east": false,
+              "text": "until Wed 4 Nov",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Kowalski.J",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Sun 31 Jan",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "LCpl.Sinclair.R",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 30.952,
+              "colour": "approved",
+              "west": true,
+              "east": false,
+              "text": "until Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Cpl.Okafor.N",
+            "link": false,
+            "bar": {
+              "left": 11.905,
+              "width": 9.524,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 21.429,
+              "text": "Sat 24 to Tue 27 Oct",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Achebe.K",
+            "link": false,
+            "bar": {
+              "left": 11.905,
+              "width": 11.905,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 23.81,
+              "text": "Sat 24 to Wed 28 Oct",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                },
+                {
+                  "text": " · Emergency",
+                  "colour": "rejected"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "bar": {
+              "left": 16.667,
+              "width": 7.143,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 23.81,
+              "text": "Mon 26 to Wed 28 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "CSgt.Moorcroft.A",
+            "link": false,
+            "bar": {
+              "left": 26.19,
+              "width": 4.762,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Fri 30 to Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Pte.Hughes.T",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Maj.Ashworth.R",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "late"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          }
+        ]
+      },
+      "past": [
+        {
+          "from": "17 Oct",
+          "to": "25 Oct",
+          "name": "Pte.Gallagher.S",
+          "status": "Approved"
+        },
+        {
+          "from": "12 Oct",
+          "to": "18 Oct",
+          "name": "Sgt.Holloway.P",
+          "status": "Approved"
+        },
+        {
+          "from": "10 Oct",
+          "to": "10 Oct",
+          "name": "Pte.Marchetti.L",
+          "status": "Rejected"
+        }
+      ]
+    },
+    "Pers-3-LOA-detail": {
+      "bar": {
+        "people": "All",
+        "dates": "All dates",
+        "filter": "",
+        "date": null
+      },
+      "gantt": {
+        "axis": [
+          {
+            "left": 0.0,
+            "text": "19 Oct"
+          },
+          {
+            "left": 16.667,
+            "text": "26 Oct"
+          },
+          {
+            "left": 33.333,
+            "text": "2 Nov"
+          },
+          {
+            "left": 50.0,
+            "text": "9 Nov"
+          },
+          {
+            "left": 66.667,
+            "text": "16 Nov"
+          },
+          {
+            "left": 83.333,
+            "text": "23 Nov"
+          }
+        ],
+        "selected": null,
+        "marks": [
+          {
+            "kind": "tr",
+            "left": 5.952
+          },
+          {
+            "kind": "op",
+            "left": 13.095
+          },
+          {
+            "kind": "tr",
+            "left": 22.619
+          },
+          {
+            "kind": "op",
+            "left": 29.762
+          },
+          {
+            "kind": "tr",
+            "left": 39.286
+          },
+          {
+            "kind": "op",
+            "left": 46.429
+          },
+          {
+            "kind": "tr",
+            "left": 55.952
+          },
+          {
+            "kind": "op",
+            "left": 63.095
+          },
+          {
+            "kind": "tr",
+            "left": 72.619
+          },
+          {
+            "kind": "op",
+            "left": 79.762
+          },
+          {
+            "kind": "tr",
+            "left": 89.286
+          },
+          {
+            "kind": "op",
+            "left": 96.429
+          },
+          {
+            "kind": "nw",
+            "left": 20.238
+          }
+        ],
+        "rows": [
+          {
+            "name": "Pte.Dunmore.W",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Tue 1 Dec",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Wren.B",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Thu 31 Dec",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                },
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Cpl.Whitlock.S",
+            "link": true,
+            "open": true,
+            "bar": {
+              "left": 0.0,
+              "width": 40.476,
+              "colour": "approved",
+              "west": true,
+              "east": false,
+              "text": "until Wed 4 Nov",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            },
+            "detail": {
+              "requested": "19 Oct 2026, 21:42",
+              "reason": "Away with work for the week, back for the Saturday op after next."
+            }
+          },
+          {
+            "name": "Pte.Kowalski.J",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Sun 31 Jan",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "LCpl.Sinclair.R",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 30.952,
+              "colour": "approved",
+              "west": true,
+              "east": false,
+              "text": "until Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Cpl.Okafor.N",
+            "link": false,
+            "bar": {
+              "left": 11.905,
+              "width": 9.524,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 21.429,
+              "text": "Sat 24 to Tue 27 Oct",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Achebe.K",
+            "link": false,
+            "bar": {
+              "left": 11.905,
+              "width": 11.905,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 23.81,
+              "text": "Sat 24 to Wed 28 Oct",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                },
+                {
+                  "text": " · Emergency",
+                  "colour": "rejected"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "bar": {
+              "left": 16.667,
+              "width": 7.143,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 23.81,
+              "text": "Mon 26 to Wed 28 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "CSgt.Moorcroft.A",
+            "link": false,
+            "bar": {
+              "left": 26.19,
+              "width": 4.762,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Fri 30 to Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Pte.Hughes.T",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Maj.Ashworth.R",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "late"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          }
+        ]
+      },
+      "past": [
+        {
+          "from": "17 Oct",
+          "to": "25 Oct",
+          "name": "Pte.Gallagher.S",
+          "status": "Approved"
+        },
+        {
+          "from": "12 Oct",
+          "to": "18 Oct",
+          "name": "Sgt.Holloway.P",
+          "status": "Approved"
+        },
+        {
+          "from": "10 Oct",
+          "to": "10 Oct",
+          "name": "Pte.Marchetti.L",
+          "status": "Rejected"
+        }
+      ]
+    },
+    "Pers-9-LOAs-no-matches": {
+      "bar": {
+        "people": "All",
+        "dates": "All dates",
+        "filter": "Zimmerman",
+        "date": null
+      },
+      "empty": true
+    },
+    "Pers-10-LOAs-next-op": {
+      "bar": {
+        "people": "All",
+        "dates": "Next op",
+        "filter": "",
+        "date": null
+      },
+      "head": {
+        "text": "Away for Saturday op on Sat 31 Oct",
+        "count": "9"
+      },
+      "gantt": {
+        "axis": [
+          {
+            "left": 0.0,
+            "text": "19 Oct"
+          },
+          {
+            "left": 33.333,
+            "text": "26 Oct"
+          },
+          {
+            "left": 66.667,
+            "text": "2 Nov"
+          }
+        ],
+        "selected": {
+          "left": 59.524,
+          "text": "Sat 31 Oct"
+        },
+        "marks": [
+          {
+            "kind": "tr",
+            "left": 11.905
+          },
+          {
+            "kind": "op",
+            "left": 26.19
+          },
+          {
+            "kind": "tr",
+            "left": 45.238
+          },
+          {
+            "kind": "op",
+            "left": 59.524
+          },
+          {
+            "kind": "tr",
+            "left": 78.571
+          },
+          {
+            "kind": "op",
+            "left": 92.857
+          },
+          {
+            "kind": "qsel",
+            "left": 57.143,
+            "width": 4.762
+          },
+          {
+            "kind": "nw",
+            "left": 40.476
+          }
+        ],
+        "rows": [
+          {
+            "name": "Pte.Dunmore.W",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Tue 1 Dec",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Wren.B",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Thu 31 Dec",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                },
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Cpl.Whitlock.S",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 80.952,
+              "colour": "approved",
+              "west": true,
+              "east": false,
+              "text": "until Wed 4 Nov",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Kowalski.J",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Sun 31 Jan",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "LCpl.Sinclair.R",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 61.905,
+              "colour": "approved",
+              "west": true,
+              "east": false,
+              "text": "until Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "CSgt.Moorcroft.A",
+            "link": false,
+            "bar": {
+              "left": 52.381,
+              "width": 9.524,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 61.905,
+              "text": "Fri 30 to Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Pte.Hughes.T",
+            "link": false,
+            "bar": {
+              "left": 57.143,
+              "width": 4.762,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 61.905,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Maj.Ashworth.R",
+            "link": false,
+            "bar": {
+              "left": 57.143,
+              "width": 4.762,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 61.905,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "bar": {
+              "left": 57.143,
+              "width": 4.762,
+              "colour": "late"
+            },
+            "label": {
+              "left": 61.905,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Cpl.Okafor.N",
+            "link": false,
+            "dim": true,
+            "bar": {
+              "left": 23.81,
+              "width": 19.048,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 42.857,
+              "text": "Sat 24 to Tue 27 Oct",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Achebe.K",
+            "link": false,
+            "dim": true,
+            "bar": {
+              "left": 23.81,
+              "width": 23.81,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 47.619,
+              "text": "Sat 24 to Wed 28 Oct",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                },
+                {
+                  "text": " · Emergency",
+                  "colour": "rejected"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "dim": true,
+            "bar": {
+              "left": 33.333,
+              "width": 14.286,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 47.619,
+              "text": "Mon 26 to Wed 28 Oct",
+              "tags": []
+            }
+          }
+        ]
+      },
+      "past": [
+        {
+          "from": "17 Oct",
+          "to": "25 Oct",
+          "name": "Pte.Gallagher.S",
+          "status": "Approved"
+        },
+        {
+          "from": "12 Oct",
+          "to": "18 Oct",
+          "name": "Sgt.Holloway.P",
+          "status": "Approved"
+        },
+        {
+          "from": "10 Oct",
+          "to": "10 Oct",
+          "name": "Pte.Marchetti.L",
+          "status": "Rejected"
+        }
+      ]
+    },
+    "Pers-11-LOAs-next-training": {
+      "bar": {
+        "people": "All",
+        "dates": "Next training",
+        "filter": "",
+        "date": null
+      },
+      "head": {
+        "text": "Away for Wednesday training on Wed 28 Oct",
+        "count": "7"
+      },
+      "gantt": {
+        "axis": [
+          {
+            "left": 0.0,
+            "text": "19 Oct"
+          },
+          {
+            "left": 33.333,
+            "text": "26 Oct"
+          },
+          {
+            "left": 66.667,
+            "text": "2 Nov"
+          }
+        ],
+        "selected": {
+          "left": 45.238,
+          "text": "Wed 28 Oct"
+        },
+        "marks": [
+          {
+            "kind": "tr",
+            "left": 11.905
+          },
+          {
+            "kind": "op",
+            "left": 26.19
+          },
+          {
+            "kind": "tr",
+            "left": 45.238
+          },
+          {
+            "kind": "op",
+            "left": 59.524
+          },
+          {
+            "kind": "tr",
+            "left": 78.571
+          },
+          {
+            "kind": "op",
+            "left": 92.857
+          },
+          {
+            "kind": "qsel",
+            "left": 42.857,
+            "width": 4.762
+          },
+          {
+            "kind": "nw",
+            "left": 40.476
+          }
+        ],
+        "rows": [
+          {
+            "name": "Pte.Dunmore.W",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Tue 1 Dec",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Wren.B",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Thu 31 Dec",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                },
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Cpl.Whitlock.S",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 80.952,
+              "colour": "approved",
+              "west": true,
+              "east": false,
+              "text": "until Wed 4 Nov",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Kowalski.J",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Sun 31 Jan",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "LCpl.Sinclair.R",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 61.905,
+              "colour": "approved",
+              "west": true,
+              "east": false,
+              "text": "until Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Pte.Achebe.K",
+            "link": false,
+            "bar": {
+              "left": 23.81,
+              "width": 23.81,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 47.619,
+              "text": "Sat 24 to Wed 28 Oct",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                },
+                {
+                  "text": " · Emergency",
+                  "colour": "rejected"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "bar": {
+              "left": 33.333,
+              "width": 14.286,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 47.619,
+              "text": "Mon 26 to Wed 28 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Cpl.Okafor.N",
+            "link": false,
+            "dim": true,
+            "bar": {
+              "left": 23.81,
+              "width": 19.048,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 42.857,
+              "text": "Sat 24 to Tue 27 Oct",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                }
+              ]
+            }
+          },
+          {
+            "name": "CSgt.Moorcroft.A",
+            "link": false,
+            "dim": true,
+            "bar": {
+              "left": 52.381,
+              "width": 9.524,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 61.905,
+              "text": "Fri 30 to Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Pte.Hughes.T",
+            "link": false,
+            "dim": true,
+            "bar": {
+              "left": 57.143,
+              "width": 4.762,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 61.905,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Maj.Ashworth.R",
+            "link": false,
+            "dim": true,
+            "bar": {
+              "left": 57.143,
+              "width": 4.762,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 61.905,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "dim": true,
+            "bar": {
+              "left": 57.143,
+              "width": 4.762,
+              "colour": "late"
+            },
+            "label": {
+              "left": 61.905,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          }
+        ]
+      },
+      "past": [
+        {
+          "from": "17 Oct",
+          "to": "25 Oct",
+          "name": "Pte.Gallagher.S",
+          "status": "Approved"
+        },
+        {
+          "from": "12 Oct",
+          "to": "18 Oct",
+          "name": "Sgt.Holloway.P",
+          "status": "Approved"
+        },
+        {
+          "from": "10 Oct",
+          "to": "10 Oct",
+          "name": "Pte.Marchetti.L",
+          "status": "Rejected"
+        }
+      ]
+    },
+    "Pers-12-LOAs-date": {
+      "bar": {
+        "people": "All",
+        "dates": "Select date",
+        "filter": "",
+        "date": "12 Nov"
+      },
+      "head": {
+        "text": "Away for Thu 12 Nov",
+        "count": "3"
+      },
+      "gantt": {
+        "axis": [
+          {
+            "left": 0.0,
+            "text": "2 Nov"
+          },
+          {
+            "left": 33.333,
+            "text": "9 Nov"
+          },
+          {
+            "left": 66.667,
+            "text": "16 Nov"
+          }
+        ],
+        "selected": {
+          "left": 50.0,
+          "text": "Thu 12 Nov"
+        },
+        "marks": [
+          {
+            "kind": "tr",
+            "left": 11.905
+          },
+          {
+            "kind": "op",
+            "left": 26.19
+          },
+          {
+            "kind": "tr",
+            "left": 45.238
+          },
+          {
+            "kind": "op",
+            "left": 59.524
+          },
+          {
+            "kind": "tr",
+            "left": 78.571
+          },
+          {
+            "kind": "op",
+            "left": 92.857
+          },
+          {
+            "kind": "qsel",
+            "left": 47.619,
+            "width": 4.762
+          }
+        ],
+        "rows": [
+          {
+            "name": "Pte.Dunmore.W",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Tue 1 Dec",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Wren.B",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Thu 31 Dec",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                },
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Kowalski.J",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Sun 31 Jan",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Cpl.Whitlock.S",
+            "link": false,
+            "dim": true,
+            "bar": {
+              "left": 0.0,
+              "width": 14.286,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 14.286,
+              "text": "until Wed 4 Nov",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "LCpl.Sinclair.R",
+            "link": false,
+            "dim": true
+          },
+          {
+            "name": "Cpl.Okafor.N",
+            "link": false,
+            "dim": true
+          },
+          {
+            "name": "Pte.Achebe.K",
+            "link": false,
+            "dim": true
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "dim": true
+          },
+          {
+            "name": "CSgt.Moorcroft.A",
+            "link": false,
+            "dim": true
+          },
+          {
+            "name": "Pte.Hughes.T",
+            "link": false,
+            "dim": true
+          },
+          {
+            "name": "Maj.Ashworth.R",
+            "link": false,
+            "dim": true
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "dim": true
+          }
+        ]
+      },
+      "past": [
+        {
+          "from": "17 Oct",
+          "to": "25 Oct",
+          "name": "Pte.Gallagher.S",
+          "status": "Approved"
+        },
+        {
+          "from": "12 Oct",
+          "to": "18 Oct",
+          "name": "Sgt.Holloway.P",
+          "status": "Approved"
+        },
+        {
+          "from": "10 Oct",
+          "to": "10 Oct",
+          "name": "Pte.Marchetti.L",
+          "status": "Rejected"
+        }
+      ]
+    },
+    "Pers-13-New-LOA-filled": {
+      "bar": {
+        "people": "All",
+        "dates": "All dates",
+        "filter": "",
+        "date": null
+      },
+      "gantt": {
+        "axis": [
+          {
+            "left": 0.0,
+            "text": "19 Oct"
+          },
+          {
+            "left": 16.667,
+            "text": "26 Oct"
+          },
+          {
+            "left": 33.333,
+            "text": "02 Nov"
+          },
+          {
+            "left": 50.0,
+            "text": "09 Nov"
+          },
+          {
+            "left": 66.667,
+            "text": "16 Nov"
+          },
+          {
+            "left": 83.333,
+            "text": "23 Nov"
+          }
+        ],
+        "selected": null,
+        "marks": [
+          {
+            "kind": "tr",
+            "left": 5.952
+          },
+          {
+            "kind": "op",
+            "left": 13.095
+          },
+          {
+            "kind": "tr",
+            "left": 22.619
+          },
+          {
+            "kind": "op",
+            "left": 29.762
+          },
+          {
+            "kind": "tr",
+            "left": 39.286
+          },
+          {
+            "kind": "op",
+            "left": 46.429
+          },
+          {
+            "kind": "tr",
+            "left": 55.952
+          },
+          {
+            "kind": "op",
+            "left": 63.095
+          },
+          {
+            "kind": "tr",
+            "left": 72.619
+          },
+          {
+            "kind": "op",
+            "left": 79.762
+          },
+          {
+            "kind": "tr",
+            "left": 89.286
+          },
+          {
+            "kind": "op",
+            "left": 96.429
+          },
+          {
+            "kind": "nw",
+            "left": 20.238
+          }
+        ],
+        "rows": [
+          {
+            "name": "Pte.Dunmore.W",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Tue 01 Dec",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Wren.B",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Thu 31 Dec",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                },
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Cpl.Whitlock.S",
+            "link": true,
+            "bar": {
+              "left": 0.0,
+              "width": 40.476,
+              "colour": "approved",
+              "west": true,
+              "east": false,
+              "text": "until Wed 04 Nov",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Kowalski.J",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Sun 31 Jan",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "LCpl.Sinclair.R",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 30.952,
+              "colour": "approved",
+              "west": true,
+              "east": false,
+              "text": "until Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Cpl.Okafor.N",
+            "link": false,
+            "bar": {
+              "left": 11.905,
+              "width": 9.524,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 21.429,
+              "text": "Sat 24 to Tue 27 Oct",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Achebe.K",
+            "link": false,
+            "bar": {
+              "left": 11.905,
+              "width": 11.905,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 23.81,
+              "text": "Sat 24 to Wed 28 Oct",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                },
+                {
+                  "text": " · Emergency",
+                  "colour": "rejected"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "bar": {
+              "left": 16.667,
+              "width": 7.143,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 23.81,
+              "text": "Mon 26 to Wed 28 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "CSgt.Moorcroft.A",
+            "link": false,
+            "bar": {
+              "left": 26.19,
+              "width": 4.762,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Fri 30 to Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Pte.Hughes.T",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Maj.Ashworth.R",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "late"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          }
+        ]
+      },
+      "past": [
+        {
+          "from": "17 Oct 26",
+          "to": "25 Oct 26",
+          "name": "Pte.Gallagher.S",
+          "status": "Approved"
+        },
+        {
+          "from": "12 Oct 26",
+          "to": "18 Oct 26",
+          "name": "Sgt.Holloway.P",
+          "status": "Approved"
+        },
+        {
+          "from": "10 Oct 26",
+          "to": "10 Oct 26",
+          "name": "Pte.Marchetti.L",
+          "status": "Rejected"
+        }
+      ]
+    },
+    "Pers-14-New-LOA-late": {
+      "bar": {
+        "people": "All",
+        "dates": "All dates",
+        "filter": "",
+        "date": null
+      },
+      "gantt": {
+        "axis": [
+          {
+            "left": 0.0,
+            "text": "19 Oct"
+          },
+          {
+            "left": 16.667,
+            "text": "26 Oct"
+          },
+          {
+            "left": 33.333,
+            "text": "02 Nov"
+          },
+          {
+            "left": 50.0,
+            "text": "09 Nov"
+          },
+          {
+            "left": 66.667,
+            "text": "16 Nov"
+          },
+          {
+            "left": 83.333,
+            "text": "23 Nov"
+          }
+        ],
+        "selected": null,
+        "marks": [
+          {
+            "kind": "tr",
+            "left": 5.952
+          },
+          {
+            "kind": "op",
+            "left": 13.095
+          },
+          {
+            "kind": "tr",
+            "left": 22.619
+          },
+          {
+            "kind": "op",
+            "left": 29.762
+          },
+          {
+            "kind": "tr",
+            "left": 39.286
+          },
+          {
+            "kind": "op",
+            "left": 46.429
+          },
+          {
+            "kind": "tr",
+            "left": 55.952
+          },
+          {
+            "kind": "op",
+            "left": 63.095
+          },
+          {
+            "kind": "tr",
+            "left": 72.619
+          },
+          {
+            "kind": "op",
+            "left": 79.762
+          },
+          {
+            "kind": "tr",
+            "left": 89.286
+          },
+          {
+            "kind": "op",
+            "left": 96.429
+          },
+          {
+            "kind": "nw",
+            "left": 20.238
+          }
+        ],
+        "rows": [
+          {
+            "name": "Pte.Dunmore.W",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Tue 01 Dec",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Wren.B",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Thu 31 Dec",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                },
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Cpl.Whitlock.S",
+            "link": true,
+            "bar": {
+              "left": 0.0,
+              "width": 40.476,
+              "colour": "approved",
+              "west": true,
+              "east": false,
+              "text": "until Wed 04 Nov",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Kowalski.J",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Sun 31 Jan",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "LCpl.Sinclair.R",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 30.952,
+              "colour": "approved",
+              "west": true,
+              "east": false,
+              "text": "until Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Cpl.Okafor.N",
+            "link": false,
+            "bar": {
+              "left": 11.905,
+              "width": 9.524,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 21.429,
+              "text": "Sat 24 to Tue 27 Oct",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Achebe.K",
+            "link": false,
+            "bar": {
+              "left": 11.905,
+              "width": 11.905,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 23.81,
+              "text": "Sat 24 to Wed 28 Oct",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                },
+                {
+                  "text": " · Emergency",
+                  "colour": "rejected"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "bar": {
+              "left": 16.667,
+              "width": 7.143,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 23.81,
+              "text": "Mon 26 to Wed 28 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "CSgt.Moorcroft.A",
+            "link": false,
+            "bar": {
+              "left": 26.19,
+              "width": 4.762,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Fri 30 to Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Pte.Hughes.T",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Maj.Ashworth.R",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "late"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          }
+        ]
+      },
+      "past": [
+        {
+          "from": "17 Oct 26",
+          "to": "25 Oct 26",
+          "name": "Pte.Gallagher.S",
+          "status": "Approved"
+        },
+        {
+          "from": "12 Oct 26",
+          "to": "18 Oct 26",
+          "name": "Sgt.Holloway.P",
+          "status": "Approved"
+        },
+        {
+          "from": "10 Oct 26",
+          "to": "10 Oct 26",
+          "name": "Pte.Marchetti.L",
+          "status": "Rejected"
+        }
+      ]
+    },
+    "Pers-15-New-LOA-invalid": {
+      "bar": {
+        "people": "All",
+        "dates": "All dates",
+        "filter": "",
+        "date": null
+      },
+      "gantt": {
+        "axis": [
+          {
+            "left": 0.0,
+            "text": "19 Oct"
+          },
+          {
+            "left": 16.667,
+            "text": "26 Oct"
+          },
+          {
+            "left": 33.333,
+            "text": "02 Nov"
+          },
+          {
+            "left": 50.0,
+            "text": "09 Nov"
+          },
+          {
+            "left": 66.667,
+            "text": "16 Nov"
+          },
+          {
+            "left": 83.333,
+            "text": "23 Nov"
+          }
+        ],
+        "selected": null,
+        "marks": [
+          {
+            "kind": "tr",
+            "left": 5.952
+          },
+          {
+            "kind": "op",
+            "left": 13.095
+          },
+          {
+            "kind": "tr",
+            "left": 22.619
+          },
+          {
+            "kind": "op",
+            "left": 29.762
+          },
+          {
+            "kind": "tr",
+            "left": 39.286
+          },
+          {
+            "kind": "op",
+            "left": 46.429
+          },
+          {
+            "kind": "tr",
+            "left": 55.952
+          },
+          {
+            "kind": "op",
+            "left": 63.095
+          },
+          {
+            "kind": "tr",
+            "left": 72.619
+          },
+          {
+            "kind": "op",
+            "left": 79.762
+          },
+          {
+            "kind": "tr",
+            "left": 89.286
+          },
+          {
+            "kind": "op",
+            "left": 96.429
+          },
+          {
+            "kind": "nw",
+            "left": 20.238
+          }
+        ],
+        "rows": [
+          {
+            "name": "Pte.Dunmore.W",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Tue 01 Dec",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Wren.B",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Thu 31 Dec",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                },
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Cpl.Whitlock.S",
+            "link": true,
+            "bar": {
+              "left": 0.0,
+              "width": 40.476,
+              "colour": "approved",
+              "west": true,
+              "east": false,
+              "text": "until Wed 04 Nov",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Kowalski.J",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Sun 31 Jan",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "LCpl.Sinclair.R",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 30.952,
+              "colour": "approved",
+              "west": true,
+              "east": false,
+              "text": "until Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Cpl.Okafor.N",
+            "link": false,
+            "bar": {
+              "left": 11.905,
+              "width": 9.524,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 21.429,
+              "text": "Sat 24 to Tue 27 Oct",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Achebe.K",
+            "link": false,
+            "bar": {
+              "left": 11.905,
+              "width": 11.905,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 23.81,
+              "text": "Sat 24 to Wed 28 Oct",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                },
+                {
+                  "text": " · Emergency",
+                  "colour": "rejected"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "bar": {
+              "left": 16.667,
+              "width": 7.143,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 23.81,
+              "text": "Mon 26 to Wed 28 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "CSgt.Moorcroft.A",
+            "link": false,
+            "bar": {
+              "left": 26.19,
+              "width": 4.762,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Fri 30 to Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Pte.Hughes.T",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Maj.Ashworth.R",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "late"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          }
+        ]
+      },
+      "past": [
+        {
+          "from": "17 Oct 26",
+          "to": "25 Oct 26",
+          "name": "Pte.Gallagher.S",
+          "status": "Approved"
+        },
+        {
+          "from": "12 Oct 26",
+          "to": "18 Oct 26",
+          "name": "Sgt.Holloway.P",
+          "status": "Approved"
+        },
+        {
+          "from": "10 Oct 26",
+          "to": "10 Oct 26",
+          "name": "Pte.Marchetti.L",
+          "status": "Rejected"
+        }
+      ]
+    },
+    "Mobile-20-Phone-LOAs": {
+      "bar": {
+        "people": "All",
+        "dates": "All dates",
+        "filter": "",
+        "date": null
+      },
+      "strips": {
+        "weeks": [
+          "26 Oct",
+          "2 Nov"
+        ],
+        "head": [
+          {
+            "letter": "M",
+            "cls": ""
+          },
+          {
+            "letter": "T",
+            "cls": " qtd"
+          },
+          {
+            "letter": "W",
+            "cls": "qtr"
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "F",
+            "cls": ""
+          },
+          {
+            "letter": "S",
+            "cls": "qop"
+          },
+          {
+            "letter": "S",
+            "cls": ""
+          },
+          {
+            "letter": "M",
+            "cls": ""
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "W",
+            "cls": "qtr"
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "F",
+            "cls": ""
+          },
+          {
+            "letter": "S",
+            "cls": "qop"
+          },
+          {
+            "letter": "S",
+            "cls": ""
+          }
+        ],
+        "rows": [
+          {
+            "name": "Pte.Dunmore.W",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ]
+          },
+          {
+            "name": "Pte.Wren.B",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ],
+            "tags": [
+              {
+                "text": "Late",
+                "colour": "late"
+              }
+            ]
+          },
+          {
+            "name": "Cpl.Whitlock.S",
+            "link": true,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Pte.Kowalski.J",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ]
+          },
+          {
+            "name": "LCpl.Sinclair.R",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Cpl.Okafor.N",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "tags": [
+              {
+                "text": "Late",
+                "colour": "late"
+              }
+            ]
+          },
+          {
+            "name": "Pte.Achebe.K",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "tags": [
+              {
+                "text": "Late",
+                "colour": "late"
+              },
+              {
+                "text": "Emergency",
+                "colour": "rejected"
+              }
+            ]
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "CSgt.Moorcroft.A",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "on",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Pte.Hughes.T",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Maj.Ashworth.R",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "colour": "late",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          }
+        ]
+      },
+      "past": [
+        {
+          "from": "17 Oct",
+          "to": "25 Oct",
+          "name": "Pte.Gallagher.S",
+          "status": "Approved"
+        },
+        {
+          "from": "12 Oct",
+          "to": "18 Oct",
+          "name": "Sgt.Holloway.P",
+          "status": "Approved"
+        },
+        {
+          "from": "10 Oct",
+          "to": "10 Oct",
+          "name": "Pte.Marchetti.L",
+          "status": "Rejected"
+        }
+      ]
+    },
+    "Mobile-33-Phone-LOA-open": {
+      "bar": {
+        "people": "All",
+        "dates": "All dates",
+        "filter": "",
+        "date": null
+      },
+      "strips": {
+        "weeks": [
+          "26 Oct",
+          "2 Nov"
+        ],
+        "head": [
+          {
+            "letter": "M",
+            "cls": ""
+          },
+          {
+            "letter": "T",
+            "cls": " qtd"
+          },
+          {
+            "letter": "W",
+            "cls": "qtr"
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "F",
+            "cls": ""
+          },
+          {
+            "letter": "S",
+            "cls": "qop"
+          },
+          {
+            "letter": "S",
+            "cls": ""
+          },
+          {
+            "letter": "M",
+            "cls": ""
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "W",
+            "cls": "qtr"
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "F",
+            "cls": ""
+          },
+          {
+            "letter": "S",
+            "cls": "qop"
+          },
+          {
+            "letter": "S",
+            "cls": ""
+          }
+        ],
+        "rows": [
+          {
+            "name": "Pte.Dunmore.W",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ]
+          },
+          {
+            "name": "Pte.Wren.B",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ],
+            "tags": [
+              {
+                "text": "Late",
+                "colour": "late"
+              }
+            ]
+          },
+          {
+            "name": "Cpl.Whitlock.S",
+            "link": true,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "open": true,
+            "detail": {
+              "requested": "19 Oct 2026, 21:42",
+              "reason": "Away with work for the week, back for the Saturday op after next."
+            }
+          },
+          {
+            "name": "Pte.Kowalski.J",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ]
+          },
+          {
+            "name": "LCpl.Sinclair.R",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Cpl.Okafor.N",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "tags": [
+              {
+                "text": "Late",
+                "colour": "late"
+              }
+            ]
+          },
+          {
+            "name": "Pte.Achebe.K",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "tags": [
+              {
+                "text": "Late",
+                "colour": "late"
+              },
+              {
+                "text": "Emergency",
+                "colour": "rejected"
+              }
+            ]
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "CSgt.Moorcroft.A",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "on",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Pte.Hughes.T",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Maj.Ashworth.R",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "colour": "late",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          }
+        ]
+      },
+      "past": [
+        {
+          "from": "17 Oct",
+          "to": "25 Oct",
+          "name": "Pte.Gallagher.S",
+          "status": "Approved"
+        },
+        {
+          "from": "12 Oct",
+          "to": "18 Oct",
+          "name": "Sgt.Holloway.P",
+          "status": "Approved"
+        },
+        {
+          "from": "10 Oct",
+          "to": "10 Oct",
+          "name": "Pte.Marchetti.L",
+          "status": "Rejected"
+        }
+      ]
+    },
+    "Mobile-34-Phone-LOAs-next-op": {
+      "bar": {
+        "people": "All",
+        "dates": "Next op",
+        "filter": "",
+        "date": null
+      },
+      "head": {
+        "text": "Away for Saturday op on Sat 31 Oct",
+        "count": "9"
+      },
+      "strips": {
+        "weeks": [
+          "26 Oct",
+          "2 Nov"
+        ],
+        "head": [
+          {
+            "letter": "M",
+            "cls": ""
+          },
+          {
+            "letter": "T",
+            "cls": " qtd"
+          },
+          {
+            "letter": "W",
+            "cls": "qtr"
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "F",
+            "cls": ""
+          },
+          {
+            "letter": "S",
+            "cls": "qop qsl"
+          },
+          {
+            "letter": "S",
+            "cls": ""
+          },
+          {
+            "letter": "M",
+            "cls": ""
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "W",
+            "cls": "qtr"
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "F",
+            "cls": ""
+          },
+          {
+            "letter": "S",
+            "cls": "qop"
+          },
+          {
+            "letter": "S",
+            "cls": ""
+          }
+        ],
+        "rows": [
+          {
+            "name": "Pte.Dunmore.W",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on qsl",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ]
+          },
+          {
+            "name": "Pte.Wren.B",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on qsl",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ],
+            "tags": [
+              {
+                "text": "Late",
+                "colour": "late"
+              }
+            ]
+          },
+          {
+            "name": "Cpl.Whitlock.S",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on qsl",
+              "on",
+              "on",
+              "on",
+              "on",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Pte.Kowalski.J",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on qsl",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ]
+          },
+          {
+            "name": "LCpl.Sinclair.R",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on qsl",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "CSgt.Moorcroft.A",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "on",
+              "on qsl",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Pte.Hughes.T",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "",
+              "on qsl",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Maj.Ashworth.R",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "",
+              "on qsl",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "colour": "late",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "",
+              "on qsl",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          }
+        ]
+      },
+      "past": [
+        {
+          "from": "17 Oct",
+          "to": "25 Oct",
+          "name": "Pte.Gallagher.S",
+          "status": "Approved"
+        },
+        {
+          "from": "12 Oct",
+          "to": "18 Oct",
+          "name": "Sgt.Holloway.P",
+          "status": "Approved"
+        },
+        {
+          "from": "10 Oct",
+          "to": "10 Oct",
+          "name": "Pte.Marchetti.L",
+          "status": "Rejected"
+        }
+      ]
+    },
+    "Mobile-35-Phone-LOAs-next-training": {
+      "bar": {
+        "people": "All",
+        "dates": "Next training",
+        "filter": "",
+        "date": null
+      },
+      "head": {
+        "text": "Away for Wednesday training on Wed 28 Oct",
+        "count": "7"
+      },
+      "strips": {
+        "weeks": [
+          "26 Oct",
+          "2 Nov"
+        ],
+        "head": [
+          {
+            "letter": "M",
+            "cls": ""
+          },
+          {
+            "letter": "T",
+            "cls": " qtd"
+          },
+          {
+            "letter": "W",
+            "cls": "qtr qsl"
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "F",
+            "cls": ""
+          },
+          {
+            "letter": "S",
+            "cls": "qop"
+          },
+          {
+            "letter": "S",
+            "cls": ""
+          },
+          {
+            "letter": "M",
+            "cls": ""
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "W",
+            "cls": "qtr"
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "F",
+            "cls": ""
+          },
+          {
+            "letter": "S",
+            "cls": "qop"
+          },
+          {
+            "letter": "S",
+            "cls": ""
+          }
+        ],
+        "rows": [
+          {
+            "name": "Pte.Dunmore.W",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on qsl",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ]
+          },
+          {
+            "name": "Pte.Wren.B",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on qsl",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ],
+            "tags": [
+              {
+                "text": "Late",
+                "colour": "late"
+              }
+            ]
+          },
+          {
+            "name": "Cpl.Whitlock.S",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on qsl",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Pte.Kowalski.J",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on qsl",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ]
+          },
+          {
+            "name": "LCpl.Sinclair.R",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on qsl",
+              "on",
+              "on",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Pte.Achebe.K",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on qsl",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "tags": [
+              {
+                "text": "Late",
+                "colour": "late"
+              },
+              {
+                "text": "Emergency",
+                "colour": "rejected"
+              }
+            ]
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on qsl",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          }
+        ]
+      },
+      "past": [
+        {
+          "from": "17 Oct",
+          "to": "25 Oct",
+          "name": "Pte.Gallagher.S",
+          "status": "Approved"
+        },
+        {
+          "from": "12 Oct",
+          "to": "18 Oct",
+          "name": "Sgt.Holloway.P",
+          "status": "Approved"
+        },
+        {
+          "from": "10 Oct",
+          "to": "10 Oct",
+          "name": "Pte.Marchetti.L",
+          "status": "Rejected"
+        }
+      ]
+    },
+    "Mobile-36-Phone-LOAs-date": {
+      "bar": {
+        "people": "All",
+        "dates": "Select date",
+        "filter": "",
+        "date": "12 Nov"
+      },
+      "head": {
+        "text": "Away for Thu 12 Nov",
+        "count": "3"
+      },
+      "strips": {
+        "weeks": [
+          "9 Nov",
+          "16 Nov"
+        ],
+        "head": [
+          {
+            "letter": "M",
+            "cls": ""
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "W",
+            "cls": "qtr"
+          },
+          {
+            "letter": "T",
+            "cls": " qsl"
+          },
+          {
+            "letter": "F",
+            "cls": ""
+          },
+          {
+            "letter": "S",
+            "cls": "qop"
+          },
+          {
+            "letter": "S",
+            "cls": ""
+          },
+          {
+            "letter": "M",
+            "cls": ""
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "W",
+            "cls": "qtr"
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "F",
+            "cls": ""
+          },
+          {
+            "letter": "S",
+            "cls": "qop"
+          },
+          {
+            "letter": "S",
+            "cls": ""
+          }
+        ],
+        "rows": [
+          {
+            "name": "Pte.Dunmore.W",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on",
+              "on",
+              "on qsl",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ]
+          },
+          {
+            "name": "Pte.Wren.B",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on",
+              "on",
+              "on qsl",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ],
+            "tags": [
+              {
+                "text": "Late",
+                "colour": "late"
+              }
+            ]
+          },
+          {
+            "name": "Pte.Kowalski.J",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on",
+              "on",
+              "on qsl",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ]
+          }
+        ]
+      },
+      "past": [
+        {
+          "from": "17 Oct",
+          "to": "25 Oct",
+          "name": "Pte.Gallagher.S",
+          "status": "Approved"
+        },
+        {
+          "from": "12 Oct",
+          "to": "18 Oct",
+          "name": "Sgt.Holloway.P",
+          "status": "Approved"
+        },
+        {
+          "from": "10 Oct",
+          "to": "10 Oct",
+          "name": "Pte.Marchetti.L",
+          "status": "Rejected"
+        }
+      ]
+    },
+    "Mobile-37-Phone-New-LOA": {
+      "bar": {
+        "people": "All",
+        "dates": "All dates",
+        "filter": "",
+        "date": null
+      },
+      "strips": {
+        "weeks": [
+          "26 Oct",
+          "02 Nov"
+        ],
+        "head": [
+          {
+            "letter": "M",
+            "cls": ""
+          },
+          {
+            "letter": "T",
+            "cls": " qtd"
+          },
+          {
+            "letter": "W",
+            "cls": "qtr"
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "F",
+            "cls": ""
+          },
+          {
+            "letter": "S",
+            "cls": "qop"
+          },
+          {
+            "letter": "S",
+            "cls": ""
+          },
+          {
+            "letter": "M",
+            "cls": ""
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "W",
+            "cls": "qtr"
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "F",
+            "cls": ""
+          },
+          {
+            "letter": "S",
+            "cls": "qop"
+          },
+          {
+            "letter": "S",
+            "cls": ""
+          }
+        ],
+        "rows": [
+          {
+            "name": "Pte.Dunmore.W",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ]
+          },
+          {
+            "name": "Pte.Wren.B",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ],
+            "tags": [
+              {
+                "text": "Late",
+                "colour": "late"
+              }
+            ]
+          },
+          {
+            "name": "Cpl.Whitlock.S",
+            "link": true,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Pte.Kowalski.J",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ]
+          },
+          {
+            "name": "LCpl.Sinclair.R",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Cpl.Okafor.N",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "tags": [
+              {
+                "text": "Late",
+                "colour": "late"
+              }
+            ]
+          },
+          {
+            "name": "Pte.Achebe.K",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "tags": [
+              {
+                "text": "Late",
+                "colour": "late"
+              },
+              {
+                "text": "Emergency",
+                "colour": "rejected"
+              }
+            ]
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "CSgt.Moorcroft.A",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "on",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Pte.Hughes.T",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Maj.Ashworth.R",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "colour": "late",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          }
+        ]
+      },
+      "past": [
+        {
+          "from": "17 Oct 26",
+          "to": "25 Oct 26",
+          "name": "Pte.Gallagher.S",
+          "status": "Approved"
+        },
+        {
+          "from": "12 Oct 26",
+          "to": "18 Oct 26",
+          "name": "Sgt.Holloway.P",
+          "status": "Approved"
+        },
+        {
+          "from": "10 Oct 26",
+          "to": "10 Oct 26",
+          "name": "Pte.Marchetti.L",
+          "status": "Rejected"
+        }
+      ]
+    },
+    "Mobile-38-Phone-New-LOA-late": {
+      "bar": {
+        "people": "All",
+        "dates": "All dates",
+        "filter": "",
+        "date": null
+      },
+      "strips": {
+        "weeks": [
+          "26 Oct",
+          "02 Nov"
+        ],
+        "head": [
+          {
+            "letter": "M",
+            "cls": ""
+          },
+          {
+            "letter": "T",
+            "cls": " qtd"
+          },
+          {
+            "letter": "W",
+            "cls": "qtr"
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "F",
+            "cls": ""
+          },
+          {
+            "letter": "S",
+            "cls": "qop"
+          },
+          {
+            "letter": "S",
+            "cls": ""
+          },
+          {
+            "letter": "M",
+            "cls": ""
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "W",
+            "cls": "qtr"
+          },
+          {
+            "letter": "T",
+            "cls": ""
+          },
+          {
+            "letter": "F",
+            "cls": ""
+          },
+          {
+            "letter": "S",
+            "cls": "qop"
+          },
+          {
+            "letter": "S",
+            "cls": ""
+          }
+        ],
+        "rows": [
+          {
+            "name": "Pte.Dunmore.W",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ]
+          },
+          {
+            "name": "Pte.Wren.B",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ],
+            "tags": [
+              {
+                "text": "Late",
+                "colour": "late"
+              }
+            ]
+          },
+          {
+            "name": "Cpl.Whitlock.S",
+            "link": true,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Pte.Kowalski.J",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on",
+              "on"
+            ]
+          },
+          {
+            "name": "LCpl.Sinclair.R",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "on",
+              "on",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Cpl.Okafor.N",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "tags": [
+              {
+                "text": "Late",
+                "colour": "late"
+              }
+            ]
+          },
+          {
+            "name": "Pte.Achebe.K",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "tags": [
+              {
+                "text": "Late",
+                "colour": "late"
+              },
+              {
+                "text": "Emergency",
+                "colour": "rejected"
+              }
+            ]
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "on",
+              "on qtd",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "CSgt.Moorcroft.A",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "on",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Pte.Hughes.T",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Maj.Ashworth.R",
+            "link": false,
+            "colour": "approved",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "colour": "late",
+            "cells": [
+              "",
+              " qtd",
+              "",
+              "",
+              "",
+              "on",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          }
+        ]
+      },
+      "past": [
+        {
+          "from": "17 Oct 26",
+          "to": "25 Oct 26",
+          "name": "Pte.Gallagher.S",
+          "status": "Approved"
+        },
+        {
+          "from": "12 Oct 26",
+          "to": "18 Oct 26",
+          "name": "Sgt.Holloway.P",
+          "status": "Approved"
+        },
+        {
+          "from": "10 Oct 26",
+          "to": "10 Oct 26",
+          "name": "Pte.Marchetti.L",
+          "status": "Rejected"
+        }
+      ]
+    },
+    "Home-5-New-LOA": {
+      "bar": {
+        "people": "All",
+        "dates": "All dates",
+        "filter": "",
+        "date": null
+      },
+      "gantt": {
+        "axis": [
+          {
+            "left": 0.0,
+            "text": "19 Oct"
+          },
+          {
+            "left": 16.667,
+            "text": "26 Oct"
+          },
+          {
+            "left": 33.333,
+            "text": "2 Nov"
+          },
+          {
+            "left": 50.0,
+            "text": "9 Nov"
+          },
+          {
+            "left": 66.667,
+            "text": "16 Nov"
+          },
+          {
+            "left": 83.333,
+            "text": "23 Nov"
+          }
+        ],
+        "selected": null,
+        "marks": [
+          {
+            "kind": "tr",
+            "left": 5.952
+          },
+          {
+            "kind": "op",
+            "left": 13.095
+          },
+          {
+            "kind": "tr",
+            "left": 22.619
+          },
+          {
+            "kind": "op",
+            "left": 29.762
+          },
+          {
+            "kind": "tr",
+            "left": 39.286
+          },
+          {
+            "kind": "op",
+            "left": 46.429
+          },
+          {
+            "kind": "tr",
+            "left": 55.952
+          },
+          {
+            "kind": "op",
+            "left": 63.095
+          },
+          {
+            "kind": "tr",
+            "left": 72.619
+          },
+          {
+            "kind": "op",
+            "left": 79.762
+          },
+          {
+            "kind": "tr",
+            "left": 89.286
+          },
+          {
+            "kind": "op",
+            "left": 96.429
+          },
+          {
+            "kind": "nw",
+            "left": 20.238
+          }
+        ],
+        "rows": [
+          {
+            "name": "Pte.Dunmore.W",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Tue 1 Dec",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Wren.B",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Thu 31 Dec",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                },
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Cpl.Whitlock.S",
+            "link": true,
+            "bar": {
+              "left": 0.0,
+              "width": 40.476,
+              "colour": "approved",
+              "west": true,
+              "east": false,
+              "text": "until Wed 4 Nov",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Kowalski.J",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Sun 31 Jan",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "LCpl.Sinclair.R",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 30.952,
+              "colour": "approved",
+              "west": true,
+              "east": false,
+              "text": "until Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Cpl.Okafor.N",
+            "link": false,
+            "bar": {
+              "left": 11.905,
+              "width": 9.524,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 21.429,
+              "text": "Sat 24 to Tue 27 Oct",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Achebe.K",
+            "link": false,
+            "bar": {
+              "left": 11.905,
+              "width": 11.905,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 23.81,
+              "text": "Sat 24 to Wed 28 Oct",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                },
+                {
+                  "text": " · Emergency",
+                  "colour": "rejected"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "bar": {
+              "left": 16.667,
+              "width": 7.143,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 23.81,
+              "text": "Mon 26 to Wed 28 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "CSgt.Moorcroft.A",
+            "link": false,
+            "bar": {
+              "left": 26.19,
+              "width": 4.762,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Fri 30 to Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Pte.Hughes.T",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Maj.Ashworth.R",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "late"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          }
+        ]
+      },
+      "past": [
+        {
+          "from": "17 Oct",
+          "to": "25 Oct",
+          "name": "Pte.Gallagher.S",
+          "status": "Approved"
+        },
+        {
+          "from": "12 Oct",
+          "to": "18 Oct",
+          "name": "Sgt.Holloway.P",
+          "status": "Approved"
+        },
+        {
+          "from": "10 Oct",
+          "to": "10 Oct",
+          "name": "Pte.Marchetti.L",
+          "status": "Rejected"
+        }
+      ]
+    },
+    "Mobile-123-Tablet-LOAs": {
+      "bar": {
+        "people": "All",
+        "dates": "All dates",
+        "filter": "",
+        "date": null
+      },
+      "gantt": {
+        "axis": [
+          {
+            "left": 0.0,
+            "text": "19 Oct"
+          },
+          {
+            "left": 16.667,
+            "text": "26 Oct"
+          },
+          {
+            "left": 33.333,
+            "text": "2 Nov"
+          },
+          {
+            "left": 50.0,
+            "text": "9 Nov"
+          },
+          {
+            "left": 66.667,
+            "text": "16 Nov"
+          },
+          {
+            "left": 83.333,
+            "text": "23 Nov"
+          }
+        ],
+        "selected": null,
+        "marks": [
+          {
+            "kind": "tr",
+            "left": 5.952
+          },
+          {
+            "kind": "op",
+            "left": 13.095
+          },
+          {
+            "kind": "tr",
+            "left": 22.619
+          },
+          {
+            "kind": "op",
+            "left": 29.762
+          },
+          {
+            "kind": "tr",
+            "left": 39.286
+          },
+          {
+            "kind": "op",
+            "left": 46.429
+          },
+          {
+            "kind": "tr",
+            "left": 55.952
+          },
+          {
+            "kind": "op",
+            "left": 63.095
+          },
+          {
+            "kind": "tr",
+            "left": 72.619
+          },
+          {
+            "kind": "op",
+            "left": 79.762
+          },
+          {
+            "kind": "tr",
+            "left": 89.286
+          },
+          {
+            "kind": "op",
+            "left": 96.429
+          },
+          {
+            "kind": "nw",
+            "left": 20.238
+          }
+        ],
+        "rows": [
+          {
+            "name": "Pte.Dunmore.W",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Tue 1 Dec",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Wren.B",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Thu 31 Dec",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                },
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Cpl.Whitlock.S",
+            "link": true,
+            "bar": {
+              "left": 0.0,
+              "width": 40.476,
+              "colour": "approved",
+              "west": true,
+              "east": false,
+              "text": "until Wed 4 Nov",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Kowalski.J",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 100.0,
+              "colour": "approved",
+              "west": true,
+              "east": true,
+              "text": "until Sun 31 Jan",
+              "tags": [
+                {
+                  "text": " · Long term",
+                  "colour": "train"
+                }
+              ]
+            }
+          },
+          {
+            "name": "LCpl.Sinclair.R",
+            "link": false,
+            "bar": {
+              "left": 0.0,
+              "width": 30.952,
+              "colour": "approved",
+              "west": true,
+              "east": false,
+              "text": "until Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Cpl.Okafor.N",
+            "link": false,
+            "bar": {
+              "left": 11.905,
+              "width": 9.524,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 21.429,
+              "text": "Sat 24 to Tue 27 Oct",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Achebe.K",
+            "link": false,
+            "bar": {
+              "left": 11.905,
+              "width": 11.905,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 23.81,
+              "text": "Sat 24 to Wed 28 Oct",
+              "tags": [
+                {
+                  "text": " · Late",
+                  "colour": "late"
+                },
+                {
+                  "text": " · Emergency",
+                  "colour": "rejected"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "bar": {
+              "left": 16.667,
+              "width": 7.143,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 23.81,
+              "text": "Mon 26 to Wed 28 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "CSgt.Moorcroft.A",
+            "link": false,
+            "bar": {
+              "left": 26.19,
+              "width": 4.762,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Fri 30 to Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Pte.Hughes.T",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Maj.Ashworth.R",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "approved"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          },
+          {
+            "name": "Pte.Fenwick.C",
+            "link": false,
+            "bar": {
+              "left": 28.571,
+              "width": 2.381,
+              "colour": "late"
+            },
+            "label": {
+              "left": 30.952,
+              "text": "Sat 31 Oct",
+              "tags": []
+            }
+          }
+        ]
+      },
+      "past": [
+        {
+          "from": "17 Oct",
+          "to": "25 Oct",
+          "name": "Pte.Gallagher.S",
+          "status": "Approved"
+        },
+        {
+          "from": "12 Oct",
+          "to": "18 Oct",
+          "name": "Sgt.Holloway.P",
+          "status": "Approved"
+        },
+        {
+          "from": "10 Oct",
+          "to": "10 Oct",
+          "name": "Pte.Marchetti.L",
+          "status": "Rejected"
+        }
+      ]
+    }
+  },
+  "dialogs": {
+    "Pers-13-New-LOA-filled": {
+      "reason": "Away with family for half term, back for training on Wed 04 Nov.",
+      "start": "30/10/2026",
+      "end": "01/11/2026",
+      "late": false,
+      "error": null
+    },
+    "Pers-14-New-LOA-late": {
+      "reason": "Called in to work tonight.",
+      "start": "28/10/2026",
+      "end": "28/10/2026",
+      "late": true,
+      "error": null
+    },
+    "Pers-15-New-LOA-invalid": {
+      "reason": "Away with family for half term, back for training on Wed 04 Nov.",
+      "start": "30/10/2026",
+      "end": "29/10/2026",
+      "late": false,
+      "error": "End date cannot be before start date"
+    },
+    "Home-5-New-LOA": {
+      "reason": "",
+      "start": "",
+      "end": "",
+      "late": false,
+      "error": null
+    },
+    "Mobile-123-Tablet-LOAs": null
+  },
+  "roster": [
+    {
+      "flag": "United Kingdom",
+      "name": "Ashworth, Robert",
+      "rank": "Major",
+      "role": "Commanding Officer Sabre",
+      "unit": "Sabre Squadron"
+    },
+    {
+      "flag": "United Kingdom",
+      "name": "Hartley, James",
+      "rank": "Squadron Leader",
+      "role": "Commanding Officer JSFAW",
+      "unit": "Joint Special Forces Aviation Wing"
+    },
+    {
+      "flag": "United Kingdom",
+      "name": "Pemberton, Laura",
+      "rank": "Captain",
+      "role": "Commander Officer Strike",
+      "unit": "Strike Element"
+    },
+    {
+      "flag": "Ireland",
+      "name": "Calloway, Emily",
+      "rank": "Flight Lieutenant",
+      "role": "2iC JSFAW",
+      "unit": "Joint Special Forces Aviation Wing"
+    },
+    {
+      "flag": "United Kingdom",
+      "name": "Varley, Mark",
+      "rank": "Lieutenant",
+      "role": "Troop Leader",
+      "unit": "Air Troop"
+    },
+    {
+      "flag": "United Kingdom",
+      "name": "Kendrick, Daniel",
+      "rank": "Warrant Officer Class 2",
+      "role": "NCOiC Sabre",
+      "unit": "Sabre Squadron"
+    },
+    {
+      "flag": "United Kingdom",
+      "name": "Moorcroft, Alan",
+      "rank": "Colour Sergeant",
+      "role": "Troop Leader",
+      "unit": "Boat Troop"
+    },
+    {
+      "flag": "United Kingdom",
+      "name": "Thackeray, Ben",
+      "rank": "Sergeant",
+      "role": "Team Leader",
+      "unit": "Air Troop"
+    },
+    {
+      "flag": "Netherlands",
+      "name": "Holloway, Peter",
+      "rank": "Sergeant",
+      "role": "NCOiC SFM",
+      "unit": "SFM"
+    },
+    {
+      "flag": "United Kingdom",
+      "name": "Brennan, Chris",
+      "rank": "Flight Sergeant",
+      "role": "JSFAW Instructor",
+      "unit": "Combat Ready"
+    },
+    {
+      "flag": "United States",
+      "name": "Whitlock, Sam",
+      "rank": "Corporal",
+      "role": "Section 2iC",
+      "unit": "Air Troop"
+    },
+    {
+      "flag": "United Kingdom",
+      "name": "Okafor, Nathan",
+      "rank": "Corporal",
+      "role": "Team Leader",
+      "unit": "Mobility Troop"
+    },
+    {
+      "flag": "Sweden",
+      "name": "Lindqvist, Erik",
+      "rank": "Corporal",
+      "role": "NCOiC SFC",
+      "unit": "SFC"
+    },
+    {
+      "flag": "Canada",
+      "name": "Draycott, Harvey",
+      "rank": "Senior Aircraftman",
+      "role": "JSFAW Pilot",
+      "unit": "Combat Ready"
+    },
+    {
+      "flag": "United Kingdom",
+      "name": "Fairbairn, Gavin",
+      "rank": "Lance Corporal",
+      "role": "Combat Medic",
+      "unit": "Boat Troop"
+    },
+    {
+      "flag": "Norway",
+      "name": "Sinclair, Ryan",
+      "rank": "Lance Corporal",
+      "role": "Marksman",
+      "unit": "Air Troop"
+    },
+    {
+      "flag": "United Kingdom",
+      "name": "Ellingham, Owen",
+      "rank": "Private",
+      "role": "Rifleman",
+      "unit": "Air Troop"
+    },
+    {
+      "flag": "United Kingdom",
+      "name": "Rook, Daniel",
+      "rank": "Private",
+      "role": "Combat Medic",
+      "unit": "Air Troop"
+    },
+    {
+      "flag": "Germany",
+      "name": "Kowalski, Jakub",
+      "rank": "Private",
+      "role": "Gunner",
+      "unit": "Boat Troop"
+    },
+    {
+      "flag": "United Kingdom",
+      "name": "Fenwick, Callum",
+      "rank": "Private",
+      "role": "Rifleman",
+      "unit": "Mobility Troop"
+    }
+  ],
+  "discharges": [
+    {
+      "name": "Hollins.B",
+      "rejoins": 2
+    },
+    {
+      "name": "Royce.S",
+      "rejoins": 0
+    },
+    {
+      "name": "Monteith.G",
+      "rejoins": 2
+    },
+    {
+      "name": "Strand.K",
+      "rejoins": 2
+    },
+    {
+      "name": "Ruben.P",
+      "rejoins": 1,
+      "history": [
+        {
+          "date": "14/03/24",
+          "rank": "Private",
+          "unit": "Boat Troop",
+          "role": "Rifleman",
+          "requester": "Maj.Ashworth.R",
+          "reason": "Inactive for 6 weeks with no LOA"
+        },
+        {
+          "date": "02/09/25",
+          "rank": "Lance Corporal",
+          "unit": "Mobility Troop",
+          "role": "Breacher",
+          "requester": "WO2.Kendrick.D",
+          "reason": "Left to focus on studies"
+        }
+      ]
+    },
+    {
+      "name": "Pask.J",
+      "rejoins": 2
+    },
+    {
+      "name": "Boorman.D",
+      "rejoins": 2
+    },
+    {
+      "name": "Tait.A",
+      "rejoins": 2
+    },
+    {
+      "name": "Wells.D",
+      "rejoins": 0
+    },
+    {
+      "name": "Cooper.A",
+      "rejoins": 2
+    },
+    {
+      "name": "Sinclair.R",
+      "reinstated": true
+    },
+    {
+      "name": "Tate.M",
+      "requested": true
+    },
+    {
+      "name": "Buxton.J",
+      "rejoins": 2
+    },
+    {
+      "name": "Oakes.K",
+      "rejoins": 2
+    },
+    {
+      "name": "Spencer.K",
+      "reinstated": true
+    }
+  ]
+}

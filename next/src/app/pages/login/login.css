@@ -1,0 +1,47 @@
+.app-login a{text-decoration:none;color:inherit}
+.app-login .btn{color:var(--on-gold)}
+.app-login .btn.q{color:var(--text)}
+.app-login .btn.sm{font-size:14px}
+.app-login .btn.lg{height:46px;font-size:15px}
+.app-login .btn.wide{width:100%;justify-content:center}
+.app-login .btn.off{opacity:.45}
+.app-login .stack{display:flex;flex-direction:column;gap:16px}
+.app-login .ttl{font-size:30px;font-weight:800;letter-spacing:-1px;margin:8px 0 12px;line-height:1.1}
+.app-login .sent b{color:var(--text);font-weight:600}
+.app-login .lead{color:var(--dust);font-size:15px;margin:0}
+.app-login .lead a{color:var(--gold);font-weight:600}
+.app-login .fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.app-login .fld label{font-size:13px;color:var(--dust);font-weight:500}
+.app-login .fld label em{color:var(--gold);font-style:normal}
+.app-login .inp{height:44px;border-radius:6px;padding:0 14px;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--text);background:rgba(255,255,255,.035);box-shadow:var(--shadow-ring)}
+.app-login .inp.ph{color:rgba(201,191,171,.55)}
+.app-login .inp.bad{box-shadow:inset 0 0 0 1px #ef5350}
+.app-login input.f{all:unset;box-sizing:border-box;flex:1}
+.app-login input.f::placeholder{color:inherit;opacity:1}
+.app-login .mi{font-family:var(--icon);font-style:normal;font-weight:400;font-size:20px;line-height:1}
+.app-login .inp .mi{color:var(--dust)}
+.app-login button.mi{all:unset;box-sizing:border-box;font-family:var(--icon);font-size:20px;line-height:1;color:var(--dust);font-feature-settings:'liga';white-space:nowrap;-webkit-font-smoothing:antialiased}
+.app-login .acts{display:flex;gap:10px;align-items:center}
+.app-login .chk{display:flex;align-items:center;gap:10px;font-size:14px}
+.app-login .chk .bx{width:18px;height:18px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1.5px rgba(255,240,210,.5);display:flex;align-items:center;justify-content:center}
+.app-login .chk .bx.on{background:var(--gold);box-shadow:none}
+.app-login .chk .bx.on:after{content:'check';font-family:var(--icon);color:var(--on-gold);font-size:15px;font-weight:700}
+.app-login .sp{flex:1}
+.app-login .lk{display:inline;align-items:normal;gap:normal;color:var(--gold);font-weight:600;font-size:14px;margin:0}
+.app-login button.btn{appearance:none;border:0;font-family:inherit;line-height:inherit;cursor:pointer;text-align:start}
+.app-login button.btn.q{border:1px solid var(--line-strong)}
+.app-login .err.uf{background:none;box-shadow:none;border:0;padding:0;margin:-8px 0 0;border-radius:6px;font-size:12.5px;color:#ef8a80;display:flex;align-items:center;gap:6px}
+.app-login .err.uf .mi{font-size:16px;color:inherit;white-space:nowrap}
+.app-login .fe{color:#ff8a80;font-size:13px}
+.app-login{align-self:center;width:100%;max-width:460px;margin:24px auto;padding:28px}
+.app-login .mi{font-family:var(--icon);font-style:normal}
+.app-login .inp input{flex:1;min-width:0;background:none;border:0;outline:0;color:inherit;font:inherit;height:100%}
+.app-login .inp button.mi{font-size:20px}
+.app-login .chk{cursor:pointer}
+.app-login .sp{flex:1}
+.app-login .lead.small{font-size:14px;text-align:center}
+.app-login .err{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--discharged)}
+.app-login .fe{font-size:12.5px;color:var(--discharged)}
+.app-login .btn.wide{gap:8px}
+.app-login .btn:disabled{cursor:default}
+.app-login .app-honeypot { position: absolute; left: -10000px; top: 0; width: 1px; height: 1px; opacity: 0; }

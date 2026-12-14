@@ -1,0 +1,8 @@
+.vh.public-home{height:991px!important}
+.public-home .vh-b{height:927px!important}
+.public-home .hero{height:420px}
+.public-home a{text-decoration:none;color:inherit}
+.public-home .vh-n a{color:var(--dust)}
+.public-home .vh-n a.on{color:var(--on-gold)}
+.public-home a.btn{color:var(--on-gold)}
+.public-home a.btn.q{color:var(--text)}

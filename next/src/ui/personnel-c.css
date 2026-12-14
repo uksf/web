@@ -1,0 +1,16 @@
+body:has(.pers){background:var(--canvas)}
+.pers{--reinstated:#6fa0dc}
+.pers.vh .fx,.pers.vp .fx{display:flex}
+.pers.vh{width:var(--page-w);height:var(--page-h)!important;font-size:15px}
+.pers.vh .vh-b{height:calc(var(--page-h) - 64px)!important}
+.pers.vp{position:relative;overflow:hidden;background:transparent;color:var(--text);font-family:'Archivo',sans-serif;line-height:1.5;width:375px;font-size:15px}
+.pers :where(button,input,textarea){all:unset}
+.pers :where(input,textarea){field-sizing:content}
+.pers .p1f input:not(.qtyped),.pers .qdp input{height:15px}
+.pers :where(input,textarea)::placeholder{color:inherit;opacity:1}
+.pers :where(button,[role=button],[role=checkbox]){cursor:pointer}
+.pers :where(button,input,textarea,[role=button],[role=checkbox],a):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ui-select-list{z-index:100;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 0;font-family:'Archivo',sans-serif;font-size:14px;color:var(--text)}
+.ui-select-list [role=option]{padding:8px 14px;cursor:pointer}
+.ui-select-list [role=option].active{background:var(--fill-quiet)}
+.ui-select-list [role=option][aria-selected=true]{color:var(--gold)}

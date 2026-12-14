@@ -45,6 +45,8 @@ export const home1920: HomeSpec = { ...desk, id: 'Home-1920-Home', file: 'Home-1
 
 export const allHomeBoards = [...homeBoards, home1920];
 
+const phoneProfileMenu: HomeSpec = { ...homeBoards[16], id: 'phone-profile-menu', frameH: 812, sand: 'page-phone-menu', sandH: 812, overlay: 'profile' };
+
 export function homeSpec(id: string) {
-    return allHomeBoards.find(board => board.id === id) ?? homeBoards[0];
+    return [...allHomeBoards, phoneProfileMenu].find(board => board.id === id) ?? homeBoards[0];
 }

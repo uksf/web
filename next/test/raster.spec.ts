@@ -1,15 +1,15 @@
 import { expect, test } from '@playwright/test';
 import { PNG } from 'pngjs';
-import { sections } from './manifest';
+import { scopedSections } from './command-org-board-scope';
 import { applyPicks } from './picks';
 import { pixelCount } from './gate-utils';
 import { renderPage } from './render';
 
-for (const section of sections) {
+for (const section of scopedSections) {
     test(`${section.id} immutable original raster repeatability`, async ({ browser }) => {
         test.setTimeout(900_000);
         const results: { id: string; original: number; corrected: number }[] = [];
-        for (const board of section.boards) {
+        for (const board of section.boards.filter(board => !process.env.BOARD_ID || board.id === process.env.BOARD_ID)) {
             if (!board.original) continue;
             const left = await renderPage(browser, `/design/originals/screens/${board.original}`, board.width, board.height);
             const right = await renderPage(browser, `/design/originals/screens/${board.original}`, board.width, board.height);

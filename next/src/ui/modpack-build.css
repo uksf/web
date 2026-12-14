@@ -1,0 +1,39 @@
+.modpack .ferr2 { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0 4px; padding: 12px 14px; border-radius: 6px; background: rgba(208,68,68,.10); box-shadow: inset 0 0 0 1px rgba(239,107,95,.4); }
+.modpack .ferr2 > .mi { font-size: 20px; color: #ef8a80; }
+.modpack .ferr2 div { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.modpack .ferr2 b { font-size: 14px; color: var(--text); }
+.modpack .ferr2 a { align-self: flex-start; font-size: 13.5px; font-weight: 700; color: var(--gold); }
+.modpack .ferr2 pre { margin: 2px 0 0; padding: 10px 12px; border-radius: 5px; background: rgba(0,0,0,.28); font: 12.5px/1.55 var(--mono); color: #f5d6d2; white-space: pre; }
+.modpack .mbl { display: grid; grid-template-columns: var(--list-width) minmax(0,1fr); gap: 16px; align-items: start; }
+.modpack .mbv { padding: 0; display: flex; flex-direction: column; gap: 0; }
+.modpack .mbv .sc10 { max-height: 640px; }
+.modpack .mbv a { display: grid; grid-template-columns: 22px auto 1fr; grid-template-rows: auto auto; align-items: center; gap: 10px; row-gap: 3px; height: auto; padding: 9px 12px; border-radius: 6px; }
+.modpack .mbv a .mi { font-size: 20px; color: var(--c); grid-area: 2/1; }
+.modpack .mbv a b { font-size: 13px; color: var(--text); grid-area: 2/2; }
+.modpack .mbv a span { display: contents; flex-direction: column; gap: 2px; min-width: 0; }
+.modpack .mbv a span em { font-style: normal; font-size: 13.5px; color: var(--menu-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; grid-area: 1/1/2/4; }
+.modpack .mbv a span small { font-size: 12px; color: var(--quiet); grid-area: 2/3; justify-self: end; }
+.modpack .mbv a.on { background: rgba(254,196,0,.1); }
+.modpack .mbv a.on b { color: var(--gold); }
+.modpack .mbv .bw { font-weight: 700; text-decoration: none; }
+.modpack .mbv .add10 a { display: flex; align-items: center; justify-content: center; gap: 6px; row-gap: 3px; height: auto; min-height: 0; padding: 9px 12px; border: 1px dashed rgba(255,240,210,.24); border-radius: 6px; background: none; font-size: 14px; font-weight: 700; color: var(--gold); }
+.modpack .mbv .add10 a .mi { font-size: 19px; color: var(--gold); }
+.modpack .mbd { padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; }
+.modpack .pn h3 { color: var(--brass); margin: 0; font-family: var(--font); font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.modpack .mbh { display: flex; align-items: center; gap: 14px; }
+.modpack .mbh .f { flex: 1; }
+.modpack .st { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 3px 10px 0; border-radius: 13px; font-size: 13px; font-weight: 700; color: var(--c); background: color-mix(in srgb,var(--c) 14%,transparent); line-height: 1; }
+.modpack .st .mi { font-size: 16px; color: inherit; margin-top: -3px; }
+.modpack .mbm { display: flex; gap: 28px; font-size: 13.5px; color: var(--dust); }
+.modpack .mbm span { display: flex; flex-direction: column; gap: 3px; }
+.modpack .mbm small { font-size: 12px; color: var(--quiet); }
+.modpack .mbm b { color: var(--text); font-weight: 600; font-size: 14px; }
+.modpack .mbc { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--menu-text); font-family: var(--mono); }
+.modpack .mbs { display: grid; grid-template-columns: 1fr; gap: 2px; }
+.modpack .mbs a { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; border-radius: 6px; background: rgba(255,255,255,.035); font-size: 13.5px; color: var(--menu-text); }
+.modpack .mbs a .mi { font-size: 18px; color: var(--c); }
+.modpack .mbs a .n { width: 22px; font-family: var(--mono); font-size: 12px; color: var(--quiet); text-align: right; }
+.modpack .mbs a .t { margin-left: auto; font-size: 12.5px; color: var(--quiet); }
+.modpack .mhint{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:420px;padding:40px;text-align:center;color:#a39880;font-size:14px}
+.modpack .mhint .mi{font-size:34px;color:#5d574c}.modpack .mhint b{color:#c9bfab;font-size:16px}
+@media (max-width:768px){.modpack .mbl{display:flex;flex-direction:column;align-items:stretch;gap:16px;grid-template-columns:300px minmax(0,1fr)}.modpack .mbh>:not(.f){flex-shrink:0;white-space:nowrap}}

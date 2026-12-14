@@ -1,0 +1,30 @@
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { commandOrgCoc, commandOrgMembers } from './command-org-members-fixture';
+import { Flag, matches } from './command-org-members';
+import { CommandOrgPhoneGroups } from './command-org-phone-groups';
+import { CommandOrgPhoneDetail } from './command-org-phone-detail';
+import { CommandOrgPhoneUnits } from './command-org-phone-units';
+import { CommandOrgPhoneRanks } from './command-org-phone-ranks';
+import { CommandOrgPhoneRoles } from './command-org-phone-roles';
+import { CommandOrgPhoneTraining } from './command-org-phone-training';
+import { CommandOrgPhoneTrainingEditor } from './command-org-phone-training-editor';
+import { CommandOrgPhoneRoleEditor } from './command-org-phone-role-editor';
+import { CommandOrgPhoneRankEditor } from './command-org-phone-rank-editor';
+import { airTroop, newUnit, CommandOrgUnitEditor } from './command-org-unit-editor';
+import particles from './command-org-phone-particles.json';
+import { paintCanvas } from './ui/paint';
+import './command-org-phone.css';
+
+const tabs = ['Requests', 'Members', 'Units', 'Ranks', 'Roles', 'Training'];
+const bottom = [['home', 'Home'], ['public', 'Ops'], ['people', 'Personnel'], ['build', 'Modpack'], ['menu', 'More']];
+
+export function CommandOrgPhone({ grouped = false, member, unattached = false, page = 'members', unitEditor, rankEditor, roleEditor, trainingEditor }: { grouped?: boolean; member?: string; unattached?: boolean; page?: 'members' | 'units' | 'ranks' | 'roles' | 'training'; unitEditor?: 'edit' | 'add'; rankEditor?: 'edit' | 'add'; roleEditor?: 'edit' | 'add'; trainingEditor?: 'edit' | 'add' }) {
+    const canvas = useRef<HTMLCanvasElement>(null);
+    const [query, setQuery] = useState('');
+    const [mode, setMode] = useState('All');
+    useLayoutEffect(() => { if (canvas.current) paintCanvas(canvas.current, particles.page); }, []);
+    const members = mode === 'My CoC' ? commandOrgCoc.flatMap(name => commandOrgMembers.filter(member => member.name === name)) : commandOrgMembers;
+    const height = page === 'units' || page === 'ranks' || page === 'roles' || page === 'training' ? 1000 : member ? member === 'LCpl.Fairbairn.G' ? 812 : 920 : 1250;
+    const hint = <div className="m6hint"><i className="mi">info</i>Combine words with <code>AND</code> or <code>OR</code>, for example <code>Medic AND Sabre</code></div>;
+    return <div className="vp command-org command-org-phone" style={{ '--frame-h': `${height}px` } as CSSProperties}><div className="fx"><canvas ref={canvas} data-sand="phone-page" width="375" height={height} style={{ width: 375, height }} aria-hidden="true" /></div><div className="gr" /><div className="vp-h"><span className="img-logo" role="img" aria-label="UKSF crest" style={{ display: 'inline-block', width: 30, height: 30, backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center', flex: 'none' }} /><span className="t">UKSF</span><span className="f" /><a href="/notifications" className="ic">notifications_none</a><a href="/profile" className="av">JH</a></div><main className="pg"><div className="ph"><div><h1>Command</h1></div></div><nav className="p1tabs"><span className="tfd l"><i className="mi">chevron_left</i></span>{tabs.map(tab => <a href={`/command/${tab.toLowerCase()}`} className={tab.toLowerCase() === page ? 'on' : ''} key={tab}>{tab}</a>)}<span className="tfd"><i className="mi">chevron_right</i></span></nav>{page === 'units' ? <CommandOrgPhoneUnits /> : page === 'ranks' ? <CommandOrgPhoneRanks /> : page === 'roles' ? <CommandOrgPhoneRoles /> : page === 'training' ? <CommandOrgPhoneTraining /> : <><div className="mFp"><div className="m6tb"><div className="inp2"><i className="mi">search</i><input className="ph" aria-label="Search members" placeholder="Name, rank, role or unit" value={query} onChange={event => setQuery(event.target.value)} /></div>{grouped ? hint : null}<span className="m6seg">{['All', 'My CoC', 'My unit'].map(option => <button type="button" className={mode === option ? 'on' : ''} key={option} onClick={() => setMode(option)}>{option}</button>)}</span><a className={`ib gb${grouped ? ' sel2' : ''}`} href={grouped ? '/command/phone/members' : '/command/phone/members/grouped'} aria-label="Group by unit"><i className="mi">account_tree</i></a></div><div className={`pn m6t m7l ${grouped ? 'mBl' : 'mFl'}`}>{grouped ? <CommandOrgPhoneGroups members={members} query={query} /> : members.filter(member => matches(member, query)).map(member => <a className="mBi" style={{ '--d': 1 } as CSSProperties} href={`/command/phone/members?member=${encodeURIComponent(member.name)}`} key={member.name}><Flag country={member.country} /><b>{member.name}</b><small>{member.role}</small></a>)}</div>{grouped ? null : <span className="m6pg" style={{ justifyContent: 'center' }}>1 – 15 of 29<i className="mi">chevron_left</i><i className="mi">chevron_right</i></span>}</div>{grouped ? null : hint}</>}</main>{member ? <CommandOrgPhoneDetail name={member} unattached={unattached} /> : null}{unitEditor ? <CommandOrgUnitEditor mobile fixture={unitEditor === 'add' ? newUnit : airTroop} creating={unitEditor === 'add'} onSubmit={() => { window.location.href = '/command/phone/units'; }} onCancel={() => { window.location.href = '/command/phone/units'; }} /> : null}{rankEditor ? <CommandOrgPhoneRankEditor creating={rankEditor === 'add'} onSubmit={() => { window.location.href = '/command/phone/ranks'; }} /> : null}{roleEditor ? <CommandOrgPhoneRoleEditor creating={roleEditor === 'add'} onSubmit={() => { window.location.href = '/command/phone/roles'; }} /> : null}{trainingEditor ? <CommandOrgPhoneTrainingEditor creating={trainingEditor === 'add'} onSubmit={() => { window.location.href = '/command/phone/training'; }} /> : null}<nav className="tbp">{bottom.map(([icon, name]) => <a href={name === 'Home' ? '/home' : `/${name.toLowerCase()}`} className={name === 'More' ? 'on' : ''} key={name}><span className="i">{icon}</span><span>{name}</span></a>)}</nav></div>;
+}

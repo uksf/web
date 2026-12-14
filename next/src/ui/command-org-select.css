@@ -1,0 +1,4 @@
+.command-org .inp2 button.val { appearance:none; display:block; border:0; padding:0; margin:0; background:transparent; color:var(--text); font:inherit; letter-spacing:inherit; text-align:start; }
+.command-org-select-options { position:fixed; z-index:100; background:var(--panel-2); color:var(--text); border:1px solid var(--line); font:var(--text-size)/var(--text-line) var(--font); }
+.command-org-select-options [role=option] { padding:8px 12px; cursor:pointer; }
+.command-org-select-options [role=option].active { background:var(--fill-quiet); }

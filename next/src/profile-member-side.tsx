@@ -1,0 +1,3 @@
+export function ProfileMemberSide({ publicView = false }: { publicView?: boolean }) {
+    return <div className="col">{!publicView && <section className="pn"><div className="dh"><h2>Details</h2></div><dl className="dl"><dt>Email</dt><dd>sam.whitlock@example.com</dd><dt>Steam ID</dt><dd>76561198000000000</dd></dl><a href="/recruitment/application" className="lnk"><i>assignment</i>View application in Recruitment<i>chevron_right</i></a></section>}<section className="pn"><h2>Leave</h2><div className="lvn"><i className="mi">event_available</i>Not on leave</div><div className="lv"><span>1 Aug to 15 Aug 2026</span>{!publicView && <em>Holiday</em>}</div></section></div>;
+}

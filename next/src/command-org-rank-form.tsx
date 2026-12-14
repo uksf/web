@@ -1,0 +1,11 @@
+import { useState, type FormEvent } from 'react';
+
+export type RankDraft = { name: string; abbreviation: string; teamspeak: string; discord: string };
+
+export function CommandOrgRankForm({ fixture, columns, onSubmit, mode = 'add' }: { fixture: RankDraft; columns: string; onSubmit: (draft: RankDraft) => void; mode?: 'add' | 'insert' | 'edit' }) {
+    const [draft, setDraft] = useState(fixture);
+    const update = (field: keyof RankDraft, value: string) => setDraft(current => ({ ...current, [field]: value }));
+    const duplicate = mode === 'insert' && draft.teamspeak === '15';
+    const submit = (event: FormEvent) => { event.preventDefault(); if (!duplicate) onSubmit(draft); };
+    return <form className="kr add top" style={{ gridTemplateColumns: columns }} onSubmit={submit}><i className="mi">{mode === 'edit' ? 'drag_indicator' : 'add'}</i><span className="ki on"><span><input aria-label="Name" value={draft.name} onChange={event => update('name', event.target.value)} required /></span></span><span className="ki"><span><input aria-label="Abbreviation" value={draft.abbreviation} onChange={event => update('abbreviation', event.target.value)} required /></span></span>{mode === 'insert' ? <span className="kib"><span className="ki bad"><span><input aria-label="TeamSpeak group" aria-invalid={duplicate} value={draft.teamspeak} onChange={event => update('teamspeak', event.target.value)} /></span></span><span className="ferr"><i className="mi">error_outline</i>Sergeant uses ID 15</span></span> : <span className={`ki${mode === 'add' ? ' ph' : ''}`}><span><input aria-label="TeamSpeak group" placeholder={mode === 'add' ? 'TeamSpeak group' : undefined} value={draft.teamspeak} onChange={event => update('teamspeak', event.target.value)} /></span></span>}<span className={`ki${mode === 'add' ? ' ph' : ''}`}><span><input aria-label="Discord role ID" placeholder={mode === 'add' ? 'Discord role ID' : undefined} value={draft.discord} onChange={event => update('discord', event.target.value)} /></span></span><span className="ac wd ctl"><button type="submit" className={`sbg${duplicate ? ' off' : ''}`} disabled={duplicate}>{mode === 'edit' ? 'Save' : 'Add'}</button><a href="/command/ranks" className="sbc">Cancel</a></span></form>;
+}

@@ -1,5 +1,6 @@
 @import url('/fonts/fonts.css');
 @import url('./ui/tokens.css');
+@import url('./ui/phone-tab-fade.css');
 @import url('./ui/logo.css');
 @import url('./ui/home-frame.css');
 @import url('./ui/week.css');

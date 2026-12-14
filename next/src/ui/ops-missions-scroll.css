@@ -1,0 +1,10 @@
+#ops-root.vh.opm:has(.mission-files-page) { width: 100% !important; height: auto !important; min-height: 100vh; overflow: visible; }
+#ops-root.opm:has(.mission-files-page) .vh-b { height: auto !important; min-height: calc(100vh - 64px); }
+#ops-root.opm.opm:has(.mission-files-page) .vh-h { position: sticky; top: 0; z-index: 4; }
+#ops-root.opm:has(.mission-files-page) .vh-n { position: sticky; top: 64px; align-self: flex-start; height: calc(100vh - 64px); }
+#ops-root.opm .mission-files-page .mtb { position: sticky; top: 88px; z-index: 4; }
+#ops-root.opm .mission-files-page.is-scrolled .mtb { background: var(--bg); }
+#ops-root.opm .mission-files-page.is-scrolled .mtb::before { content: ''; position: absolute; z-index: 0; top: -24px; right: -44px; bottom: -12px; left: -44px; background: var(--bg); }
+#ops-root.opm .mission-files-page.is-scrolled .mtb > * { position: relative; z-index: 1; }
+#ops-root.opm .mission-files-page .pn.tbl { overflow: visible; }
+#ops-root.opm .mission-files-page .tr.th { position: sticky; top: 140px; z-index: 3; background: linear-gradient(var(--fill-ghost), var(--fill-ghost)), var(--panel); }

@@ -1,0 +1,104 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../../core/auth-context';
+import type { PasskeyCredential } from '../../../core/auth';
+import { conditionalMediationAvailable, getPasskeyAssertion, isPasskeyCancelled, signalUnknownCredential, upgradeAfterPasswordSignIn } from '../../../core/passkey';
+import { takeRedirect } from '../../../core/routes';
+import { EmailField, PasswordField, StaySignedIn } from '../../../auth-fields';
+import { useCore } from '../../core-context';
+
+export function message(error: unknown, fallback: string): string {
+    return (error as { error?: string })?.error || fallback;
+}
+
+type Failure = { error?: string; statusCode?: number };
+
+export function SignInForm({ onReset }: { onReset: () => void }) {
+    const auth = useAuth();
+    const { api } = useCore();
+    const navigate = useNavigate();
+    const [values, setValues] = useState({ name: '', email: '', password: '', stay: true });
+    const [pending, setPending] = useState(false);
+    const [error, setError] = useState('');
+    const busy = useRef(false);
+    const stay = useRef(values.stay);
+    const autofill = useRef<AbortController | null>(null);
+    stay.current = values.stay;
+
+    const finish = async () => {
+        try {
+            await auth.refresh();
+            navigate(takeRedirect(window.localStorage) ?? '/home');
+        } catch {
+            fail('Sign-in failed');
+        }
+    };
+    const fail = (text: string) => { busy.current = false; setPending(false); setError(text); };
+    const start = () => { autofill.current?.abort(); busy.current = true; setPending(true); setError(''); };
+
+    const completePasskey = (passkey: PasskeyCredential) => auth.loginWithPasskey(passkey, stay.current).then(finish, (failure: Failure) => {
+        if (failure?.statusCode === 404) signalUnknownCredential(passkey.credential['id'] as string);
+        passkeyFailed(failure);
+        void offerAutofill();
+    });
+    const passkeyFailed = (failure: unknown) => {
+        busy.current = false;
+        setPending(false);
+        if (!isPasskeyCancelled(failure)) setError(message(failure, 'Passkey sign-in failed'));
+    };
+    const offerAutofill = async () => {
+        if (!(await conditionalMediationAvailable()) || busy.current) return;
+        autofill.current?.abort();
+        const request = new AbortController();
+        autofill.current = request;
+        try {
+            const passkey = await getPasskeyAssertion(api, navigator.credentials, 'conditional', request.signal);
+            if (request.signal.aborted || busy.current) return;
+            busy.current = true;
+            setPending(true);
+            await completePasskey(passkey);
+        } catch (failure) {
+            if (!request.signal.aborted) passkeyFailed(failure);
+        }
+    };
+
+    useEffect(() => {
+        void offerAutofill();
+        return () => autofill.current?.abort();
+    }, []);
+
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        if (values.name || !values.email || !values.password || busy.current) return;
+        start();
+        auth.login(values.email, values.password, values.stay).then(() => {
+            void upgradeAfterPasswordSignIn(api);
+            return finish();
+        }, (failure: Failure) => {
+            fail(message(failure, 'Sign-in failed'));
+            void offerAutofill();
+        });
+    };
+    const passkey = async () => {
+        if (busy.current) return;
+        start();
+        try {
+            await completePasskey(await getPasskeyAssertion(api));
+        } catch (failure) {
+            passkeyFailed(failure);
+            void offerAutofill();
+        }
+    };
+    const filled = !!values.email && !!values.password;
+    return <form className="stack" onSubmit={submit} aria-label="Sign in">
+        <div><h1 className="ttl">Sign in</h1><p className="lead">Members and applicants</p></div>
+        <input type="text" className="app-honeypot" name="formName" tabIndex={-1} autoComplete="off" aria-hidden="true" data-bwignore="" data-1p-ignore="" data-lpignore="true" value={values.name} onChange={event => setValues({ ...values, name: event.target.value })} />
+        <EmailField id="email" value={values.email} onChange={email => setValues({ ...values, email })} placeholder="you@example.com" autoComplete="username webauthn" />
+        <PasswordField id="password" label="Password" value={values.password} onChange={password => setValues({ ...values, password })} bad={!!error} autoComplete="current-password" />
+        {error ? <div className="err" role="alert"><i className="mi">error_outline</i>{error}</div> : null}
+        <StaySignedIn checked={values.stay} onChange={value => setValues({ ...values, stay: value })} trailing={<><span className="sp" /><button type="button" className="lk" onClick={onReset}>Reset Password</button></>} />
+        <button type="submit" disabled={!filled || pending} className={filled ? 'btn lg wide' : 'btn q lg wide off'}>Sign in</button>
+        {typeof window.PublicKeyCredential === 'function' ? <button type="button" className="btn q lg wide" disabled={pending} onClick={() => void passkey()}><i className="mi">key</i>Sign in with a passkey</button> : null}
+        <p className="lead small">New to UKSF? <Link to="/application">Apply to join</Link></p>
+    </form>;
+}

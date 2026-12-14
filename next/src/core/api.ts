@@ -16,7 +16,8 @@ export async function loadConfig(fetcher: typeof fetch = fetch): Promise<Runtime
     if (!config || typeof config !== 'object' || !('apiUrl' in config) || typeof config.apiUrl !== 'string' || !config.apiUrl) {
         throw new Error('Runtime config must contain apiUrl');
     }
-    return { apiUrl: config.apiUrl.replace(/\/$/, '') };
+    const devApiUrl = import.meta.env?.DEV ? import.meta.env.VITE_API_URL : undefined;
+    return { apiUrl: (devApiUrl || config.apiUrl).replace(/\/$/, '') };
 }
 
 export class ApiClient {

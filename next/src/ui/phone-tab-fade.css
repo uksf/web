@@ -1,0 +1,2 @@
+@keyframes phone-tfd-l { 0% { opacity: 0; } 4%, 100% { opacity: 1; } }
+@keyframes phone-tfd-r { 0%, 96% { opacity: 1; } 100% { opacity: 0; } }

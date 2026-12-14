@@ -73,6 +73,8 @@ Values come from the pick matrix or from the dominant declaration in the 379 boa
 | `--late` | `#e0b43c` | LOA late tag, Home-5 |
 | `--approved` | `#7cc58a` | LOA approved bar, Home-5. Not the same as `--ok` |
 | `--rejected` | `#ff8a7d` | LOA rejected and emergency tag, Home-5 |
+| `--alert` | `#ef6b5f` | Recruitment processing over 10 days, rejected outcome, Rec-1 |
+| `--goldenrod` | `#e0b040` | Recruitment processing over 5 days, discharged outcome, Rec-1 |
 | `--panel-2` | `#211e19` | LOA gantt sticky column, Home-5 |
 | `--error-line` | `#e57373` | LOA invalid field outline, Home-5 |
 | `--canvas` | `#121212` | Home-5 page background. The original `background:1` is invalid, so the pinned Chromium paints `rgb(18, 18, 18)` |

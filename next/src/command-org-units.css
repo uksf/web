@@ -1,0 +1,20 @@
+.command-org { --command-org-unit-handle:#5d574c; }
+.command-org .u7 { display:flex; flex-direction:column; gap:12px; }
+.command-org .u7tb { display:flex; align-items:center; gap:10px; }
+.command-org .u7tb .f { flex:1; }
+.command-org .u7split { display:grid; grid-template-columns:420px 1fr; gap:16px; align-items:start; }
+.command-org .u7n { appearance:none; width:100%; border:0; background:transparent; display:flex; align-items:center; gap:6px; height:36px; padding-block:0; padding-right:14px; padding-left:calc(10px + var(--d) * 14px); font:400 14px/1.5 var(--font); text-align:start; color:var(--text); position:relative; }
+.command-org .u7n .mi { font-size:18px; color:var(--quiet); }
+.command-org .u7n .lf { width:18px; }
+.command-org .u7n small { display:none; margin-left:auto; font-size:12.5px; color:var(--quiet); }
+.command-org .u7n.p { font-weight:700; }
+.command-org .u7n.on { background:var(--command-org-badge); color:var(--gold); }
+.command-org .u7n.on small,.command-org .u7n.on .mi { color:var(--gold); }
+.command-org .u7n .dg { color:var(--command-org-unit-handle); font-size:17px; margin-right:-4px; }
+.command-org .u7p { padding:24px 28px; display:flex; flex-direction:column; gap:0; }
+.command-org .u7hint { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:440px; color:var(--quiet); font-size:14px; text-align:center; }
+.command-org .u7hint .mi { font-size:34px; color:var(--command-org-unit-handle); }
+.command-org .u7hint b { color:var(--dust); font-size:15px; }
+.command-org .u7tb .gd .mi { color:var(--on-gold); }
+.command-org .u7tb .m6seg a { display:inline-flex; align-items:center; padding:0 12px; font-size:13.5px; font-weight:600; color:var(--dust); }
+.command-org .u7tb .m6seg a.on { background:var(--command-org-active-fill); color:var(--gold); }

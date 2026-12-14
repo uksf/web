@@ -1,0 +1,52 @@
+.admin textarea{all:unset;box-sizing:border-box;field-sizing:content}
+.admin textarea::placeholder{color:inherit;opacity:1}
+.admin .ch{display:flex;flex-direction:column;gap:16px}
+.admin .ch code{font-family:var(--mono);font-size:12px;color:var(--text);background:var(--rule);padding:1px 4px;border-radius:3px}
+.admin .cl{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+.admin .add10{padding:8px;border-bottom:1px solid var(--rule)}
+.admin .add10 button{display:flex;width:100%;align-items:center;justify-content:center;gap:6px;border-radius:6px;font-size:14px;font-weight:700;color:var(--gold);height:42px;min-height:0;padding:0;border:1px dashed rgba(255,240,210,.24);background:none}
+.admin .add10 button .mi{font-size:19px;color:var(--gold)}
+.admin .cla{display:flex;width:100%;flex-direction:column;gap:3px;padding:12px 16px;border-top:1px solid var(--rule)}
+.admin .cla.on{background:var(--gold-wash)}
+.admin .cla b{font-size:14px;color:var(--text);font-weight:600}
+.admin .cla.on b{color:var(--gold)}
+.admin .cla small{font-size:12px;color:var(--dust);display:flex;gap:6px;align-items:center}
+.admin .cla .dot{width:7px;height:7px;border-radius:4px;background:#8fc79a}
+.admin .cla .dot.n{background:#e0b43c}
+.admin .cadd{display:flex;width:100%;align-items:center;gap:6px;padding:12px 16px;border-top:1px solid var(--rule);font-size:13.5px;font-weight:600;color:#e0c27a}
+.admin .cadd.on{background:rgba(254,196,0,.1)}
+.admin .cadd .mi{font-size:18px;color:inherit}
+.admin .cp{padding:18px;display:flex;flex-direction:column;gap:12px}
+.admin .cph{display:flex;align-items:center;gap:12px}
+.admin .cph .f{flex:1 1 0%}
+.admin .cph b{font-size:16px;color:var(--text)}
+.admin .pill{height:24px;padding:0 10px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.admin .pill .mi{font-size:14px;color:inherit}
+.admin .pill.pub{background:rgba(143,199,154,.14);color:#bfe3c7}
+.admin .pill.not{background:rgba(224,180,60,.14);color:#ecd08a}
+.admin .kv2{display:grid;grid-template-columns:110px 1fr;gap:8px 16px;font-size:13px;color:var(--dust)}
+.admin .kv2 span:nth-child(2n){color:var(--text)}
+.admin .crow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.admin .crow .inp2{width:300px}
+.admin .csec{display:flex;flex-direction:column;gap:10px}
+.admin .csec h4{margin:0;font-size:15px;color:var(--gold);font-weight:600}
+.admin .pv{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.admin .pvh{font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--dust)}
+.admin .ta{min-height:120px;padding:12px 14px;border-radius:4px;background:rgba(255,240,210,.04);box-shadow:inset 0 0 0 1px rgba(255,240,210,.22);font-family:var(--mono);font-size:12.5px;line-height:1.6;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.admin .ta.ph3{color:var(--quiet)}
+.admin .dc{background:#313338;border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.admin .dm{display:grid;grid-template-columns:36px 1fr;gap:10px}
+.admin .dav{width:36px;height:36px;border-radius:18px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#16120a}
+.admin .dmn{font-size:13.5px;font-weight:600;color:#f2f3f5;display:flex;gap:6px;align-items:center}
+.admin .dmn i{font-style:normal;font-size:10px;background:#5865f2;color:#fff;border-radius:3px;padding:0 4px}
+.admin .dmb{font-size:13.5px;line-height:1.45;color:#dbdee1}
+.admin .dmb h5{margin:2px 0 4px;font-size:16px;color:#f2f3f5}
+.admin .dmb p{margin:0 0 4px}
+.admin .dmb a{color:#00a8fc}
+.admin .dimg{height:110px;border-radius:6px;margin-top:4px;background:linear-gradient(135deg,#3a2f1c,#7a6233 55%,#2a2418);display:flex;align-items:flex-end;padding:8px;font-size:11px;color:var(--text)}
+.admin .hint3{margin:0;font-size:12.5px;line-height:1.5;color:var(--quiet)}
+.admin .btns{display:flex;gap:10px;align-items:center}
+.admin .btns .f{flex:1 1 0%}
+.admin.tablet .cl{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.admin .pk8 .add{display:flex;align-items:center;gap:6px;height:46px;padding:0 16px;border:1px dashed rgba(255,240,210,.24);border-radius:6px;font-size:14px;font-weight:700;color:var(--gold);white-space:nowrap}
+.admin .pk8 .add .mi{font-size:19px}

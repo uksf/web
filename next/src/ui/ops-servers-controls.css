@@ -1,0 +1,84 @@
+.ops-servers {
+    --state-running: #6cbf84;
+    --state-launching: #4fc1b0;
+    --state-saving: var(--amber);
+    --state-waiting: #5aa0f0;
+    --state-offline: #8a8272;
+    --log-warn: rgb(255, 171, 112);
+    --log-error: rgb(249, 117, 131);
+}
+
+.ops-servers :where(button, input, textarea) {
+    all: unset;
+    box-sizing: border-box;
+}
+
+.ops-servers :where(button) {
+    cursor: pointer;
+}
+
+.ops-servers :where(input, textarea) {
+    field-sizing: content;
+}
+
+.ops-servers :where(input, textarea)::placeholder {
+    color: inherit;
+    opacity: 1;
+}
+
+.ops-servers .inp3 input:not(.val),
+.ops-servers .inp4 input,
+.ops-servers .sin input,
+.ops-servers .lgt .q input,
+.ops-servers .plg .q input,
+.ops-servers .mq input {
+    height: 15px;
+}
+
+.ops-servers [role='switch'],
+.ops-servers [role='checkbox'],
+.ops-servers [role='radio'] {
+    cursor: pointer;
+}
+
+.vh.ops-servers,
+.vp.ops-servers {
+    height: var(--ops-h) !important;
+}
+
+.ops-servers .vh-b {
+    height: var(--ops-b) !important;
+}
+
+.ops-servers .b2.sm,
+.ops-servers .lu > .bt {
+    height: var(--button-height);
+}
+
+.ops-servers .mq input {
+    margin-top: -1.25px;
+}
+
+.ops-servers .sin input[value=''] {
+    flex: 0 0 calc(100% - 26px);
+    margin-right: calc(-100% + 18px);
+}
+
+.ops-servers .pick:has(> input.val) {
+    box-shadow: var(--gold) 0px 0px 0px 2px inset;
+}
+
+.ops-servers .pick input.val:focus-visible {
+    outline: none;
+    outline-offset: 0;
+    border-radius: 0;
+}
+
+.ops-servers .pick input.val:placeholder-shown {
+    color: var(--quiet);
+}
+
+.ops-servers .crumb > .b2 {
+    color: var(--dust);
+}
+

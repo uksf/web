@@ -1,0 +1,89 @@
+@import url('/fonts/fonts.css');
+@import url('../../ui/tokens.css');
+@import url('../../ui/logo.css');
+@import url('../../ui/home-frame.css');
+@import url('../../ui/week.css');
+@import url('../../ui/home-chrome.css');
+@import url('../../ui/home-layout.css');
+@import url('../../ui/action.css');
+@import url('../../ui/home-panels.css');
+@import url('../../ui/funding.css');
+@import url('../../ui/overlays.css');
+@import url('../../ui/phone-home.css');
+@import url('../../ui/dialog.css');
+@import url('../../ui/profile-dialog.css');
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-width: 0; }
+body { overflow-x: hidden; }
+a { text-decoration: none; color: inherit; }
+#root { min-height: 100vh; }
+
+.app-shell.vh, .app-shell.vp { min-height: 100vh; height: auto; width: 100%; max-width: 100%; overflow: clip; display: flex; flex-direction: column; }
+.app-shell .fx, .app-shell .gr, .app-shell .app-sand { pointer-events: none; }
+.app-shell .fx { position: absolute; inset: 0; overflow: hidden; }
+.app-shell .app-sand { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+.app-shell .gr { position: absolute; inset: 0; }
+
+:where(.app-shell) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+.app-shell .btn { cursor: pointer; white-space: nowrap; }
+.app-shell .btn.q { border: 1px solid var(--line-strong); background: var(--fill-quiet); }
+.app-shell :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.app-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.vh-h .app-brand .t { overflow: hidden; text-overflow: ellipsis; }
+.vh-h .img-logo { display: inline-block; width: 36px; height: 36px; background-size: contain; background-repeat: no-repeat; background-position: center; flex: none; }
+.vp-h .img-logo { display: inline-block; width: 30px; height: 30px; background-size: contain; background-repeat: no-repeat; background-position: center; flex: none; }
+.vp-h .app-brand { gap: 8px; }
+.app-shell .vh-h, .app-shell .vp-h { flex: none; z-index: 7; position: relative; }
+.app-shell .vh-h { min-width: 0; }
+@media (max-width: 1023px) { .app-shell .vh-h { padding: 0 16px; gap: 10px; } }
+
+.app-shell .vh-b { height: auto; flex: 1 1 auto; min-height: 0; min-width: 0; }
+.app-shell .vh-n { position: relative; }
+.app-shell .vh-n a { cursor: pointer; }
+.app-main { position: relative; z-index: 2; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 20px; padding: 36px 44px; }
+.vh-b > .app-main.home { padding: 0; }
+@media (max-width: 1279px) { .vh-b > .app-main { padding: 28px; } }
+.app-shell.vp .app-main { padding: 12px 16px 96px; }
+
+.app-bell, .app-profile { position: static; display: flex; }
+.app-shell .ic { cursor: pointer; }
+.app-shell .vp-h .ic { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+.app-shell .vh-h .ic.bell, .app-shell .vp-h .ic.bell { position: relative; color: var(--text); border-radius: 10px; background: var(--fill-bell); }
+.app-shell .vp-h .ic.bell .bdg { position: absolute; top: 4px; right: 3px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--gold); color: var(--bg); font: 700 10px/16px 'Archivo', sans-serif; text-align: center; }
+.app-shell .npn { max-width: calc(100vw - 24px); max-height: calc(100vh - 80px); overflow: auto; }
+@media (max-width: 1023px) { .app-shell .npn:not(.ph) { right: 12px; } }
+.app-shell .npn.ph { position: fixed; top: 56px; bottom: 0; max-width: none; max-height: none; }
+.app-shell .nr { align-items: flex-start; }
+.app-shell .nr:hover { background: var(--fill-row); }
+.app-shell .nr.un:hover { background: color-mix(in srgb, var(--gold) 11%, transparent); }
+.app-shell .nr .nx { text-align: left; }
+.app-shell .nr .go { visibility: hidden; }
+.app-shell .nr:hover .go, .app-shell .nr .nx:focus-visible .go { visibility: visible; }
+.app-shell .nr:hover .nc { background: var(--fill-bell); color: var(--text); }
+.app-shell .nca { cursor: pointer; }
+
+.app-shell .av { cursor: pointer; font: 700 13px var(--font); }
+.app-shell .vh-h .av.qimp, .app-shell .vp-h .av.qimp { box-shadow: 0 0 0 3px var(--impersonate); border-color: var(--impersonate); color: var(--impersonate-text); }
+.app-shell .qmn { max-width: calc(100vw - 24px); }
+.app-shell .vp .qmn, .app-shell.vp .qmn { position: absolute; top: 56px; right: 12px; }
+.app-shell .qmn a, .app-shell .qmn button { display: flex; width: 100%; align-items: center; gap: 12px; height: 40px; padding: 0 12px; border-radius: 8px; font-size: 14px; color: var(--menu-text); text-align: left; }
+.app-shell .qmn a:hover, .app-shell .qmn button:hover, .app-shell .qmn a:focus-visible, .app-shell .qmn button:focus-visible { background: var(--fill-row); }
+.app-shell .qmn .qmi { font-size: 20px; color: var(--dust); }
+.app-shell .qtag .qmi { font-size: 15px; }
+.app-update .qmi { font-size: 16px; }
+.app-update.compact { height: 30px; padding: 0 10px; margin-right: 4px; font-size: 12px; }
+.vh-h .app-update { margin-right: 6px; }
+
+.app-shell .tb { position: fixed; z-index: 6; }
+.app-shell .tb a, .app-shell .tb button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: var(--dust); min-width: 0; }
+.app-shell .tb a.on, .app-shell .tb button.on { color: var(--gold); font-weight: 700; }
+.app-shell .tb button .i { font-family: 'Material Icons'; font-size: 22px; }
+.app-more { position: fixed; z-index: 6; left: 0; right: 0; bottom: 72px; display: flex; flex-direction: column; padding: 8px; background: var(--panel); border-top: 1px solid var(--line); }
+.app-more a { display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 14px; border-radius: 8px; color: var(--dust); }
+.app-more a.on { color: var(--on-gold); background: var(--gold); font-weight: 700; }
+.app-more .i { font-family: var(--icon); font-size: 20px; }
+
+.app-dialogs { position: fixed; inset: 0; z-index: 20; }
+.app-page-title { margin: 0; font-size: 40px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; }

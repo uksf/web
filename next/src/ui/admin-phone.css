@@ -1,0 +1,23 @@
+.admin.phone .vp-h{position:relative;z-index:3;height:56px;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--bg)}
+.admin.phone .vp-h .t{font-weight:700}
+.admin.phone .vp-h .f{flex:1 1 0%}
+.admin.phone .vp-h .ic{font-family:var(--icon);font-size:22px;color:var(--dust)}
+.admin.phone .vp-h .av{width:36px;height:36px}
+.admin.phone .pg{padding:14px 16px 96px;gap:14px}
+.admin.phone .pn{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
+.admin.phone .p1tabs{margin:0 -16px;padding:0 6px}
+.admin.phone .qr{padding:10px 14px;border-top:1px solid var(--rule)}
+.admin.phone .qr:first-child{border-top:0}
+.admin.phone .qr.op{background:var(--wash)}
+.admin.phone .qr .w{display:flex;justify-content:space-between;font-size:13px;color:var(--dust)}
+.admin.phone .qr .w b{color:var(--text);font-weight:600}
+.admin.phone .qr p{margin:3px 0 0;font-size:14px;line-height:1.4;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.admin.phone .qr.op p{display:block}
+.admin.phone .tbp{position:absolute;z-index:6;left:0;right:0;bottom:0;height:72px;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:12px}
+.admin.phone .tbp a{flex:1 1 0%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--dust)}
+.admin.phone .tbp a.on{color:var(--gold);font-weight:700}
+.admin.phone .tbp .i{font-family:var(--icon);font-size:22px}
+.admin.phone .p1tabs .tfd{width:56px}
+.admin.phone .p1tabs .tfd.l{right:auto;z-index:1;justify-content:flex-start;background:linear-gradient(270deg,rgba(18,16,13,0),var(--fade) 55%)}
+.admin.phone .p1tabs .tfd .mi{border-radius:0}
+.admin.phone .p1tabs .tfd:not(.l){z-index:1}

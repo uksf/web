@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Button } from './button';
+import { Select } from './select';
 import { Card } from './card';
 import { Chip } from './chip';
 import { Dialog } from './dialog';
@@ -21,6 +23,7 @@ const nav = [
 const sectionTabs = ['Campaigns', 'Operation', 'Roster', 'LOAs', 'Requests', 'History', 'Members', 'Units', 'Ranks', 'Roles', 'Training'];
 
 export function Gallery() {
+    const [country, setCountry] = useState('gb');
     return (
         <main className="ui-gallery" data-testid="gallery">
             <section>
@@ -48,6 +51,7 @@ export function Gallery() {
                 <Card title="Action needed"><Chip kind="count">2</Chip><Chip kind="state" tone="pending">Pending</Chip><Chip kind="square" tone="gold" icon="military_tech">Rank</Chip></Card>
                 <Field label="Callsign" value="Hartley" />
                 <Field label="Password" type="password" error="Password does not match" />
+                <Select className="ui-select-demo" label="Country" value={country} onChange={setCountry} options={[{ value: 'gb', label: 'United Kingdom' }, { value: 'fr', label: 'France' }, { value: 'de', label: 'Germany' }]} />
             </section>
             <section>
                 <h2>Tabs</h2>

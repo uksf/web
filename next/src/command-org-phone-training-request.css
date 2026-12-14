@@ -1,0 +1,9 @@
+.command-org .command-org-phone-training-request { position:absolute; z-index:62; inset:0; padding:0 16px 16px; background:var(--command-org-phone-overlay); display:flex; flex-direction:column; gap:18px; }
+.command-org-phone-training-request .f { flex:1; }
+.command-org-phone-training-request .fsh { display:flex; align-items:center; gap:8px; height:56px; border-bottom:1px solid var(--command-org-rule, rgba(255,240,210,.10)); margin:0 -16px; padding:0 8px 0 16px; }
+.command-org-phone-training-request .fsx { display:flex; flex-direction:column; gap:16px; }
+.command-org-phone-training-request .fsx .cf { flex:none; }
+.command-org-phone-training-request .fsx .chips { flex-wrap:wrap; }
+.command-org-phone-training-request .fsx .grd { grid-template-columns:118px repeat(2,1fr) !important; }
+.command-org-phone-training-request .fsx .grd > span { padding:0 8px; font-size:12.5px; }
+.command-org-phone-training-request .fsx .grd > span.gh { font-size:10.5px; letter-spacing:.3px; line-height:1.2; }

@@ -1,0 +1,72 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { useAuth, useAuthState } from '../../core/auth-context';
+import { claims } from '../../core/session';
+import { useCore } from '../core-context';
+import { useApiQuery } from '../query';
+
+type Named = { displayName?: string; email?: string; firstname?: string; lastname?: string };
+
+export function initials(account: Named): string {
+    const letters = [account.firstname, account.lastname].map(part => part?.trim()[0] ?? '').join('');
+    return (letters || account.displayName?.[0] || '').toUpperCase();
+}
+
+function useSignOut() {
+    const auth = useAuth();
+    const client = useQueryClient();
+    const navigate = useNavigate();
+    return () => {
+        navigate('/login');
+        auth.logout();
+        client.clear();
+    };
+}
+
+export function ProfileMenu() {
+    const auth = useAuth();
+    const { account, permissions, impersonated } = useAuthState();
+    const { session, messages } = useCore();
+    const client = useQueryClient();
+    const navigate = useNavigate();
+    const location = useLocation();
+    const signOut = useSignOut();
+    const [open, setOpen] = useState(false);
+    const ref = useRef<HTMLDivElement>(null);
+    const impersonator = impersonated ? String(claims(session.token).impersonator ?? '') : '';
+    const viewer = useApiQuery<Named>(impersonator ? `/accounts/${encodeURIComponent(impersonator)}` : null);
+    useEffect(() => setOpen(false), [location.pathname]);
+    useEffect(() => {
+        if (!open) return;
+        const onClick = (event: MouseEvent) => { if (!ref.current?.contains(event.target as Node)) setOpen(false); };
+        const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
+        document.addEventListener('click', onClick);
+        document.addEventListener('keydown', onKey);
+        return () => { document.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); };
+    }, [open]);
+    if (!account) return null;
+    const me = account as Named & typeof account;
+    const name = me.displayName ?? '';
+    const stop = () => {
+        setOpen(false);
+        auth.stopImpersonating().then(() => { client.clear(); navigate('/home'); }, (error: { error?: string }) => messages.show(error?.error || 'Stopping the view failed'));
+    };
+    return <div className="app-profile" ref={ref}>
+        <button type="button" className={impersonated ? 'av qimp' : 'av'} aria-label="Profile menu" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>{initials(me)}</button>
+        {open ? <div className="qmn" role="menu">
+            <div className="qwho"><b>{name}</b><span>{impersonated ? `Viewed by ${viewer.data?.displayName ?? 'an admin'}` : me.email ?? ''}</span></div>
+            {impersonated ? <button type="button" role="menuitem" onClick={stop}><i className="qmi">visibility_off</i>{`Stop viewing as ${me.firstname ?? name}`}</button> : null}
+            <Link role="menuitem" to="/profile"><i className="qmi">person</i>Profile</Link>
+            {permissions.includes('MEMBER') ? <button type="button" role="menuitem" onClick={() => { setOpen(false); messages.show('New LOA is not yet connected'); }}><i className="qmi">event_busy</i>New LOA</button> : null}
+            <hr />
+            <button type="button" role="menuitem" onClick={signOut}><i className="qmi">logout</i>Sign out</button>
+        </div> : null}
+    </div>;
+}
+
+export function ViewingTag() {
+    const { account, impersonated } = useAuthState();
+    if (!impersonated || !account) return null;
+    return <span className="qtag"><i className="qmi">visibility</i>{`Viewing as ${(account as Named).displayName ?? ''}`}</span>;
+}

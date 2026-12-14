@@ -1,0 +1,20 @@
+body:has(#ops-root) { background: var(--canvas); }
+#ops-root, #ops-root *:not(.img-logo, .ql-container, .ql-container *, .ql-editor, .ql-editor *) { all: revert; }
+#ops-root, #ops-root * { box-sizing: border-box; }
+#ops-root a { text-decoration: none; }
+#ops-root .mi { font-family: var(--icon); font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; overflow-wrap: normal; direction: ltr; font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; }
+#ops-root.vh.opc, #ops-root.vh.opm { width: var(--ops-w) !important; height: var(--ops-h) !important; font-size: 15px; }
+#ops-root.opc .vh-b, #ops-root.opm .vh-b { height: var(--ops-b) !important; }
+#ops-root :is(button, input, textarea):not(.img-logo) { all: unset; box-sizing: border-box; }
+#ops-root :is(input, textarea):not(.img-logo) { field-sizing: content; }
+#ops-root :is(input, textarea)::placeholder { color: inherit; opacity: 1; }
+#ops-root :is(button, [role=radio], [role=switch]):not(.img-logo) { cursor: pointer; }
+#ops-root :is(button, input, textarea, [role=radio], [role=switch]):focus-visible { outline: 2px solid #c9bfab; outline-offset: 2px; border-radius: 6px; }
+#ops-root .inp3 > input:placeholder-shown { height: 15px; }
+#ops-root.opm.m3 .hpg > button { min-width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; color: var(--menu-text); }
+#ops-root.opm.m3 .hpg > button.on { background: rgba(254, 196, 0, 0.12); color: var(--gold); font-weight: 700; }
+#ops-root .p1body.aarw { flex: 1; min-height: 0; }
+#ops-root .aar { flex: 1; width: 100%; min-height: 0; border: 0; }
+#ops-root.vp.opp { width: 375px; font-size: 15px; }
+#ops-root button.mi { font-family: var(--icon); font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; overflow-wrap: normal; direction: ltr; font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; }
+#ops-root .dx .ar .ql-editor :is(p, h3, h5) { margin: revert; }

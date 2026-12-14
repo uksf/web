@@ -1,0 +1,49 @@
+.vh.ops-servers,
+.vp.ops-servers {
+    background: transparent;
+}
+
+.ops-servers .pg {
+    margin: 0;
+    align-items: normal;
+    color: inherit;
+    font-size: inherit;
+}
+
+.ops-servers main i {
+    flex: initial;
+    height: auto;
+    border-radius: 0;
+    background: none;
+}
+
+.ops-servers main i b {
+    display: revert;
+    height: auto;
+    border-radius: 0;
+    background: none;
+}
+
+.ops-servers .ph {
+    color: inherit;
+}
+
+.ops-servers *::before,
+.ops-servers *::after {
+    box-sizing: content-box;
+}
+
+.ops-servers .lb {
+    grid-column: auto;
+    display: inline;
+    align-items: normal;
+    gap: normal;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
+.ops-servers.vp span.tg {
+    padding: 0 8px;
+}

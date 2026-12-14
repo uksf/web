@@ -1,0 +1,60 @@
+.vh:has(.pg > .band){width:1440px;height:920px!important;font-size:15px}
+.vh:has(.pg > .band) .vh-b{height:856px!important}
+.vh:has(.pg > .band) .vh-h{padding:0 28px}
+.vh:has(.pg > .band) .vh-n a{text-decoration:none}
+.vh:has(.pg > .band) a{text-decoration:none}
+.vh:has(.pg > .band) .pg{flex:1;min-width:0;padding:28px 44px;margin:0;display:flex;flex-direction:column;align-items:normal;gap:18px;overflow:hidden;font-size:15px;color:var(--text)}
+.vh:has(.pg > .band) .pg i{flex:0 1 auto;width:auto;height:auto;border-radius:0;background:none}
+:where(.vh:has(.pg > .band)) .pg .pn{padding:18px 22px}
+:where(.vh:has(.pg > .band)) .pg h1{font-size:32px;font-weight:700;letter-spacing:-.4px;line-height:1.15;margin:0}
+:where(.vh:has(.pg > .band)) .pg .cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+:where(.vh:has(.pg > .band)) .pg .col{display:flex;flex-direction:column;gap:18px}
+:where(.vh:has(.pg > .band)) .pg .band{position:relative;height:230px;overflow:hidden;padding:0!important;display:flex;align-items:center;justify-content:space-between}
+:where(.vh:has(.pg > .band)) .pg .band canvas{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:85% center}
+:where(.vh:has(.pg > .band)) .pg .band .bt{position:relative;left:22px;bottom:auto;z-index:2;max-width:620px;padding:0 26px}
+:where(.vh:has(.pg > .band)) .pg .id{display:flex;align-items:center;gap:18px}
+:where(.vh:has(.pg > .band)) .pg .id .fl{flex:none;border-radius:50%;box-shadow:0 0 0 2px var(--line)}
+:where(.vh:has(.pg > .band)) .pg .id h1{font-size:40px;line-height:1.05;margin:4px 0 6px}
+:where(.vh:has(.pg > .band)) .pg .btn{height:42px;padding:0 20px;border-radius:6px;background:var(--gold);color:var(--on-gold);font-family:inherit;font-weight:700;display:inline-flex;align-items:center;border:0}
+:where(.vh:has(.pg > .band)) .pg .btn.q{background:var(--fill-quiet);color:var(--text);border:1px solid var(--line-strong)}
+:where(.vh:has(.pg > .band)) .pg .btn.sm{height:36px;padding:0 14px;font-size:14px;line-height:1.5;text-align:start;appearance:none}
+:where(.vh:has(.pg > .band)) .pg .btn.wide{display:flex;justify-content:center;margin-top:12px;width:100%}
+:where(.vh:has(.pg > .band)) .pg .btn .mi{font-size:17px;margin-right:6px;color:inherit}
+:where(.vh:has(.pg > .band)) .pg .mi{font-family:var(--icon);font-style:normal;font-weight:400;font-feature-settings:'liga';white-space:nowrap}
+:where(.vh:has(.pg > .band)) .pg .cnr{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--hairline)}
+:where(.vh:has(.pg > .band)) .pg .cnr:first-of-type{border-top:0}
+:where(.vh:has(.pg > .band)) .pg .cnr>i{font-family:var(--icon);font-style:normal;font-size:22px;color:var(--dust)}
+:where(.vh:has(.pg > .band)) .pg .tx{flex:1;min-width:0}
+:where(.vh:has(.pg > .band)) .pg .tx b{display:block;font-weight:600}
+:where(.vh:has(.pg > .band)) .pg .tx span{display:block;font-size:13px;color:var(--dust)}
+:where(.vh:has(.pg > .band)) .pg .kr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--hairline)}
+:where(.vh:has(.pg > .band)) .pg .kr:first-of-type{border-top:0}
+:where(.vh:has(.pg > .band)) .pg .ki{width:36px;height:36px;flex:none;border-radius:8px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px var(--hairline)}
+:where(.vh:has(.pg > .band)) .pg .ki .mi{font-size:20px;color:var(--dust)}
+:where(.vh:has(.pg > .band)) .pg .sbh{font-family:var(--font);letter-spacing:.04em;display:flex;align-items:center;gap:6px;font-size:11px;text-transform:uppercase;color:var(--brass);margin:18px 0 10px}
+:where(.vh:has(.pg > .band)) .pg .ke{font-size:13px;color:var(--dust);padding:6px 0 4px}
+:where(.vh:has(.pg > .band)) .pg .eic{display:inline-flex;align-items:center;gap:8px}
+:where(.vh:has(.pg > .band)) .pg .eic .mi{font-size:18px;color:var(--quiet)}
+:where(.vh:has(.pg > .band)) .pg .dh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+:where(.vh:has(.pg > .band)) .pg .dh h2{margin:0!important}
+:where(.vh:has(.pg > .band)) .pg .dl{display:grid;grid-template-columns:90px 1fr;gap:8px 12px;margin:4px 0 0}
+:where(.vh:has(.pg > .band)) .pg .dl dt{font-size:13px;color:var(--dust)}
+:where(.vh:has(.pg > .band)) .pg .dl dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.vh:has(.pg > .band):has(.dsb){height:900px!important}
+.vh:has(.pg > .band):has(.dsb) .vh-b{height:836px!important}
+.vh:has(.pg > .band):has(.rs) .cols .pn>h2{margin-bottom:16px}
+.vh:has(.pg > .band):has(.rs) .rs h2{display:flex;align-items:center;gap:12px}
+.vh:has(.pg > .band):has(.rs) .dis{color:var(--rejected)}
+.vh:has(.pg > .band):has(.rs) .dsb{margin:6px 0 0;font-size:14px;color:var(--discharged)}
+.vh:has(.pg > .band):has(.rs) .tlh{position:relative}
+.vh:has(.pg > .band):has(.rs) .tlh:before{content:'';position:absolute;left:17px;top:30px;bottom:24px;width:1px;background:var(--hairline)}
+.vh:has(.pg > .band):has(.rs) .yr{font-family:var(--mono);font-size:12px;letter-spacing:1.4px;color:var(--brass);margin:14px 0 2px 52px}
+.vh:has(.pg > .band):has(.rs) .yr:first-child{margin-top:2px}
+.vh:has(.pg > .band):has(.rs) .ev{position:relative;display:flex;align-items:center;gap:16px;padding:8px 0}
+.vh:has(.pg > .band):has(.rs) .ev>i{font-family:var(--icon);font-style:normal;width:36px;height:36px;border-radius:18px;flex:none;display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--kc);background:color-mix(in srgb,var(--kc) 14%,var(--panel));box-shadow:0 0 0 4px var(--panel)}
+.vh:has(.pg > .band):has(.rs) .ev b{display:block;font-weight:600;color:var(--text)}
+.vh:has(.pg > .band):has(.rs) .ev span{font-size:13px;color:var(--dust)}
+.vh:has(.pg > .band):has(.rs) .ev em{font-style:normal;font-family:var(--mono);font-size:13px;color:var(--dust);white-space:nowrap}
+.vh:has(.pg > .band):has(.rs) .lnk{display:flex;align-items:center;gap:10px;margin:14px -22px -18px;padding:12px 22px;border-top:1px solid var(--hairline);color:var(--gold);font-weight:600}
+.vh:has(.pg > .band):has(.rs) .lnk i{font-family:var(--icon);font-style:normal;font-size:20px}
+.vh:has(.pg > .band):has(.rs) .lnk i:last-child{margin-left:auto;color:var(--dust)}

@@ -30,3 +30,55 @@ export async function getPasskeyAssertion(api: ApiClient, credentials: Credentia
         }
     };
 }
+
+type CreationOptions = Omit<PublicKeyCredentialCreationOptions, 'challenge' | 'user' | 'excludeCredentials'> & { challenge: string; user: Omit<PublicKeyCredentialUserEntity, 'id'> & { id: string }; excludeCredentials?: Descriptor[] };
+type LevelThree = { isConditionalMediationAvailable?: () => Promise<boolean>; getClientCapabilities?: () => Promise<Record<string, boolean>>; signalUnknownCredential?: (options: { rpId: string; credentialId: string }) => Promise<void> };
+
+const knownTransports = ['usb', 'nfc', 'ble', 'smart-card', 'hybrid', 'internal'];
+
+function publicKeyCredential(): LevelThree | null {
+    return typeof window !== 'undefined' && window.PublicKeyCredential && navigator.credentials ? window.PublicKeyCredential as unknown as LevelThree : null;
+}
+
+export function isPasskeyCancelled(error: unknown): boolean {
+    return error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'AbortError');
+}
+
+export async function conditionalMediationAvailable(): Promise<boolean> {
+    const api = publicKeyCredential();
+    return !!api?.isConditionalMediationAvailable && await api.isConditionalMediationAvailable();
+}
+
+export function signalUnknownCredential(credentialId: string): void {
+    void publicKeyCredential()?.signalUnknownCredential?.({ rpId: window.location.hostname, credentialId }).catch(() => undefined);
+}
+
+export async function createPasskey(api: ApiClient, optionsPath: string, body: object, mediation?: CredentialMediationRequirement): Promise<PasskeyCredential> {
+    const { flowId, options } = await api.request<{ flowId: string; options: CreationOptions }>('POST', optionsPath, body);
+    const request = {
+        mediation,
+        publicKey: { ...options, challenge: decode(options.challenge), user: { ...options.user, id: decode(options.user.id) }, excludeCredentials: (options.excludeCredentials ?? []).map(item => ({ ...item, id: decode(item.id) })) }
+    } as CredentialCreationOptions;
+    const credential = await navigator.credentials.create(request) as PublicKeyCredential;
+    const response = credential.response as AuthenticatorAttestationResponse;
+    return {
+        flowId,
+        credential: {
+            id: credential.id, rawId: encode(credential.rawId), type: credential.type,
+            response: { clientDataJSON: encode(response.clientDataJSON), attestationObject: encode(response.attestationObject), transports: (response.getTransports?.() ?? []).filter(transport => knownTransports.includes(transport)) },
+            clientExtensionResults: credential.getClientExtensionResults?.() ?? {}
+        }
+    };
+}
+
+export async function upgradeAfterPasswordSignIn(api: ApiClient): Promise<void> {
+    try {
+        const capabilities = await publicKeyCredential()?.getClientCapabilities?.();
+        if (!capabilities?.['conditionalCreate']) return;
+        const { passkeys } = await api.request<{ passkeys: unknown[] }>('GET', '/passkeys');
+        if (passkeys.length > 0) return;
+        await api.request('POST', '/passkeys', await createPasskey(api, '/passkeys/options/automatic', {}, 'conditional'));
+    } catch {
+        return;
+    }
+}

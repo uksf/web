@@ -1,0 +1,8 @@
+export const historyRows = [
+    { date: '3 Dec', kind: 'Promotion', icon: 'stars', colour: '#6fb87a', member: 'Pte.Kowalski.J', before: 'Private', after: 'Lance Corporal', result: 'Approved by Maj.Ashworth.R and You', resultIcon: 'check_circle', resultColour: '#8fc79a', reason: 'Leads a fireteam well on main ops', asked: 'Asked by Lt.Varley.M on 3 Dec 2026' },
+    { date: '2 Dec', kind: 'Transfer', icon: 'swap_horiz', colour: '#6498d4', member: 'Pte.Abernethy.F', before: 'Mortars', after: 'Snipers', result: 'Rejected by WO2.Kendrick.D', resultIcon: 'cancel', resultColour: '#ef8a80', reason: '', asked: '' },
+    { date: '30 Nov', kind: 'Role', icon: 'assignment_ind', colour: '#9b85c8', member: 'LCpl.Fairbairn.G', before: 'Rifleman', after: 'Combat Medic', result: 'Approved by CSgt.Moorcroft.A and WO2.Kendrick.D', resultIcon: 'check_circle', resultColour: '#8fc79a', reason: '', asked: '' },
+    { date: '29 Nov', kind: 'Transfer', icon: 'swap_horiz', colour: '#6498d4', member: 'Rct.Haldane.I', before: 'Basic Training Unit', after: 'Reserves', result: 'Approval overridden by Maj.Ashworth.R', resultIcon: 'gavel', resultColour: '#e0c27a', reason: '', asked: '' },
+    { date: '27 Nov', kind: 'LOA', icon: 'event_busy', colour: '#e8b540', member: 'Pte.Dunmore.W', before: 'Sat 28 Nov', after: 'Sat 28 Nov', result: 'Approved by CSgt.Moorcroft.A', resultIcon: 'check_circle', resultColour: '#8fc79a', reason: '', asked: '' },
+    { date: '24 Nov', kind: 'Discharge', icon: 'person_off', colour: '#d04444', member: 'Pte.Thornbury.K', before: 'Active member', after: 'Discharged', result: 'Approved by Maj.Ashworth.R and WO2.Kendrick.D', resultIcon: 'check_circle', resultColour: '#8fc79a', reason: '', asked: '' },
+];

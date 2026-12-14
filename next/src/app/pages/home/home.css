@@ -1,0 +1,26 @@
+@import url('../../../ui/home-states.css');
+@import url('../../../ui/phone-bits.css');
+.app-main:has(> .app-home.vh-m) { padding: 0; }
+.app-home.vh-m { min-width: 0; }
+.app-home-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.app-home .hero { position: relative; overflow: hidden; }
+.app-home .hero .app-hero-sand { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.app-home .hero .tx { max-width: min(520px, calc(100% - 72px)); }
+.app-home .meta { flex-wrap: wrap; gap: 6px 22px; }
+.app-home .cta { flex-wrap: wrap; }
+.app-home .cta .btn, .app-home .cm .btn { cursor: pointer; }
+.app-home .side { min-width: 0; }
+.app-home .cm .cn { min-width: 0; }
+.app-home .cm .cn .skl { display: block; height: 10px; width: 110px; margin-top: 5px; border-radius: 6px; background: var(--hairline); }
+.app-home .tg small.skl { height: 10px; width: 90px; border-radius: 6px; background: var(--hairline); }
+.app-home .tg span.skl { display: block; }
+.app-home .gal img { min-height: 0; }
+@media (max-width: 1279px) { .app-home.vh-m { grid-template-columns: minmax(0, 1fr) 300px; padding: 28px; } }
+@media (max-width: 1023px) { .app-home.vh-m { grid-template-columns: minmax(0, 1fr); } .app-home .hero { height: 520px; } .app-home .side { grid-row: auto; } }
+.app-home.phone { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.app-home.phone .hero { height: 400px; }
+.app-home.phone .hero .tx { position: absolute; left: 20px; right: 20px; bottom: 22px; max-width: none; z-index: 2; }
+.app-home.phone h1 { font-size: 45px; line-height: 1; }
+.app-home.phone > .pn { padding: 14px 16px; }
+.app-home.phone .gal.mos { grid-template-columns: 1fr 1fr; grid-template-rows: 200px 120px 120px; }
+.app-home.phone .gal.mos img:first-child { grid-column: span 2; grid-row: auto; }

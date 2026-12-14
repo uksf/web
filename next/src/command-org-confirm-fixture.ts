@@ -1,0 +1,6 @@
+import type { CommandOrgConfirmation } from './command-org-confirm';
+
+export const deleteUnit: CommandOrgConfirmation = { title: 'Delete Air Troop', summary: '6 members move to Reserves', detail: 'Each one gets a notification', members: ['LAC.Ellingham.O', 'Cpl.Marsh.D', 'LCpl.Okafor.B', 'Pte.Raines.T', 'Pte.Whitlock.A', 'Rct.Sutton.L'], secondarySummary: '1 medic attachment ends', secondaryMembers: ['LCpl.Pryce.T'], action: 'Delete unit', cancelHref: '/command/units' };
+export const deleteTraining: CommandOrgConfirmation = { title: 'Delete Sniper Qualified?', summary: '7 members have this training', detail: 'It comes off their records', members: ['LCpl.Garrick.L', 'Tpr.Hadley.N', 'Cpl.Irvine.P', 'Pte.Jessop.D', 'Tpr.Keane.A', 'LCpl.Lowther.B', 'Pte.Maddox.E'], action: 'Delete training', cancelHref: '/command/training' };
+export const deleteCaptain: CommandOrgConfirmation = { title: 'Delete Captain?', summary: 'No members have this rank', members: [], action: 'Delete rank', cancelHref: '/command/ranks' };
+export const deleteCorporal: CommandOrgConfirmation = { title: 'Delete Corporal?', summary: '6 members have this rank', detail: 'They lose the rank and get a notification', members: ['Cpl.Ashworth.T', 'Cpl.Brennan.K', 'Cpl.Calloway.M', 'Cpl.Doyle.R', 'Cpl.Fenwick.S', 'Cpl.Gilmore.H'], action: 'Delete rank', cancelHref: '/command/ranks' };

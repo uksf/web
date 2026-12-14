@@ -1,0 +1,13 @@
+.command-org { --command-org-confirm-panel:#1d1a15; --command-org-confirm-wash:rgba(208,68,68,.14); --command-org-confirm-danger:#ef8a80; --command-org-confirm-chip:rgba(255,255,255,.07); --command-org-confirm-white:#fff; }
+.command-org .dlg3.cc { gap:14px; border-radius:14px; background:var(--command-org-confirm-panel); padding:22px 24px 18px; }
+.command-org .cic { width:44px; height:44px; border-radius:22px; display:flex; align-items:center; justify-content:center; align-self:center; background:var(--command-org-confirm-wash); color:var(--command-org-confirm-danger); flex:none; }
+.command-org .cic .mi { font-size:24px; }
+.command-org .mi.dlx { color:var(--command-org-confirm-danger); }
+.command-org .cc h3 { margin:0; font-size:18px; font-weight:700; color:var(--text); text-align:center; }
+.command-org .cc .cbd { margin:0; font-size:14px; line-height:1.5; color:var(--dust); text-align:center; }
+.command-org .cc .cbd b { color:var(--text); font-weight:600; }
+.command-org .cc .dbd { display:flex; flex-direction:column; gap:10px; }
+.command-org .cc .who { display:flex; flex-wrap:wrap; gap:6px; max-height:132px; overflow:auto; justify-content:center; }
+.command-org .cc .who span { height:26px; padding:0 9px; border-radius:13px; display:inline-flex; align-items:center; font-size:12.5px; color:var(--text); background:var(--command-org-confirm-chip); }
+.command-org .cc .cft { display:flex; justify-content:center; gap:10px; }
+.command-org .cc .gr2 { appearance:none; border:0; height:36px; padding:0 12px; border-radius:6px; display:inline-flex; align-items:center; gap:6px; font-family:inherit; line-height:1.5; font-size:13px; font-weight:700; background:var(--danger); color:var(--command-org-confirm-white); text-align:start; }

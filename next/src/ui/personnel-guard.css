@@ -1,0 +1,82 @@
+.vh:where(.pers) .fx{display:revert}
+:where(.pers) .pg{display:revert;align-items:revert;gap:revert;margin:revert;font-size:revert;color:revert}
+:where(.pers) .pg i{flex:revert;height:revert;border-radius:revert;background:revert}
+:where(.pers) .pg i b{display:revert;height:revert;border-radius:revert;background:revert}
+:where(.pers) .vh-h{position:revert;z-index:revert;height:revert;display:revert;align-items:revert;gap:revert;padding:revert;background:revert;border-bottom:revert}
+:where(.pers) .vh-h .t{font-size:revert;font-weight:revert;white-space:revert}
+:where(.pers) .vh-h .f{flex:revert}
+:where(.pers) .vh-h .ic{font-family:revert;font-size:revert;color:revert;width:revert;height:revert;display:revert;align-items:revert;justify-content:revert}
+:where(.pers) .av{width:revert;height:revert;border-radius:revert;border:revert;color:revert;display:revert;align-items:revert;justify-content:revert;font-weight:revert;font-size:revert;flex:revert}
+:where(.pers) .vh-b{position:revert;z-index:revert;display:revert;height:revert}
+:where(.pers) .vh-n{width:revert;flex:revert;padding:revert;display:revert;flex-direction:revert;gap:revert;background:revert;border-right:revert}
+:where(.pers) .vh-n a{display:revert;align-items:revert;gap:revert;height:revert;padding:revert;border-radius:revert;color:revert;font-size:revert}
+:where(.pers) .vh-n a .i{font-family:revert;font-size:revert}
+:where(.pers) .vh-n a.on{color:revert;background:revert;font-weight:revert}
+:where(.pers) .vh-n{padding:revert;gap:revert}
+:where(.pers) .vh-n a{flex-direction:revert;justify-content:revert;gap:revert;height:revert;padding:revert;font-size:revert;letter-spacing:revert;text-align:revert}
+:where(.pers) .vh-n a .i{font-size:revert}
+:where(.pers) .gr{position:revert;inset:revert;background-image:revert;mix-blend-mode:revert;pointer-events:revert;z-index:revert}
+.vh:where(.pers){position:revert;overflow:revert;background:revert;color:revert;font-family:revert;line-height:revert}
+.vh:where(.pers) *{box-sizing:revert}
+.vh:where(.pers) h1{font-family:revert;font-weight:revert;letter-spacing:revert;color:revert;margin:revert}
+.vh:where(.pers) .pn{background:revert;border:revert;border-radius:revert}
+.vh:where(.pers) .pn h2{color:revert;margin:revert;font-family:revert;font-size:revert;font-weight:revert;letter-spacing:revert;text-transform:revert}
+.vh:where(.pers) .fx{position:revert;inset:revert;pointer-events:revert;z-index:revert}
+.vh:where(.pers){width:revert;font-size:revert}
+.vh:where(.pers) h1{font-size:revert;line-height:revert}
+:where(.pers) .vh-h{padding-left:revert}
+.vh:where(.pers){height:revert!important}
+:where(.pers) .vh-b{height:revert!important}
+:where(.pers) .lb{grid-column:revert;display:revert;align-items:revert;gap:revert;padding:revert;border-radius:revert;background:revert;border:revert}
+:where(.pers) .lb i{width:revert;height:revert;border-radius:revert;background:revert;box-shadow:revert}
+:where(.pers) .lb b{font-weight:revert}
+:where(.pers) .lb span:not(.btn){color:revert;font-size:revert}
+:where(.pers) .lb .f{flex:revert}
+:where(.pers) a{text-decoration:revert;color:revert}
+:where(.pers) .ph h1{font-size:revert;font-weight:revert;letter-spacing:revert;line-height:revert;margin:revert}
+:where(.pers) .p1tabs{display:revert;gap:revert;border-bottom:revert}
+:where(.pers) .p1tabs a{padding:revert;font-size:revert;font-weight:revert;color:revert}
+:where(.pers) .p1tabs a.on{color:revert;box-shadow:revert}
+:where(.pers) .p1bar{display:revert;align-items:revert;gap:revert}
+:where(.pers) .p1bar .f{flex:revert}
+:where(.pers) .gd{height:revert;padding:revert;border-radius:revert;display:revert;align-items:revert;font-size:revert;font-weight:revert;color:revert;background:revert}
+:where(.pers) .gd.off2{opacity:revert}
+:where(.pers) .gb{height:revert;padding:revert;border-radius:revert;display:revert;align-items:revert;gap:revert;font-size:revert;font-weight:revert;color:revert;background:revert;border:revert}
+:where(.pers) .inp2{height:revert;border-radius:revert;padding:revert;display:revert;align-items:revert;gap:revert;font-size:revert;color:revert;box-shadow:revert;background:revert}
+:where(.pers) .inp2.ta{height:revert;align-items:revert;padding-top:revert}
+:where(.pers) .mi{font-family:revert;font-style:revert;font-weight:revert;font-size:revert;line-height:revert;color:revert}
+:where(.pers) .gmt{font-size:revert;color:revert}
+:where(.pers) .ovl{position:revert;inset:revert;background:revert;z-index:revert}
+:where(.pers) .dlg3{position:revert;z-index:revert;left:revert;top:revert;background:revert;border-radius:revert;box-shadow:revert;display:revert;flex-direction:revert;padding:revert;gap:revert}
+:where(.pers) .dh{display:revert;align-items:revert;gap:revert}
+:where(.pers) .ttl3{font-size:revert;font-weight:revert}
+:where(.pers) .dlg3 .f{flex:revert}
+:where(.pers) .dbd{display:revert;flex-direction:revert;gap:revert}
+:where(.pers) .cf{display:revert;flex-direction:revert;gap:revert;flex:revert}
+:where(.pers) .cf label{font-size:revert;font-weight:revert}
+:where(.pers) .row2{display:revert;gap:revert}
+:where(.pers) .dft2{display:revert;align-items:revert}
+:where(.pers) .ph{color:revert}
+:where(.pers) .p4gantt{padding:revert;overflow:revert}
+:where(.pers) .p4gr{display:revert;grid-template-columns:revert;align-items:revert;min-height:revert;border-top:revert}
+:where(.pers) .p4ax{border-top:revert;min-height:revert}
+:where(.pers) .p4gn{padding:revert;font-size:revert}
+:where(.pers) .p4gn b{font-weight:revert}
+:where(.pers) .p4gt{position:revert;height:revert}
+:where(.pers) .p4ax .p4gt span{position:revert;top:revert;font-family:revert;font-size:revert;color:revert}
+:where(.pers) .p4bar{position:revert;top:revert;height:revert;border-radius:revert;background:revert;border:revert;color:revert;font-size:revert;line-height:revert;padding:revert;white-space:revert}
+:where(.pers) .nt{width:revert;height:revert;border-radius:revert;flex:revert;display:revert;align-items:revert;justify-content:revert;box-shadow:revert;color:revert}
+.vp:where(.pers) .lb span:not(.btn){color:revert;font-size:revert}
+.vp:where(.pers){position:revert;overflow:revert;background:revert;color:revert;font-family:revert;line-height:revert}
+.vp:where(.pers) *{box-sizing:revert}
+.vp:where(.pers) h1{font-family:revert;font-weight:revert;letter-spacing:revert;color:revert;margin:revert}
+.vp:where(.pers) .pn{background:revert;border:revert;border-radius:revert}
+.vp:where(.pers) .pn h2{font-family:revert;letter-spacing:revert;font-size:revert;text-transform:revert;color:revert;font-weight:revert;margin:revert}
+.vp:where(.pers) .fx{position:revert;inset:revert;display:revert;pointer-events:revert;z-index:revert}
+.vp:where(.pers){width:revert;height:revert;font-size:revert}
+:where(.pers) .vp-h{position:revert;z-index:revert;height:revert;display:revert;align-items:revert;gap:revert;padding:revert;background:revert}
+:where(.pers) .vp-h .t{font-weight:revert}
+:where(.pers) .vp-h .f{flex:revert}
+:where(.pers) .vp-h .ic{font-family:revert;font-size:revert;color:revert}
+:where(.pers) .vp-h .av{width:revert;height:revert}
+.vp:where(.pers) h1{font-size:revert;line-height:revert}

@@ -1,0 +1,5 @@
+import { Help, StepHead } from './apply-fields';
+
+export function Email({ onResend }: { onSubmit: () => void; onResend: () => void }) {
+    return <div className="fc"><StepHead step="Step 3 of 5" next="Next: Communications" bar="50%" title="Email Confirmation" /><section className="pn frm"><div className="mailrow"><i className="mi">mail</i><b>tom.mercer@example.com</b><span className="muted">Code sent</span></div><div className="tx"><p>Copy the confirmation code from the email and paste it below. The code is checked as soon as you paste it</p></div><div className="fld"><label>Enter confirmation code <em>*</em></label><div className="inp ph"><input className="f" placeholder="Paste the code from the email" aria-label="Enter confirmation code" /></div></div><div className="acts"><span className="muted">No code, or it does not work? A new code replaces the old one</span><span className="sp" /><button type="button" className="btn q sm" onClick={onResend}>Resend Code</button></div></section><Help /></div>;
+}

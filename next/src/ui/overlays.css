@@ -81,6 +81,7 @@ box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.6)}
 .qmn a .qmi{font-size:20px;color:var(--dust)}
 .qmn a.hov{background:var(--fill-row)}
 .qmn hr{border:0;border-top:1px solid var(--hairline);margin:4px 0}
+.vp .qmn{top:56px;right:12px}
 .qnv .qmi{font-size:20px}
 .qtag .qx{font-family:"Material Icons";font-style:normal;font-size:16px;margin:0 -4px 0 2px;opacity:.85}
 .qmn{position:absolute;z-index:8;top:58px;right:20px;width:250px;background:var(--menu);border-radius:12px;padding:6px;

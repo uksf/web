@@ -1,0 +1,33 @@
+.command-requests .ovl { position: absolute; inset: 0; background: rgba(0,0,0,.62); z-index: 60; }
+.command-requests .dlg3 { position: absolute; z-index: 61; left: 50%; top: 96px; width: 860px; margin-left: -388px; max-height: calc(100% - 160px); background: var(--panel); border-radius: 10px; box-shadow: var(--shadow-overlay); display: flex; flex-direction: column; padding: 22px 24px; gap: 18px; }
+.command-requests .dh { display: flex; align-items: center; gap: 10px; }
+.command-requests .ttl3 { font-size: 22px; font-weight: 800; }
+.command-requests .ib { width: 36px; height: 36px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; }
+.command-requests .dbd { display: flex; flex-direction: column; gap: 16px; }
+.command-requests .nr2 { display: grid; grid-template-columns: 230px 1fr; gap: 0; min-height: 430px; }
+.command-requests .rail { display: flex; flex-direction: column; gap: 2px; padding-right: 14px; border-right: 1px solid var(--hairline); }
+.command-requests .rail a { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 10px; border-radius: 4px; font-size: 13.5px; color: var(--dust); }
+.command-requests .rail a .mi { font-size: 19px; color: var(--tc); }
+.command-requests .rail a.on { background: rgba(254,196,0,.12); color: var(--text); font-weight: 600; }
+.command-requests .frm { display: flex; flex-direction: column; gap: 16px; padding-left: 20px; }
+.command-requests .cf { display: flex; flex: none; flex-direction: column; gap: 6px; min-width: 0; }
+.command-requests .cf label { font-size: 12px; font-weight: 600; color: var(--dust); }
+.command-requests .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 40px; padding: 6px 8px; border-radius: 6px; background: rgba(255,255,255,.035); box-shadow: inset 0 0 0 1px rgba(255,240,210,.18); }
+.command-requests .chips .cp2 { height: 28px; padding: 0 4px 0 10px; border-radius: 14px; display: inline-flex; align-items: center; gap: 4px; border: 0; font: inherit; font-size: 13px; color: var(--text); background: rgba(255,255,255,.08); appearance: none; text-align: start; cursor: pointer; }
+.command-requests .chips .cp2 .mi { font-size: 16px; }
+.command-requests .chips input { field-sizing: content; min-width: auto; padding: 0 0 0 4px; border: 0; outline: 0; appearance: none; background: none; color: var(--quiet); font: inherit; font-size: 14px; }
+.command-requests .chips input::placeholder, .command-requests .rsx::placeholder { color: var(--quiet); opacity: 1; }
+.command-requests .dsel { display: flex; align-items: center; height: 40px; padding: 0 12px; border: 0; border-radius: 4px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(255,240,210,.18); font: inherit; font-size: 14px; appearance: none; color: var(--text); text-align: start; cursor: pointer; }
+.command-requests .dsel.ph, .command-requests .dsel .mi { color: var(--quiet); }
+.command-requests .rsx { min-height: 64px; padding: 10px 12px; border: 0; appearance: none; overflow: visible; overflow-wrap: normal; white-space: normal; resize: none; border-radius: 4px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(255,240,210,.18); font: inherit; font-size: 14px; color: var(--text); line-height: 1.45; }
+.command-requests .hint2 { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 6px; background: rgba(208,68,68,.12); font-size: 13px; color: #ffb74d; line-height: 1.45; }
+.command-requests .gred { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: 6px; font: inherit; font-size: 13px; font-weight: 700; background: var(--danger); color: var(--on-danger); appearance: none; text-align: start; cursor: pointer; }
+.command-requests .hint2 .mi { font-size: 18px; color: #ef8a80; }
+.command-requests .nt2 { font-size: 12.5px; color: var(--quiet); }
+.command-requests .dft2 { display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid var(--hairline); }
+.command-requests .off2 { opacity: .45; }
+.command-requests-options { z-index: 100; max-height: 240px; overflow: auto; padding: 6px; background: var(--panel); color: var(--text); box-shadow: var(--shadow-overlay); font: 14px var(--font); }
+.command-requests-options [role=option] { padding: 8px; cursor: pointer; }
+.command-requests .rail a, .command-requests .dsel, .command-requests textarea.rsx { cursor: auto; }
+.command-requests .dsel, .command-requests textarea.rsx { unicode-bidi: isolate; }
+.command-requests-options [aria-selected=true] { color: var(--gold); }

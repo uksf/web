@@ -1,0 +1,3 @@
+export function ProfileConnectionDialog({ failed = false }: { failed?: boolean }) {
+    return <div className="ovl"><div className="dlg c"><span className={`dic ${failed ? 'red' : 'green'}`}><i className="mi">{failed ? 'error_outline' : 'check'}</i></span><h3>{failed ? 'TeamSpeak did not connect' : 'TeamSpeak connected'}</h3><p>{failed ? 'The code was wrong or has expired' : 'Your TeamSpeak name now updates with your rank and role'}</p><div className="dbt"><a href="/profile/mine" className="btn q sm">Close</a>{failed && <a href="/profile/teamspeak-select" className="btn sm">Try again</a>}</div></div></div>;
+}

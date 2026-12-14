@@ -1,0 +1,110 @@
+body:has(.modpack-phone) { background: var(--canvas); }
+.modpack-phone.vp { background: transparent; }
+.modpack-phone .gr { z-index: 5; }
+.modpack-phone .vp-h { z-index: 3; }
+.modpack-phone .pg { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; align-items: normal; gap: 14px; padding: 14px 16px 96px; margin: 0; font-size: 15px; color: var(--text); }
+.modpack-phone .pg i { flex: 0 1 auto; height: auto; border-radius: 0; background: transparent; }
+.modpack-phone .ph { display: flex; align-items: flex-end; gap: 16px; color: var(--quiet); }
+.modpack-phone .ph h1 { font-size: 32px; font-weight: 700; letter-spacing: -.4px; line-height: 1.15; margin: 0; }
+.modpack-phone .p1tabs { display: flex; position: relative; overflow-x: auto; overflow-y: hidden; gap: 4px; margin: 0 -16px; padding: 0 6px; border-bottom: 1px solid var(--hairline); white-space: nowrap; scrollbar-width: none; }
+.modpack-phone .p1tabs a { flex: none; padding: 10px 14px; font-size: 14px; font-weight: 600; color: var(--dust); text-decoration: none; }
+.modpack-phone .p1tabs a.on { color: var(--text); box-shadow: inset 0 -2px var(--gold); scroll-initial-target: nearest; scroll-margin-inline: 56px; }
+.modpack-phone .p1tabs .tfd.l + a.on { scroll-initial-target: none; }
+.modpack-phone .p1tabs .tfd { position: sticky; flex: none; align-self: stretch; width: 56px; display: flex; justify-content: flex-end; align-items: center; right: -6px; margin-left: -56px; color: var(--dust); pointer-events: none; }
+.modpack-phone .p1tabs .tfd:not(.l) { z-index: 1; }
+.modpack-phone .p1tabs .tfd.l { left: -6px; right: auto; margin-left: 0; margin-right: -56px; justify-content: flex-start; z-index: 1; }
+.modpack-phone .p1tabs .tfd { background: linear-gradient(90deg, rgba(18,16,13,0), #12100d 55%); animation: linear both; animation-timeline: scroll(nearest inline); animation-name: phone-tfd-r; }
+.modpack-phone .p1tabs .tfd.l { animation-name: phone-tfd-l; }
+.modpack-phone .p1tabs .tfd.l { background: linear-gradient(270deg, rgba(18,16,13,0), #12100d 55%); }
+.modpack-phone .p1tabs .tfd .mi { font-size: 22px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+.modpack-phone .mi { font-family: var(--icon); font-style: normal; white-space: nowrap; }
+.modpack-phone .pm { display: flex; flex-direction: column; gap: 12px; }
+.modpack-phone .pjump { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border: 0; border-radius: var(--radius); background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px var(--line); font: inherit; font-size: 14.5px; color: var(--text); text-align: start; appearance: none; }
+.modpack-phone .pjump > span:first-child { width: 67.515625px; }
+.modpack-phone .pjump .f { flex: 1; }
+.modpack-phone .pjump small { color: var(--quiet); }
+.modpack-phone .pjump .mi { color: var(--dust); }
+.modpack-phone .pprog { display: flex; gap: 4px; }
+.modpack-phone .pprog i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.1); }
+.modpack-phone .pprog i.on { background: var(--gold); }
+.modpack-phone .mgs { display: grid; grid-template-columns: 32px 1fr; gap: 0 12px; padding: 16px; align-items: start; }
+.modpack-phone .mgn { width: 32px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: var(--on-gold); background: var(--gold); }
+.modpack-phone .hd { margin: 4px 0 10px; font-size: 17px; font-weight: 700; color: var(--text); }
+.modpack-phone .mgs ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; color: var(--menu-text); font-size: 14.5px; line-height: 1.45; }
+.modpack-phone .mgs li::marker { color: var(--quiet); }
+.modpack-phone .act { margin-top: 12px; display: flex; gap: 10px; }
+.modpack-phone .mgim { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin-top: 12px; }
+.modpack-phone .shot { width: 100%; height: 170px; border-radius: var(--radius); background: linear-gradient(180deg, #2b2925, #211f1b); box-shadow: inset 0 0 0 1px var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; text-align: center; font-size: 12px; line-height: 1.35; color: var(--quiet); }
+.modpack-phone .shot .mi { font-size: 24px; color: #5d574c; }
+.modpack-phone .pnav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.modpack-phone .gd, .modpack-phone .gb { display: inline-flex; align-items: center; gap: 6px; height: var(--button-height); border-radius: var(--radius); font: inherit; font-size: 14px; text-align: start; text-decoration: none; appearance: none; cursor: pointer; }
+.modpack-phone .gd { padding: 0 16px; border: 0; font-weight: 700; color: var(--on-gold); background: var(--gold); }
+.modpack-phone .gd .mi { color: inherit; }
+.modpack-phone .gb { padding: 0 14px; border: 1px solid rgba(255,240,210,.45); font-weight: 600; color: var(--text); background: var(--fill-quiet); }
+.modpack-phone .gb .mi { color: inherit; font-size: 18px; }
+.modpack-phone .pnav button, .modpack-phone .pnav a, .modpack-phone .pm > a.gb { justify-content: center; }
+.modpack-phone .pnav button[aria-disabled="true"] { opacity: .45; }
+.modpack-phone .pah { display: flex; align-items: center; gap: 8px; }
+.modpack-phone .pah .bk { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-left: -8px; }
+.modpack-phone .pah .bk .mi { font-size: 22px; color: var(--text); }
+.modpack-phone .pah h1 { font-size: 24px; line-height: 1.5; margin: 0; }
+.modpack-phone .pah .st { margin-left: 4px; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 3px 10px 0; border-radius: 13px; font-size: 13px; font-weight: 700; color: var(--c); background: color-mix(in srgb,var(--c) 14%,transparent); line-height: 1; }
+.modpack-phone .st .mi { font-size: 16px; color: inherit; margin-top: -3px; }
+.modpack-phone .pmeta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; padding: 18px; }
+.modpack-phone .pmeta span { display: flex; flex-direction: column; gap: 3px; }
+.modpack-phone .pmeta small { font-size: 12px; color: var(--quiet); }
+.modpack-phone .pmeta b { font-size: 14px; color: var(--text); font-weight: 600; }
+.modpack-phone .pstp { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px; border-top: 1px solid rgba(255,240,210,.08); font-size: 14px; color: var(--menu-text); text-decoration: none; }
+.modpack-phone .pstp:first-child { border-top: 0; }
+.modpack-phone .pstp .mi { font-size: 18px; color: var(--c); }
+.modpack-phone .pstp .psn { width: 20px; flex: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--quiet); text-align: right; }
+.modpack-phone .pm h3 { margin: 6px 0 0; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--brass); }
+.modpack-phone .pstp small { margin-left: auto; font-size: 12px; color: var(--quiet); }
+.modpack-phone .mbc { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--menu-text); font-family: 'JetBrains Mono', monospace; }
+.modpack-phone .ptool { display: flex; gap: 8px; }
+.modpack-phone .ptool .inp2 { flex: 1; width: auto; height: 40px; border-radius: 6px; padding: 0 12px; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--dust); background: rgba(255,255,255,.035); box-shadow: inset 0 0 0 1px rgba(255,240,210,.22); }
+.modpack-phone .inp2 input { width: 82.40625px; background: none; border: 0; padding: 0; appearance: none; color: inherit; font: inherit; text-align: start; overflow: visible; }
+.modpack-phone .inp2 input:focus { flex: 1; }
+.modpack-phone .inp2 input::placeholder { color: var(--dust); opacity: 1; }
+.modpack-phone .ptool .gd { padding: 0 12px; }
+.modpack-phone .mws { display: flex; flex-direction: column; gap: 8px; }
+.modpack-phone .mwh { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; font-size: 16px; font-weight: 700; color: var(--text); }
+.modpack-phone .mwh small { font-size: 13px; color: var(--quiet); }
+.modpack-phone .mwh i { width: 8px; height: 8px; border-radius: 4px; background: var(--k); }
+.modpack-phone .pwk { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-top: 1px solid rgba(255,240,210,.08); }
+.modpack-phone .pwk:first-child { border-top: 0; }
+.modpack-phone .pwk .t { display: flex; align-items: center; gap: 8px; }
+.modpack-phone .pwk .t b { font-size: 15px; color: var(--text); }
+.modpack-phone .pwk .t .f { flex: 1; }
+.modpack-phone .pwk small { font-size: 12.5px; color: var(--dust); }
+.modpack-phone .pwk .acts { display: flex; gap: 6px; align-items: center; }
+.modpack-phone .pwk .ib { width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; display: flex; align-items: center; justify-content: center; padding: 0; color: inherit; font: inherit; text-align: start; appearance: none; }
+.modpack-phone .pwk .at { color: inherit; font-weight: inherit; margin-right: 0; display: inline; background: transparent; border: 0; border-radius: 0; padding: 0; flex-direction: row; gap: normal; }
+.modpack-phone .pwk .gx { padding: 0 12px; color: #ef8a80; }
+.modpack-phone .pdet { display: flex; flex-direction: column; gap: 2px; }
+.modpack-phone .pdet small { font-size: 13px; color: var(--quiet); }
+.modpack-phone .mrc { display: flex; flex-direction: column; gap: 4px; max-width: 860px; padding: 16px; }
+.modpack-phone .mrc h4 { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--brass); }
+.modpack-phone .mrc ul { margin: 0 0 10px; padding-left: 20px; display: flex; flex-direction: column; gap: 5px; font-size: 14px; line-height: 1.5; color: var(--menu-text); }
+.modpack-phone .mrc li::marker { color: var(--quiet); }
+.modpack-phone .prow { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-top: 1px solid rgba(255,240,210,.08); text-decoration: none; }
+.modpack-phone .prow:first-child { border-top: 0; }
+.modpack-phone .prow .t { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--text); }
+.modpack-phone .prow .t .f { flex: 1; }
+.modpack-phone .prow .t .mi { font-size: 19px; color: var(--c); }
+.modpack-phone .prow .t small + .mi { font-size: 20px; color: var(--dust); }
+.modpack-phone .prow .bw { font-weight: 700; text-decoration: none; }
+.modpack-phone .prow .t em { font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.modpack-phone .prow small { font-size: 12.5px; color: var(--quiet); }
+.modpack-phone .prow.sub { padding-left: 40px; }
+.modpack-phone .prow .dr { font-size: 11.5px; font-weight: 700; color: var(--brass); background: rgba(224,194,122,.12); padding: 2px 8px; border-radius: 9px; }
+.modpack-phone .tbp { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; height: 72px; display: flex; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: 12px; }
+.modpack-phone .tbp a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: var(--dust); text-decoration: none; }
+.modpack-phone .tbp .i { font-family: var(--icon); font-size: 22px; }
+.modpack-phone .tbp a.on { color: var(--gold); font-weight: 700; }
+.modpack-phone .ptool .pjump > span:first-child { width: auto; }
+.modpack-phone .ptool .ib { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; padding: 0; background: rgba(254,196,0,.16); color: inherit; font: inherit; text-align: start; text-decoration: none; appearance: none; }
+.modpack-phone .pn.plog.wide { display: flex; flex-direction: column; justify-content: center; overflow: hidden; width: 100%; padding: 0; margin: 0 -16px; border-radius: 0; border-left: 0; border-right: 0; background: #121110; border-top: 1px solid rgba(255,240,210,.08); border-bottom: 1px solid rgba(255,240,210,.08); }
+.modpack-phone .plog .lgb { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px 10px 8px 4px; background: #121110; font-family: var(--mono); font-size: 11.5px; line-height: 19px; color: var(--menu-text); }
+.modpack-phone .plog .lgb div { flex: none; display: grid; grid-template-columns: 28px 1fr; white-space: pre-wrap; word-break: break-all; }
+.modpack-phone .plog .lgb div i { font-style: normal; text-align: right; padding-right: 8px; color: #5d574c; }

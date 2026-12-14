@@ -1,0 +1,27 @@
+.command-requests.vp .gr { z-index: 5; }
+.command-requests.vp .vp-h { z-index: 3; }
+.command-requests.vp .pg { padding: 14px 16px 96px; gap: 14px; }
+.command-requests.vp .pn { padding: 18px; }
+.command-requests.vp .p1tabs { position: relative; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; white-space: nowrap; flex-wrap: nowrap; margin: 0 -16px; padding: 0 6px; }
+.command-requests.vp .p1tabs a { flex: none; }
+.command-requests.vp .p1tabs .tfd { position: absolute; right: 0; top: 0; bottom: 1px; width: 56px; display: flex; align-items: center; justify-content: flex-end; background: linear-gradient(90deg, rgba(18,16,13,0), #12100d 55%); color: var(--dust); z-index: 1; }
+.command-requests.vp .p1tabs .tfd.l { right: auto; left: 0; justify-content: flex-start; background: linear-gradient(270deg, rgba(18,16,13,0), #12100d 55%); }
+.command-requests.vp .p1tabs::-webkit-scrollbar { display: none; }
+.command-requests.vp .p1tabs .tfd { position: sticky; top: auto; bottom: auto; flex: none; align-self: stretch; pointer-events: none; animation: linear both; animation-timeline: scroll(nearest inline); }
+.command-requests.vp .p1tabs .tfd:not(.l) { right: -6px; margin-left: -56px; animation-name: phone-tfd-r; }
+.command-requests.vp .p1tabs .tfd.l { left: -6px; margin-right: -56px; animation-name: phone-tfd-l; }
+.command-requests.vp .p1tabs .tfd .mi { font-size: 22px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+.command-requests .pq { display: flex; flex-direction: column; gap: 12px; }
+.command-requests .pqr a { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border-top: 1px solid rgba(255,240,210,.08); }
+.command-requests .pqr a:first-child { border-top: 0; }
+.command-requests .pqr .t1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.command-requests .pqr .t1 b { font-size: 14px; color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.command-requests .pqr small { font-size: 12px; color: var(--dust); }
+.command-requests .pqr .dots { display: flex; flex: none; gap: 3px; }
+.command-requests .pqr .dots i { width: 8px; height: 8px; border-radius: 4px; background: #8a8272; }
+.command-requests .pqr .dots i.approved { background: #8fc79a; }
+.command-requests .pqr .dots i.rejected { background: #ef8a80; }
+.command-requests .tbp { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; height: 72px; display: flex; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: 12px; }
+.command-requests .tbp a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: var(--dust); text-decoration: none; }
+.command-requests .tbp .i { font-family: var(--icon); font-size: 22px; }
+.command-requests .tbp a.on { color: var(--gold); font-weight: 700; }

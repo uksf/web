@@ -1,0 +1,25 @@
+.command-org { --command-org-overlay:rgba(0,0,0,.62); --command-org-modal:#1a1814; --command-org-modal-shadow:0 0 0 1px rgba(255,240,210,.14),0 24px 60px rgba(0,0,0,.6); --command-org-chip:rgba(255,255,255,.08); --command-org-chip-ring:inset 0 0 0 1px rgba(255,240,210,.18); }
+.command-org .ovl { position:absolute; inset:0; background:var(--command-org-overlay); z-index:60; }
+.command-org .dlg3 { position:absolute; z-index:61; left:50%; top:96px; width:900px; margin-left:-408px; max-height:calc(100% - 160px); background:var(--command-org-modal); border-radius:10px; box-shadow:var(--command-org-modal-shadow); display:flex; flex-direction:column; padding:22px 24px; gap:18px; }
+.command-org .dh { display:flex; align-items:center; gap:10px; }
+.command-org .ttl3 { font-size:22px; font-weight:800; }
+.command-org .dh .ib { appearance:none; width:36px; height:36px; border:0; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; background:transparent; color:var(--text); font:inherit; padding:0; text-align:start; }
+.command-org .dbd { display:flex; flex-direction:column; gap:16px; }
+.command-org .nr2 { display:grid; grid-template-columns:230px 1fr; gap:0; min-height:430px; }
+.command-org .nr2 .rail { display:flex; flex-direction:column; gap:2px; padding-right:14px; border-right:1px solid var(--hairline); }
+.command-org .nr2 .rail a { display:flex; align-items:center; gap:10px; height:38px; padding:0 10px; border-radius:4px; font-size:13.5px; color:var(--dust); }
+.command-org .nr2 .rail a .mi { font-size:19px; color:var(--tc); }
+.command-org .nr2 .rail a.on { background:var(--command-org-badge); color:var(--text); font-weight:600; }
+.command-org .nr2 .frm { display:flex; flex-direction:column; gap:16px; padding-left:20px; }
+.command-org .cf { display:flex; flex-direction:column; gap:6px; flex:none; min-width:0; }
+.command-org .cf label { font-size:12px; font-weight:600; color:var(--dust); }
+.command-org .chips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; min-height:40px; padding:6px 8px; border-radius:6px; background:var(--command-org-search-fill); box-shadow:var(--command-org-chip-ring); }
+.command-org .chips .cp2 { appearance:none; border:0; height:28px; padding:0 4px 0 10px; border-radius:14px; display:inline-flex; align-items:center; gap:4px; font:400 13px/1.5 var(--font); color:var(--text); background:var(--command-org-chip); text-align:start; }
+.command-org .chips .cp2 .mi { font-size:16px; }
+.command-org .chips .ph { appearance:none; display:flex; align-items:flex-end; gap:16px; field-sizing:content; border:0; outline:0; background:transparent; color:var(--quiet); font:400 14px/1.5 var(--font); padding:0 0 0 4px; }
+.command-org .chips .ph::placeholder { color:var(--quiet); opacity:1; }
+.command-org .seg3 { display:inline-flex; align-self:flex-start; border-radius:6px; box-shadow:var(--shadow-ring); overflow:hidden; }
+.command-org .seg3 button { appearance:none; padding:0 16px; height:34px; line-height:34px; font-family:var(--font); font-size:13.5px; font-weight:600; color:var(--dust); border:0; background:transparent; text-align:start; }
+.command-org .seg3 button.on { background:var(--command-org-active-fill); color:var(--gold); }
+.command-org .dft2 { display:flex; align-items:center; gap:10px; padding-top:14px; border-top:1px solid var(--hairline); }
+.command-org .gd { appearance:none; border:0; height:36px; padding:0 16px; border-radius:6px; display:inline-flex; align-items:center; gap:6px; font:700 14px/1.5 var(--font); color:var(--on-gold); background:var(--gold); text-align:start; }

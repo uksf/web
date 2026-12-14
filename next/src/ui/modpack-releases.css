@@ -1,0 +1,30 @@
+.modpack .mrl { display: grid; grid-template-columns: var(--list-width) minmax(0,1fr); gap: 16px; align-items: start; }
+.modpack .mrv { padding: 0; display: flex; flex-direction: column; gap: 0; }
+.modpack .mrv a { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 12px; border-radius: 6px; font-size: 14.5px; color: var(--text); }
+.modpack .mrv a small { margin-left: auto; font-size: 12.5px; color: var(--quiet); }
+.modpack .mrv a.on { background: rgba(254,196,0,.1); color: var(--gold); font-weight: 700; }
+.modpack .mrv .dr { font-size: 11.5px; font-weight: 700; color: var(--brass); background: rgba(224,194,122,.12); padding: 2px 7px; border-radius: 9px; }
+.modpack .add10 { padding: 8px; border-bottom: 1px solid var(--fill-bell); }
+.modpack .add10 button { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; height: 42px; min-height: 0; padding: 0; border: 1px dashed var(--hairline); border-radius: 6px; background: none; font: 700 14px/1.5 var(--font); color: #5b5548; appearance: none; text-align: start; }
+.modpack .add10 button .mi { font-size: 19px; color: #5b5548; border-color: var(--hairline); }
+.modpack .sc10 { overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,240,210,.28) transparent; max-height: 560px; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+.modpack .mrd { padding: 24px 28px; display: flex; flex-direction: column; gap: 18px; }
+.modpack .mrh { display: flex; align-items: center; gap: 14px; }
+.modpack .hd.big { margin: 0; font-size: 26px; }
+.modpack .mrh small { font-size: 14px; color: var(--dust); }
+.modpack .mrh .f { flex: 1; }
+.modpack .mrh button.gd { border: 0; appearance: none; font: 700 14px/1.5 var(--font); text-align: start; }
+.modpack .mrh .dr { font-size: 12px; font-weight: 700; color: var(--brass); background: rgba(224,194,122,.12); padding: 3px 9px; border-radius: 10px; }
+.modpack .gb { height: 36px; padding: 0 14px; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; font: 600 14px var(--font); line-height: inherit; color: var(--text); background: var(--fill-quiet); border: 1px solid var(--line-strong); appearance: none; text-align: start; }
+.modpack .gb .mi { font-size: 18px; color: inherit; }
+.modpack .mseg { display: inline-flex; padding: 3px; border-radius: 6px; background: rgba(255,255,255,.05); }
+.modpack .mseg a { display: flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 4px; font-size: 13.5px; font-weight: 600; color: var(--dust); }
+.modpack .mseg a.on { background: rgba(254,196,0,.16); color: var(--text); }
+.modpack .mta { min-height: 520px; border-radius: 6px; padding: 14px 16px; font: 13px/1.6 var(--mono); color: var(--menu-text); white-space: pre-wrap; background: rgba(255,255,255,.035); box-shadow: inset 0 0 0 1px rgba(254,196,0,.45); border: 0; resize: none; appearance: none; overflow-wrap: normal; }
+.modpack .mcount { font-size: 12.5px; color: var(--quiet); text-align: right; }
+.modpack .mrc { display: flex; flex-direction: column; gap: 4px; max-width: 860px; }
+.modpack .mrc ul { margin: 0 0 10px; padding-left: 20px; display: flex; flex-direction: column; gap: 5px; font-size: 14.5px; line-height: 1.5; color: var(--menu-text); }
+.modpack .mrc ul li::marker { color: var(--quiet); }
+.modpack .mrc h4 { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--brass); }
+@media (max-width:1024px){.modpack .mrh{flex-wrap:wrap;row-gap:12px}.modpack .mrh small,.modpack .mrh a,.modpack .mrh button{white-space:nowrap}.modpack .mrh .f{flex-basis:100%;height:0;order:2}.modpack .mrh .gd{order:1;margin-left:auto}.modpack .mrh .gb{order:3}.modpack .mrh .f+.gb{margin-left:auto}}
+@media (max-width:768px){.modpack .mrl{display:flex;flex-direction:column;align-items:stretch;gap:16px;grid-template-columns:300px minmax(0,1fr)}.modpack .mrh{flex-wrap:nowrap;row-gap:14px}.modpack .mrh small,.modpack .mrh a,.modpack .mrh button{white-space:normal}.modpack .mrh .f{flex-basis:0%;height:auto;order:0}.modpack .mrh .gb{order:0;margin-left:0}.modpack .pk8{display:flex;align-items:center;gap:10px}.modpack .pk8 .sel{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,240,210,.22);background:rgba(255,255,255,.02);text-decoration:none}.modpack .pk8 .sel .lb{display:flex;align-items:center;grid-column:auto;width:auto;height:auto;gap:6px;padding:0;border:0;border-radius:0;background:transparent;font-size:12px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--quiet)}.modpack .pk8 .sel b{font-size:15px;color:var(--text);white-space:nowrap}.modpack .pk8 .sel .f{flex:1}.modpack .pk8 .sel small{font-size:12.5px;color:var(--quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.modpack .pk8 .sel>.mi{font-size:22px;color:var(--dust)}}

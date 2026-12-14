@@ -3,6 +3,7 @@
     --bg-hero: #100e0b;
     --panel: #1a1814;
     --text: #f5f0e6;
+    --text-muted: #e6dfd0;
     --dust: #c9bfab;
     --quiet: #a39880;
     --brass: #e0c27a;
@@ -17,6 +18,11 @@
     --train: #8aa4c0;
     --approved: #7cc58a;
     --rejected: #ff8a7d;
+    --discharged: #ef8a80;
+    --bar: #c9a23a;
+    --connector: #5a544a;
+    --alert: #ef6b5f;
+    --goldenrod: #e0b040;
     --panel-2: #211e19;
     --error-line: #e57373;
     --live: #e5484d;
@@ -33,6 +39,16 @@
     --gold-chip: rgba(254, 196, 0, 0.55);
     --gold-step: rgba(254, 196, 0, 0.5);
     --gold-glow: rgba(254, 196, 0, 0.18);
+    --gold-wash: rgba(254, 196, 0, 0.08);
+    --gold-dialog-wash: rgba(254, 196, 0, 0.12);
+    --dialog-scrim: rgba(0, 0, 0, 0.62);
+    --dialog-shadow: rgba(0, 0, 0, 0.55);
+    --dialog-shadow-strong: rgba(0, 0, 0, 0.6);
+    --connection-ok: #6cbf84;
+    --connection-ok-wash: rgba(108, 191, 132, 0.14);
+    --teamspeak-warning: #ffb74d;
+    --password-match: #7cc58a;
+    --connection-error-wash: rgba(208, 68, 68, 0.14);
     --pending-line: rgba(232, 163, 61, 0.55);
     --live-wash: rgba(229, 72, 77, 0.12);
     --live-line: rgba(229, 72, 77, 0.45);

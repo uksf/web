@@ -8,6 +8,7 @@
     "@types/pngjs": "^6.0.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "msw": "^3.0.10",
     "pngjs": "^7.0.0",
     "vite": "^8.4.2"
   },
@@ -16,6 +17,9 @@
   },
   "dependencies": {
     "@microsoft/signalr": "^11.0.0",
+    "@tanstack/react-query": "^5.108.7",
+    "quill": "2.0.3",
+    "quill-table-up": "^3.6.0",
     "react": "19",
     "react-dom": "19",
     "react-router-dom": "^7.18.7"
@@ -23,6 +27,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
-    "test": "playwright test --workers=2"
+    "test": "playwright test --workers=2",
+    "test:e2e": "playwright test --config playwright.e2e.config.ts"
   }
 }

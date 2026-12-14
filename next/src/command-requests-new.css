@@ -1,0 +1,18 @@
+.command-requests .fsh { display: flex; align-items: center; gap: 8px; height: 56px; border-bottom: 1px solid rgba(255,240,210,.10); margin: 0 -16px; padding: 0 8px 0 16px; }
+.command-requests .ib { width: 36px; height: 36px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; }
+.command-requests .ttl3 { font-size: 22px; font-weight: 800; }
+.command-requests .dbd { display: flex; flex-direction: column; gap: 16px; }
+.command-requests .fsx { display: flex; flex-direction: column; gap: 16px; }
+.command-requests .tl2 { display: flex; flex-direction: column; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255,240,210,.12); }
+.command-requests .tl2 a { display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 14px; border-top: 1px solid rgba(255,240,210,.08); font-size: 15px; color: var(--text); }
+.command-requests .tl2 a:first-child { border-top: 0; }
+.command-requests .tl2 a > .mi:last-child { color: var(--quiet); }
+.command-requests .pqc { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.command-requests .pqc .t1 { display: flex; align-items: center; gap: 8px; }
+.command-requests .pqc .t1 b { font-size: 14px; color: var(--text); }
+.command-requests .pqc .mt { font-size: 12px; color: var(--dust); }
+.command-requests .pqc .rsn { font-size: 13.5px; }
+.command-requests .pqc .acts { display: flex; align-items: center; gap: 8px; }
+.command-requests .pqc .acts .gd, .command-requests .pqc .acts .gb { flex: 1; justify-content: center; height: 36px; }
+.command-requests .nlx .wide { justify-content: center; width: 100%; height: 42px; }
+.command-requests .nlx .gred.wide { height: 36px; }

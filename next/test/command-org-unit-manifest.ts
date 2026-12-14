@@ -1,0 +1,120 @@
+import type { Board } from './manifest';
+
+export const commandOrgUnitBoards: Board[] = [{
+        id: 'Cmd-09-Units', original: 'Cmd-09-Units.dc.html', file: 'Cmd-09-Units.dc.html',
+        route: '/command/units', width: 1440, height: 1000, role: 'command', fixture: 'Cmd-09-Units',
+        root: '.vh', ignoredRootClasses: ['command-org'], picks: [],
+        correspondences: [
+            { original: '.u7t > div.u7n', live: '.u7t > button.u7n' },
+            { original: '.u7t > a.u7n', live: '.u7t > button.u7n' },
+        ],
+    }, {
+        id: 'Cmd-10-Edit-unit', original: 'Cmd-10-Edit-unit.dc.html', file: 'Cmd-10-Edit-unit.dc.html',
+        route: '/command/units/edit', width: 1440, height: 1000, role: 'command', fixture: 'Cmd-10-Edit-unit',
+        root: '.vh', ignoredRootClasses: ['command-org'], picks: [],
+        correspondences: [
+            { original: '.u7t > div.u7n', live: '.u7t > button.u7n' },
+            { original: '.u7t > a.u7n', live: '.u7t > button.u7n' },
+            { original: '.u7p', live: 'form.u7p' },
+            { original: '.inp2 > span.val', live: '.inp2 > input.val', formControl: true },
+            { original: '.inp2 > span.val', live: '#unit-name', formControl: true },
+            { original: '.inp2 > span.val', live: '#unit-shortName', formControl: true },
+            { original: '.inp2 > span.val', live: '.inp2 > button.val' },
+            { original: '.inp2 > span.ph', live: '.inp2 > input.ph', formControl: true },
+            { original: '.u7f > a.gb', live: '.u7f > button.gb' },
+            { original: '.u7f > span.gd', live: '.u7f > button.gd' },
+        ],
+        formControlGlyphClips: [
+            { selector: '#unit-name', pixels: [[604, 427]] },
+            { selector: '#unit-shortName', pixels: [[999, 427]] },
+        ],
+    }, {
+        id: 'Cmd-28-Edit-unit-changed', original: 'Cmd-28-Edit-unit-changed.dc.html', file: 'Cmd-28-Edit-unit-changed.dc.html',
+        route: '/command/units/edit-changed', width: 1440, height: 1000, role: 'command', fixture: 'Cmd-28-Edit-unit-changed',
+        root: '.vh', ignoredRootClasses: ['command-org'], picks: [],
+        correspondences: [
+            { original: '.u7t > div.u7n', live: '.u7t > button.u7n' },
+            { original: '.u7t > a.u7n', live: '.u7t > button.u7n' },
+            { original: '.u7p', live: 'form.u7p' },
+            { original: '.inp2 > span.val', live: '.inp2 > input.val', formControl: true },
+            { original: '.inp2 > span.val', live: '#unit-name', formControl: true },
+            { original: '.inp2 > span.val', live: '#unit-shortName', formControl: true },
+            { original: '.inp2 > span.val', live: '.inp2 > button.val' },
+            { original: '.inp2 > span.ph', live: '.inp2 > input.ph', formControl: true },
+            { original: '.u7f > a.gb', live: '.u7f > button.gb' },
+            { original: '.u7f > a.gd', live: '.u7f > button.gd' },
+        ],
+        formControlGlyphClips: [
+            { selector: '#unit-name', pixels: [[604, 427]] },
+            { selector: '#unit-shortName', pixels: [[999, 427]] },
+        ],
+    }, {
+        id: 'Cmd-29-Move-unit', original: 'Cmd-29-Move-unit.dc.html', file: 'Cmd-29-Move-unit.dc.html',
+        route: '/command/units/move', width: 1440, height: 1000, role: 'command', fixture: 'Cmd-29-Move-unit',
+        root: '.vh', ignoredRootClasses: ['command-org'], picks: [],
+        correspondences: [
+            { original: '.u7t > div.u7n', live: '.u7t > button.u7n' },
+            { original: '.u7t > a.u7n', live: '.u7t > button.u7n' },
+        ],
+    }, {
+        id: 'Cmd-30-Delete-unit', original: 'Cmd-30-Delete-unit.dc.html', file: 'Cmd-30-Delete-unit.dc.html',
+        route: '/command/units/delete', width: 1440, height: 1000, role: 'command', fixture: 'Cmd-30-Delete-unit',
+        root: '.vh', ignoredRootClasses: ['command-org'], picks: ['8B'],
+        correspondences: [
+            { original: '.u7t > div.u7n', live: '.u7t > button.u7n' },
+            { original: '.u7t > a.u7n', live: '.u7t > button.u7n' },
+            { original: '.u7p', live: 'form.u7p' },
+            { original: '.inp2 > span.val', live: '.inp2 > input.val', formControl: true },
+            { original: '.inp2 > span.val', live: '#unit-name', formControl: true },
+            { original: '.inp2 > span.val', live: '#unit-shortName', formControl: true },
+            { original: '.inp2 > span.val', live: '.inp2 > button.val' },
+            { original: '.inp2 > span.ph', live: '.inp2 > input.ph', formControl: true },
+            { original: '.u7f > a.gb', live: '.u7f > button.gb' },
+            { original: '.u7f > span.gd', live: '.u7f > button.gd' },
+            { original: '.cft > span.gb', live: '.cft > a.gb' },
+        ],
+        formControlGlyphClips: [
+            { selector: '#unit-name', pixels: [[604, 427]] },
+            { selector: '#unit-shortName', pixels: [[999, 427]] },
+        ],
+    }, {
+        id: 'Cmd-31-Units-auxiliary', original: 'Cmd-31-Units-auxiliary.dc.html', file: 'Cmd-31-Units-auxiliary.dc.html',
+        route: '/command/units/auxiliary', width: 1440, height: 1000, role: 'command', fixture: 'Cmd-31-Units-auxiliary',
+        root: '.vh', ignoredRootClasses: ['command-org'], picks: [],
+        correspondences: [
+            { original: '.u7t > div.u7n', live: '.u7t > button.u7n' },
+        ],
+    }, {
+        id: 'Cmd-32-Add-unit-name-taken', original: 'Cmd-32-Add-unit-name-taken.dc.html', file: 'Cmd-32-Add-unit-name-taken.dc.html',
+        route: '/command/units/add-duplicate', width: 1440, height: 1000, role: 'command', fixture: 'Cmd-32-Add-unit-name-taken',
+        root: '.vh', ignoredRootClasses: ['command-org'], picks: [],
+        correspondences: [
+            { original: '.u7t > div.u7n', live: '.u7t > button.u7n' },
+            { original: '.u7t > a.u7n', live: '.u7t > button.u7n' },
+            { original: '.u7p', live: 'form.u7p' },
+            { original: '.inp2 > span.val', live: '.inp2 > input.val', formControl: true },
+            { original: '.inp2 > span.val', live: '#unit-name', formControl: true },
+            { original: '.inp2 > span.val', live: '#unit-shortName', formControl: true },
+            { original: '.inp2 > span.val', live: '.inp2 > button.val' },
+            { original: '.inp2 > span.ph', live: '.inp2 > input.ph', formControl: true },
+            { original: '.u7f > a.gb', live: '.u7f > button.gb' },
+            { original: '.u7f > span.gd', live: '.u7f > button.gd' },
+        ],
+        formControlGlyphClips: [
+            { selector: '#unit-name', pixels: [[604, 427]] },
+            { selector: '#unit-shortName', pixels: [[999, 427]] },
+        ],
+    }, {
+        id: 'Cmd-11-Add-unit', original: 'Cmd-11-Add-unit.dc.html', file: 'Cmd-11-Add-unit.dc.html',
+        route: '/command/units/add', width: 1440, height: 1000, role: 'command', fixture: 'Cmd-11-Add-unit',
+        root: '.vh', ignoredRootClasses: ['command-org'], picks: [],
+        correspondences: [
+            { original: '.u7t > div.u7n', live: '.u7t > button.u7n' },
+            { original: '.u7t > a.u7n', live: '.u7t > button.u7n' },
+            { original: '.u7p', live: 'form.u7p' },
+            { original: '.inp2 > span.val', live: '.inp2 > button.val' },
+            { original: '.inp2 > span.ph', live: '.inp2 > input.ph', formControl: true },
+            { original: '.u7f > a.gb', live: '.u7f > button.gb' },
+            { original: '.u7f > span.gd', live: '.u7f > button.gd' },
+        ],
+    }];
