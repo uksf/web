@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { http, HttpResponse } from 'msw';
-import { apiUrl, mockApi } from './mock-api';
+import { apiUrl, mockApi } from '../mock-api';
 
-test('member Home shows the clocks, TeamSpeak, Discord and the Instagram feed from the API', async ({ page }) => {
+test('member Home shows the clocks, TeamSpeak and Discord from the API', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-11-04T12:00:00Z'));
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await mockApi(page, { role: 'member', instagram: [{ id: 'i1', media_url: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }, { id: 'i2' }] });
+    const { calls } = await mockApi(page, { role: 'member', instagram: [{ id: 'i1', media_url: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }] });
     await page.goto('/home');
     const home = page.getByTestId('home');
     await expect(home.locator('h1 time')).toHaveText('12:00:00');
@@ -17,7 +17,15 @@ test('member Home shows the clocks, TeamSpeak, Discord and the Instagram feed fr
     await expect(page.getByTestId('teamspeak')).toContainText('8 online');
     await expect(page.getByTestId('teamspeak').getByRole('link', { name: 'Join' })).toHaveAttribute('href', 'ts3server://uk-sf.co.uk');
     await expect(page.getByTestId('teamspeak').locator('.tg small')).toHaveText(['Command Staff', 'Recruitment Staff', 'Members', 'Guests']);
+    await expect(page.getByTestId('gallery')).toHaveCount(0);
+    expect(calls).not.toContain('GET /instagram');
+});
+
+test('guest Home shows the Instagram feed from the API', async ({ page }) => {
+    const { calls } = await mockApi(page, { role: 'guest', instagram: [{ id: 'i1', media_url: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }, { id: 'i2' }] });
+    await page.goto('/home');
     await expect(page.getByTestId('gallery').getByRole('img')).toHaveCount(1);
+    expect(calls).toContain('GET /instagram');
 });
 
 test('TeamSpeak refreshes when the hub says the clients changed', async ({ page }) => {
