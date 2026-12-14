@@ -34,12 +34,11 @@ export function RichView({ value, className, label }: { value: string; className
             const quill = new Quill(mount, { readOnly: true, modules: { toolbar: false, [TableUp.moduleName]: { full: true } } });
             quill.setContents(parseRichText(value).ops, 'silent');
             mount.classList.remove('ql-container');
-            if (className) quill.root.classList.add(...className.split(' '));
             quill.root.removeAttribute('contenteditable');
             quill.root.removeAttribute('tabindex');
             node.dataset.ready = 'true';
         });
         return () => { dead = true; };
     }, [value, className]);
-    return <div className="rich-view" role="document" aria-label={label} ref={host} data-testid="rich-view" />;
+    return <div className={className ? `rich-view ${className}` : 'rich-view'} role="document" aria-label={label} ref={host} data-testid="rich-view" />;
 }

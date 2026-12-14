@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon, Pill } from '../../../ops-missions-bits';
-import { campaignPath, campaignsPath, missionPath, operationPath, useCampaign, useMission, useMissions, useOperation, useOperations, type Place } from './data';
-import { missionStatus, nextMission, operationStatus, when } from './format';
+import { campaignPath, campaignsPath, missionPath, operationPath, useCampaign, useCampaignMissions, useMission, useMissions, useOperation, useOperations, type Place } from './data';
+import { missionSpan, missionStatus, nextMission, operationStatus, plural, when } from './format';
 
 export function useDismiss(open: boolean, close: () => void, inside: RefObject<HTMLElement | null>) {
     const latest = useRef(close);
@@ -26,11 +26,16 @@ function Crumb({ label, value, empty, to }: { label: string; value: string; empt
 function OperationMenu({ campaignId, operationId, left, onPick }: { campaignId: string; operationId?: string; left: number; onPick: () => void }) {
     const campaign = useCampaign(campaignId);
     const operations = useOperations(campaignId).data ?? [];
+    const missions = useCampaignMissions(campaignId).data ?? [];
+    const detail = (id: string) => {
+        const own = missions.filter(dto => dto.mission.operationId === id);
+        return own.length ? `${missionSpan(own)} · ${plural(own.length, 'mission')}` : 'No missions';
+    };
     return <div className="menu" style={{ left }} role="menu" aria-label="Operations">
         <Link className="al" to={campaignPath(campaignId)} role="menuitem" onClick={onPick}><Icon name="view_list" /><b>All operations</b><Icon name="chevron_right" className="r" /></Link>
         <hr />
         <span className="k">{`${campaign.data?.name ?? 'Campaign'} operations`}</span>
-        {operations.length ? [...operations].reverse().map(operation => <Link className={operation.id === operationId ? 'on' : ''} to={operationPath(campaignId, operation.id)} role="menuitem" key={operation.id} onClick={onPick}><b>{operation.title}</b><small>{operationStatus(operation.status)}</small><Pill status={operationStatus(operation.status)} /></Link>) : <span className="k">No operations yet</span>}
+        {operations.length ? [...operations].reverse().map(operation => <Link className={operation.id === operationId ? 'on' : ''} to={operationPath(campaignId, operation.id)} role="menuitem" key={operation.id} onClick={onPick}><b>{operation.title}</b><small>{detail(operation.id)}</small><Pill status={operationStatus(operation.status)} /></Link>) : <span className="k">No operations yet</span>}
     </div>;
 }
 

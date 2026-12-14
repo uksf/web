@@ -30,3 +30,5 @@
 }
 @media (max-width: 639px) { .ops-state { padding: 0 16px 24px; } }
 .app-shell.vh:has(#ops-root), .app-shell.vh:has(#ops-root) .vh-b { height: auto !important; }
+#ops-root.ops-app .rich-view.wd .ql-editor { display: flex; flex-direction: column; gap: 10px; }
+#ops-root.ops-app .rich-view.wd .ql-editor > :first-child { margin-top: 0; }

@@ -9,7 +9,7 @@ import { boardPairs } from './pairs-list';
 
 const folder = process.env.PAIRS_DIR ?? 'C:/Users/Tim/.agent-scratch/site-pairs/ops-missions';
 
-export type Pair = { board: string; width: number; height: number; path: string; role?: Role; data?: Partial<OpsData>; act?: (page: Page) => Promise<void>; full?: boolean };
+
 
 function sideBySide(left: Buffer, right: Buffer): Buffer {
     const a = PNG.sync.read(left);
@@ -40,7 +40,7 @@ test.describe('ops-missions screenshot pairs', () => {
             if (pair.act) await pair.act(page);
             await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}' });
             await page.waitForTimeout(300);
-            const after = await page.screenshot({ fullPage: pair.full ?? true });
+            const after = await page.screenshot({ fullPage: true });
             await context.close();
             await mkdir(folder, { recursive: true });
             await writeFile(`${folder}/${pair.board}.png`, sideBySide(after, before));

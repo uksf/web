@@ -50,7 +50,7 @@ export const useCampaign = (campaignId: string) => useApiQuery<Campaign>(`/campa
 export const useOperations = (campaignId: string) => useApiQuery<Operation[]>(campaignId ? `/campaigns/${campaignId}/operations` : null);
 export const useOperation = (campaignId: string, operationId: string | undefined) => useApiQuery<Operation>(operationId ? `/campaigns/${campaignId}/operations/${operationId}` : null);
 export const useCampaignMissions = (campaignId: string) => useApiQuery<MissionDto[]>(campaignId ? `/campaigns/${campaignId}/missions` : null);
-export const useMissions = (campaignId: string, operationId: string) => useApiQuery<MissionDto[]>(`/campaigns/${campaignId}/operations/${operationId}/missions`);
+export const useMissions = (campaignId: string, operationId: string) => useApiQuery<MissionDto[]>(operationId ? `/campaigns/${campaignId}/operations/${operationId}/missions` : null);
 export const useMission = (campaignId: string, operationId: string | undefined, missionId: string | undefined) => useApiQuery<MissionDto>(operationId && missionId ? `/campaigns/${campaignId}/operations/${operationId}/missions/${missionId}` : null);
 export const useIntel = (place: Place) => useApiQuery<IntelPage[]>(intelOwner(place).ownerId ? intelListPath(place) : null);
 
