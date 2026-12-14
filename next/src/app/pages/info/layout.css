@@ -101,3 +101,4 @@
 .info .dm .gd{height:36px;padding:0 20px;border-radius:6px;display:inline-flex;align-items:center;font-size:14px;font-weight:700;color:#16120a;background:var(--gold)}
 .info .tf .mi.blank{visibility:visible;opacity:.6}
 .info .dlg3 .dft2 .gb{height:36px;padding:0 14px;border-radius:6px;border:1px solid rgba(255,240,210,.45);background:rgba(255,255,255,.06);color:var(--text);font-weight:600}
+.info-about .abt .art canvas,.info-about .abt .scrim{pointer-events:none}
