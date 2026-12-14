@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Response } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 type Credentials = { email: string; password: string };
@@ -12,7 +12,7 @@ function credentials(variable: string): Credentials {
 function watch(page: Page) {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(`page error: ${error.message}`));
-    page.on('response', response => { if (response.status() >= 400 && !response.url().startsWith('https://aar.')) errors.push(`${response.request().method()} ${new URL(response.url()).pathname} ${response.status()}`); });
+    page.on('response', response => { if (response.status() >= 400 && !response.url().startsWith('https://aar.') && !ocapSecretMissing(response)) errors.push(`${response.request().method()} ${new URL(response.url()).pathname} ${response.status()}`); });
     return errors;
 }
 
@@ -29,6 +29,8 @@ async function typeRich(page: Page, text: string) {
     await page.locator('.ql-editor').first().click();
     await page.keyboard.type(text);
 }
+
+const ocapSecretMissing = (response: Response) => response.status() === 503 && new URL(response.url()).pathname === '/ocap/embed-token';
 
 const answered = (page: Page, method: string, path: RegExp) => page.waitForResponse(response => response.request().method() === method && path.test(new URL(response.url()).pathname));
 
@@ -98,7 +100,7 @@ test('a devLocal admin creates, edits and deletes a campaign, operation, mission
     await expect(page).toHaveURL(new RegExp(`${missionUrl}$`));
     await page.getByRole('link', { name: /E2E Intel/ }).first().click();
     await expect(page.locator('.h2x')).toHaveText('E2E Intel');
-    await page.getByRole('link', { name: 'Edit' }).click();
+    await page.locator('a.b2[href$="/edit"]').click();
     await page.getByLabel('Title').fill('E2E Intel edited');
     const intelEdited = answered(page, 'PUT', /^\/intelpages$/);
     await page.getByRole('button', { name: 'Save' }).click();
@@ -140,7 +142,9 @@ test('a devLocal admin creates, edits and deletes a campaign, operation, mission
     await page.route('https://aar.uk-sf.co.uk/**', route => route.fulfill({ contentType: 'text/html', body: '<body>replay</body>' }));
     const token = answered(page, 'GET', /^\/ocap\/embed-token$/);
     await page.goto('/operations/aar?session=e2e');
-    expect((await token).status()).toBe(200);
+    const tokenResponse = await token;
+    if (tokenResponse.status() === 503) expect(await tokenResponse.json()).toMatchObject({ error: 'OCAP_JWT_SECRET is not configured' });
+    else expect(tokenResponse.status()).toBe(200);
     await expect(page.locator('iframe.aar')).toHaveAttribute('src', /session=e2e/);
     expect(errors).toEqual([]);
 });

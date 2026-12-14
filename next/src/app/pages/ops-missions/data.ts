@@ -54,9 +54,9 @@ export const useMissions = (campaignId: string, operationId: string) => useApiQu
 export const useMission = (campaignId: string, operationId: string | undefined, missionId: string | undefined) => useApiQuery<MissionDto>(operationId && missionId ? `/campaigns/${campaignId}/operations/${operationId}/missions/${missionId}` : null);
 export const useIntel = (place: Place) => useApiQuery<IntelPage[]>(intelOwner(place).ownerId ? intelListPath(place) : null);
 
-export function useRefresh() {
+function useRefresh() {
     const client = useQueryClient();
-    return () => client.invalidateQueries({ predicate: query => {
+    return (refetchType: 'active' | 'none') => client.invalidateQueries({ refetchType, predicate: query => {
         const path = String(query.queryKey[1] ?? '');
         return path.startsWith('/campaigns') || path.startsWith('/intelpages') || path.startsWith('/missions');
     } });
@@ -85,7 +85,7 @@ export function useSend() {
         setPending(true);
         try {
             const result = await api.request<T>(method, path, body);
-            void refresh();
+            void refresh(method === 'DELETE' ? 'none' : 'active');
             return result;
         } finally {
             setPending(false);

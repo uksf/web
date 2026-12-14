@@ -72,7 +72,8 @@ BsonDocument Account(ObjectId id, string email, string lastname, bool admin) => 
     { "_id", id }, { "email", email }, { "password", password }, { "firstname", "Verify" }, { "lastname", lastname },
     { "membershipState", 2 }, { "rank", "Private" }, { "unitAssignment", "" }, { "roleAssignment", "" },
     { "nation", "GBR" }, { "dob", new DateTime(1995, 1, 1, 0, 0, 0, DateTimeKind.Utc) }, { "settings", settingsDocument }, { "rolePreferences", new BsonArray() }, { "serviceRecord", new BsonArray() },
-    { "qualifications", new BsonDocument() }, { "trainings", new BsonArray() }, { "admin", admin }, { "superAdmin", false }, { "militaryExperience", false }
+    { "qualifications", new BsonDocument() }, { "trainings", new BsonArray() }, { "admin", admin }, { "superAdmin", false }, { "militaryExperience", false },
+    { "steamname", admin ? "76561190000000001" : "76561190000000002" }
 };
 var adminId = ObjectId.GenerateNewId();
 var memberId = ObjectId.GenerateNewId();
