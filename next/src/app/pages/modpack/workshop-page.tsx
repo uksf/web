@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { steamPath } from '../../../modpack-workshop-data';
+import { steamPath } from './steam-path';
 import { ConfirmDialog } from '../../../ui/confirm-dialog';
 import { useCore } from '../../core-context';
 import { usePhone } from '../../shell/use-phone';
