@@ -5,6 +5,7 @@
 .pers .inp2:focus-within { box-shadow: inset 0 0 0 1px rgba(255, 240, 210, .45); }
 .pers .inp2 :focus-visible { outline: 0; }
 .pers .p1f { flex: none; }
+.pers .f { flex: 1 1 auto; }
 .pers .p1nat { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 11px; background: var(--fill-quiet); font-size: 8px; font-weight: 700; color: var(--dust); }
 .pers button:disabled { opacity: .45; cursor: default; }
 .pers .p1dr { width: 100%; box-sizing: border-box; text-align: left; color: var(--text); }
@@ -23,18 +24,20 @@
 
 .pers-layer { position: fixed; inset: 0; z-index: 60; display: block; gap: 0; }
 .pers-layer .ovl { position: absolute; inset: 0; background: rgba(0, 0, 0, .62); }
-.pers-center { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start; padding: 96px 16px 16px; pointer-events: none; outline: 0; overflow: auto; }
+.pers-center { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start; padding: 160px 16px 16px; pointer-events: none; outline: 0; overflow: auto; }
 .pers-center .dlg3 { pointer-events: auto; max-width: 100%; background: var(--panel); border-radius: 10px; box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgba(0, 0, 0, .6); display: flex; flex-direction: column; padding: 22px 24px; gap: 18px; box-sizing: border-box; }
 .pers-sheet { position: absolute; inset: 0; outline: 0; background: var(--panel); }
 .pers-sheet .nlx { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 18px; padding: 0 16px 16px; overflow: auto; }
 .pers-sheet .ttl3 { font-size: 18px; }
 .pers-sheet .gmt { margin-top: 0; }
+.pers-sheet .wide { box-sizing: border-box; flex: none; }
 .pers-layer .ta textarea { min-height: 46px; resize: none; }
 .pers-layer .gb { cursor: pointer; }
 .pers-layer .dft2 .gd:disabled { opacity: .45; }
 .pers-layer .count { align-self: flex-end; font-size: 13px; color: var(--dust); margin-top: -8px; }
 .pers-layer .lead { margin: -6px 0 0; font-size: 14px; color: var(--text); line-height: 1.5; }
 .pers-layer .er3 { margin-top: 2px; }
+.pers-layer .nt { width: auto; height: auto; align-items: center; justify-content: flex-start; box-shadow: none; }
 @media (max-width: 639px) {
     .pers-center { padding-top: 64px; }
     .pers-layer .row2 { gap: 12px; }

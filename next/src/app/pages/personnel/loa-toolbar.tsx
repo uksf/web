@@ -17,10 +17,10 @@ function DatePick({ day, onChange }: { day: Day; onChange: (day: Day) => void })
 export function LoaToolbar({ filters, filterText, today, onFilterText, onChange, onNew }: { filters: LoaFilters; filterText: string; today: Day; onFilterText: (value: string) => void; onChange: (patch: Partial<LoaFilters>) => void; onNew: () => void }) {
     return <div className="p1bar">
         <button type="button" className="gd" onClick={onNew}>New LOA</button>
-        {filters.date === 'select' ? <DatePick day={filters.day ?? today} onChange={day => onChange({ day })} /> : null}
         <span className="f" />
         <SearchField label="Filter LOAs" placeholder="Filter" value={filterText} onChange={onFilterText} />
         <Select<ViewMode> label="People" className="gb" options={viewOptions} value={filters.view} onChange={view => onChange({ view })} render={option(viewOptions)} />
         <Select<DateMode> label="Dates" className="gb" options={dateOptions} value={filters.date} onChange={date => onChange({ date, day: date === 'select' ? today : null })} render={option(dateOptions)} />
+        {filters.date === 'select' ? <DatePick day={filters.day ?? today} onChange={day => onChange({ day })} /> : null}
     </div>;
 }
