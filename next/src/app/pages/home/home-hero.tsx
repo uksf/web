@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Sand } from '../../shell/sand';
+import { Sand } from '../../../ui/sand';
 import { zonedTime } from '../../time';
 import { applicationStates, type Application } from './home-data';
 
