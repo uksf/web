@@ -1,0 +1,40 @@
+.prof-ovl { position: fixed; inset: 0; z-index: 60; background: var(--dialog-scrim); display: flex; justify-content: center; align-items: flex-start; padding: 170px 16px 16px; overflow-y: auto; }
+@media (max-width: 639px) { .prof-ovl { padding-top: 96px; } }
+.prof-ovl .dlg { outline: none; font-size: 15px; color: var(--text); }
+.prof-ovl .dlg.c { width: 440px; max-width: 100%; border-radius: 14px; background: var(--menu); padding: 22px 24px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 0 0 1px var(--line), 0 24px 60px var(--dialog-shadow); }
+.prof-ovl .dlg.cc { width: 480px; max-width: 100%; background: var(--panel); border-radius: 14px; padding: 24px; box-shadow: 0 0 0 1px var(--hairline), 0 24px 60px var(--dialog-shadow-strong); display: flex; flex-direction: column; gap: 14px; }
+.prof-ovl .dlg h3 { margin: 0; font-size: 18px; font-weight: 700; text-align: center; color: var(--text); }
+.prof-ovl .dlg > p { margin: 0; text-align: center; font-size: 14px; line-height: 1.5; color: var(--dust); overflow-wrap: anywhere; }
+.prof-ovl .dlg > p b { color: var(--text); }
+.prof-ovl .dlg > p a { color: var(--gold); }
+.prof-ovl .dlg > p.sm { font-size: 12px; }
+.prof-ovl .dlg > p.warn { color: var(--teamspeak-warning); }
+.prof-ovl .dlg > p.err { color: var(--discharged); }
+.prof-ovl .mi { font-family: var(--icon); font-style: normal; font-weight: 400; white-space: nowrap; letter-spacing: normal; text-transform: none; }
+.prof-ovl .dic, .prof-ovl .cic { width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; align-self: center; flex: none; }
+.prof-ovl .dic .mi, .prof-ovl .cic .mi { font-size: 24px; line-height: 1; color: inherit; }
+.prof-ovl .dic.gold { background: var(--gold-dialog-wash); color: var(--gold); }
+.prof-ovl .dic.green { background: var(--connection-ok-wash); color: var(--connection-ok); }
+.prof-ovl .dic.red, .prof-ovl .cic { background: var(--connection-error-wash); color: var(--discharged); }
+.prof-ovl .fr { display: flex; gap: 10px; }
+.prof-ovl .fr .fld { flex: 1; min-width: 0; }
+.prof-ovl .fld { text-align: left; }
+.prof-ovl .fld label { display: block; font-size: 12px; color: var(--dust); margin-bottom: 6px; }
+.prof-ovl .inp { height: 40px; width: 100%; border: 0; border-radius: 6px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font: inherit; font-size: 14px; line-height: 40px; color: inherit; box-shadow: inset 0 0 0 1px var(--hairline); background: color-mix(in srgb, var(--text) 3%, transparent); appearance: none; text-align: left; outline: none; }
+.prof-ovl .inp:focus, .prof-ovl .inp:focus-within { box-shadow: inset 0 0 0 1px var(--gold); }
+.prof-ovl .inp .ph { color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prof-ovl .inp .dd { font-family: var(--icon); font-style: normal; color: var(--dust); }
+.prof-ovl button.inp { cursor: pointer; }
+.prof-ovl .pwi input { flex: 1; min-width: 0; height: 38px; border: 0; padding: 0; background: none; color: inherit; font: inherit; line-height: 38px; outline: 0; }
+.prof-ovl .pwi button { appearance: none; border: 0; padding: 0; background: none; color: var(--quiet); font: 400 18px/1 var(--icon); white-space: nowrap; cursor: pointer; }
+.prof-ovl .okm, .prof-ovl .erm { display: flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 12.5px; font-weight: 600; }
+.prof-ovl .okm { color: var(--password-match); }
+.prof-ovl .erm { color: var(--discharged); }
+.prof-ovl .okm .mi { font-size: 16px; line-height: 1; color: inherit; }
+.prof-ovl .dbt { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.prof-ovl .btn { height: 36px; padding: 0 16px; font-size: 14px; border-radius: 6px; display: inline-flex; align-items: center; background: var(--gold); color: var(--on-gold); font-family: var(--font); font-weight: 700; border: 0; cursor: pointer; appearance: none; }
+.prof-ovl .btn.q { background: var(--fill-quiet); color: var(--text); border: 1px solid var(--line-strong); }
+.prof-ovl .btn:disabled { opacity: .5; cursor: default; }
+.ui-select-list { z-index: 100; background: var(--menu); border: 1px solid var(--line); border-radius: 6px; padding: 4px 0; font-size: 14px; color: var(--text); max-height: 280px; overflow-y: auto; }
+.ui-select-list [role=option] { padding: 8px 14px; cursor: pointer; }
+.ui-select-list [role=option].active { background: var(--fill-quiet); }
