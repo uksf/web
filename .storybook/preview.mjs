@@ -1,3 +1,4 @@
+import '../src/storybook-fonts.css';
 import { applicationConfig, moduleMetadata } from '@storybook/angular';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { importProvidersFrom } from '@angular/core';
