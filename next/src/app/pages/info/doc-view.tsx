@@ -5,14 +5,10 @@ import { timeAgo } from '../../time';
 import { DocEditor, parseDocument } from './doc-editor';
 import { documentPath, type DocumentContent, type DocumentMetadata } from './info-api';
 
-type Op = { insert?: unknown; attributes?: { header?: number } };
-
-const isOp = (value: unknown): value is Op => typeof value === 'object' && value !== null;
-
 export function headings(text: string): string[] {
     const result: string[] = [];
     let line = '';
-    for (const op of parseDocument(text).ops.filter(isOp)) {
+    for (const op of parseDocument(text).ops) {
         if (typeof op.insert !== 'string') continue;
         const parts = op.insert.split('\n');
         parts.forEach((part, index) => {

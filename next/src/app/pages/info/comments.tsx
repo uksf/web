@@ -8,6 +8,8 @@ import { initials, rootFolder, type Comment } from './info-api';
 
 type Thread = { comments: Comment[] };
 
+const isComment = (value: unknown): value is Comment => typeof value === 'object' && value !== null && 'id' in value && typeof value.id === 'string' && 'content' in value;
+
 const author = (name: string) => name === rootFolder ? 'Totally Not A Bot' : name;
 
 export function useComments(threadId: string | null) {
@@ -16,7 +18,7 @@ export function useComments(threadId: string | null) {
     const canPost = useApiQuery<boolean>(threadId ? `/commentthread/canpost/${threadId}` : null, { staleTime: 0 });
     const setData = useSetApiData();
     useHub(threadId ? `commentThread?threadId=${threadId}` : null, {
-        ReceiveComment: comment => path && setData<Thread>(path, current => ({ comments: [comment as Comment, ...(current?.comments ?? []).filter(item => item.id !== (comment as Comment).id)] })),
+        ReceiveComment: comment => { if (path && isComment(comment)) setData<Thread>(path, current => ({ comments: [comment, ...(current?.comments ?? []).filter(item => item.id !== comment.id)] })); },
         DeleteComment: id => path && setData<Thread>(path, current => ({ comments: (current?.comments ?? []).filter(item => item.id !== id) }))
     }, () => { void thread.refetch(); void canPost.refetch(); });
     return { path, thread, canPost: canPost.data === true };

@@ -1,15 +1,17 @@
 import { useEffect, useRef } from 'react';
-import type { Delta } from 'quill';
+import type { Op } from 'quill';
 import { toolbarGroups } from '../../../ui/rich-text-editor';
 
-type Ops = { ops: unknown[] };
+type Ops = { ops: Op[] };
+
+const isOp = (value: unknown): value is Op => typeof value === 'object' && value !== null;
 
 export function parseDocument(text: string | null | undefined): Ops {
     if (!text) return { ops: [] };
     try {
         const parsed: unknown = JSON.parse(text);
-        if (parsed && typeof parsed === 'object' && 'ops' in parsed && Array.isArray(parsed.ops)) return { ops: parsed.ops };
-        if (Array.isArray(parsed)) return { ops: parsed };
+        if (parsed && typeof parsed === 'object' && 'ops' in parsed && Array.isArray(parsed.ops)) return { ops: parsed.ops.filter(isOp) };
+        if (Array.isArray(parsed)) return { ops: parsed.filter(isOp) };
     } catch {
         return { ops: [{ insert: text.endsWith('\n') ? text : `${text}\n` }] };
     }
@@ -24,7 +26,7 @@ async function mount(host: HTMLDivElement, toolbar: HTMLDivElement | null, text:
     const editor: InstanceType<typeof Quill> = new Quill(host, toolbar
         ? { modules: { toolbar: { container: toolbar, handlers: { table: () => (editor.getModule(TableUp.moduleName) as InstanceType<typeof TableUp>).insertTable(3, 3, 'user') } }, [TableUp.moduleName]: { ...table, modules: [{ module: TableSelection }, { module: TableMenuContextmenu }] } } }
         : { readOnly: true, modules: { toolbar: false, [TableUp.moduleName]: table } });
-    editor.setContents(parseDocument(text) as unknown as Delta);
+    editor.setContents(parseDocument(text).ops);
     editor.on('text-change', () => onChange(JSON.stringify(editor.getContents())));
 }
 
