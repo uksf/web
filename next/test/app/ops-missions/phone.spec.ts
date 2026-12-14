@@ -66,6 +66,15 @@ test('phone mission edit saves the same fields', async ({ page }) => {
     await fits(page);
 });
 
+test('desktop operations gallery retains its paging controls', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, campaign);
+    await expect(page.locator('.cnt')).toHaveText('1 – 3 of 5');
+    await page.getByRole('button', { name: 'Later operations' }).click();
+    await expect(page.locator('.cnt')).toHaveText('3 – 5 of 5');
+    await expect(page.getByTestId('operation-tile').first()).toContainText('Iron Wake');
+});
+
 test('phone intel retains its content and edit action', async ({ page }) => {
     await open(page, `${mission}/intel/i-anvil`);
     await expect(page.locator('.h2x')).toHaveText('Objective Anvil target pack');
