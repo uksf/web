@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useDismiss } from './use-dismiss';
 import { Change, TypeTag } from './request-bits';
 import type { Decide } from './request-card';
@@ -14,10 +15,10 @@ function ReviewList({ reviews, accountId }: { reviews: Review[]; accountId: stri
 
 function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: React.ReactNode }) {
     const ref = useDismiss<HTMLDivElement>(onClose);
-    return <div className="cmdreq-sheet">
+    return createPortal(<div className="cmdreq-layer cmdreq-sheet">
         <button type="button" className="o6d" aria-label="Close request details" onClick={onClose} />
         <div className="o6p" role="dialog" aria-modal="true" aria-label={label} ref={ref} tabIndex={-1}><span className="o6g" />{children}</div>
-    </div>;
+    </div>, document.body);
 }
 
 export function RequestSheet({ request, accountId, busy, onDecide, onClose }: { request: RequestItem; accountId: string; busy: boolean; onDecide: Decide; onClose: () => void }) {

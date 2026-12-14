@@ -1,5 +1,5 @@
 import { useQueries } from '@tanstack/react-query';
-import { Fragment, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { Fragment, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { useCore } from '../../core-context';
 import { apiKey, useApiQuery } from '../../query';
 import { ChipPicker } from './chip-picker';
@@ -18,7 +18,7 @@ function useHeld(members: string[]): Record<string, string[]> {
 
 function Grid({ members, trainings, labels, fixed, chosen, onToggle, remove }: { members: string[]; trainings: string[]; labels: Record<string, string>; fixed: (cell: Cell) => boolean; chosen: (cell: Cell) => boolean; onToggle: (cell: Cell) => void; remove: boolean }) {
     const key = (event: KeyboardEvent<HTMLSpanElement>, cell: Cell) => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); onToggle(cell); } };
-    return <div className="grd" role="group" aria-label="Training records" style={{ gridTemplateColumns: `minmax(96px, 200px) repeat(${trainings.length}, minmax(0, 1fr))` }}>
+    return <div className="grd" role="group" aria-label="Training records" style={{ '--cols': trainings.length } as CSSProperties}>
         <span className="gh">Member</span>{trainings.map(training => <span className="gh c" key={training}>{labels[training]}</span>)}
         {members.map(member => <Fragment key={member}><span>{labels[member]}</span>{trainings.map(training => {
             const cell = { member, training };

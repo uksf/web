@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { useDismiss } from './use-dismiss';
 import { usePhone } from '../../shell/use-phone';
 import { RequestForm, type FooterState } from './request-form';
@@ -45,7 +46,7 @@ function PhoneDialog({ kind: initial, memberIds, onClose, onDone }: { kind?: Req
 export function NewRequestDialog({ kind, memberIds = [], onClose, onCreated }: NewRequestProps) {
     const phone = usePhone();
     const onDone = () => { onClose(); onCreated?.(); };
-    return <div className="cmdreq-layer">{phone
+    return createPortal(<div className="cmdreq-layer">{phone
         ? <PhoneDialog kind={kind} memberIds={memberIds} onClose={onClose} onDone={onDone} />
-        : <DesktopDialog kind={kind ?? 'rank'} memberIds={memberIds} onClose={onClose} onDone={onDone} />}</div>;
+        : <DesktopDialog kind={kind ?? 'rank'} memberIds={memberIds} onClose={onClose} onDone={onDone} />}</div>, document.body);
 }

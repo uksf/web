@@ -44,7 +44,7 @@ export function HistoryPage() {
     return <div className="app-cmdreq history" data-testid="command-requests-history">
         <CommandHeader />
         <div className="cq">
-            <div className="cqt"><Link to="/command/requests" className="gb"><i className="mi" aria-hidden="true">arrow_back</i>Requests</Link><label className="inp2"><i className="mi" aria-hidden="true">search</i><input aria-label="Filter by member, type or reviewer" placeholder="Filter by member, type or reviewer" value={text} onChange={event => setText(event.target.value)} /></label></div>
+            <div className="cqt"><Link to="/command/requests" className="gb"><i className="mi" aria-hidden="true">arrow_back</i>Requests</Link><label className="inp2"><i className="mi" aria-hidden="true">search</i><input aria-label="Filter by member or type" placeholder="Filter by member or type" value={text} onChange={event => setText(event.target.value)} /></label></div>
             <QueryView query={query} failed="History failed to load">{data => <>
                 <h2 className="sh">History<small>{count.format(data.totalCount)}</small></h2>
                 {data.data.length ? <div className="pn hist">{data.data.map(item => {
