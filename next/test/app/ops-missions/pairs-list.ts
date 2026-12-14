@@ -59,7 +59,7 @@ const shots: Record<string, Shot> = {
     'Ops-45-Missions-archived': { path: '/operations/missions?view=archived' },
     'Ops-46-Missions-delete': { path: '/operations/missions', act: click('Delete kr_iron_wake_3') },
     'Ops-47-Missions-scrolled': { path: '/operations/missions?view=archived', data: { archived: archivedFiles(80) }, full: false, act: async page => { await page.mouse.wheel(0, 1200); await page.locator('.is-scrolled').waitFor(); } },
-    'Ops-13-Missions-grouped': { path: '/operations/missions?group=map' },
+    'Ops-13-Missions-grouped': { path: '/operations/missions?group=map', act: async page => { await page.locator('.fh3', { hasText: 'Chernarus' }).click(); } },
     'Ops-27-Missions-uploading': { path: '/operations/missions', act: uploading },
     'Ops-28-Missions-drop': { path: '/operations/missions', act: async page => { await page.locator('.mission-files-page').dispatchEvent('dragover'); } },
     'Ops-29-Missions-no-match': { path: '/operations/missions?filter=sumava' },

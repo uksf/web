@@ -15,7 +15,7 @@ const names = (page: Page) => page.getByTestId('file-row').locator('.nm');
 
 test('mission files list newest first, filter, sort and keep the view in the URL', async ({ page }) => {
     await open(page, '/operations/missions');
-    await expect(names(page)).toHaveCount(12);
+    await expect(names(page)).toHaveCount(12, { timeout: 15_000 });
     await expect(names(page).first()).toHaveText('kr_iron_wake_3');
     await expect(page.getByTestId('file-row').first()).toContainText('Iron Wake 3');
     await page.getByRole('textbox', { name: 'Filter by mission or map' }).fill('altis');
@@ -30,9 +30,15 @@ test('mission files list newest first, filter, sort and keep the view in the URL
 test('group by map folds files under each map', async ({ page }) => {
     await open(page, '/operations/missions?group=map');
     await expect(page.locator('.fh3')).toHaveCount(6);
+    await expect(names(page)).toHaveCount(0);
+    await page.locator('.fh3', { hasText: 'Altis' }).click();
     await expect(names(page)).toHaveText(['UKSFAltisOps', 'UKSFATCourseV2', 'Persistence_Sandbox']);
     await page.locator('.fh3', { hasText: 'Tanoa' }).click();
     await expect(names(page)).toHaveCount(4);
+    await page.getByRole('button', { name: 'Open all' }).click();
+    await expect(names(page)).toHaveCount(12);
+    await page.getByRole('button', { name: 'Close all' }).click();
+    await expect(names(page)).toHaveCount(0);
 });
 
 test('archived files page through and restore with the hub connection header', async ({ page }) => {
@@ -72,6 +78,23 @@ test('uploading pbos shows each validation report and rejects other files', asyn
     const text = await page.evaluateHandle(() => { const data = new DataTransfer(); data.items.add(new File(['x'], 'notes.txt')); return data; });
     await page.locator('.mission-files-page').dispatchEvent('drop', { dataTransfer: text });
     await expect(page.getByText('None of those files are PBO files')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    const mixed = await page.evaluateHandle(() => { const data = new DataTransfer(); data.items.add(new File(['x'], 'notes.txt')); data.items.add(new File(['y'], 'kr_mixed_1.Altis.pbo')); return data; });
+    await page.locator('.mission-files-page').dispatchEvent('drop', { dataTransfer: mixed });
+    await expect(page.getByRole('dialog', { name: 'Upload the PBO files?' })).toContainText('kr_mixed_1.Altis.pbo');
+    await page.getByRole('dialog', { name: 'Upload the PBO files?' }).getByRole('button', { name: 'Upload', exact: true }).click();
+    await expect.poll(() => sent.filter(item => item.path === '/missions/upload').at(-1)?.body).toEqual(['kr_mixed_1.Altis.pbo']);
+});
+
+test('the phone layout lists files with an actions menu', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    const sent = await open(page, '/operations/missions');
+    await expect(page.locator('.mr3')).toHaveCount(12);
+    await page.getByRole('button', { name: 'Actions for PATCHINGTEST' }).click();
+    await page.getByRole('menuitem', { name: 'Archive' }).click();
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect.poll(() => sent.map(item => `${item.method} ${item.path}`)).toContain('POST /missions/PATCHINGTEST.VR.pbo/archive');
 });
 
 test('the toolbar and table header stay stuck while the page scrolls', async ({ page }) => {

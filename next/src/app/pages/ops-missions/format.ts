@@ -18,7 +18,7 @@ export function mapColour(map: string): string {
     return knownMaps[map.toLowerCase()] ?? `hsl(${fallbackHues[hash(map) % fallbackHues.length]}, 65%, 55%)`;
 }
 
-export const mapLabel = (map: string) => map ? map.charAt(0).toUpperCase() + map.slice(1).toLowerCase() : '';
+export const mapLabel = (map: string) => map && map === map.toLowerCase() ? map.charAt(0).toUpperCase() + map.slice(1) : map;
 
 export function mapOfFile(missionName: string | undefined): string {
     const bare = missionName?.replace(/\.pbo$/i, '') ?? '';
@@ -100,9 +100,10 @@ export function campaignMaps(missions: MissionDto[]): string {
 }
 
 export function fileSize(bytes: number): string {
-    if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-    if (bytes >= 1024) return `${(bytes / 1024).toFixed(bytes >= 100 * 1024 ? 0 : 1)} KB`;
-    return `${bytes} B`;
+    if (!bytes || bytes <= 0) return '0 B';
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+    return `${(bytes / 1024 ** index).toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
 }
 
 export const operationGroupOrder = (operation: Operation) => operation.status === OperationStatus.Current ? 0 : operation.status === OperationStatus.Upcoming ? 1 : 2;

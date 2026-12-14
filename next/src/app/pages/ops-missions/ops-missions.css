@@ -32,3 +32,19 @@
 .app-shell.vh:has(#ops-root), .app-shell.vh:has(#ops-root) .vh-b { height: auto !important; }
 #ops-root.ops-app .rich-view.wd .ql-editor { display: flex; flex-direction: column; gap: 10px; }
 #ops-root.ops-app .rich-view.wd .ql-editor > :first-child { margin-top: 0; }
+.app-shell.vh:has(#ops-root) > .vh-h { position: sticky; top: 0; z-index: 6; }
+.app-shell.vh:has(#ops-root) .vh-n { position: sticky; top: 64px; align-self: flex-start; height: calc(100vh - 64px); }
+@media (max-width: 1279px) {
+    #ops-root.opm.ops-app .mission-files-page .tr { grid-template-columns: 110px minmax(0px, 1fr) 108px 260px 100px !important; }
+    #ops-root.opm.ops-app .mission-files-page .tr > span:nth-child(3) { display: none; }
+    #ops-root.opm.ops-app .mission-files-page .tr > span { white-space: nowrap; }
+    #ops-root.opm.ops-app .mission-files-page .lp { flex-wrap: nowrap; }
+}
+#ops-root.ops-app .fmw { position: relative; }
+#ops-root.ops-app .fmenu { position: absolute; right: 0; top: 100%; z-index: 20; display: flex; flex-direction: column; min-width: 160px; padding: 6px; border-radius: 8px; background: var(--avatar); box-shadow: rgba(0, 0, 0, 0.5) 0px 6px 18px, rgba(255, 240, 210, 0.14) 0px 0px 0px 1px inset; }
+#ops-root.ops-app .fmenu button { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 10px; border-radius: 6px; font-size: 14px; color: var(--menu-text); text-align: left; }
+#ops-root.ops-app .fmenu button:hover { background: var(--fill-ghost); }
+#ops-root.ops-app .fmenu .mi { font-size: 20px; }
+#ops-root.ops-app .p1body.aarw { display: flex; flex-direction: column; }
+#ops-root.vh.ops-app .aar { flex: none; height: calc(100vh - 220px); min-height: 480px; }
+#ops-root.vp.ops-app .aar { flex: none; height: calc(100vh - 260px); min-height: 400px; }

@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { Icon, Pill } from '../../../ops-missions-bits';
 import type { MissionFile } from './data';
 import type { FilesView, SortField, Usage } from './files-data';
@@ -12,11 +12,11 @@ export function MapTag({ map }: { map: string }) {
     return <span className="mp" style={{ '--c': mapColour(map) } as CSSProperties}><i />{mapLabel(map)}</span>;
 }
 
-function Last({ usage }: { usage?: Usage }) {
+export function Last({ usage }: { usage?: Usage }) {
     const played = usage?.played?.mission;
     const scheduled = usage?.scheduled?.mission;
     return <span className="lp">
-        {played ? <span>{weekday(new Date(played.scheduledTime))}</span> : <span className="np">Not in a campaign yet</span>}
+        {played ? <span>{weekday(new Date(played.scheduledTime))}</span> : <span className="np">Not played</span>}
         {scheduled ? <Pill status="Scheduled" label={`${scheduled.title} · ${weekday(new Date(scheduled.scheduledTime))}`} /> : played ? <Pill status="Complete" label={played.title} /> : null}
     </span>;
 }
@@ -52,16 +52,14 @@ export function FilesTable({ files, usage, view, actions, onSort, withMap = true
     </div>;
 }
 
-export function GroupedFiles({ files, usage, view, actions, onSort }: { files: MissionFile[]; usage: Map<string, Usage>; view: FilesView; actions: RowActions; onSort: (sort: SortField) => void }) {
+export function GroupedFiles({ files, usage, view, actions, onSort, open, onToggle }: { files: MissionFile[]; usage: Map<string, Usage>; view: FilesView; actions: RowActions; onSort: (sort: SortField) => void; open: string[]; onToggle: (map: string) => void }) {
     const maps = [...new Set(files.map(file => file.map))].sort((a, b) => a.localeCompare(b));
-    const [open, setOpen] = useState<string[]>(maps.slice(0, 1));
-    const toggle = (map: string) => setOpen(current => current.includes(map) ? current.filter(item => item !== map) : [...current, map]);
     if (!maps.length) return <FilesTable files={[]} usage={usage} view={view} actions={actions} onSort={onSort} />;
     return <div className="fold3">{maps.map(map => {
         const rows = files.filter(file => file.map === map);
         const latest = rows.reduce((best, file) => Date.parse(file.lastModified) > Date.parse(best.lastModified) ? file : best, rows[0]);
         const expanded = open.includes(map);
-        const head = <button type="button" className="fh3" aria-expanded={expanded} onClick={() => toggle(map)} key={`h${map}`}><Icon name={expanded ? 'expand_more' : 'chevron_right'} /><MapTag map={map} /><small>{rows.length}</small><span className="f" /><span className="dim">{`Last upload ${shortDate(latest.lastModified)}`}</span></button>;
+        const head = <button type="button" className="fh3" aria-expanded={expanded} onClick={() => onToggle(map)} key={`h${map}`}><Icon name={expanded ? 'expand_more' : 'chevron_right'} /><MapTag map={map} /><small>{rows.length}</small><span className="f" /><span className="dim">{`Last upload ${shortDate(latest.lastModified)}`}</span></button>;
         return expanded ? <div className="gp3" key={map}>{head}<FilesTable files={rows} usage={usage} view={view} actions={actions} onSort={onSort} withMap={false} /></div> : head;
     })}</div>;
 }
