@@ -4,7 +4,7 @@ import { discordUrl, teamspeakUrl } from './application-data';
 
 export function StepHead({ step, next, bar, title, lead, kicker = 'Application to join UKSF' }: { step?: string; next?: string; bar?: string; title: string; lead?: ReactNode; kicker?: string }) {
     return <>
-        {step ? <div className="wb"><div className="acts"><span className="stp">{step}</span><span className="sp" /><span className="stp">{next}</span></div><div className="bar"><i style={{ width: bar }} /></div></div> : null}
+        {step ? <div className="wb"><div className="arow"><span className="stp">{step}</span><span className="sp" /><span className="stp">{next}</span></div><div className="bar"><i style={{ width: bar }} /></div></div> : null}
         <div className="stack hd"><span className="k">{kicker}</span><h1 className="ttl">{title}</h1>{lead ? <p className="lead">{lead}</p> : null}</div>
     </>;
 }

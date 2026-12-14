@@ -42,6 +42,8 @@
 .app-apply .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .app-apply .tiles button { height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--hairline); color: var(--dust); cursor: pointer; }
 .app-apply .tiles button.on { color: var(--gold); box-shadow: inset 0 0 0 1.5px var(--gold); background: rgba(254, 196, 0, .07); }
+.app-apply .arow { display: flex; gap: 10px; align-items: center; }
+.app-apply .wb .arow .stp:last-child { color: var(--dust); }
 .app-apply .acts.end { align-items: flex-end; }
 .app-apply .acts.end .btn { height: var(--hero-button-height); }
 .app-apply .grow { flex: 1; }
@@ -72,7 +74,7 @@
     .app-apply .pn { padding: 18px; }
     .app-apply .ttl { font-size: 26px; }
     .app-apply .fx4 div { padding: 18px; }
-    .app-apply .acts, .app-apply .nav2 { flex-wrap: wrap; }
+    .app-apply .acts, .app-apply .arow, .app-apply .nav2 { flex-wrap: wrap; }
     .app-apply .nsi { order: 3; flex-basis: 100%; }
     .app-apply .k { font-size: 12px; font-weight: 500; }
     .app-apply .row2 { flex-direction: column; }

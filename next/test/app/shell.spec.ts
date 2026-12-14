@@ -30,7 +30,9 @@ test('guards redirect like the Angular guards', async ({ page }) => {
         await expect(page, from).toHaveURL(new RegExp(`${to}$`));
     }
     await page.goto('/units/orbat');
-    await expect(page.getByText('Units is not yet connected')).toBeVisible();
+    await expect(page).toHaveURL(/\/units\/orbat$/);
+    await expect(page.locator('#main')).toBeVisible();
+    await expect(page.getByText(/is not yet connected/)).toHaveCount(0);
 });
 
 test('a guest is sent to sign in and returned to the page after signing in', async ({ page }) => {
