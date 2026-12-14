@@ -1,6 +1,6 @@
 import { useApiMutation } from '../../query';
 import { Flag } from './flag';
-import type { MemberRequestKind } from './new-request-slot';
+import type { RequestKind } from '../cmd-requests/request-kinds';
 import { memberName, type Member } from './types';
 
 type Qualifications = Member['qualifications'];
@@ -17,9 +17,9 @@ export function useQualifications(member: Member, onSaved: (next: Qualifications
     return { toggle, pending: save.isPending };
 }
 
-export function MemberDetail({ member, troopName, onRequest, onQualifications, onError }: { member: Member; troopName: (id: string) => string | undefined; onRequest: (kind: MemberRequestKind) => void; onQualifications: (next: Qualifications) => void; onError: (error: unknown) => void }) {
+export function MemberDetail({ member, troopName, onRequest, onQualifications, onError }: { member: Member; troopName: (id: string) => string | undefined; onRequest: (kind: RequestKind) => void; onQualifications: (next: Qualifications) => void; onError: (error: unknown) => void }) {
     const { toggle, pending } = useQualifications(member, onQualifications, onError);
-    const tiles: [string, string | undefined, string, MemberRequestKind][] = [
+    const tiles: [string, string | undefined, string, RequestKind][] = [
         ['Rank', member.rankObject?.name, 'Promote or demote', 'rank'],
         ['Role', member.roleObject?.name, 'Assign role', 'role'],
         ['Unit', member.unitObject?.name, 'Transfer', 'transfer']

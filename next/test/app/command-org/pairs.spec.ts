@@ -2,7 +2,7 @@ import { test, type Page } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 import { renderPage } from '../../render';
-import { mockCommand } from './command-mock';
+import { initialState, mockCommand, requestAccounts } from './command-mock';
 
 const folder = process.env.PAIRS_DIR;
 const now = new Date('2026-11-04T12:00:00Z');
@@ -16,6 +16,12 @@ const click = (name: string | RegExp, role: 'button' | 'tab' = 'button') => asyn
 };
 const steps = (...actions: ((page: Page) => Promise<void>)[]) => async (page: Page) => { for (const action of actions) await action(page); };
 const fill = (label: string, value: string) => async (page: Page) => { await page.getByLabel(label, { exact: true }).last().fill(value); await page.waitForTimeout(400); };
+const chips = (label: string, values: string[]) => async (page: Page) => {
+    for (const value of values) {
+        await page.getByRole('dialog', { name: 'New request' }).getByRole('combobox', { name: label }).fill(value);
+        await page.getByRole('option', { name: value, exact: true }).click();
+    }
+};
 const drag = async (page: Page) => {
     const source = await page.getByRole('button', { name: 'Move Mortars' }).boundingBox();
     const target = await page.getByTestId('unit-row').filter({ hasText: 'Air Troop' }).boundingBox();
@@ -30,7 +36,7 @@ const pairs: Pair[] = [
     { board: 'Cmd-05-Member-expanded', width: 1440, height: 1200, path: '/command/members?member=m-fairbairn' },
     { board: 'Cmd-06-Members-view-mode', width: 1440, height: 1200, path: '/command/members', act: click('My CoC') },
     { board: 'Cmd-07-Members-grouped', width: 1440, height: 1200, path: '/command/members?member=m-holloway', act: click('Group by unit') },
-    { board: 'Cmd-08-Edit-training', width: 1440, height: 1200, path: '/command/members?member=m-holloway', act: click('Add or remove') },
+    { board: 'Cmd-08-Edit-training', width: 1440, height: 1200, path: '/command/members?member=m-holloway', act: steps(click('Add or remove'), chips('Training', ['Fast Rope Qualified', 'Night Vision'])) },
     { board: 'Cmd-27-Member-not-attached', width: 1440, height: 1200, path: '/command/members?group=true&member=m-holloway' },
     { board: 'Mobile-109-Tablet-Members', width: 768, height: 1140, path: '/command/members?member=m-holloway' },
     { board: 'Cmd-09-Units', width: 1440, height: 1000, path: '/command/units' },
@@ -92,11 +98,13 @@ test.describe('command screenshot pairs', () => {
             const context = await browser.newContext({ viewport: { width: pair.width, height: pair.height }, deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'Europe/London', reducedMotion: 'reduce' });
             const page = await context.newPage();
             await page.clock.setFixedTime(now);
-            const mock = await mockCommand(page);
+            const state = initialState();
+            const mock = await mockCommand(page, { state, extra: requestAccounts(state) });
             if (pair.board === 'Mobile-56-Phone-Member-no-troop' || pair.board === 'Cmd-27-Member-not-attached') {
                 const holloway = mock.state.census.find(member => member.id === 'm-holloway');
                 if (holloway) holloway.attachedTroop = null;
             }
+            if (pair.board === 'Cmd-08-Edit-training') state.trainings.push({ id: 'training-fast-rope', name: 'Fast Rope Qualified', shortName: 'Fast Rope', teamspeakGroup: '' }, { id: 'training-night', name: 'Night Vision', shortName: 'NV', teamspeakGroup: '' });
             await page.goto(pair.path);
             await page.locator('#main').waitFor();
             await page.waitForLoadState('networkidle');

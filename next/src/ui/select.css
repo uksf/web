@@ -1,4 +1,5 @@
 .ui-select-list{z-index:1000;max-height:240px;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-overlay)}
+body > .ui-select-list{z-index:1100}
 .ui-select-list [role=option]{padding:8px 12px;cursor:pointer}
 .ui-select-list [role=option].active{background:var(--fill-quiet)}
 .ui-select-list [aria-selected=true]{color:var(--gold)}

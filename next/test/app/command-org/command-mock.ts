@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { http, HttpResponse, type RequestHandler } from 'msw';
-import type { Member, Rank, Role, Training, Unit, UnitTree } from '../../../src/app/pages/command-org/types';
+import { memberName, type Member, type Rank, type Role, type Training, type Unit, type UnitTree } from '../../../src/app/pages/command-org/types';
 import { apiUrl, mockApi, type MockOptions } from '../mock-api';
 import * as fixtures from './fixtures';
 
@@ -90,6 +90,14 @@ export function commandHandlers(state: CommandState, calls: Call[]): RequestHand
         http.delete(`${apiUrl}/units/:id`, () => new HttpResponse(null, { status: 200 })),
         http.patch(`${apiUrl}/units/:id/parent`, () => new HttpResponse(null, { status: 200 })),
         http.patch(`${apiUrl}/units/:id/order`, () => new HttpResponse(null, { status: 200 }))
+    ];
+}
+
+export function requestAccounts(state: CommandState, others: { id: string; displayName: string }[] = []): RequestHandler[] {
+    const accounts = state.census.map(member => ({ id: member.id, displayName: memberName(member) }));
+    return [
+        http.get(`${apiUrl}/accounts/members`, () => json([...accounts, ...others.filter(other => !accounts.some(account => account.displayName === other.displayName))])),
+        http.get(`${apiUrl}/accounts/training`, ({ request }) => json(new URL(request.url).searchParams.getAll('ids').map(id => ({ id, trainings: state.census.find(member => member.id === id)?.trainings.map(training => training.id) ?? [] }))))
     ];
 }
 

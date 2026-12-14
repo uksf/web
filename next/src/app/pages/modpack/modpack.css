@@ -1,3 +1,4 @@
+@import url('../../../ui/select.css');
 .modpack.mpk { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 
 body.mpk-open { overflow: hidden; }
@@ -55,5 +56,4 @@ body.mpk-open { overflow: hidden; }
 .mpk .mseg button.on { background: rgba(254,196,0,.16); color: var(--text); }
 .mpk .mta { field-sizing: content; height: auto; }
 
-body > .ui-select-list { z-index: 1100; }
 .mpk-layer .qft .push { margin-left: auto; }

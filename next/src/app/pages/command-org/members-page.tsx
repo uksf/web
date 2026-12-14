@@ -2,13 +2,14 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useApiQuery, useSetApiData } from '../../query';
 import { usePhone } from '../../shell/use-phone';
 import { QueryView } from '../../states';
+import { NewRequestDialog } from '../cmd-requests/new-request-dialog';
+import type { RequestKind } from '../cmd-requests/request-kinds';
 import { Select } from '../../../ui/select';
 import { CommandFrame } from './command-frame';
 import { useShowError } from './data';
 import { MemberDetail } from './member-detail';
 import { membersPath, sorts, useMembers, useMembersState, viewModes } from './members-data';
 import { FlatMembers, GroupedMembers, groupIds } from './members-list';
-import { NewRequestSlot, type MemberRequest } from './new-request-slot';
 import { Sheet } from './sheet';
 import { memberName, type Member, type Paged, type UnitTree } from './types';
 import { flattenTree } from './unit-tree';
@@ -33,7 +34,7 @@ function Members({ state, path, query }: { state: ReturnType<typeof useMembersSt
     const tree = useApiQuery<UnitTree>('/units/tree');
     const [text, setText] = useState(filter);
     const [collapsed, setCollapsed] = useState<string[]>([]);
-    const [request, setRequest] = useState<MemberRequest | null>(null);
+    const [request, setRequest] = useState<{ kind: RequestKind; memberId: string } | null>(null);
     const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     useEffect(() => () => clearTimeout(timer.current), []);
     const search = (value: string) => { setText(value); clearTimeout(timer.current); timer.current = setTimeout(() => update({ filter: value || null, page: null }), 150); };
@@ -45,7 +46,7 @@ function Members({ state, path, query }: { state: ReturnType<typeof useMembersSt
     const troopName = (id: string) => units.find(unit => unit.node.id === id)?.node.name;
     const select = (member: Member) => update({ member: member.id });
     const saveQualifications = (member: Member) => (next: Member['qualifications']) => setData<Paged<Member> | undefined>(path, data => data && { ...data, data: data.data.map(item => item.id === member.id ? { ...item, qualifications: next } : item) });
-    const detail = (member: Member) => <MemberDetail member={member} troopName={troopName} onRequest={kind => setRequest({ kind, memberIds: [member.id] })} onQualifications={saveQualifications(member)} onError={showError} />;
+    const detail = (member: Member) => <MemberDetail member={member} troopName={troopName} onRequest={kind => setRequest({ kind, memberId: member.id })} onQualifications={saveQualifications(member)} onError={showError} />;
     const allCollapsed = root ? groupIds(root).every(id => collapsed.includes(id)) : false;
     const start = total ? page * size + 1 : 0;
     const end = Math.min(total, (page + 1) * size);
@@ -62,7 +63,7 @@ function Members({ state, path, query }: { state: ReturnType<typeof useMembersSt
     const listPanel = <div className={`pn m6t m7l ${grouped ? 'mBl' : 'mFl'}`}>{list}</div>;
     const overlays = <>
         {phone && current ? <Sheet title="Member" onBack={() => update({ member: null })}><div className="mFs">{detail(current)}</div></Sheet> : null}
-        {request ? <NewRequestSlot request={request} onClose={() => setRequest(null)} onCreated={() => void query.refetch()} /> : null}
+        {request ? <NewRequestDialog kind={request.kind} memberIds={[request.memberId]} onClose={() => setRequest(null)} onCreated={() => void query.refetch()} /> : null}
     </>;
     if (phone) return <div className="m6 mFp" data-testid="members">
         <div className="m6tb">{searchBox}{views}<button type="button" className={`ib gb${grouped ? ' sel2' : ''}`} aria-label="Group by unit" aria-pressed={grouped} onClick={toggleGroup}><i className="mi">account_tree</i></button>{grouped ? collapse : null}</div>

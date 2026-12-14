@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { memberName } from '../../../src/app/pages/command-org/types';
 import { census } from './fixtures';
-import { mockCommand } from './command-mock';
+import { initialState, mockCommand, requestAccounts } from './command-mock';
 
 const memberCalls = (calls: { method: string; path: string; search: string }[]) => calls.filter(call => call.method === 'GET' && call.path === '/command/members' && !call.search.includes('pageSize=1000')).map(call => Object.fromEntries(new URLSearchParams(call.search)));
 
@@ -59,17 +60,31 @@ test('a refused qualification change flips back and shows the API error', async 
     await expect(engineer).toHaveAttribute('aria-checked', 'true');
 });
 
-test('an SFM medic shows their troop attachment and the request buttons open the New request slot', async ({ page }) => {
-    await mockCommand(page);
+const memberButtons: [button: string | RegExp, tab: string, recipient: 'chips' | 'select'][] = [
+    [/^Rank/, 'Promote or demote', 'chips'],
+    [/^Role/, 'Assign role', 'chips'],
+    [/^Unit/, 'Transfer', 'chips'],
+    ['Change', 'Medic attachment', 'select'],
+    ['Add or remove', 'Update training', 'chips']
+];
+
+test('an SFM medic shows their troop attachment and each request button opens its New request form for that member', async ({ page }) => {
+    const state = initialState();
+    await mockCommand(page, { state, extra: requestAccounts(state) });
     await page.goto('/command/members?member=m-holloway');
     const detail = page.getByTestId('member-detail');
     await expect(detail).toContainText('Attached to Boat Troop');
     await expect(detail.getByRole('img', { name: 'Netherlands' })).toBeVisible();
-    await detail.getByRole('button', { name: /^Rank/ }).click();
-    await expect(page.getByTestId('new-request-placeholder')).toContainText('Promote or demote');
-    await page.keyboard.press('Escape');
-    await detail.getByRole('button', { name: 'Add or remove' }).click();
-    await expect(page.getByTestId('new-request-placeholder')).toContainText('Update training');
+    const name = memberName(census.find(member => member.id === 'm-holloway')!);
+    const dialog = page.getByRole('dialog', { name: 'New request' });
+    for (const [button, tab, recipient] of memberButtons) {
+        await detail.getByRole('button', { name: button }).click();
+        await expect(dialog.getByRole('tab', { selected: true })).toHaveText(new RegExp(tab));
+        if (recipient === 'chips') await expect(dialog.getByRole('button', { name: `Remove ${name}` })).toBeVisible();
+        else await expect(dialog.getByRole('combobox', { name: 'Recipient', exact: true })).toHaveText(new RegExp(name));
+        await dialog.getByRole('button', { name: 'Cancel' }).click();
+        await expect(dialog).toHaveCount(0);
+    }
 });
 
 test('grouping by unit asks for every member and groups them under the combat tree', async ({ page }) => {

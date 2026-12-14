@@ -1,21 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useState, type ReactNode } from 'react';
+import { useDismiss } from '../../../ui/use-dismiss';
 import { Link } from 'react-router-dom';
 import { Icon, Pill } from '../../../ops-missions-bits';
 import { campaignPath, campaignsPath, missionPath, operationPath, useCampaign, useCampaignMissions, useMission, useMissions, useOperation, useOperations, type Place } from './data';
 import { missionSpan, missionStatus, nextMission, operationStatus, plural, when } from './format';
-
-export function useDismiss(open: boolean, close: () => void, inside: RefObject<HTMLElement | null>) {
-    const latest = useRef(close);
-    latest.current = close;
-    useEffect(() => {
-        if (!open) return;
-        const key = (event: KeyboardEvent) => { if (event.key === 'Escape') latest.current(); };
-        const pointer = (event: PointerEvent) => { if (inside.current && !inside.current.contains(event.target as Node)) latest.current(); };
-        document.addEventListener('keydown', key);
-        document.addEventListener('pointerdown', pointer);
-        return () => { document.removeEventListener('keydown', key); document.removeEventListener('pointerdown', pointer); };
-    }, [open, inside]);
-}
 
 type Open = 'operation' | 'mission' | null;
 
@@ -58,8 +46,7 @@ export function Pickers({ place, missionLabel, operationLabel, children }: { pla
     const mission = useMission(campaignId, operationId, missionId);
     const [open, setOpen] = useState<Open>(null);
     const [left, setLeft] = useState(0);
-    const bar = useRef<HTMLDivElement>(null);
-    useDismiss(open !== null, () => setOpen(null), bar);
+    const bar = useDismiss<HTMLDivElement>(open !== null, () => setOpen(null));
     const toggle = (which: Open) => (event?: { currentTarget: HTMLElement }) => {
         if (event) setLeft(event.currentTarget.offsetLeft);
         setOpen(open === which ? null : which);

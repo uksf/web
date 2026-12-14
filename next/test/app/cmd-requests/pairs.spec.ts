@@ -3,6 +3,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 import { renderPage } from '../../render';
 import { notificationsAt } from '../mock-api';
+import { initialState, mockCommand, requestAccounts } from '../command-org/command-mock';
+import { members } from './fixtures';
 import { openRequests, type RequestsMock } from './handlers';
 
 const folder = process.env.PAIRS_DIR;
@@ -30,6 +32,15 @@ const phoneKind = (kind: string) => async (page: Page) => {
     await page.getByRole('dialog').getByRole('button', { name: kind }).click();
 };
 
+const membersPage = '/command/members?member=m-holloway';
+const fromMember = (page: Page, button: string | RegExp) => page.getByTestId('member-detail').getByRole('button', { name: button }).click();
+const openMembers = async (page: Page) => {
+    const state = initialState();
+    await mockCommand(page, { state, notifications: notificationsAt(now.getTime()), extra: requestAccounts(state, members) });
+    await page.goto(membersPage);
+    await page.locator('#main').waitFor();
+};
+
 const training = async (page: Page) => {
     await chips(page, 'Members', ['Pte.Ellingham.O', 'Pte.Dunmore.W', 'Pte.Kowalski.J', 'LCpl.Fairbairn.G']);
     await chips(page, 'Training', ['Fast Rope Qualified', 'Night Vision']);
@@ -49,8 +60,8 @@ const pairs: Pair[] = [
     { board: 'Cmd-03-8-Request-filled', width: 1440, height: 900, act: async page => { await newRequest()(page); await chips(page, 'Recipients', ['Pte.Ellingham.O', 'Pte.Dunmore.W']); await pick(page, 'New rank', 'Lance Corporal'); await reason(page, 'Both lead fireteams well on main ops'); } },
     { board: 'Cmd-23-Requests-history', width: 1440, height: 900, path: '/command/requests/history' },
     { board: 'W-Cmd-23-Requests-history-fix', width: 1024, height: 900, path: '/command/requests/history' },
-    { board: 'Cmd-24-Request-from-member', width: 1440, height: 1200, act: async page => { await newRequest()(page); await chips(page, 'Recipients', ['Pte.Ellingham.O']); await pick(page, 'New rank', 'Lance Corporal'); await reason(page, 'Leads a fireteam well on main ops'); } },
-    { board: 'Cmd-25-Medic-from-member', width: 1440, height: 1200, act: async page => { await newRequest('Medic attachment')(page); await pick(page, 'Recipient', 'Sgt.Holloway.P'); await pick(page, 'Troop', 'Air Troop'); await reason(page, 'Air Troop has no medic on main ops'); } },
+    { board: 'Cmd-24-Request-from-member', width: 1440, height: 1200, path: membersPage, act: async page => { await fromMember(page, /^Rank/); await page.getByRole('button', { name: 'Remove Sgt.Holloway.P' }).click(); await chips(page, 'Recipients', ['Pte.Ellingham.O']); await pick(page, 'New rank', 'Lance Corporal'); await reason(page, 'Leads a fireteam well on main ops'); } },
+    { board: 'Cmd-25-Medic-from-member', width: 1440, height: 1200, path: membersPage, act: async page => { await fromMember(page, 'Change'); await pick(page, 'Troop', 'Air Troop'); await reason(page, 'Air Troop has no medic on main ops'); } },
     { board: 'Cmd-26-Update-training', width: 1440, height: 900, act: async page => { await newRequest('Update training')(page); await training(page); } },
     { board: 'Mobile-11-Tablet-Requests', width: 768, height: 2280 },
     { board: 'Mobile-21-Phone-Requests', width: 375, height: 1400 },
@@ -89,7 +100,8 @@ test.describe('command requests screenshot pairs', () => {
             const context = await browser.newContext({ viewport: { width: pair.width, height: pair.height }, deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'Europe/London', reducedMotion: 'reduce' });
             const page = await context.newPage();
             await page.clock.setFixedTime(now);
-            await openRequests(page, pair.mock, { notifications: notificationsAt(now.getTime()) }, pair.path);
+            if (pair.path === membersPage) await openMembers(page);
+            else await openRequests(page, pair.mock, { notifications: notificationsAt(now.getTime()) }, pair.path);
             await page.waitForLoadState('networkidle');
             await page.evaluate(() => document.fonts.ready);
             if (pair.act) await pair.act(page);

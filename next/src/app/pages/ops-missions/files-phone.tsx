@@ -1,15 +1,14 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Icon } from '../../../ops-missions-bits';
 import type { MissionFile } from './data';
 import type { FilesView, Usage } from './files-data';
 import { Last, MapTag, type RowActions } from './files-table';
 import { fileSize, shortDate } from './format';
-import { useDismiss } from './pickers';
+import { useDismiss } from '../../../ui/use-dismiss';
 
 function RowMenu({ file, archived, actions }: { file: MissionFile; archived: boolean; actions: RowActions }) {
     const [open, setOpen] = useState(false);
-    const box = useRef<HTMLSpanElement>(null);
-    useDismiss(open, () => setOpen(false), box);
+    const box = useDismiss<HTMLSpanElement>(open, () => setOpen(false));
     const item = (icon: string, label: string, run: () => void) => <button type="button" role="menuitem" onClick={() => { setOpen(false); run(); }}><Icon name={icon} />{label}</button>;
     return <span className="fmw" ref={box}>
         <button type="button" className="ib3" aria-haspopup="menu" aria-expanded={open} aria-label={`Actions for ${file.name}`} onClick={() => setOpen(!open)}><Icon name="more_vert" /></button>
