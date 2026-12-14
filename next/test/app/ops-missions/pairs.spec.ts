@@ -1,5 +1,5 @@
 import { test, type Page } from '@playwright/test';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 import { renderPage } from '../../render';
 import { mockApi, type Role } from '../mock-api';
@@ -33,6 +33,7 @@ test.describe('ops-missions screenshot pairs', () => {
             const page = await context.newPage();
             await page.clock.setFixedTime(now);
             await mockApi(page, { role: pair.role ?? 'admin', notifications: [], extra: opsHandlers(opsData(pair.data)) });
+            await page.route('https://aar.uk-sf.co.uk/**', async route => route.fulfill({ contentType: 'text/html', body: await readFile('public/fixtures/ocap.html', 'utf8') }));
             await page.goto(pair.path);
             await page.locator('#main').waitFor();
             await page.waitForLoadState('networkidle');
@@ -40,7 +41,7 @@ test.describe('ops-missions screenshot pairs', () => {
             if (pair.act) await pair.act(page);
             await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}' });
             await page.waitForTimeout(300);
-            const after = await page.screenshot({ fullPage: true });
+            const after = await page.screenshot({ fullPage: pair.full ?? true });
             await context.close();
             await mkdir(folder, { recursive: true });
             await writeFile(`${folder}/${pair.board}.png`, sideBySide(after, before));

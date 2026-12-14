@@ -53,6 +53,11 @@ export function opsHandlers(state: OpsData, sent: Sent[] = []): RequestHandler[]
         http.get(`${apiUrl}/gameservers`, () => HttpResponse.json({ servers: data.servers, instanceCount: 0, missions: state.active })),
         http.get(`${apiUrl}/missions`, () => HttpResponse.json(state.active)),
         http.get(`${apiUrl}/missions/archived`, () => HttpResponse.json(state.archived)),
+        http.post(`${apiUrl}/missions/upload`, async ({ request }) => {
+            const names = [...(await request.formData()).keys()];
+            sent.push({ method: 'POST', path: '/missions/upload', body: names });
+            return HttpResponse.json({ missions: state.active, missionReports: names.map(name => ({ mission: name, reports: name.includes('warn') ? [{ title: 'Missing respawn marker', detail: 'Add a respawn_west marker', error: false }] : [] })) });
+        }),
         http.post(`${apiUrl}/missions/:file/archive`, ok),
         http.post(`${apiUrl}/missions/:file/restore`, ok),
         http.delete(`${apiUrl}/missions/:file`, ok),
