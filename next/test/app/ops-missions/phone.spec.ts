@@ -40,6 +40,7 @@ test('phone operation retains mission information and navigation', async ({ page
     await expect(page.getByRole('link', { name: 'New mission' })).toBeVisible();
     await expect(page.getByTestId('mission-tile').first()).toContainText('No mission file');
     await expect(page.getByRole('button', { name: 'Missions 3' })).toHaveAttribute('aria-current', 'true');
+    await fits(page);
     await page.getByRole('button', { name: /Mission All missions/ }).click();
     await page.getByRole('menuitem', { name: /Iron Wake 3/ }).click();
     await expect(page).toHaveURL(/m-iw3$/);
@@ -59,6 +60,7 @@ test('phone mission edit saves the same fields', async ({ page }) => {
     const sent = await open(page, `${mission}/edit`);
     await expect(page.getByLabel('Server')).toBeVisible();
     await expect(page.getByLabel('Mission file')).toBeVisible();
+    await fits(page);
     await page.getByLabel('Title').fill('Iron Wake mobile');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page).toHaveURL(/m-iw3$/);
@@ -79,6 +81,7 @@ test('phone intel retains its content and edit action', async ({ page }) => {
     await open(page, `${mission}/intel/i-anvil`);
     await expect(page.locator('.h2x')).toHaveText('Objective Anvil target pack');
     await expect(page.getByText('Intel for Iron Wake 3')).toBeVisible();
+    await fits(page);
     await page.getByRole('link', { name: 'Edit' }).click();
     await expect(page.getByLabel('Title')).toHaveValue('Objective Anvil target pack');
     await fits(page);
