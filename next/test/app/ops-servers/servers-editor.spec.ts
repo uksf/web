@@ -50,7 +50,7 @@ test('deleting a server asks first, then deletes it', async ({ page }) => {
     const { calls } = await openServers(page, 'admin', { servers: offlineServers() }, '/operations/servers?server=server-halo');
     await page.getByRole('button', { name: 'Delete HALO' }).click();
     await expect(page.getByRole('alertdialog')).toContainText('Deletes the HALO server and its settings');
-    await page.getByTestId('scrim').click({ position: { x: 10, y: 10 } });
+    await page.getByTestId('scrim').click({ position: { x: 20, y: 600 } });
     await expect(page.getByRole('alertdialog')).toHaveCount(0);
     await page.getByRole('button', { name: 'Delete HALO' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete server' }).click();

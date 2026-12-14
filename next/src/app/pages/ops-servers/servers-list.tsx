@@ -29,7 +29,7 @@ export const serverLink = (id: string) => `?server=${encodeURIComponent(id)}`;
 function RowName({ server, flag }: { server: GameServer; flag?: LaunchFlag }) {
     const state = serverState(server);
     const status = state === 'Offline' ? <span className="sw8 off">Offline</span> : <span className="sw8" style={colour(state)}>{state}</span>;
-    return <span className="nm8"><b>{server.name}{flag ? <i className={`io ic ${flag}`} aria-label={flag === 'error' ? 'Last launch failed' : 'Last launch had warnings'}>{flag === 'error' ? 'error_outline' : 'report_problem'}</i> : null}</b>{status}</span>;
+    return <span className="nm8"><b>{server.name}{flag ? <i className={`mi ic ${flag}`} aria-label={flag === 'error' ? 'Last launch failed' : 'Last launch had warnings'}>{flag === 'error' ? 'error_outline' : 'report_problem'}</i> : null}</b>{status}</span>;
 }
 
 export function ServerList({ servers, selected, flags, admin, onMove }: { servers: GameServer[]; selected?: string; flags: Record<string, LaunchFlag>; admin: boolean; onMove: (from: number, to: number) => void }) {

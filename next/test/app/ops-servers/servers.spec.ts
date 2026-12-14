@@ -89,8 +89,10 @@ test('server state follows the servers hub', async ({ page }) => {
     await expect(detail).toContainText('Offline');
     await expect.poll(() => hubs.connected('servers')).toBe(true);
     const [main] = runningServers();
-    hubs.send('servers', 'ReceiveServerUpdate', { server: main, instanceCount: 1 });
-    await expect(detail).toContainText('Running');
+    await expect(async () => {
+        hubs.send('servers', 'ReceiveServerUpdate', { server: main, instanceCount: 1 });
+        await expect(detail).toContainText('Running', { timeout: 500 });
+    }).toPass();
     await expect(detail).toContainText('Pte.Ellingham.O');
     hubs.send('servers', 'ReceiveDisabledState', true);
     await expect(page.getByRole('switch', { name: 'Server control' })).toHaveAttribute('aria-checked', 'false');

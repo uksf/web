@@ -12,7 +12,7 @@
 .ops-page .sld8 { grid-template-columns: 300px minmax(0, 1fr); }
 .ops-page .sdt.fill { height: auto; min-height: 618px; }
 .ops-page .sdt .hd { flex-wrap: wrap; row-gap: 10px; }
-.ops-page .mbox { max-height: 520px; overflow: auto; }
+.ops-page .mbox { max-height: 430px; overflow: auto; }
 .ops-page .mbox::after { display: none; }
 .ops-page .inp3 { width: min(300px, 100%); }
 .ops-page.ops-phone .inp3 { width: auto; }

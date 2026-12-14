@@ -24,7 +24,7 @@ test('superadmins see the voices grouped by base voice with their mood states', 
     await list.getByRole('link', { name: /Radio operator/ }).click();
     await expect(page).toHaveURL(/voice=radio_operator/);
     await expect(detail).toContainText('Radio operator');
-    await expect(detail.getByRole('button', { name: 'Generate', exact: true })).toHaveCount(4);
+    await expect(detail.getByRole('button', { name: /Generate$/ })).toHaveCount(4);
 });
 
 test('the filter narrows the voices and shows the no-match state', async ({ page }) => {

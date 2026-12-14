@@ -68,7 +68,7 @@ export function VoiceDetail({ group, actions, phone }: { group: VoiceGroup; acti
     const source = base
         ? <div className="src4"><Play voice={base} label="source sample" playing={actions.playing} onPlay={actions.onPlay} />{phone ? null : <span>Source sample</span>}<span className="wave" /><small>{phone ? seconds(base) : sourceText(base)}</small></div>
         : <div className="src4 nsrc"><span className="nsw"><i className="mi">warning</i>No source sample</span><small>It was deleted. Delete these moods or upload the voice again</small></div>;
-    const input = <input ref={picker} type="file" accept="audio/wav,.wav" hidden aria-label="Mood recording" onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file && target) actions.onUploadMood(target, file); setTarget(null); }} />;
+    const input = <input ref={picker} type="file" accept="audio/wav,.wav" className="vh" tabIndex={-1} aria-label="Mood recording" onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file && target) actions.onUploadMood(target, file); setTarget(null); }} />;
     const play = (mood: MoodView): ReactNode => mood.state === 'ready' && mood.variant ? <Play voice={mood.variant} label={moodLabel(mood.mood)} playing={actions.playing} onPlay={actions.onPlay} /> : <span />;
     if (phone) return <div className="pd4" data-testid="voice-detail"><Link className="bk4" to="?"><i className="mi">arrow_back</i>NPC voices</Link><div className="hd"><b>{name}</b><VoiceId id={group.voiceId} /></div>{source}{generate || remove ? <div className="acts">{generate}{remove}</div> : null}
         <div className="sec2"><h4>Moods</h4><small>{`${ready} of 5 ready`}</small></div>

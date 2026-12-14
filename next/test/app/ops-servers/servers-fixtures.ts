@@ -23,7 +23,7 @@ export function server(index: number, name: string, status: Status = {}, extra: 
 export type MockServer = ReturnType<typeof server>;
 
 export const runningServers = (): MockServer[] => [
-    server(0, 'Main', { running: true, map: 'Chernarus', mission: 'kr_iron_wake_3', players: players.slice(0, 24) }, { launchedBy: null }),
+    server(0, 'Main', { running: true, map: 'Chernarus', mission: 'kr_iron_wake_3', players: players.slice(0, 24) }, { launchedBy: 'Scheduler' }),
     server(2, 'Secondary', { launching: true }, { launchedBy: 'Cpl.Okafor.D' }),
     server(3, 'Tertiary', { running: true, stopPhase: 2, map: 'Altis', mission: 'UKSFAltisOps', startedAt: at(11444), killAllowedAt: at(30) }, { numberHeadlessClients: 0 }),
     server(4, 'Quaternary'),
@@ -69,6 +69,7 @@ export function serversHandlers(options: ServersMock, calls: Call[]): RequestHan
     return [
         ...(options.extra ?? []),
         http.get(`${apiUrl}/gameservers`, () => options.failList ? HttpResponse.json({ error: 'Database unavailable', statusCode: 500 }, { status: 500 }) : HttpResponse.json({ servers: list, instanceCount: list.filter(item => item.status.running).length, missions })),
+        http.get(`${apiUrl}/displayName/:id`, ({ params }) => HttpResponse.json(String(params.id))),
         http.get(`${apiUrl}/gameservers/disabled`, () => HttpResponse.json(!!options.disabled)),
         http.get(`${apiUrl}/gameservers/:id/mods`, () => HttpResponse.json(availableMods)),
         http.post(`${apiUrl}/gameservers/:id/launch`, async ({ request }) => { const body = await bodyOf(request.clone()); await record(request); return options.launch ? options.launch(body) : HttpResponse.json([]); }),
