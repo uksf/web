@@ -1,0 +1,80 @@
+import { useApiQuery } from '../../query';
+
+export const ApplicationState = { Accepted: 0, Rejected: 1, Waiting: 2 } as const;
+export type ApplicationStateValue = typeof ApplicationState[keyof typeof ApplicationState];
+export const MembershipState = { Unconfirmed: 0, Confirmed: 1, Member: 2, Discharged: 3 } as const;
+
+export type AccountSettings = { sr1Enabled: boolean; [key: string]: unknown };
+
+export type ApplicationRecord = { state: ApplicationStateValue; dateCreated: string; dateAccepted: string; recruiter: string; applicationCommentThread: string; recruiterCommentThread: string };
+
+export type ApplicantAccount = {
+    id: string;
+    firstname: string;
+    lastname: string;
+    email: string;
+    membershipState: number;
+    nation?: string;
+    dob?: string;
+    reference?: string;
+    background?: string;
+    armaExperience?: string;
+    unitsExperience?: string;
+    militaryExperience?: boolean;
+    rolePreferences?: string[];
+    application: ApplicationRecord;
+};
+
+export type ActiveApplication = { account: ApplicantAccount; steamProfile: string; daysProcessing: number; processingDifference: number; recruiter: string };
+export type CompletedApplication = { account: ApplicantAccount; displayName: string; daysProcessed: number; recruiter: string };
+export type Paged<T> = { data: T[]; totalCount: number };
+export type Recruiter = { id: string; name: string; active: boolean };
+export type Stat = { fieldName: string; fieldValue: string };
+export type Stats = { lastMonth: Stat[]; overall: Stat[] };
+export type Activity = { account: { id: string; settings: AccountSettings }; name: string; active: number; accepted: number; rejected: number };
+export type StatsResponse = { activity: Activity[]; yourStats: Stats; sr1Stats: Stats };
+export type FunnelData = { stages: { infoPageViews: number; infoPageNext: number; accountCreated: number; emailConfirmed: number; commsLinked: number; applicationSubmitted: number }; avgDuration: { overall: number; bounced: number; proceeded: number } };
+export type FunnelResponse = { lastMonth: FunnelData; total: FunnelData };
+export type OnlineState = { online: boolean; nickname: string };
+export type DetailedApplication = { account: ApplicantAccount; displayName: string; age: { years: number; months: number }; acceptableAge: number; daysProcessing: number; daysProcessed: number; nextCandidateOp: string; averageProcessingTime: number; steamProfile: string; recruiter: string; recruiterId: string };
+
+export const paths = {
+    active: '/recruitment/applications/active',
+    recruiters: '/recruitment/recruiters',
+    stats: '/recruitment/stats',
+    funnel: '/application/analytics/funnel',
+    application: (id: string) => `/recruitment/applications/${id}`,
+    teamspeak: (id: string) => `/teamspeak/${id}/onlineUserDetails`,
+    discord: (id: string) => `/discord/${id}/onlineUserDetails`
+};
+
+export const useTeamspeak = (id: string) => useApiQuery<OnlineState>(paths.teamspeak(id));
+
+export function processingColour(difference: number): string {
+    if (difference < 0) return 'var(--ok-strong)';
+    if (difference > 10) return 'var(--alert)';
+    if (difference > 7) return 'var(--pending)';
+    if (difference > 5) return 'var(--goldenrod)';
+    return 'var(--dust)';
+}
+
+export function historyOutcome(application: CompletedApplication) {
+    const decided = shortDate(application.account.application.dateAccepted);
+    const state = application.account.application.state;
+    if (state !== ApplicationState.Waiting && application.account.membershipState === MembershipState.Discharged) return { colour: 'var(--goldenrod)', icon: 'person_off', label: `Discharged ${decided}` };
+    if (state === ApplicationState.Accepted) return { colour: 'var(--ok-strong)', icon: 'check_circle', label: `Accepted ${decided}` };
+    return { colour: 'var(--alert)', icon: 'cancel', label: `Rejected ${decided}` };
+}
+
+export const days = (count: number) => `${count} ${count === 1 ? 'day' : 'days'}`;
+
+const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', ...options });
+const medium = format({ day: 'numeric', month: 'short', year: 'numeric' });
+const short = format({ day: 'numeric', month: 'short' });
+
+export const mediumDate = (value?: string) => value ? medium.format(new Date(value)) : '';
+export const shortDate = (value?: string) => value ? short.format(new Date(value)) : '';
+
+export const fullName = (account: ApplicantAccount) => `${account.firstname} ${account.lastname}`;
+
+export const buildQuery = (filter: string) => filter.replace(/( +)(and)( +)/gi, '&&').replace(/( +)(or)( +)/gi, '||');
