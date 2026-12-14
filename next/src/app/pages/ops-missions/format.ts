@@ -1,0 +1,108 @@
+import type { Status } from '../../../ops-missions-bits';
+import { CampaignStatus, FileState, MissionStatus, OperationStatus, type Campaign, type MissionDto, type Operation } from './data';
+
+const knownMaps: Record<string, string> = {
+    altis: '#c2a878', stratis: '#9eb56b', malden: '#7cb0d4', tanoa: '#2d9d5f', livonia: '#4a7c42', vr: '#06b6d4', chernarus: '#7a9153', takistan: '#d4a574', sahrani: '#14b8a6',
+    lingor: '#2d6b3f', panthera: '#059669', fallujah: '#e07b3c', kunduz: '#c89963', reshmaan: '#a05a3e', zargabad: '#e8944a', porto: '#3b82f6', bystrica: '#d97706', virolahti: '#3f6e3a', sara: '#4ba0c4'
+};
+const fallbackHues = [0, 15, 30, 120, 145, 170, 190, 210, 235, 265, 295, 325];
+
+function hash(text: string): number {
+    let value = 0;
+    for (const char of text.toLowerCase()) value = (char.charCodeAt(0) + ((value << 5) - value)) | 0;
+    return Math.abs(value);
+}
+
+export function mapColour(map: string): string {
+    if (!map) return 'hsl(0, 0%, 50%)';
+    return knownMaps[map.toLowerCase()] ?? `hsl(${fallbackHues[hash(map) % fallbackHues.length]}, 65%, 55%)`;
+}
+
+export const mapLabel = (map: string) => map ? map.charAt(0).toUpperCase() + map.slice(1).toLowerCase() : '';
+
+export function mapOfFile(missionName: string | undefined): string {
+    const bare = missionName?.replace(/\.pbo$/i, '') ?? '';
+    const dot = bare.lastIndexOf('.');
+    return dot > 0 ? bare.slice(dot + 1) : '';
+}
+
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const two = (value: number) => String(value).padStart(2, '0');
+
+export const clock = (date: Date) => `${two(date.getHours())}:${two(date.getMinutes())}`;
+export const dayMonth = (date: Date) => `${date.getDate()} ${months[date.getMonth()]}`;
+export const weekday = (date: Date) => `${days[date.getDay()]} ${dayMonth(date)}`;
+export const when = (iso: string) => { const date = new Date(iso); return `${weekday(date)}, ${clock(date)}`; };
+export const fullDate = (date: Date) => `${days[date.getDay()]} ${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+
+export function shortDate(iso: string, now = new Date()): string {
+    const date = new Date(iso);
+    return date.getFullYear() === now.getFullYear() ? dayMonth(date) : `${dayMonth(date)} ${date.getFullYear()}`;
+}
+
+export function untilText(iso: string, now = new Date()): string {
+    const target = new Date(iso);
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const day = new Date(target.getFullYear(), target.getMonth(), target.getDate()).getTime();
+    const count = Math.round((day - start) / 86_400_000);
+    if (count <= 0) return 'today';
+    if (count === 1) return 'tomorrow';
+    return `in ${count} days`;
+}
+
+export function campaignDates(campaign: Campaign): string {
+    const start = campaign.start ? new Date(campaign.start) : null;
+    const end = campaign.end ? new Date(campaign.end) : null;
+    if (start && end) return start.getFullYear() === end.getFullYear() ? `${months[start.getMonth()]} – ${months[end.getMonth()]} ${end.getFullYear()}` : `${months[start.getMonth()]} ${start.getFullYear()} – ${months[end.getMonth()]} ${end.getFullYear()}`;
+    if (start) return `From ${months[start.getMonth()]} ${start.getFullYear()}`;
+    return 'No dates yet';
+}
+
+export function missionSpan(missions: MissionDto[]): string {
+    const times = missions.map(dto => new Date(dto.mission.scheduledTime)).sort((a, b) => a.getTime() - b.getTime());
+    if (!times.length) return 'No missions yet';
+    const first = times[0];
+    const last = times[times.length - 1];
+    if (first.getTime() === last.getTime() || dayMonth(first) === dayMonth(last)) return dayMonth(first);
+    return first.getMonth() === last.getMonth() ? `${first.getDate()} – ${dayMonth(last)}` : `${dayMonth(first)} – ${dayMonth(last)}`;
+}
+
+export function playedSummary(missions: MissionDto[]): string {
+    const played = missions.filter(dto => dto.mission.status === MissionStatus.Complete).length;
+    const left = missions.length - played;
+    return [played ? `${played} played` : '', left ? `${left} to come` : ''].filter(Boolean).join(' · ') || 'No missions yet';
+}
+
+export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+export const campaignStatus = (status: number): Status => status === CampaignStatus.Current ? 'Current' : status === CampaignStatus.Upcoming ? 'Upcoming' : 'Past';
+export const operationStatus = (status: number): Status => status === OperationStatus.Current ? 'Current' : status === OperationStatus.Upcoming ? 'Upcoming' : 'Past';
+
+export function nextMission(missions: MissionDto[]): MissionDto | undefined {
+    return missions.filter(dto => dto.mission.status === MissionStatus.Scheduled).sort((a, b) => Date.parse(a.mission.scheduledTime) - Date.parse(b.mission.scheduledTime))[0];
+}
+
+export function missionStatus(dto: MissionDto, next?: MissionDto): { status: Status; tone?: Status } {
+    if (dto.mission.status === MissionStatus.Complete) return { status: 'Complete' };
+    return next && next.mission.id === dto.mission.id ? { status: 'Scheduled', tone: 'Next' } : { status: 'Scheduled' };
+}
+
+export const fileMissing = (dto: MissionDto) => !dto.mission.missionName || (dto.missionFileState === FileState.Missing && dto.mission.status === MissionStatus.Scheduled);
+
+export function campaignMaps(missions: MissionDto[]): string {
+    const maps: string[] = [];
+    for (const dto of missions) {
+        const map = mapLabel(mapOfFile(dto.mission.missionName));
+        if (map && !maps.includes(map)) maps.push(map);
+    }
+    return maps.join(' · ');
+}
+
+export function fileSize(bytes: number): string {
+    if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+    if (bytes >= 1024) return `${(bytes / 1024).toFixed(bytes >= 100 * 1024 ? 0 : 1)} KB`;
+    return `${bytes} B`;
+}
+
+export const operationGroupOrder = (operation: Operation) => operation.status === OperationStatus.Current ? 0 : operation.status === OperationStatus.Upcoming ? 1 : 2;

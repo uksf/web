@@ -1,0 +1,33 @@
+.app-main:has(> #ops-root) { padding: 0; }
+#ops-root.ops-app { background: transparent; overflow: visible; min-width: 0; }
+#ops-root.vh.ops-app { width: 100% !important; height: auto !important; }
+#ops-root.vp.ops-app { width: 100%; height: auto; }
+#ops-root.ops-app .pg { min-width: 0; }
+#ops-root.vp.ops-app .pg { display: flex; flex-direction: column; gap: 14px; padding: 12px 16px 24px; }
+@media (max-width: 1279px) { #ops-root.vh.ops-app .pg { padding: 28px; } }
+@media (max-width: 1023px) { #ops-root.vh.ops-app .pg { padding: 24px 20px; } }
+#ops-root.ops-app .galw { overflow: hidden; }
+#ops-root.ops-app .prose .ql-editor, #ops-root.ops-app .wd .ql-editor { padding: 0; }
+#ops-root.ops-app .rich-view .ql-container { font: inherit; }
+#ops-root.ops-app .rich-view .ql-editor { padding: 0; white-space: normal; }
+#ops-root.ops-app .rich-view .ql-editor > * { cursor: text; }
+#ops-root.ops-app .menu a, #ops-root.ops-app .menu button { cursor: pointer; }
+#ops-root.vh.ops-app .gal > .pn { flex: 0 0 calc((100% - 32px) / 3); min-width: 0; }
+#ops-root.vh.ops-app .galw::after { display: none; }
+#ops-root.ops-app .arr button { width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; box-shadow: rgba(255, 240, 210, 0.2) 0px 0px 0px 1px inset; }
+#ops-root.ops-app .arr button .mi { font-size: 20px; color: var(--menu-text); }
+#ops-root.ops-app .arr button.off { cursor: default; }
+#ops-root.ops-app .arr button.off .mi { color: rgb(93, 87, 76); }
+#ops-root.ops-app .dlg3.cc { margin-left: 0 !important; transform: translateX(-50%); max-width: calc(100% - 32px); }
+#ops-root.ops-app .ovl { cursor: default; }
+#ops-root.ops-app .ilist .emp { display: flex; align-items: center; gap: 10px; padding: 12px 14px; font-size: 13.5px; color: var(--quiet); font-style: italic; }
+#ops-root.ops-app .prose.emp { color: var(--quiet); font-style: italic; }
+.ops-state { padding: 0 44px 32px; }
+@media (max-width: 1279px) { .ops-state { padding: 0 28px 28px; } }
+@media (max-width: 1023px) {
+    #ops-root.vh.ops-app .gal > .pn { flex-basis: calc((100% - 16px) / 2); }
+    #ops-root.vh.ops-app .cq .nxl { grid-template-columns: minmax(0px, 1fr); gap: 16px; }
+    #ops-root.vh.ops-app .nxl .ac { display: flex; gap: 10px; justify-content: flex-end; }
+    .ops-state { padding: 0 20px 24px; }
+}
+@media (max-width: 639px) { .ops-state { padding: 0 16px 24px; } }
