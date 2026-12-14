@@ -43,7 +43,7 @@ function CampaignDetail({ campaign, operations, missions }: { campaign: Campaign
     return <>
         {next ? <NextMission campaign={campaign} operations={operations} next={next} /> : null}
         <div className="pn trd">
-            <div className="ch"><b className="h2x">{campaign.name}</b><Pill status={campaignStatus(campaign.status)} />{can.command ? <><span className="f" /><LinkButton kind="b2" icon="edit" label="Edit" to={`${campaignPath(campaign.id)}/edit`} />{past ? null : <LinkButton kind="b1" icon="add" label="New operation" to={`${campaignPath(campaign.id)}/operations/new`} />}</> : null}</div>
+            <div className="ch detail-heading"><div className="detail-title"><b className="h2x">{campaign.name}</b><Pill status={campaignStatus(campaign.status)} /></div>{can.command ? <div className="detail-actions"><LinkButton kind="b2" icon="edit" label="Edit" to={`${campaignPath(campaign.id)}/edit`} />{past ? null : <LinkButton kind="b1" icon="add" label="New operation" to={`${campaignPath(campaign.id)}/operations/new`} />}</div> : null}</div>
             <Facts items={facts} />
             <Section title="Brief" />
             {campaign.summary ? <RichView value={campaign.summary} className="prose" label="Campaign brief" /> : <div className="prose emp">No brief</div>}

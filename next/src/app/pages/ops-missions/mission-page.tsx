@@ -66,11 +66,11 @@ function MissionDetail({ place, dto, next }: { place: Required<Place>; dto: Miss
     return <Body dialog={dialog}>
         <Pickers place={place} />
         <div className="pn trd full">
-            <div className="ch"><b className="h2x">{mission.title}</b><Pill status={state.status} tone={state.tone} /><span className="f" />
+            <div className="ch detail-heading"><div className="detail-title"><b className="h2x">{mission.title}</b><Pill status={state.status} tone={state.tone} /></div><div className="detail-actions">
                 {can.command ? <LinkButton kind="b2" icon="edit" label="Edit" to={`${base}/edit`} /> : null}
                 {can.command && !played ? <button type="button" className="b3" aria-label="Delete mission" onClick={() => setDeleting(true)}><Icon name="delete_outline" className="dlx" /></button> : null}
                 {played ? aar : <LaunchButton dto={dto} campaignId={campaignId} label="Launch now" />}
-            </div>
+            </div></div>
             {failed ? <div className="err" role="alert">{failed}</div> : null}
             <Facts items={missionFacts(dto)} />
             {mission.warno

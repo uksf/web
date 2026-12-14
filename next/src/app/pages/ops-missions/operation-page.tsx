@@ -41,7 +41,7 @@ function OperationDetail({ campaignId, operation, missions }: { campaignId: stri
     const facts: [string, string][] = [['date_range', missionSpan(missions)], ['flag', plural(missions.length, 'mission')]];
     if (missions.length) facts.push(['task_alt', playedSummary(missions)]);
     return <div className="pn trd">
-        <div className="ch"><b className="h2x">{operation.title}</b><Pill status={operationStatus(operation.status)} />{can.command ? <><span className="f" /><LinkButton kind="b2" icon="edit" label="Edit" to={`${base}/edit`} />{past ? null : <LinkButton kind="b1" icon="add" label="New mission" to={`${base}/missions/new`} />}</> : null}</div>
+        <div className="ch detail-heading"><div className="detail-title"><b className="h2x">{operation.title}</b><Pill status={operationStatus(operation.status)} /></div>{can.command ? <div className="detail-actions"><LinkButton kind="b2" icon="edit" label="Edit" to={`${base}/edit`} />{past ? null : <LinkButton kind="b1" icon="add" label="New mission" to={`${base}/missions/new`} />}</div> : null}</div>
         <Facts items={facts} />
         <Section title="Brief" />
         {operation.brief ? <RichView value={operation.brief} className="prose" label="Operation brief" /> : <div className="prose emp">No brief</div>}
