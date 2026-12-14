@@ -1,0 +1,42 @@
+@media (max-width:639px){
+.info{gap:14px}
+.info .pn{padding:18px}
+.info:has(.ptree) .ph{align-items:center}
+.info .ph h1{font-size:28px}
+.info .ph .f{flex:1}
+.info .ptree{padding:8px 6px}
+.info .kbh{align-items:center;gap:10px}
+.info .kbh h1{font-size:24px}
+.info .row2{display:flex;gap:12px}
+.info .row2>*{flex:1}
+.info .pnc{gap:8px}
+.info .pnc .nc{width:0;flex:1;height:36px;border:0;outline:0;appearance:none;border-radius:6px;padding:0 12px;display:flex;align-items:center;justify-content:normal;gap:8px;font:inherit;font-size:14px;color:var(--dust);background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,240,210,.22);margin:0}
+.info .pnc .nc::placeholder{color:inherit;opacity:1}
+.info .pnc .off2{opacity:.45}
+.info .pnc .gd{height:36px;padding:0 16px;border:0;border-color:var(--on-gold);border-radius:6px;appearance:none;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:700;text-align:start;color:var(--on-gold);background:var(--gold)}
+.info .stb{display:flex;gap:6px;overflow:hidden;margin-right:-16px}
+.info .stb span{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;white-space:nowrap;font-size:13px;font-weight:600;color:var(--dust);border:1px solid var(--hairline)}
+.info .stb span.on{color:var(--text);border-color:var(--sc);background:color-mix(in srgb,var(--sc) 14%,transparent)}
+.info .kb.one{padding:0}
+.info .hint2{font-size:13px;color:var(--dust);text-align:center}
+.info .bgr{grid-template-columns:1fr}
+.info .bb{min-height:0;padding:14px 16px}
+.info:has(.bgr) .ph{flex-wrap:wrap}
+.info .dpk{display:flex;align-items:center;gap:12px;padding:18px}
+.info .dpk div{flex:1;min-width:0}
+.info .dpk b{display:block;font-size:14px}
+.info .dpk .mi{color:var(--gold)}
+.info .art2{padding:4px 2px}
+.info .art2 .dm{margin-bottom:16px}
+.info .art2 h1{font-size:26px}
+.info .dm{flex-wrap:wrap}
+.info .dm .upd{order:3;width:100%}
+.info .art2 p,.info .art2 li{font-size:15px}
+.info .kt{font-size:13px}
+.info .kt th,.info .kt td{padding:7px 6px}
+.info .asg{grid-template-columns:repeat(3,1fr);gap:8px}
+.info .as{flex-direction:column;align-items:flex-start;padding:14px}
+.info .as div span{display:none}
+.info .hub{grid-template-columns:1fr}
+}
+.info.info-docs-phone .rc:has(.art2):not(:has(.rich-text-toolbar)){background:none;border:0;padding:0;width:auto}
