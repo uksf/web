@@ -1,0 +1,42 @@
+import { useEffect, useRef, useState } from 'react';
+import { Navigate } from 'react-router-dom';
+import { useAuthState } from '../../../core/auth-context';
+import { useCore } from '../../core-context';
+import { applicant, derivedStep, trackEvent, type Step } from './application-data';
+import { CommunicationsStep } from './communications-step';
+import { DetailsStep } from './details-step';
+import { EmailStep } from './email-step';
+import { IdentityStep } from './identity-step';
+import { InformationStep } from './information-step';
+import { ResultStep } from './result-step';
+import '../../../ui/apply.css';
+import './application.css';
+
+function useStepEvents(step: Step) {
+    const { api } = useCore();
+    const previous = useRef(step);
+    useEffect(() => {
+        if (previous.current === 'email' && step !== 'email') trackEvent(api, 'email_confirmed');
+        if (previous.current === 'communications' && step === 'details') trackEvent(api, 'comms_linked');
+        previous.current = step;
+    }, [api, step]);
+}
+
+export function ApplicationPage() {
+    const { account, permissions } = useAuthState();
+    const [guestStep, setGuestStep] = useState<'information' | 'identity'>('information');
+    const current = account ? applicant(account) : null;
+    const step: Step = current ? derivedStep(current) : guestStep;
+    useStepEvents(step);
+    useEffect(() => window.scrollTo(0, 0), [step]);
+    if (current && step === 'result' && permissions.includes('RECRUITER')) return <Navigate to={`/recruitment/${current.id}`} replace />;
+    return <div className="apply app-apply" data-testid="application" data-step={step}>
+        {step === 'information' ? <InformationStep signedIn={!!current} onNext={() => setGuestStep('identity')} />
+            : step === 'identity' ? <IdentityStep onPrevious={() => setGuestStep('information')} />
+                : !current ? null
+                    : step === 'email' ? <EmailStep account={current} />
+                        : step === 'communications' ? <CommunicationsStep account={current} />
+                            : step === 'details' ? <DetailsStep account={current} />
+                                : <ResultStep account={current} />}
+    </div>;
+}
