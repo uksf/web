@@ -1,0 +1,83 @@
+import { useEffect, useId, useState } from 'react';
+import { Select } from '../../../ui/select';
+import { useCore } from '../../core-context';
+import { useApiMutation, useApiQuery, useSetApiData } from '../../query';
+import { QueryView } from '../../states';
+import { AdminDialog, type Confirm } from './admin-dialog';
+import { AdminPage, useLayout } from './admin-layout';
+import '../../../ui/admin-variables.css';
+
+export type VariableItem = { id?: string; key: string; item: unknown };
+
+const display = (item: unknown) => typeof item === 'string' ? item : JSON.stringify(item);
+const groupOf = (key: string) => key.split('_')[0];
+
+function useKeyTaken(key: string) {
+    const { api } = useCore();
+    const [taken, setTaken] = useState(false);
+    useEffect(() => {
+        setTaken(false);
+        if (!key) return;
+        let live = true;
+        const timer = setTimeout(() => void api.request<VariableItem | null>('POST', `/variables/${encodeURIComponent(key)}`).then(found => { if (live) setTaken(!!found); }, () => undefined), 200);
+        return () => { live = false; clearTimeout(timer); };
+    }, [key, api]);
+    return taken;
+}
+
+function Field({ label, value, onChange, error }: { label: string; value: string; onChange: (value: string) => void; error?: string }) {
+    const id = useId();
+    return <div className="cf"><label htmlFor={id}>{label}</label><div className={error ? 'inp2 er' : 'inp2'}><input id={id} className={value ? 'val' : 'ph'} placeholder={label} value={value} onChange={event => onChange(event.target.value)} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} /></div>{error ? <span className="er3" id={`${id}-error`}>{error}</span> : null}</div>;
+}
+
+function AddForm({ onAdded }: { onAdded: () => void }) {
+    const [key, setKey] = useState('');
+    const [item, setItem] = useState('');
+    const taken = useKeyTaken(key.trim());
+    const add = useApiMutation<{ key: string; item: string }>('PUT', '/variables');
+    const ready = !!key.trim() && !!item && !taken && !add.isPending;
+    const submit = () => {
+        if (!ready) return;
+        add.mutate({ key: key.trim(), item }, { onSuccess: () => { setKey(''); setItem(''); onAdded(); } });
+    };
+    return <form className="vf vs" onSubmit={event => { event.preventDefault(); submit(); }}><Field label="Key" value={key} onChange={setKey} error={taken ? 'That key is already in use' : undefined} /><Field label="Item" value={item} onChange={setItem} error={add.error?.error} /><button type="submit" className="gb" disabled={!ready}>Add variable</button></form>;
+}
+
+function Row({ variable, onSaved, onDelete }: { variable: VariableItem; onSaved: (list: VariableItem[]) => void; onDelete: () => void }) {
+    const [editing, setEditing] = useState<string>();
+    const edit = useApiMutation<VariableItem, VariableItem[]>('PATCH', '/variables');
+    const save = () => edit.mutate({ key: variable.key, item: editing ?? '' }, { onSuccess: list => { setEditing(undefined); onSaved(list); } });
+    if (editing !== undefined) {
+        return <form className="vr v3" onSubmit={event => { event.preventDefault(); save(); }}><span className="mono">{variable.key}</span><span className="inp2"><input className="val" aria-label={`Value of ${variable.key}`} value={editing} onChange={event => setEditing(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') setEditing(undefined); }} /></span><span className="rwas"><button type="submit" className="rwa" disabled={edit.isPending || !editing}>Save</button><button type="button" className="rwa" onClick={() => setEditing(undefined)}>Cancel</button></span></form>;
+    }
+    return <div className="vr v3"><span className="mono">{variable.key}</span><span className="v" title={display(variable.item)}>{display(variable.item)}</span><span className="rwas"><button type="button" className="rwa" aria-label={`Edit ${variable.key}`} onClick={() => setEditing(display(variable.item))}>Edit</button><button type="button" className="rwa del" aria-label={`Delete ${variable.key}`} onClick={onDelete}>Delete</button></span></div>;
+}
+
+function Variables({ variables, refetch }: { variables: VariableItem[]; refetch: () => void }) {
+    const layout = useLayout();
+    const setData = useSetApiData();
+    const groups = [...new Set(variables.map(variable => groupOf(variable.key)))].sort();
+    const [picked, setPicked] = useState<string>();
+    const [find, setFind] = useState('');
+    const [confirm, setConfirm] = useState<Confirm>();
+    const remove = useApiMutation<string, VariableItem[]>('DELETE', key => `/variables/${encodeURIComponent(key)}`);
+    const group = picked && groups.includes(picked) ? picked : groups[0] ?? '';
+    const needle = find.trim().toLowerCase();
+    const rows = needle ? variables.filter(variable => `${variable.key} ${display(variable.item)}`.toLowerCase().includes(needle)) : variables.filter(variable => groupOf(variable.key) === group);
+    const saved = (list: VariableItem[]) => setData<VariableItem[]>('/variables', () => list);
+    const askDelete = (variable: VariableItem) => setConfirm({ title: `Delete ${variable.key}`, body: `Are you sure you want to delete '${variable.key}'? This action could break functionality`, action: 'Delete', icon: 'delete', onConfirm: () => remove.mutate(variable.key, { onSuccess: saved }) });
+    return <>
+        <div className="vfind"><div className="inp2"><i className="mi">search</i><input className={find ? 'val' : 'ph'} placeholder="Find a key or value" aria-label="Find a key or value" value={find} onChange={event => setFind(event.target.value)} /></div></div>
+        <AddForm onAdded={refetch} />
+        <div className="v2">{layout === 'desk'
+            ? <div className="pn gl" style={{ padding: '6px 0' }}>{groups.map(name => <button type="button" className={name === group && !needle ? 'on' : ''} aria-pressed={name === group && !needle} key={name} onClick={() => { setFind(''); setPicked(name); }}>{name}</button>)}</div>
+            : groups.length ? <div className="pk8"><Select className="sel" value={group} options={groups} onChange={name => { setFind(''); setPicked(name); }} label="Group"><span className="lb">Group</span><b>{group}</b><span className="f" /><small>{`${variables.filter(variable => groupOf(variable.key) === group).length} variables`}</small><i className="mi">expand_more</i></Select></div> : null}
+            <div className="pn lt"><div className="vg">{needle ? `Matching "${find.trim()}"` : group}</div>{rows.length ? rows.map(variable => <Row variable={variable} key={variable.key} onSaved={saved} onDelete={() => askDelete(variable)} />) : <div className="est"><i className="mi">search_off</i><b>No variables match</b></div>}</div></div>
+        {confirm ? <AdminDialog confirm={confirm} onClose={() => setConfirm(undefined)} /> : null}
+    </>;
+}
+
+export function VariablesPage() {
+    const query = useApiQuery<VariableItem[]>('/variables');
+    return <AdminPage tab="Variables"><QueryView query={query} failed="The variables did not load">{variables => <Variables variables={variables} refetch={() => void query.refetch()} />}</QueryView></AdminPage>;
+}

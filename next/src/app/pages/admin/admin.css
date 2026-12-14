@@ -1,0 +1,19 @@
+.admin.admin-app { min-width: 0; display: flex; flex-direction: column; }
+.admin.admin-app .pg { padding: 0; min-width: 0; }
+.admin.admin-app.phone .pg { padding: 0; }
+.admin.admin-app.phone .p1tabs { margin: 0 -16px; }
+.admin.admin-app .lr { width: 100%; text-align: left; cursor: default; }
+.admin.admin-app button.lr, .admin.admin-app button.qr { cursor: pointer; display: grid; }
+.admin.admin-app button.qr { display: block; width: 100%; }
+.admin.admin-app .pgr button:disabled { opacity: .35; cursor: default; }
+.admin.admin-app .atb { flex-wrap: wrap; row-gap: 10px; }
+.admin.admin-app .lt { overflow-x: auto; }
+@media (max-width: 1279px) { .admin.admin-app:not(.tablet):not(.phone) .atb .inp2 { width: 260px; } }
+@media (max-width: 1023px) { .admin.admin-app .atb .inp2 { flex: 1 1 100%; width: auto; } }
+.admin.admin-app .qov { position: fixed; z-index: 60; }
+.admin.admin-app .qdl { position: fixed; top: max(80px, 22vh); width: min(460px, calc(100vw - 32px)); }
+.admin.admin-app .gb:disabled, .admin.admin-app .gd:disabled { opacity: .4; cursor: default; }
+.admin.admin-app .vr .inp2 { height: 32px; }
+.admin.admin-app .vr .v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1023px) { .admin.admin-app .vr { grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; } .admin.admin-app .vfind .inp2 { width: 100%; } }
+@media (max-width: 639px) { .admin.admin-app .vf.vs { grid-template-columns: 1fr; } .admin.admin-app .vf .gb { margin-top: 0; } .admin.admin-app .vr { grid-template-columns: minmax(0,1fr) auto; height: auto; padding: 8px 14px; } .admin.admin-app .vr .v { grid-column: 1 / -1; grid-row: 2; } }
