@@ -38,10 +38,10 @@ function IntelView({ place, page }: { place: Place; page: IntelPage }) {
         <Body>
             <Pickers place={place} />
             <div className="pn trd full">
-                <div className="ch detail-heading">
+                <div className="ch detail-heading intel-heading">
                     <div className="detail-title"><b className="h2x">{page.title}</b></div>
                     <div className="detail-actions">
-                        <Link className="b2" to={back} aria-label={`Back to ${owner}`}><Icon name="arrow_back" />Back</Link>
+                        <Link className="b3 intel-back" to={back} aria-label={`Back to ${owner}`}><Icon name="arrow_back" /><span>Back</span></Link>
                         {can.command ? <><LinkButton kind="b2" icon="edit" label="Edit" to={`${back}/intel/${page.id}/edit`} /><button type="button" className="b3" aria-label="Delete intel page" onClick={() => setDeleting(true)}><Icon name="delete_outline" className="dlx" /></button></> : null}
                     </div>
                 </div>

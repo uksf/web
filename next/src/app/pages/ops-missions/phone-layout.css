@@ -1,5 +1,10 @@
 #ops-root.ops-app .detail-title, #ops-root.ops-app .detail-actions { display: flex; align-items: center; gap: 10px; }
 #ops-root.ops-app .detail-actions { margin-left: auto; }
+#ops-root.ops-app .intel-heading .detail-actions { display: contents; }
+#ops-root.ops-app .intel-heading .detail-title { order: 1; flex: 1; }
+#ops-root.ops-app .intel-heading .detail-actions > * { order: 2; }
+#ops-root.ops-app .intel-heading .intel-back { order: 0; }
+#ops-root.ops-app .intel-back span { display: none; }
 
 @media (max-width: 639px) {
     #ops-root.opc.ops-app .pg { padding: 12px 16px 24px; gap: 14px; }
@@ -20,6 +25,11 @@
     #ops-root.opc.ops-app .detail-title { order: 1; }
     #ops-root.opc.ops-app .trd:has(> .detail-heading) > .facts { order: 2; }
     #ops-root.opc.ops-app .detail-actions { order: 3; margin-left: 0; flex-wrap: wrap; }
+    #ops-root.opc.ops-app .intel-heading .detail-actions { display: flex; }
+    #ops-root.opc.ops-app .intel-heading .detail-title { flex: initial; }
+    #ops-root.opc.ops-app .intel-heading .detail-actions > * { order: initial; }
+    #ops-root.opc.ops-app .intel-back { flex: 1; justify-content: center; border: 1px solid var(--line); border-radius: 5px; }
+    #ops-root.opc.ops-app .intel-back span { display: inline; }
     #ops-root.opc.ops-app .detail-actions > :is(.b1, .b2) { flex: 1; justify-content: center; }
     #ops-root.opc.ops-app .facts { flex-direction: column; gap: 6px; font-size: 13.5px; }
     #ops-root.opc.ops-app .nxl .ac { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
