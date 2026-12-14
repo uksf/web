@@ -15,7 +15,7 @@ export function OperationTile({ campaignId, operation, missions }: { campaignId:
         <div className="h"><b>{operation.title}</b><Pill status={operationStatus(operation.status)} /></div>
         <Facts items={[['date_range', missionSpan(own)]]} style={{ fontSize: 13 }} />
         {brief ? <p>{brief}</p> : <p className="emp">No brief yet</p>}
-        {own.length ? <><div className="sum">{playedSummary(own)}</div><ul>{own.map(dto => { const played = dto.mission.status === MissionStatus.Complete; return <li key={dto.mission.id}><Icon name={played ? 'check_circle' : 'radio_button_unchecked'} className={played ? undefined : 'o'} />{dto.mission.title}<small>{weekday(new Date(dto.mission.scheduledTime))}</small></li>; })}</ul></> : <div className="emp eic"><Icon name="description" />No missions yet</div>}
+        {own.length ? <><div className="sum">{playedSummary(own)}</div><ul>{own.slice(0, 3).map(dto => { const played = dto.mission.status === MissionStatus.Complete; return <li key={dto.mission.id}><Icon name={played ? 'check_circle' : 'radio_button_unchecked'} className={played ? undefined : 'o'} />{dto.mission.title}<small>{weekday(new Date(dto.mission.scheduledTime))}</small></li>; })}</ul></> : <div className="emp eic"><Icon name="description" />No missions yet</div>}
         <div className="ft"><LinkButton kind="b2" small after icon="chevron_right" label="Open operation" to={operationPath(campaignId, operation.id)} /></div>
     </div>;
 }

@@ -34,16 +34,31 @@ export const operations = [
     operation('o-reach', 'Long Reach', 2, 'Secure the southern approach to the valley and the bridge at Gorka.'),
     operation('o-iron', 'Iron Wake', 1, 'Clear the Kestrel valley road from Hill 214 to the Pobeda dam so the partner force can move north before the winter.'),
     operation('o-heron', 'Grey Heron', 0, 'Push north over the ridge and hold the pass before the snow closes it. Strike Element clears the villages on the north slope, Air Troop moves the mortars up to the saddle, and Boat Troop keeps the reservoir open for resupply until the partner force takes over the line.'),
-    operation('o-ford', 'Silent Ford', 0, 'Hold the pass at Silent Ford through the thaw.')
+    operation('o-ford', 'Silent Ford', 0, 'Hold the pass at Silent Ford through the thaw.'),
+    operation('o-landing', 'Low Tide', 0, 'Land on the south coast and find the radar site.', 'c-saltmarsh'),
+    operation('o-step', 'First Step', 2, 'Insert into Takistan and secure FOB Loy Manara.', 'c-hollow'),
+    operation('o-night', 'Long Night', 2, 'Night raids on the weapons caches in the Shamali valley.', 'c-hollow'),
+    operation('o-dust', 'Dust Line', 2, 'Clear the road from Garmsar to the border crossing.', 'c-hollow'),
+    operation('o-crown', 'Crown Fall', 2, 'Take the airfield at Rasman and hold it for the relief column.', 'c-hollow'),
+    operation('o-dawn', 'Dry Dawn', 2, 'Patrol the island villages.', 'c-dry'),
+    operation('o-dune', 'Salt Dune', 2, 'Raid the smugglers on the west coast.', 'c-dry'),
+    operation('o-end', 'Last Water', 2, 'Hold the reservoir until the rains.', 'c-dry')
 ];
 
 export const warno = delta(ironWake3Warno);
 
-const mission = (id: string, operationId: string, title: string, date: string, status: number, file: string, extra: Record<string, unknown> = {}) => ({
-    mission: { id, operationId, title, scheduledTime: `${date}T19:00:00Z`, serverId: 's-main', missionName: file ? `${file}.Chernarus.pbo` : '', warno: '', status, autoLaunch: status === 0 && !!file, sessionId: status === 1 ? `session-${id}` : null, ...extra },
+const mission = (id: string, operationId: string, title: string, date: string, status: number, file: string, extra: Record<string, unknown> = {}, map = 'Chernarus') => ({
+    mission: { id, operationId, title, scheduledTime: `${date}T19:00:00Z`, serverId: 's-main', missionName: file ? `${file}.${map}.pbo` : '', warno: '', status, autoLaunch: status === 0 && !!file, sessionId: status === 1 ? `session-${id}` : null, ...extra },
     missionFileState: file ? 1 : 0,
     serverName: 'Main'
 });
+
+function series(operationId: string, title: string, first: string, count: number, status: number, map: string) {
+    return Array.from({ length: count }, (_, index) => {
+        const date = new Date(Date.parse(`${first}T00:00:00Z`) + index * 7 * 86_400_000).toISOString().slice(0, 10);
+        return mission(`m-${operationId}-${index + 1}`, operationId, `${title} ${index + 1}`, date, status, `${operationId.slice(2)}_${index + 1}`, {}, map);
+    });
+}
 
 export const missions = [
     mission('m-fl1', 'o-first', 'First Light 1', '2026-09-26', 1, 'kr_first_light_1'),
@@ -57,12 +72,22 @@ export const missions = [
     mission('m-iw4', 'o-iron', 'Iron Wake 4', '2026-12-19', 0, 'kr_iron_wake_4', { warno: text('Hold the dam through the night against the expected counter-attack from Gorka, then clear the three villages on the east bank one at a time with Boat Troop screening the water. Expect IEDs on every approach road and snipers in the pump house.') }),
     mission('m-iw5', 'o-iron', 'Iron Wake 5', '2026-12-26', 0, ''),
     mission('m-gh1', 'o-heron', 'Grey Heron 1', '2026-12-19', 0, 'kr_grey_heron_1'),
-    mission('m-gh2', 'o-heron', 'Grey Heron 2', '2027-01-02', 0, 'kr_grey_heron_2')
+    mission('m-gh2', 'o-heron', 'Grey Heron 2', '2027-01-02', 0, 'kr_grey_heron_2'),
+    ...series('o-landing', 'Low Tide', '2027-01-09', 2, 0, 'Altis'),
+    ...series('o-step', 'First Step', '2026-06-06', 2, 1, 'Takistan'),
+    ...series('o-night', 'Long Night', '2026-07-04', 3, 1, 'Takistan'),
+    ...series('o-dust', 'Dust Line', '2026-08-01', 4, 1, 'Takistan'),
+    ...series('o-crown', 'Crown Fall', '2026-08-29', 4, 1, 'Takistan'),
+    ...series('o-dawn', 'Dry Dawn', '2026-03-07', 3, 1, 'Malden'),
+    ...series('o-dune', 'Salt Dune', '2026-04-04', 3, 1, 'Malden'),
+    ...series('o-end', 'Last Water', '2026-05-09', 3, 1, 'Malden')
 ];
 
 export const intel = [
     { id: 'i-area', scope: 0, ownerId: 'c-kestrel', title: 'Area study: Kestrel valley', body: text('The Kestrel valley runs north from Gorka to the Pobeda dam.') },
     { id: 'i-orbat', scope: 0, ownerId: 'c-kestrel', title: 'Enemy ORBAT estimate', body: text('About two companies hold the valley.') },
+    { id: 'i-north', scope: 0, ownerId: 'c-hollow', title: 'Area study: Takistan north', body: text('Mountain villages along the border.') },
+    { id: 'i-border', scope: 0, ownerId: 'c-hollow', title: 'Border crossing survey', body: text('Three crossings, two held by police.') },
     { id: 'i-conops', scope: 1, ownerId: 'o-iron', title: 'Iron Wake concept of operations', body: text('Clear the valley road one village at a time.') },
     { id: 'i-anvil', scope: 2, ownerId: 'm-iw3', title: 'Objective Anvil target pack', body: delta(anvilTargetPack) },
     { id: 'i-wren', scope: 2, ownerId: 'm-iw3', title: 'LZ Wren approach photos', body: text('Approach from the west over the treeline.') }

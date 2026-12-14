@@ -22,9 +22,10 @@ export function Gallery<T>({ title, items, render, empty, extra }: { title: stri
     const last = Math.max(0, items.length - size);
     const from = Math.min(start, last);
     const shown = items.slice(from, from + size);
+    const peek = items.slice(from, from + size + 1);
     return <>
         <div className="sec2"><h4>{title}</h4>{extra}{items.length ? <><span className="f" /><span className="cnt">{`${from + 1} – ${from + shown.length} of ${items.length}`}</span><span className="arr"><button type="button" className={from ? '' : 'off'} aria-label={`Earlier ${title.toLowerCase()}`} disabled={!from} onClick={() => setStart(Math.max(0, from - size))}><Icon name="chevron_left" /></button><button type="button" className={from < last ? '' : 'off'} aria-label={`Later ${title.toLowerCase()}`} disabled={from >= last} onClick={() => setStart(Math.min(last, from + size))}><Icon name="chevron_right" /></button></span></> : null}</div>
-        {items.length ? <div className="galw"><div className="gal">{shown.map(render)}</div></div> : empty}
+        {items.length ? <div className="galw"><div className="gal">{peek.map(render)}</div></div> : empty}
     </>;
 }
 

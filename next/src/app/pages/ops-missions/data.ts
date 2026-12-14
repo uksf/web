@@ -1,4 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useCore } from '../../core-context';
 import { useAuthState } from '../../../core/auth-context';
 import { useApiQuery } from '../../query';
 
@@ -45,12 +47,12 @@ export const intelListPath = (place: Place) => {
 
 export const useCampaigns = () => useApiQuery<Campaign[]>('/campaigns');
 export const useCampaign = (campaignId: string) => useApiQuery<Campaign>(`/campaigns/${campaignId}`);
-export const useOperations = (campaignId: string) => useApiQuery<Operation[]>(`/campaigns/${campaignId}/operations`);
+export const useOperations = (campaignId: string) => useApiQuery<Operation[]>(campaignId ? `/campaigns/${campaignId}/operations` : null);
 export const useOperation = (campaignId: string, operationId: string | undefined) => useApiQuery<Operation>(operationId ? `/campaigns/${campaignId}/operations/${operationId}` : null);
-export const useCampaignMissions = (campaignId: string) => useApiQuery<MissionDto[]>(`/campaigns/${campaignId}/missions`);
+export const useCampaignMissions = (campaignId: string) => useApiQuery<MissionDto[]>(campaignId ? `/campaigns/${campaignId}/missions` : null);
 export const useMissions = (campaignId: string, operationId: string) => useApiQuery<MissionDto[]>(`/campaigns/${campaignId}/operations/${operationId}/missions`);
 export const useMission = (campaignId: string, operationId: string | undefined, missionId: string | undefined) => useApiQuery<MissionDto>(operationId && missionId ? `/campaigns/${campaignId}/operations/${operationId}/missions/${missionId}` : null);
-export const useIntel = (place: Place) => useApiQuery<IntelPage[]>(intelListPath(place));
+export const useIntel = (place: Place) => useApiQuery<IntelPage[]>(intelOwner(place).ownerId ? intelListPath(place) : null);
 
 export function useRefresh() {
     const client = useQueryClient();
@@ -73,4 +75,21 @@ export function useCan() {
 export function errorText(error: unknown, fallback: string): string {
     if (typeof error === 'object' && error !== null && 'error' in error && typeof error.error === 'string' && error.error) return error.error;
     return fallback;
+}
+
+export function useSend() {
+    const { api } = useCore();
+    const refresh = useRefresh();
+    const [pending, setPending] = useState(false);
+    const send = async <T = unknown>(method: string, path: string, body?: unknown): Promise<T> => {
+        setPending(true);
+        try {
+            const result = await api.request<T>(method, path, body);
+            void refresh();
+            return result;
+        } finally {
+            setPending(false);
+        }
+    };
+    return { send, pending };
 }
