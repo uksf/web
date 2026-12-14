@@ -65,6 +65,7 @@ export function handlers(options: MockOptions, hubs = new MockHubs()): RequestHa
         http.get(`${apiUrl}/teamspeak/onlineAccounts`, () => HttpResponse.json(options.online ?? onlineAccounts)),
         http.get(`${apiUrl}/discord/online`, () => HttpResponse.json(options.discord ?? { available: true, onlineCount: 23 })),
         http.get(`${apiUrl}/instagram`, () => HttpResponse.json(options.instagram ?? [])),
+        http.get(`${apiUrl}/accounts/active`, () => HttpResponse.json([])),
         http.get(`${apiUrl}/accounts/:id`, ({ params }) => HttpResponse.json({ id: params.id, displayName: 'SqnLdr.Hartley.J' })),
         http.post(`${apiUrl}/auth/impersonate/stop`, () => HttpResponse.json({ token: current = token('admin') })),
         http.post(`${apiUrl}/auth/login`, () => HttpResponse.json({ token: token('member') }))
