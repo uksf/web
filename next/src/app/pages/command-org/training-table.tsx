@@ -59,7 +59,7 @@ export function TrainingTable(props: TrainingTableProps) {
             </span>
         </div>;
     };
-    const empty = !groups.length && !form && !categoryEdit;
+    const empty = groups.every(group => !group.trainings.length) && !form && !categoryEdit;
     return <div className="pn kt scroll">
         <div className="kr kh" style={{ gridTemplateColumns: columns }}><span>Training</span><span>Short name</span><span>TeamSpeak</span><span className="nr">Members</span><span /></div>
         {categoryEdit && !categoryEdit.category ? <CategoryForm label="New category" pending={pending} onSubmit={onCategorySubmit} onCancel={() => onCategoryEdit(null)} /> : null}

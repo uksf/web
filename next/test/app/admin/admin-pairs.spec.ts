@@ -7,7 +7,7 @@ import { Recorder, route } from './admin-mocks';
 import { adminHandlers, type AdminData } from './admin-handlers';
 import { paged } from './log-fixtures';
 import { failedRun, infrastructure, runningRun, runs } from './page-fixtures';
-import { emptyHistory, momentSample, resourceEvents, resourceHistory, unsupportedLive, waitingLive } from './resource-fixtures';
+import { emptyHistory, momentSample, resourceEvents, resourceHistory, runSummaries, unsupportedLive, waitingLive } from './resource-fixtures';
 
 const folder = process.env.PAIRS_DIR;
 
@@ -54,6 +54,7 @@ const pairs: Pair[] = [
     { board: 'Admin-23-Resources', path: '/admin/resources', width: 1440, height: 2060, at: live },
     { board: 'Admin-24-Resources-hover', path: '/admin/resources', width: 1440, height: 2060, at: live, act: async page => { const chart = page.locator('.rc2').first(); const box = (await chart.boundingBox())!; await chart.hover({ position: { x: box.width * 0.58, y: 50 } }); } },
     { board: 'Admin-25-Resources-op', path: '/admin/resources', width: 1440, height: 2200, at: live, extra: resources(), act: async page => { await pickRun(page); const chart = page.locator('.rc2').first(); const box = (await chart.boundingBox())!; await chart.click({ position: { x: box.width * 0.45, y: 50 } }); await page.getByRole('region', { name: 'Selected moment' }).locator('table').first().waitFor(); } },
+    { board: 'Admin-26-Resources-ops', path: '/admin/resources', width: 1440, height: 900, at: live, extra: recorder => [route(recorder, 'get', '/resources/runs/summary', runSummaries)], act: async page => { await click('Op summary')(page); await page.getByTestId('op-summary-row').first().waitFor(); } },
     { board: 'Admin-27-Resources-waiting', path: '/admin/resources', width: 1440, height: 600, data: { live: waitingLive } },
     { board: 'Admin-28-Resources-no-samples', path: '/admin/resources', width: 1440, height: 600, at: live, extra: resources(emptyHistory), act: async page => { await click('Last 1 h', true)(page); await page.getByText('No samples in this range').waitFor(); } },
     { board: 'Admin-29-Resources-unsupported', path: '/admin/resources', width: 1440, height: 600, data: { live: unsupportedLive } },

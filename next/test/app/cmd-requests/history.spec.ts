@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { history } from './fixtures';
 import { openRequests, type Sent } from './handlers';
 
 const historyGets = (sent: Sent[]) => sent.filter(call => call.path.startsWith('/commandrequests/history')).map(call => call.path);
@@ -25,6 +26,27 @@ test('history pages, filters and expands archived requests', async ({ page }) =>
     await page.getByLabel('Filter by member or type').fill('Fenwick');
     await expect.poll(() => historyGets(sent)).toContain('/commandrequests/history?page=1&pageSize=50&query=Fenwick');
     expect(historyGets(sent)).toContain('/commandrequests/history?page=2&pageSize=50');
+});
+
+test('a legacy row with no state shows an unknown state, not a decision', async ({ page }) => {
+    const legacy = { ...history[0], state: null, overridden: false, reviews: [] };
+    await openRequests(page, { history: [legacy] }, {}, '/command/requests/history');
+    const row = page.getByRole('button', { name: /Promotion Pte.Kowalski.J/ });
+    await expect(row).toContainText('State unknown');
+    await expect(row).not.toContainText(/Approved|Rejected/);
+    await page.goto('/command/requests');
+    const side = page.getByRole('region', { name: 'History' });
+    await expect(side.getByText('Unknown · 3 Dec')).toBeVisible();
+    await expect(side.getByText('Pte.Kowalski.J promotion, state unknown')).toBeVisible();
+});
+
+test('a filter with a control character is sent without it', async ({ page }) => {
+    const { sent } = await openRequests(page, {}, {}, '/command/requests/history');
+    await expect(page.getByText('1 – 50 of 1,624')).toBeVisible();
+    await page.getByLabel('Filter by member or type').fill('Fen\u0007wick');
+    await expect.poll(() => historyGets(sent)).toContain('/commandrequests/history?page=1&pageSize=50&query=Fenwick');
+    await expect(page.getByText('History failed to load')).toHaveCount(0);
+    expect(historyGets(sent).some(path => path.includes('%07'))).toBe(false);
 });
 
 test('an empty history says so', async ({ page }) => {

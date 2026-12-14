@@ -24,9 +24,10 @@ function comparison(summaries: RunSummary[]): [string, string, string, boolean][
     const players = average(before.flatMap(summary => summary.peakPlayers ?? []));
     const load = average(before.flatMap(summary => summary.avgHostCpuPercent ?? []));
     const gap = latest.avgHostCpuPercent !== null && load !== null ? latest.avgHostCpuPercent - load : null;
+    const last = before.length === 1 ? 'last run' : `last ${before.length} runs`;
     return [
-        ['Peak players', latest.peakPlayers === null ? dash : String(latest.peakPlayers), players === null ? 'No earlier runs' : `Last ${before.length} runs: ${players} on average`, false],
-        ['Host load, average', percent(latest.avgHostCpuPercent), gap === null ? 'No earlier runs' : `${Math.abs(gap)} ${Math.abs(gap) === 1 ? 'point' : 'points'} ${gap >= 0 ? 'above' : 'below'} the last ${before.length} runs`, (gap ?? 0) > 0]
+        ['Peak players', latest.peakPlayers === null ? dash : String(latest.peakPlayers), players === null ? 'No earlier runs' : `L${last.slice(1)}: ${players} on average`, false],
+        ['Host load, average', percent(latest.avgHostCpuPercent), gap === null ? 'No earlier runs' : `${Math.abs(gap)} ${Math.abs(gap) === 1 ? 'point' : 'points'} ${gap >= 0 ? 'above' : 'below'} the ${last}`, (gap ?? 0) > 0]
     ];
 }
 

@@ -1,6 +1,6 @@
 import { ranks as boardRanks } from '../../../src/command-org-ranks-fixture';
 import boardTraining from '../../../src/command-org-training-fixture.json' with { type: 'json' };
-import type { Member, Rank, Role, Training, TreeNode, Unit, UnitTree } from '../../../src/app/pages/command-org/types';
+import type { Member, Rank, Role, Training, TrainingCategory, TreeNode, Unit, UnitTree } from '../../../src/app/pages/command-org/types';
 
 const boardRoles: [string, number][] = [
     ['2iC JSFAW', 1], ['Breacher', 1], ['Combat Medic', 1], ['Commander Officer Strike', 1], ['Commanding Officer JSFAW', 1], ['Commanding Officer Sabre', 1], ['Director Special Forces', 0],
@@ -11,7 +11,8 @@ const boardRoles: [string, number][] = [
 
 export const ranks: Rank[] = boardRanks.map(([name, abbreviation, teamspeakGroup, discordRoleId], order) => ({ id: `rank-${order}`, name, abbreviation, teamspeakGroup, discordRoleId: discordRoleId ?? '', order }));
 export const roles: Role[] = boardRoles.map(([name], order) => ({ id: `role-${order}`, name, order, roleType: 0 }));
-export const trainings: Training[] = boardTraining.flatMap(group => group.rows).map(([name, shortName, teamspeakGroup], index) => ({ id: `training-${index}`, name: String(name), shortName: String(shortName), teamspeakGroup: teamspeakGroup === 'Not set' ? '' : String(teamspeakGroup) }));
+export const trainingCategories: TrainingCategory[] = boardTraining.map((group, index) => ({ id: `category-${index}`, name: group.name }));
+export const trainings: Training[] = boardTraining.flatMap((group, category) => group.rows.map(row => [row, category] as const)).map(([[name, shortName, teamspeakGroup], category], index) => ({ id: `training-${index}`, name: String(name), shortName: String(shortName), teamspeakGroup: teamspeakGroup === 'Not set' ? '' : String(teamspeakGroup), categoryId: `category-${category}` }));
 
 const rankCounts = new Map(boardRanks.map(([name, , , , count]) => [name, count]));
 const roleCounts = new Map(boardRoles.map(([name, count]) => [name, count]));

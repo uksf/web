@@ -23,6 +23,7 @@ export function requestHandlers(sent: Sent[], mock: RequestsMock = {}): RequestH
         http.get(`${apiUrl}/commandrequests/history`, ({ request }) => {
             const url = new URL(request.url);
             sent.push({ method: 'GET', path: url.pathname + url.search, body: undefined });
+            if (/\p{Cc}/u.test(url.searchParams.get('query') ?? '')) return HttpResponse.json({ error: 'query must not contain control characters', statusCode: 400 }, { status: 400 });
             const size = Number(url.searchParams.get('pageSize'));
             const rows = (mock.history ?? history).slice(0, size);
             return HttpResponse.json({ data: rows, totalCount: mock.total ?? (mock.history ? mock.history.length : historyTotal) });

@@ -44,7 +44,7 @@ test('editing a training patches it and deleting one calls DELETE after confirmi
     await page.getByRole('dialog').getByRole('button', { name: 'Delete training' }).click();
     await expect(page.getByTestId('training-row').filter({ hasText: target.name })).toHaveCount(0);
     expect(writes()).toEqual([
-        { method: 'PATCH', path: '/trainings', body: { id: target.id, name: target.name, shortName: target.shortName, teamspeakGroup: '777' } },
+        { method: 'PATCH', path: '/trainings', body: { id: target.id, name: target.name, shortName: target.shortName, teamspeakGroup: '777', categoryId: target.categoryId } },
         { method: 'DELETE', path: `/trainings/${target.id}`, body: undefined }
     ]);
 });
