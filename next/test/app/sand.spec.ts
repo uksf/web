@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mockApi } from './mock-api';
+import { homeData } from './home/home-fixtures';
 
 type Harness = { listeners: () => string[]; unmount: () => void };
 type SandWindow = Window & { sandBase?: Record<string, Uint8ClampedArray>; sandHarness?: Harness; frameWork?: number[] };
@@ -17,7 +18,7 @@ function watchErrors(page: Page) {
 async function openHome(page: Page, motion: 'reduce' | 'no-preference') {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.emulateMedia({ reducedMotion: motion });
-    await mockApi(page, { role: 'member' });
+    await mockApi(page, { role: 'member', extra: homeData() });
     await page.goto('/home');
     await expect(page.locator(hero)).toBeVisible();
     await page.mouse.move(1430, 995);
