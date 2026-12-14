@@ -5,7 +5,7 @@ import { useApiMutation } from '../../query';
 import { modSummary, ModsTable, Secret, Segments, type ModLoad } from './editor-fields';
 import { blankDraft, draftOf, headlessCounts, loadsOf, missingFields, modsBody, settingsBody, settingsChanged, useAvailableMods, useTaken, type ServerDraft } from './server-form';
 import { environments, serverState, type GameServer } from './servers-model';
-import { serverLink, StatePill, Switch } from './servers-list';
+import { StatePill, Switch } from './servers-list';
 import { errorText } from './transfer';
 
 type TextKey = 'name' | 'hostName' | 'port' | 'apiPort' | 'profileName';
@@ -71,7 +71,7 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
     const cancel = <button type="button" className="b2" onClick={() => onDone(server?.id)}>Cancel</button>;
     const title = server ? `Edit ${server.name}` : 'New server';
     const problem = failure ? <div className="fe4" role="alert">{failure}</div> : null;
-    if (phone) return <div className="qo"><div className="ft4">{cancel}{saveButton}</div><div className="pd4 ef" role="form" aria-label={title}><Link className="bk4" to={server ? serverLink(server.id) : '?'}><i className="mi">arrow_back</i>{server ? server.name : 'Servers'}</Link><div className="hd"><b>{server ? server.name : 'New server'}</b><span className="f" />{server ? <StatePill state={serverState(server)} /> : null}</div>{problem}<div className="mh2 one"><h4>Settings</h4></div>{settings}{modsHead}{modsTable ? <div className="mbox">{modsTable}</div> : null}</div></div>;
+    if (phone) return <div className="qo"><div className="ft4">{cancel}{saveButton}</div><div className="pd4 ef" role="form" aria-label={title}><Link className="bk4" to="?"><i className="mi">arrow_back</i>Servers</Link><div className="hd"><b>{server ? server.name : 'New server'}</b><span className="f" />{server ? <StatePill state={serverState(server)} /> : null}</div>{problem}<div className="mh2 one"><h4>Settings</h4></div>{settings}{modsHead}{modsTable ? <div className="mbox">{modsTable}</div> : null}</div></div>;
     const head = server
         ? <div className="hd"><b>{server.name}</b><StatePill state={serverState(server)} /><span className="f" />{admin ? <button type="button" className="b2 warn" onClick={onDelete}><i className="mi">delete</i>Delete server</button> : null}{cancel}{saveButton}</div>
         : <div className="hd"><b>New server</b><span className="f" />{cancel}{saveButton}</div>;
