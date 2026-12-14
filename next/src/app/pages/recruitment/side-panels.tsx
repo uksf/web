@@ -1,5 +1,7 @@
 import { type KeyboardEvent, useState } from 'react';
-import { useApiMutation, useApiQuery, useSetApiData } from '../../query';
+import { useMutation } from '@tanstack/react-query';
+import { useCore } from '../../core-context';
+import { useApiQuery, useSetApiData } from '../../query';
 import { type AccountSettings, type Activity, type FunnelData, type FunnelResponse, paths, type StatsResponse } from './recruitment-data';
 
 type Period = 'month' | 'total';
@@ -8,17 +10,18 @@ function Switch({ label, checked, onChange, disabled }: { label: string; checked
     return <button type="button" className={checked ? 'sw on' : 'sw'} role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={onChange} />;
 }
 
+type Mutation = { id: string; settings: AccountSettings };
+
 export function useSettingMutation() {
     const setData = useSetApiData();
-    const mutation = useApiMutation<{ id: string; settings: AccountSettings }, AccountSettings>('PUT', ({ id }) => `/accounts/${id}/updatesetting`);
+    const { api } = useCore();
+    const mutation = useMutation({ mutationFn: ({ id, settings }: { id: string; settings: AccountSettings }) => api.request<AccountSettings>('PUT', `/accounts/${id}/updatesetting`, settings) });
     const save = (id: string, settings: AccountSettings) => mutation.mutateAsync({ id, settings }).then(saved => {
         setData<StatsResponse | undefined>(paths.stats, current => current && { ...current, activity: current.activity.map(item => item.account.id === id ? { ...item, account: { ...item.account, settings: saved } } : item) });
         return saved;
     });
     return { save, pending: mutation.isPending };
 }
-
-type Mutation = { id: string; settings: AccountSettings };
 
 export function TakingPanel({ accountId, settings }: { accountId: string; settings: AccountSettings }) {
     const [current, setCurrent] = useState(settings);

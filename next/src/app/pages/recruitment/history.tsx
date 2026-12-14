@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { keepPreviousData } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Select } from '../../../ui/select';
@@ -16,21 +16,29 @@ const sorts = [
     { value: 'name:-1', label: 'Name, Z to A' }
 ];
 
-function useHistoryState() {
-    const [params, setParams] = useSearchParams();
+function readState(params: URLSearchParams) {
     const sort = `${params.get('sort') ?? 'dateCompleted'}:${params.get('dir') ?? '-1'}`;
-    const state = {
+    return {
         filter: params.get('filter') ?? '',
         page: Number(params.get('page') ?? 0) || 0,
         size: Number(params.get('size') ?? 15) || 15,
         recruiter: params.get('recruiter') ?? '',
         sort: sorts.some(option => option.value === sort) ? sort : sorts[0].value
     };
-    const update = (next: Partial<typeof state>) => {
-        const merged = { ...state, ...next };
+}
+
+type HistoryState = ReturnType<typeof readState>;
+
+function useHistoryState() {
+    const [params, setParams] = useSearchParams();
+    const latest = useRef(params);
+    useEffect(() => { latest.current = params; }, [params]);
+    const state = readState(params);
+    const update = (next: Partial<HistoryState>) => setParams(() => {
+        const merged = { ...readState(latest.current), ...next };
         const [mode, dir] = merged.sort.split(':');
-        setParams({ filter: merged.filter, page: String(merged.page), size: String(merged.size), recruiter: merged.recruiter, sort: mode, dir }, { replace: true });
-    };
+        return { filter: merged.filter, page: String(merged.page), size: String(merged.size), recruiter: merged.recruiter, sort: mode, dir };
+    }, { replace: true });
     return [state, update] as const;
 }
 
