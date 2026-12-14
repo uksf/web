@@ -33,7 +33,7 @@ function IntelView({ place, page }: { place: Place; page: IntelPage }) {
     const [failed, setFailed] = useState('');
     const back = placePath(place);
     const confirmDelete = () => send('DELETE', `/intelpages/${page.id}`).then(() => navigate(back), error => { setDeleting(false); setFailed(errorText(error, 'Delete failed')); });
-    const dialog = deleting ? <ConfirmOverlay title={pending ? 'Deleting' : `Delete the intel page ${page.title}?`} detail="This cannot be undone" action="Delete intel page" onCancel={() => setDeleting(false)} onConfirm={pending ? undefined : confirmDelete} /> : null;
+    const dialog = deleting ? <div className="dialogs app-dialogs"><ConfirmOverlay title={pending ? 'Deleting' : `Delete the intel page ${page.title}?`} detail="This cannot be undone" action="Delete intel page" onCancel={() => setDeleting(false)} onConfirm={pending ? undefined : confirmDelete} /></div> : null;
     return <OpsLayout tab="Campaigns" variant="c6" after={dialog}>
         <Body>
             <Pickers place={place} />

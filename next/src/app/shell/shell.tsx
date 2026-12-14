@@ -47,7 +47,7 @@ export function Shell() {
         return <div className={guest ? 'vp app-shell guest' : 'vp app-shell'} data-testid="shell">
             <div className="fx"><Sand name={guest ? 'page-out' : 'page-phone'} className="app-sand" /></div>
             <div className="gr" />
-            <header className="vp-h" data-testid="header"><Link to="/home" className="app-brand" aria-label="UKSF home"><span className="img-logo" role="img" aria-label="UKSF crest" /><span className="t">UKSF</span></Link><span className="f" /><UpdateBanner compact /><GuestActions /><Notifications phone /><ProfileMenu /></header>
+            <header className="vp-h" data-testid="header"><Link to="/home" className="app-brand" aria-label="UKSF home"><span className="img-logo" role="img" aria-label="UKSF crest" /><span className="t">UKSF</span></Link><span className="f" /><ViewingTag phone /><UpdateBanner compact /><GuestActions /><Notifications phone /><ProfileMenu /></header>
             <main className="vp-c app-main" id="main"><Outlet /></main>
             <TabBar items={items} />
             <MessageHost />
@@ -56,7 +56,7 @@ export function Shell() {
     return <div className="vh app-shell" data-testid="shell">
         <div className="fx"><Sand name="page" className="app-sand" /></div>
         <div className="gr" />
-        <header className="vh-h" data-testid="header"><Link to="/home" className="app-brand"><span className="img-logo" role="img" aria-label="UKSF crest" /><span className="t">United Kingdom Special Forces</span></Link><span className="f" /><ViewingTag /><UpdateBanner compact={false} /><GuestActions /><Notifications phone={false} /><ProfileMenu /></header>
+        <header className="vh-h" data-testid="header"><Link to="/home" className="app-brand"><span className="img-logo" role="img" aria-label="UKSF crest" /><span className="t">United Kingdom Special Forces</span></Link><span className="f" /><ViewingTag phone={false} /><UpdateBanner compact={false} /><GuestActions /><Notifications phone={false} /><ProfileMenu /></header>
         <div className="vh-b"><Rail items={items} /><main className="app-main" id="main"><Outlet /></main></div>
         <MessageHost />
     </div>;

@@ -90,6 +90,14 @@ test.describe('LOAs', () => {
         expect(recorded.some(call => call.method === 'DELETE' && call.path === '/loa/l3')).toBe(true);
     });
 
+    test('New LOA in the profile menu opens the New LOA dialog on the LOAs page', async ({ page }) => {
+        await open(page, '/home', { role: 'member' });
+        await page.getByRole('button', { name: 'Profile menu' }).click();
+        await page.getByRole('menuitem', { name: /New LOA/ }).click();
+        await expect(page).toHaveURL(/\/personnel\/loas$/);
+        await expect(page.getByRole('dialog', { name: 'New LOA' })).toBeVisible();
+    });
+
     test('New LOA posts the request with local day boundaries', async ({ page }) => {
         const recorded = await open(page, '/personnel/loas');
         await page.getByRole('button', { name: 'New LOA' }).click();

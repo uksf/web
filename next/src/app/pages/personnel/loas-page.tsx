@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
 import { ConfirmDialog } from '../../../ui/confirm-dialog';
 import { useCore } from '../../core-context';
@@ -51,7 +52,9 @@ export function LoasPage() {
     const [filters, update] = useLoaFilters();
     const [text, setText] = useFilterText(filters, update);
     const [pastPage, setPastPage] = useState(1);
+    const location = useLocation();
     const [creating, setCreating] = useState(false);
+    useEffect(() => { if ((location.state as { newLoa?: boolean } | null)?.newLoa) setCreating(true); }, [location.key, location.state]);
     const [deleting, setDeleting] = useState<Loa | null>(null);
     const today = ukToday();
     const refresh = useRefreshLoas();

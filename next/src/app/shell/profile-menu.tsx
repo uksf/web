@@ -58,15 +58,16 @@ export function ProfileMenu() {
             <div className="qwho"><b>{name}</b><span>{impersonated ? `Viewed by ${viewer.data?.displayName ?? 'an admin'}` : me.email ?? ''}</span></div>
             {impersonated ? <button type="button" role="menuitem" onClick={stop}><i className="qmi">visibility_off</i>{`Stop viewing as ${me.firstname ?? name}`}</button> : null}
             <Link role="menuitem" to="/profile"><i className="qmi">person</i>Profile</Link>
-            {permissions.includes('MEMBER') ? <button type="button" role="menuitem" onClick={() => { setOpen(false); messages.show('New LOA is not yet connected'); }}><i className="qmi">event_busy</i>New LOA</button> : null}
+            {permissions.includes('MEMBER') ? <Link role="menuitem" to="/personnel/loas" state={{ newLoa: true }} onClick={() => setOpen(false)}><i className="qmi">event_busy</i>New LOA</Link> : null}
             <hr />
             <button type="button" role="menuitem" onClick={signOut}><i className="qmi">logout</i>Sign out</button>
         </div> : null}
     </div>;
 }
 
-export function ViewingTag() {
+export function ViewingTag({ phone }: { phone: boolean }) {
     const { account, impersonated } = useAuthState();
     if (!impersonated || !account) return null;
-    return <span className="qtag"><i className="qmi">visibility</i>{`Viewing as ${(account as Named).displayName ?? ''}`}</span>;
+    const name = (account as Named).displayName ?? '';
+    return <span className="qtag"><i className="qmi">visibility</i>{phone ? name : `Viewing as ${name}`}</span>;
 }

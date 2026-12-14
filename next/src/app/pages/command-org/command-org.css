@@ -96,7 +96,7 @@
 
 .app-command-layer { font-family: var(--font); line-height: 1.5; }
 .app-command-layer .ovl { position: fixed; inset: 0; z-index: 60; }
-.app-command-layer .dlg3.cc { position: fixed; z-index: 61; left: 50%; top: 50%; width: min(460px, calc(100vw - 32px)); margin: 0; transform: translate(-50%, -50%); max-height: calc(100vh - 32px); overflow: auto; color: var(--text); font-family: var(--font); }
+.app-command-layer .dlg3.cc { position: fixed; z-index: 61; left: 50%; top: 96px; width: min(460px, calc(100vw - 32px)); margin: 0; transform: translateX(-50%); max-height: calc(100vh - 128px); overflow: auto; color: var(--text); font-family: var(--font); }
 .app-command-layer .gb { cursor: pointer; }
 .app-command-layer .gr2 { cursor: pointer; }
 
