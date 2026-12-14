@@ -61,7 +61,8 @@ test('a session restores on reload and signs out', async ({ page }) => {
     await page.getByRole('menuitem', { name: /Sign out/ }).click();
     await expect(page).toHaveURL(/\/login$/);
     expect(await page.evaluate(() => window.localStorage.getItem('access_token'))).toBeNull();
-    await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Apply', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveCount(0);
 });
 
 test('stop viewing as calls the API and ends impersonation', async ({ page }) => {

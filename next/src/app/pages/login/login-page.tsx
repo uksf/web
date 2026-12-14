@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../core/auth-context';
 import { EmailField, PasswordField, StaySignedIn } from '../../../auth-fields';
 import { useCore } from '../../core-context';
+import { ConfirmHost, type Confirmation } from '../application/application-dialog';
+import { LoginArt } from './login-art';
 import { message, SignInForm } from './sign-in-form';
 import './login.css';
 
@@ -26,17 +28,24 @@ function RequestResetForm({ onDone, onBack }: { onDone: (email: string) => void;
     </form>;
 }
 
-function SetPasswordForm({ code }: { code: string }) {
+const invalidLinkDialog = (onNewLink: () => void): Confirmation => ({ title: 'That reset link is not valid', body: 'Reset links work once and for one hour', icon: 'link_off', tone: 'red', cancelLabel: 'Close', confirmLabel: 'Send a new link', onConfirm: onNewLink });
+
+function SetPasswordForm({ code, onNewLink }: { code: string; onNewLink: () => void }) {
     const auth = useAuth();
     const navigate = useNavigate();
     const [values, setValues] = useState({ email: '', password: '', confirm: '', stay: true });
     const [error, setError] = useState('');
+    const [invalidLink, setInvalidLink] = useState(false);
     const mismatch = !!values.confirm && values.password !== values.confirm;
     const ready = !!values.email && !!values.password && !mismatch && !!values.confirm;
     const submit = (event: FormEvent) => {
         event.preventDefault();
         if (!ready) return;
-        auth.resetPassword(code, values.email, values.password, values.stay).then(() => auth.refresh()).then(() => navigate('/home'), failure => setError(message(failure, 'Password reset failed')));
+        auth.resetPassword(code, values.email, values.password, values.stay).then(() => auth.refresh()).then(() => navigate('/home'), failure => {
+            const text = message(failure, 'Password reset failed');
+            if (text.includes('Invalid code')) setInvalidLink(true);
+            else setError(text);
+        });
     };
     return <form className="stack" onSubmit={submit} aria-label="Set a new password">
         <div><h1 className="ttl">Set a new password</h1><p className="lead">Enter your email and choose a new password</p></div>
@@ -47,18 +56,20 @@ function SetPasswordForm({ code }: { code: string }) {
         <StaySignedIn checked={values.stay} onChange={stay => setValues({ ...values, stay })} />
         <button type="submit" disabled={!ready} className={ready ? 'btn lg wide' : 'btn lg wide off'}>Set password and sign in</button>
         <p className="lead small"><Link className="lk" to="/login">Return to sign in</Link></p>
+        <ConfirmHost confirmation={invalidLink ? invalidLinkDialog(onNewLink) : null} onClose={() => setInvalidLink(false)} />
     </form>;
 }
 
 export function LoginPage() {
     const [params] = useSearchParams();
+    const navigate = useNavigate();
     const [mode, setMode] = useState<Mode>('sign-in');
     const [email, setEmail] = useState('');
     const code = params.get('reset');
-    return <section className="app-login pn">
-        {code ? <SetPasswordForm code={code} />
+    return <div className="app-login-page"><section className="app-login">
+        {code ? <SetPasswordForm code={code} onNewLink={() => { setMode('request'); navigate('/login', { replace: true }); }} />
             : mode === 'request' ? <RequestResetForm onDone={value => { setEmail(value); setMode('requested'); }} onBack={() => setMode('sign-in')} />
-                : mode === 'requested' ? <div className="stack"><div><h1 className="ttl">Check your email</h1></div><p className="lead">If an account exists for <b>{email}</b>, we have sent it a link to reset your password</p><button type="button" className="btn q lg wide" onClick={() => setMode('sign-in')}>Return to sign in</button></div>
+                : mode === 'requested' ? <div className="stack"><div><h1 className="ttl">Check your email</h1></div><p className="lead">If an account exists for <b>{email}</b>, we have sent it a link to reset your password</p><p className="lead small start">Not there after a few minutes? Check your spam folder</p><button type="button" className="btn q lg wide" onClick={() => setMode('sign-in')}>Return to sign in</button></div>
                     : <SignInForm onReset={() => setMode('request')} />}
-    </section>;
+    </section><LoginArt /></div>;
 }
