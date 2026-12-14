@@ -41,6 +41,7 @@ function MissionForm({ place, mission }: { place: { campaignId: string; operatio
     const [time, setTime] = useState(clock(start));
     const [auto, setAuto] = useState(mission?.autoLaunch ?? false);
     const [warno, setWarno] = useState<RichText | undefined>(mission?.warno ? parseRichText(mission.warno) : undefined);
+    const [prose] = useState(!!warno);
     const [failed, setFailed] = useState('');
     const chosenServer = server || defaultServer(servers);
     const back = mission ? missionPath(campaignId, operationId, mission.id) : operationPath(campaignId, operationId);
@@ -60,7 +61,7 @@ function MissionForm({ place, mission }: { place: { campaignId: string; operatio
             <div className="ef g2"><Field label="Title" value={title} onChange={setTitle} /><SelectField label="Server" options={serverOptions} value={chosenServer} placeholder="Choose a server" onChange={setServer} /></div>
             <div className="ef g3"><SelectField label="Mission file" options={fileOptions} value={file} placeholder="Choose a mission file" onChange={setFile} /><Field label="Date" type="date" value={date} onChange={setDate} /><Field label="Time" type="time" value={time} onChange={setTime} /></div>
             <CheckField label="Launch by itself at the scheduled time" checked={auto} onChange={setAuto} />
-            <Brief title="WARNO" label="WARNO" value={warno} prose={!!warno} placeholder="Write the WARNO, or add it later" onChange={setWarno} />
+            <Brief title="WARNO" label="WARNO" value={warno} prose={prose} placeholder="Write the WARNO, or add it later" onChange={setWarno} />
             {mission ? <><Section title="Intel"><span className="f" /><Link className="lk2" to={`${back}/intel/new`}><Icon name="add" />Add intel</Link></Section><IntelList pages={intel} base={back} /></> : null}
         </EditForm>
     </Body>;

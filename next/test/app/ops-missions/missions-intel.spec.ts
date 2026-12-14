@@ -137,3 +137,13 @@ test('an unknown intel page shows not found', async ({ page }) => {
     await open(page, `${iw3}/intel/i-gone`);
     await expect(page.getByText('Intel page not found')).toBeVisible();
 });
+
+test('typing a first WARNO keeps every character and saves it', async ({ page }) => {
+    const sent = await open(page, `${iron}/missions/m-iw5/warno`);
+    await page.locator('.ql-editor').first().click();
+    await page.keyboard.type('Move at first light.');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page).toHaveURL(/m-iw5$/);
+    const put = sent.find(item => item.method === 'PUT');
+    expect(JSON.parse((put?.body as { warno: string }).warno).ops.map((op: { insert: string }) => op.insert).join('')).toContain('Move at first light.');
+});

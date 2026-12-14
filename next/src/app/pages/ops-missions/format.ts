@@ -3,7 +3,7 @@ import { CampaignStatus, FileState, MissionStatus, OperationStatus, type Campaig
 
 const knownMaps: Record<string, string> = {
     altis: '#c2a878', stratis: '#9eb56b', malden: '#7cb0d4', tanoa: '#2d9d5f', livonia: '#4a7c42', vr: '#06b6d4', chernarus: '#7a9153', takistan: '#d4a574', sahrani: '#14b8a6',
-    lingor: '#2d6b3f', panthera: '#059669', fallujah: '#e07b3c', kunduz: '#c89963', reshmaan: '#a05a3e', zargabad: '#e8944a', porto: '#3b82f6', bystrica: '#d97706', virolahti: '#3f6e3a', sara: '#4ba0c4'
+    lingor: '#2d6b3f', lythium: '#c89963', panthera: '#059669', fallujah: '#e07b3c', kunduz: '#c89963', reshmaan: '#a05a3e', zargabad: '#e8944a', porto: '#3b82f6', bystrica: '#d97706', virolahti: '#3f6e3a', sara: '#4ba0c4'
 };
 const fallbackHues = [0, 15, 30, 120, 145, 170, 190, 210, 235, 265, 295, 325];
 
