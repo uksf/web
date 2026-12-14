@@ -119,3 +119,21 @@ test('members do not request restricted game servers', async ({ page }) => {
     await expect(page.getByTestId('hero').locator('h1')).toHaveText('Iron Wake 2');
     expect(calls).not.toContain('GET /gameservers');
 });
+
+test('an objective without an API grid does not invent one', async ({ page }) => {
+    const ao = { name: 'Kestrel Ridge', x: 1, y: 2, radius: null, terrain: 'Altis', worldSize: 30000, source: 1 };
+    await open(page, homeNow, scheduleHandlers([{ ...ironWake2, ao }]));
+    const marker = page.getByTestId('hero').locator('svg.app-ao');
+    await expect(marker).toHaveAttribute('aria-label', 'Objective Kestrel Ridge');
+    await expect(marker).not.toContainText('GR ');
+});
+
+test('the week uses UK dates even when viewed from another timezone', async ({ browser }) => {
+    const context = await browser.newContext({ timezoneId: 'America/Los_Angeles' });
+    const page = await context.newPage();
+    await open(page, new Date('2026-11-04T00:30:00Z'), scheduleHandlers([ironWake2]));
+    const week = page.getByTestId('week');
+    await expect(week.locator('.tl.today')).toContainText('Fri 4');
+    await expect(week.locator('.app-training')).toContainText('Wed 2');
+    await context.close();
+});
