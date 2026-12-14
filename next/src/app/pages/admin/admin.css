@@ -19,6 +19,7 @@
 @media (max-width: 639px) { .admin.admin-app .vf.vs { grid-template-columns: 1fr; } .admin.admin-app .vf .gb { margin-top: 0; } .admin.admin-app .vr { grid-template-columns: minmax(0,1fr) auto; height: auto; padding: 8px 14px; } .admin.admin-app .vr .v { grid-column: 1 / -1; grid-row: 2; } }
 .admin.admin-app .hb.ok { background: rgba(143,199,154,.08); }
 .admin.admin-app .hb > b.ok .mi { color: #8fc79a; }
+.admin.admin-app .tb td button.lk { display: inline-flex; flex-direction: row; white-space: nowrap; cursor: pointer; }
 .admin.admin-app .tb th button { font: inherit; color: inherit; display: inline-flex; align-items: center; gap: 2px; cursor: pointer; }
 .admin.admin-app .rc2[role] { cursor: crosshair; outline-offset: 2px; }
 .admin.admin-app .rci .mi { font-size: 15px; color: #a39880; vertical-align: -3px; }
