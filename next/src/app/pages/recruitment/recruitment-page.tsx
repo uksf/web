@@ -1,0 +1,68 @@
+import { type ReactNode, useState } from 'react';
+import { useAuthState } from '../../../core/auth-context';
+import { useApiQuery } from '../../query';
+import { usePhone } from '../../shell/use-phone';
+import { PageFailed, PageLoading } from '../../states';
+import { ApplicantCard, PhoneCard } from './applicant-cards';
+import { History } from './history';
+import { type AccountSettings, type ActiveApplication, paths, type Recruiter, type StatsResponse } from './recruitment-data';
+import { ActivityPanel, StatisticsPanel, TakingPanel } from './side-panels';
+import '../../../ui/select.css';
+import './recruitment.css';
+
+type Tab = 'applications' | 'history' | 'statistics';
+
+function ActiveList({ applications, me, Card }: { applications: ActiveApplication[]; me: string; Card: typeof ApplicantCard }) {
+    const yours = applications.filter(item => item.account.application.recruiter === me);
+    const others = applications.filter(item => item.account.application.recruiter !== me);
+    if (!applications.length) return <>
+        <div className="rch">Active applications<small>0</small></div>
+        <div className="pn rcempty" data-testid="no-active"><i className="mi" aria-hidden="true">inbox</i><b>No active applications</b><small>New applications show here when an applicant submits</small></div>
+    </>;
+    return <>
+        <div className="rch">Yours<small>{yours.length}</small></div>
+        {yours.length ? yours.map(item => <Card key={item.account.id} application={item} />) : <div className="rcnone">You have no active applications</div>}
+        {others.length ? <><div className="rch">Other applications<small>{others.length}</small></div>{others.map(item => <Card key={item.account.id} application={item} />)}</> : null}
+    </>;
+}
+
+function PhoneTabs({ tab, setTab, count }: { tab: Tab; setTab: (tab: Tab) => void; count: number }) {
+    const item = (id: Tab, label: string, badge?: number) => <button type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : undefined} onClick={() => setTab(id)}>{label}{badge === undefined ? null : <small>{badge}</small>}</button>;
+    return <nav className="pseg" role="tablist" aria-label="Recruitment views">{item('applications', 'Applications', count)}{item('history', 'History')}{item('statistics', 'Statistics')}</nav>;
+}
+
+export function RecruitmentPage() {
+    const phone = usePhone();
+    const { account, permissions } = useAuthState();
+    const [tab, setTab] = useState<Tab>('applications');
+    const active = useApiQuery<ActiveApplication[]>(paths.active);
+    const recruiters = useApiQuery<Recruiter[]>(paths.recruiters);
+    const stats = useApiQuery<StatsResponse>(paths.stats);
+    const lead = permissions.includes('RECRUITER_LEAD');
+    const me = account?.id ?? '';
+    const settings = (account?.settings ?? { sr1Enabled: false }) as AccountSettings;
+    const taking = account ? <TakingPanel accountId={me} settings={settings} /> : null;
+    const activity = stats.data ? <ActivityPanel activity={stats.data.activity} lead={lead} phone={phone} /> : null;
+    const list: ReactNode = active.isPending ? <PageLoading label="Loading applications" />
+        : active.isError ? <PageFailed title="Active applications failed to load" onRetry={() => void active.refetch()} />
+            : <ActiveList applications={active.data} me={me} Card={phone ? PhoneCard : ApplicantCard} />;
+    const history = <History recruiters={recruiters.data ?? []} />;
+    if (phone) return <div className="app-rec phone" data-testid="recruitment">
+        <div className="ph"><div><h1>Recruitment</h1></div></div>
+        <div className="p1body pq">
+            <PhoneTabs tab={tab} setTab={setTab} count={active.data?.length ?? 0} />
+            {tab === 'applications' ? <>{list}{taking}{activity}</> : tab === 'history' ? history : <StatisticsPanel stats={stats.data} />}
+        </div>
+    </div>;
+    return <div className="app-rec" data-testid="recruitment">
+        <div className="ph"><div><h1>Recruitment</h1></div></div>
+        <div className="rc">
+            <div className="rcm">
+                {list}
+                <div className="rch rcgap">History</div>
+                {history}
+            </div>
+            <div className="rcs">{taking}{activity}<StatisticsPanel stats={stats.data} /></div>
+        </div>
+    </div>;
+}
