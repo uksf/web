@@ -1,0 +1,110 @@
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useCore } from '../../core-context';
+import { usePhone } from '../../shell/use-phone';
+import { QueryView } from '../../states';
+import { BuildDetail, type BuildControls } from './build-detail';
+import { BuildLog } from './build-log';
+import { DevList, Empty, PhoneDevList, PhoneRcList, Picker, RcList } from './build-lists';
+import { groupRcs, useBranches, useBuild, useBuildList, type BuildsKind, type RcGroup } from './builds-data';
+import { useCall } from './call';
+import { Back, ModpackFrame, useAccess, useTablet } from './frame';
+import { NewBuildDialog } from './new-build-dialog';
+import { GameEnvironment, BuildResult, type BuildSummary, type NewBuild } from './types';
+import { StatusPill } from './build-detail';
+
+function title(kind: BuildsKind, build: BuildSummary, short: boolean): string {
+    if (kind === 'dev') return short ? `#${build.buildNumber}` : `Dev build #${build.buildNumber}`;
+    if (build.environment === GameEnvironment.Release) return short ? 'Release' : `Release ${build.version}`;
+    return short ? `RC #${build.buildNumber}` : `${build.version} RC #${build.buildNumber}`;
+}
+
+function selection(kind: BuildsKind, builds: BuildSummary[], search: URLSearchParams, auto: boolean) {
+    const buildParam = search.get('build');
+    if (kind === 'dev') {
+        const build = buildParam ? builds.find(item => item.id === buildParam) : auto ? builds[0] : undefined;
+        return { groups: [] as RcGroup[], group: undefined, build };
+    }
+    const groups = groupRcs(builds);
+    const versionParam = search.get('version');
+    const group = groups.find(item => item.version === versionParam) ?? (auto ? groups[0] : undefined);
+    const build = group ? group.builds.find(item => item.id === buildParam) ?? (auto || versionParam ? group.builds[0] : undefined) : undefined;
+    return { groups, group, build };
+}
+
+function canRebuild(kind: BuildsKind, build: BuildSummary, groups: RcGroup[]): boolean {
+    if (kind === 'dev') return build.finished;
+    if (build.environment === GameEnvironment.Release && build.buildResult === BuildResult.Warning) return false;
+    return groups[0]?.builds[0]?.id === build.id && build.finished;
+}
+
+function BuildsPage({ kind }: { kind: BuildsKind }) {
+    const phone = usePhone();
+    const tablet = useTablet();
+    const { admin } = useAccess();
+    const { messages } = useCore();
+    const [search, setSearch] = useSearchParams();
+    const [creating, setCreating] = useState(false);
+    const [cancelling, setCancelling] = useState(false);
+    const incoming = useRef(false);
+    const call = useCall();
+    const branches = useBranches(admin && kind === 'dev');
+    const choose = (build: BuildSummary) => setSearch(current => {
+        if (kind === 'rc') current.set('version', build.version);
+        current.set('build', build.id);
+        current.delete('step');
+        current.delete('line');
+        return current;
+    }, { replace: true });
+    const query = useBuildList(kind, build => { if (incoming.current) { incoming.current = false; setCancelling(false); choose(build); } });
+    const builds = query.data ?? [];
+    const { groups, group, build: selected } = selection(kind, builds, search, !phone);
+    const { build } = useBuild(selected);
+    useEffect(() => {
+        if (!query.data || phone || !selected) return;
+        if (search.get('build') !== selected.id && (kind === 'rc' || !search.get('build'))) choose(selected);
+    }, [query.data, phone, selected?.id]);
+    useEffect(() => setCancelling(false), [selected?.id]);
+    const link = (changes: Record<string, string | null>) => {
+        const next = new URLSearchParams(search);
+        for (const [key, value] of Object.entries(changes)) if (value === null) next.delete(key); else next.set(key, value);
+        return `?${next.toString()}`;
+    };
+    const logLink = (step?: number, line?: number) => link({ log: 'true', step: step ? String(step) : null, line: line ? String(line) : null });
+    const closeLog = link({ log: null, step: null, line: null });
+    const backToList = kind === 'dev' ? '/modpack/builds-dev' : '/modpack/builds-rc';
+    const controls: BuildControls = {
+        admin, cancelling, canRebuild: selected ? canRebuild(kind, selected, groups) : false,
+        onCancel: () => { if (!selected) return; setCancelling(true); call.mutate({ method: 'POST', path: `/modpack/builds/${selected.id}/cancel` }, { onError: () => setCancelling(false) }); },
+        onRebuild: () => { if (!selected) return; call.mutate({ method: 'POST', path: `/modpack/builds/${selected.id}/rebuild` }, { onSuccess: () => { incoming.current = true; } }); }
+    };
+    const run = (body: NewBuild) => call.mutate({ method: 'POST', path: '/modpack/newbuild', body }, {
+        onSuccess: () => { setCreating(false); incoming.current = true; },
+        onError: error => { setCreating(false); messages.show(error.error); }
+    });
+    const branchList = branches.data ?? [];
+    const canCreate = admin && kind === 'dev';
+    const newButton = <button type="button" className="gd" disabled={!branchList.length} onClick={() => setCreating(true)}><i className="mi">add</i>New build</button>;
+    const logOpen = !!search.get('log') && !!selected;
+    const phoneDetail = phone && selected ? <Back to={backToList} label={kind === 'dev' ? 'Back to dev builds' : 'Back to RC builds'} title={title(kind, selected, true)} status={<StatusPill build={selected} />} /> : undefined;
+    const headerAction = canCreate && !phone && (tablet || !builds.length) && !logOpen ? newButton : null;
+    const empty = kind === 'dev' ? <Empty icon="construction" title="No dev builds yet" detail={canCreate ? 'Start one with New build' : undefined} /> : <Empty icon="inventory_2" title="No release candidates yet" detail="A release candidate appears here when an admin creates a release" />;
+    const body = () => {
+        if (!builds.length) return phone ? <>{canCreate ? newButton : null}{empty}</> : <div className="p1body">{empty}</div>;
+        if (logOpen && selected) return <BuildLog title={title(kind, selected, phone)} summary={selected} build={build} controls={controls} closeLink={closeLog} phone={phone} />;
+        if (phone) {
+            if (selected) return <BuildDetail title={title(kind, selected, true)} summary={selected} build={build} controls={controls} logLink={logLink} phone />;
+            return kind === 'dev' ? <>{canCreate ? newButton : null}<PhoneDevList builds={builds} /></> : <PhoneRcList groups={groups} />;
+        }
+        const list = tablet ? selected ? <Picker kind={kind} builds={group?.builds ?? builds} selected={selected} onSelect={choose} /> : null
+            : kind === 'dev' ? <DevList builds={builds} selected={selected?.id} admin={canCreate} canCreate={!!branchList.length} onNew={() => setCreating(true)} /> : <RcList groups={groups} group={group?.version} selected={selected?.id} />;
+        return <div className="p1body"><div className="mbl">{list}{selected ? <BuildDetail title={title(kind, selected, false)} summary={selected} build={build} controls={controls} logLink={logLink} phone={false} /> : <Empty icon="touch_app" title="No build selected" detail="Select a build to see its changes and steps" />}</div></div>;
+    };
+    return <ModpackFrame actions={headerAction} detail={logOpen ? <></> : phoneDetail}>
+        <QueryView query={query} failed={kind === 'dev' ? 'Dev builds did not load' : 'RC builds did not load'}>{body}</QueryView>
+        {creating ? <NewBuildDialog branches={branchList} pending={call.isPending} onClose={() => setCreating(false)} onRun={run} /> : null}
+    </ModpackFrame>;
+}
+
+export const DevBuildsPage = () => <BuildsPage kind="dev" />;
+export const RcBuildsPage = () => <BuildsPage kind="rc" />;

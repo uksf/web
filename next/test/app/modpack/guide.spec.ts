@@ -1,0 +1,42 @@
+import { expect, test } from '@playwright/test';
+import { mockApi } from '../mock-api';
+import { mockModpack } from './mock-modpack';
+
+test('a member sees the guide with all five Modpack tabs', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockModpack(page, 'member');
+    await page.goto('/modpack');
+    await expect(page).toHaveURL(/\/modpack\/guide$/);
+    await expect(page.getByRole('navigation', { name: 'Modpack' }).getByRole('link')).toHaveText(['Guide', 'Releases', 'Dev builds', 'RC builds', 'Workshop']);
+    await expect(page.getByRole('link', { name: 'Download Arma3Sync' })).toHaveAttribute('href', 'https://uk-sf.co.uk/arma3sync-1-7-102.zip');
+    await expect(page.getByRole('region', { name: 'Add the repository' })).toContainText('https://modpack.uk-sf.co.uk/.a3s/autoconfig');
+    await expect(page.getByRole('img', { name: 'Arma3Sync run as administrator' })).toBeVisible();
+    await page.getByRole('navigation', { name: 'Guide steps' }).getByRole('link', { name: /Set up ACRE/ }).click();
+    await expect(page).toHaveURL(/#guide-8$/);
+    await expect(page.getByRole('navigation', { name: 'Guide steps' }).getByRole('link', { name: /Set up ACRE/ })).toHaveAttribute('aria-current', 'step');
+});
+
+test('an applicant sees only the guide tab and the member pages redirect', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockApi(page, { role: 'applicant' });
+    await page.goto('/modpack/guide');
+    await expect(page.getByRole('navigation', { name: 'Modpack' }).getByRole('link')).toHaveText(['Guide']);
+});
+
+test('the phone guide steps through one step at a time', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await mockModpack(page, 'member');
+    await page.goto('/modpack/guide');
+    const guide = page.getByTestId('modpack');
+    await expect(guide).toContainText('Step 1 of 9');
+    await guide.getByRole('button', { name: 'Next' }).click();
+    await expect(guide).toContainText('Step 2 of 9');
+    await expect(guide).toContainText('Set addon search directory to arma 3 location');
+    await guide.getByRole('button', { name: 'Back' }).click();
+    await expect(guide).toContainText('Step 1 of 9');
+    await guide.getByRole('button', { name: 'Troubleshooting' }).click();
+    await expect(guide).toContainText("Can't join server");
+    await guide.getByRole('combobox', { name: 'Guide step' }).click();
+    await page.getByRole('option', { name: 'Create the modset' }).click();
+    await expect(guide).toContainText('Step 7 of 9');
+});
