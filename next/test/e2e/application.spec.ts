@@ -64,8 +64,8 @@ test.skip(!settings || !emailDir || !process.env.E2E_API_URL, 'Set E2E_API_URL, 
 test.beforeAll(() => { db('cleanup'); });
 test.afterAll(() => { db('cleanup'); });
 
-test('an applicant signs up, confirms the email, applies, chats, edits and resets the password', async ({ page }) => {
-    test.setTimeout(420_000);
+test('an applicant signs up, confirms the email, applies, chats, edits and resets the password', async ({ page, browser }) => {
+    test.setTimeout(240_000);
     const password = `E2e-${randomBytes(9).toString('hex')}`;
     mkdirSync(dirname(credentialsFile), { recursive: true });
     writeFileSync(credentialsFile, JSON.stringify({ email, password }), { mode: 0o600 });
@@ -157,12 +157,13 @@ test('an applicant signs up, confirms the email, applies, chats, edits and reset
 
     await page.goto('/application');
     await expect(page.getByRole('heading', { name: 'Submitted', exact: true })).toBeVisible();
-    await page.evaluate(() => window.localStorage.clear());
-    await page.goto(`/login?reset=${resetCode}`);
-    await page.getByLabel('Email Address').fill(email);
-    await typePassword(page, 'password', newPassword);
-    await typePassword(page, 'confirm', newPassword);
-    await page.getByRole('button', { name: 'Set password and sign in' }).click();
-    await expect(page.getByRole('dialog')).toContainText('That reset link is not valid');
+    const guest = await browser.newPage({ baseURL: test.info().project.use.baseURL });
+    await guest.goto(`/login?reset=${resetCode}`);
+    await guest.getByLabel('Email Address').fill(email);
+    await typePassword(guest, 'password', newPassword);
+    await typePassword(guest, 'confirm', newPassword);
+    await guest.getByRole('button', { name: 'Set password and sign in' }).click();
+    await expect(guest.getByRole('dialog')).toContainText('That reset link is not valid');
+    await guest.close();
 });
 
