@@ -1,5 +1,5 @@
 import { Select, type SelectOption } from '../../../ui/select';
-import { isoDay, parseIsoDay, type Day } from './loa-dates';
+import { isoDay, parseIsoDay, shortDate, type Day } from './loa-dates';
 import type { DateMode, LoaFilters, ViewMode } from './loa-data';
 import { SearchField } from './personnel-frame';
 
@@ -11,7 +11,7 @@ function option(options: { value: string; icon: string }[]) {
 }
 
 function DatePick({ day, onChange }: { day: Day; onChange: (day: Day) => void }) {
-    return <label className="inp2 qdp"><i className="mi" aria-hidden="true">event</i><input type="date" aria-label="Select date" value={isoDay(day)} onChange={event => { const next = parseIsoDay(event.target.value); if (next !== null) onChange(next); }} /></label>;
+    return <label className="inp2 qdp"><i className="mi" aria-hidden="true">event</i><span className="qdv" aria-hidden="true">{shortDate(day)}</span><input type="date" aria-label="Select date" value={isoDay(day)} onClick={event => event.currentTarget.showPicker()} onChange={event => { const next = parseIsoDay(event.target.value); if (next !== null) onChange(next); }} /></label>;
 }
 
 export function LoaToolbar({ filters, filterText, today, onFilterText, onChange, onNew }: { filters: LoaFilters; filterText: string; today: Day; onFilterText: (value: string) => void; onChange: (patch: Partial<LoaFilters>) => void; onNew: () => void }) {
