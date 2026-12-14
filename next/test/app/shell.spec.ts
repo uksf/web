@@ -102,13 +102,18 @@ test('a new frontend version shows the update banner', async ({ page }) => {
     await expect(page.getByRole('button', { name: /New version/ })).toBeVisible();
 });
 
+const overflowRoles = ['guest', 'member'] as const;
+const overflowWidths = [320, 375, 639, 640, 768, 1023, 1024, 1279, 1280, 1440, 1920];
+const overflowPaths = ['/home', '/login', '/information/about'];
+
 test('no page overflows horizontally from 320 to 1920', async ({ page }) => {
-    for (const role of ['guest', 'member'] as const) {
+    test.setTimeout(overflowRoles.length * overflowWidths.length * overflowPaths.length * 3000);
+    for (const role of overflowRoles) {
         await page.unrouteAll({ behavior: 'ignoreErrors' });
         await mockApi(page, { role });
-        for (const width of [320, 375, 639, 640, 768, 1023, 1024, 1279, 1280, 1440, 1920]) {
+        for (const width of overflowWidths) {
             await page.setViewportSize({ width, height: 900 });
-            for (const path of ['/home', '/login', '/information/about']) {
+            for (const path of overflowPaths) {
                 await page.goto(path);
                 await page.locator('#main').waitFor();
                 expect(await horizontalOverflow(page), `${role} ${path} at ${width}`).toBeLessThanOrEqual(0);
