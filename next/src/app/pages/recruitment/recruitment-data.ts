@@ -68,12 +68,16 @@ export function historyOutcome(application: CompletedApplication) {
 
 export const days = (count: number) => `${count} ${count === 1 ? 'day' : 'days'}`;
 
-const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', ...options });
-const medium = format({ day: 'numeric', month: 'short', year: 'numeric' });
-const short = format({ day: 'numeric', month: 'short' });
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const londonParts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'numeric', year: 'numeric' });
 
-export const mediumDate = (value?: string) => value ? medium.format(new Date(value)) : '';
-export const shortDate = (value?: string) => value ? short.format(new Date(value)) : '';
+function londonDate(value: string) {
+    const parts = Object.fromEntries(londonParts.formatToParts(new Date(value)).map(part => [part.type, part.value]));
+    return { day: Number(parts.day), month: months[Number(parts.month) - 1], year: parts.year };
+}
+
+export const shortDate = (value?: string) => value ? `${londonDate(value).day} ${londonDate(value).month}` : '';
+export const mediumDate = (value?: string) => value ? `${shortDate(value)} ${londonDate(value).year}` : '';
 
 export const fullName = (account: ApplicantAccount) => `${account.firstname} ${account.lastname}`;
 

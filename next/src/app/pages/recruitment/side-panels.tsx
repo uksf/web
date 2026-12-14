@@ -63,7 +63,7 @@ function Funnel({ data }: { data: FunnelData }) {
     const rows: [string, number][] = [['Viewed the info page', stages.infoPageViews], ['Pressed Next', stages.infoPageNext], ['Created an account', stages.accountCreated], ['Confirmed their email', stages.emailConfirmed], ['Linked TeamSpeak and Discord', stages.commsLinked], ['Submitted an application', stages.applicationSubmitted]];
     return <>
         <div className="rck">Funnel</div>
-        <div>{rows.map(([label, count], index) => <div className="rcf" key={label}><div className="lb">{label}<span><b>{count}</b>{index && stages.infoPageViews ? <small>{`${Math.round(share(data, count))}%`}</small> : null}</span></div><div className="br"><i style={{ width: `${index ? share(data, count).toFixed(1) : stages.infoPageViews ? '100.0' : '0'}%` }} /></div></div>)}</div>
+        <div>{rows.map(([label, count], index) => <div className="rcf" key={label}><div className="rcfl">{label}<span><b>{count}</b>{index && stages.infoPageViews ? <small>{`${Math.round(share(data, count))}%`}</small> : null}</span></div><div className="br"><i style={{ width: `${index ? share(data, count).toFixed(1) : stages.infoPageViews ? '100.0' : '0'}%` }} /></div></div>)}</div>
         <div className="rck">Time on the info page</div>
         <div>{[['All visitors', avgDuration.overall], ['Left without Next', avgDuration.bounced], ['Pressed Next', avgDuration.proceeded] as const].map(([label, value]) => <div className="rcl" key={label}>{label}<b>{formatDuration(Number(value))}</b></div>)}</div>
     </>;

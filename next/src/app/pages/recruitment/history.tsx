@@ -8,8 +8,8 @@ import { applicationHref } from './applicant-cards';
 import { buildQuery, type CompletedApplication, days, historyOutcome, type Paged, type Recruiter, shortDate } from './recruitment-data';
 
 const sorts = [
-    { value: 'dateCompleted:-1', label: 'Completed, newest first' },
-    { value: 'dateCompleted:1', label: 'Completed, oldest first' },
+    { value: 'dateCompleted:-1', label: 'Newest first' },
+    { value: 'dateCompleted:1', label: 'Oldest first' },
     { value: 'dateApplied:-1', label: 'Applied, newest first' },
     { value: 'dateApplied:1', label: 'Applied, oldest first' },
     { value: 'name:1', label: 'Name, A to Z' },
@@ -59,7 +59,7 @@ export function History({ recruiters }: { recruiters: Recruiter[] }) {
     const filters = [{ value: '', label: 'All SR1' }, ...recruiters.map(item => ({ value: item.id, label: item.name }))];
     return <>
         <div className="rcbar">
-            <div className="inp2"><i className="mi" aria-hidden="true">search</i><input className="ph" aria-label="Search history" title="Use AND or OR to combine filters" placeholder="Name, rank, role or unit" value={text} onChange={event => setText(event.target.value)} /></div>
+            <div className="inp2"><i className="mi" aria-hidden="true">search</i><input aria-label="Search history" title="Use AND or OR to combine filters" placeholder="Name, rank, role or unit" value={text} onChange={event => setText(event.target.value)} /></div>
             <Select className="gb" label="SR1" value={state.recruiter} options={filters} onChange={recruiter => update({ recruiter, page: 0 })}>{option => <><i className="mi">filter_list</i>{option.label}<i className="mi">arrow_drop_down</i></>}</Select>
             <Select className="gb" label="Sort" value={state.sort} options={sorts} onChange={sort => update({ sort, page: 0 })}>{option => <><i className="mi">sort</i>{option.label}<i className="mi">arrow_drop_down</i></>}</Select>
             <span className="f" />

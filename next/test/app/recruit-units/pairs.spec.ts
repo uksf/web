@@ -14,15 +14,15 @@ type Pair = { board: string; width: number; height: number; path: string; rec?: 
 const reject = async (page: Page) => { await page.getByRole('button', { name: 'Reject' }).click(); await page.getByRole('dialog').waitFor(); };
 
 const pairs: Pair[] = [
-    { board: 'Rec-1-Recruitment', width: 1440, height: 1400, path: '/recruitment', rec: {} },
-    { board: 'Rec-6-Recruitment-SR1', width: 1440, height: 1400, path: '/recruitment', rec: { lead: true } },
+    { board: 'Rec-1-Recruitment', width: 1440, height: 1400, path: '/recruitment', rec: { lead: true } },
+    { board: 'Rec-6-Recruitment-SR1', width: 1440, height: 1400, path: '/recruitment', rec: {} },
     { board: 'Rec-2-No-active', width: 1440, height: 1200, path: '/recruitment', rec: { active: [] } },
     { board: 'Rec-3-Application-submitted', width: 1440, height: 900, path: '/recruitment/tom', rec: { lead: true } },
     { board: 'Rec-4-Application-accepted', width: 1440, height: 900, path: '/recruitment/zach', rec: { lead: true } },
     { board: 'Rec-5-Application-rejected', width: 1440, height: 900, path: '/recruitment/leo', rec: { lead: true } },
     { board: 'Rec-7-Reject-confirm', width: 1440, height: 900, path: '/recruitment/tom', rec: { lead: true }, act: reject },
-    { board: 'Mobile-72-Phone-Recruitment', width: 375, height: 1150, path: '/recruitment', rec: {} },
-    { board: 'Mobile-73-Phone-Recruitment-SR1', width: 375, height: 1150, path: '/recruitment', rec: { lead: true } },
+    { board: 'Mobile-72-Phone-Recruitment', width: 375, height: 1150, path: '/recruitment', rec: { lead: true } },
+    { board: 'Mobile-73-Phone-Recruitment-SR1', width: 375, height: 1150, path: '/recruitment', rec: {} },
     { board: 'Mobile-74-Phone-Application', width: 375, height: 1340, path: '/recruitment/tom', rec: { lead: true } },
     { board: 'Units-1-ORBAT', width: 1900, height: 1200, path: '/units/orbat' },
     { board: 'Units-2-Secondary', width: 1440, height: 820, path: '/units/orbat', act: async page => page.getByRole('link', { name: 'Secondary ORBAT' }).click() },
