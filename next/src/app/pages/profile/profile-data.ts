@@ -58,6 +58,8 @@ export function serviceLength(since: string, now: Date): string {
 
 const capitalise = (text: string) => text ? text[0].toUpperCase() + text.slice(1) : text;
 
+const headline = (entry: ServiceRecordEntry) => entry.occurence.split(/\. Please change your TeamSpeak/)[0].split(' because ')[0];
+
 export type ServiceEvent = { title: string; detail: string; date: string; year: string; icon: string; kind: string; timestamp: string };
 
 const kinds: [RegExp, string, string][] = [
@@ -84,7 +86,7 @@ export type RankStep = { rank: string; date: string; current: boolean };
 export function rankSteps(record: ServiceRecordEntry[] | null | undefined, current: string | undefined): RankStep[] {
     const steps: { rank: string; date: string }[] = [];
     for (const entry of [...(record ?? [])].sort((a, b) => a.timestamp.localeCompare(b.timestamp))) {
-        const match = /(?:promoted|demoted) to ([^.,]+?)(?: because |\.|$)/i.exec(entry.occurence);
+        const match = /(?:promoted|demoted) to ([^.,]+?)(?:\.|$)/i.exec(headline(entry));
         if (match) steps.push({ rank: match[1].trim(), date: monthYear(entry.timestamp) });
     }
     if (current && steps[steps.length - 1]?.rank !== current) steps.push({ rank: current, date: '' });
@@ -92,7 +94,7 @@ export function rankSteps(record: ServiceRecordEntry[] | null | undefined, curre
 }
 
 export function timeInRank(record: ServiceRecordEntry[] | null | undefined, now: Date): string | null {
-    const last = [...(record ?? [])].filter(entry => /(?:promoted|demoted) to/i.test(entry.occurence)).sort((a, b) => b.timestamp.localeCompare(a.timestamp))[0];
+    const last = [...(record ?? [])].filter(entry => /(?:promoted|demoted) to/i.test(headline(entry))).sort((a, b) => b.timestamp.localeCompare(a.timestamp))[0];
     return last ? serviceLength(last.timestamp, now) : null;
 }
 
@@ -100,7 +102,7 @@ export type Posting = { unit: string; range: string; current: boolean };
 
 export function postings(record: ServiceRecordEntry[] | null | undefined): Posting[] {
     const moves = [...(record ?? [])].sort((a, b) => a.timestamp.localeCompare(b.timestamp)).flatMap(entry => {
-        const match = /transferred to ([^.]+?)(?: as | and | because |\.|$)/i.exec(entry.occurence);
+        const match = /transferred to ([^.]+?)(?: as | and |\.|$)/i.exec(headline(entry));
         return match ? [{ unit: match[1].trim(), timestamp: entry.timestamp }] : [];
     });
     return moves.map((move, index) => {

@@ -1,3 +1,4 @@
+.app-shell.vh:has(.app-prof), .app-shell.vh:has(.app-prof) .vh-b { height: auto !important; }
 .app-main:has(> .app-prof) { padding: 28px 44px; gap: 18px; }
 @media (max-width: 1279px) { .app-main:has(> .app-prof) { padding: 28px; } }
 .app-shell.vp .app-main:has(> .app-prof) { padding: 12px 16px 96px; }
@@ -13,7 +14,7 @@
 @media (max-width: 1023px) { .app-prof .cols { grid-template-columns: minmax(0, 1fr); } }
 
 .app-prof .band { position: relative; height: 230px; overflow: hidden; padding: 0; display: flex; align-items: center; flex: none; }
-.app-prof .band canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 85% center; }
+.app-prof .band canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 85% center; pointer-events: none; }
 @media (max-width: 1023px) { .app-prof .band canvas { object-position: 66% center; } }
 .app-prof .band .scrim { position: absolute; left: 0; right: 0; bottom: 0; height: 52%; background: linear-gradient(to top, var(--scrim), transparent); pointer-events: none; }
 .app-prof .band .btx { position: relative; z-index: 2; max-width: min(620px, 100%); padding: 0 48px; }
