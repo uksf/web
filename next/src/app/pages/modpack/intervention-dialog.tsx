@@ -51,8 +51,8 @@ export function InterventionDialog({ mod, pending, onClose, onResolve }: { mod: 
     const submit = () => onResolve({ selectedPbos: names(pbos), selectedExtensions: names(extensions) });
     return <ModpackDialog title={onExtensions ? 'Select extensions to install' : 'Select PBOs to install'} icon="checklist" tone="amber" description={`${mod.name} changed. Choose which files to install`} onClose={onClose} footer={<div className="qft sp">
         {onExtensions && pbos.length ? <button type="button" className="qb s" onClick={() => setOnExtensions(false)}>Back</button> : null}
-        <button type="button" className="qb s" onClick={() => setRows(rows.map(row => row.disabled ? row : { ...row, selected: true }))}>Select all</button><span className="f" />
-        <button type="button" className="qb s" onClick={onClose}>Cancel</button>
+        <button type="button" className="qb s" onClick={() => setRows(rows.map(row => row.disabled ? row : { ...row, selected: true }))}>Select all</button>
+        <button type="button" className="qb s push" onClick={onClose}>Cancel</button>
         {last ? <button type="button" className="qb p" disabled={!valid || pending} onClick={submit}>Submit</button> : <button type="button" className="qb p" onClick={() => setOnExtensions(true)}>Next</button>}
     </div>}>
         <div className="qfm"><div className="qpb">{rows.map(row => <Row row={row} key={row.name} onChange={next => setRows(rows.map(item => item.name === next.name ? next : item))} />)}</div><span className="qhint">CONFLICT means another mod already installs this PBO. Tick it to overwrite. LOCKED was left out on purpose. Click it to unlock</span></div>
