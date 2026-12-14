@@ -27,7 +27,7 @@
 .app-rec .rcc .l{display:flex;align-items:center;gap:18px;font-size:13.5px;color:var(--dust)}
 .app-rec .rcc .l span{display:inline-flex;align-items:center;gap:6px}
 .app-rec .rcc .l .mi{font-size:17px;color:var(--quiet)}
-.app-rec .rcc .l .lk{color:var(--gold);font-weight:600;font-size:13.5px}
+.app-rec .rcc .l .lk{margin:0;color:var(--gold);font-weight:600;font-size:13.5px}
 .app-rec .rcc .l b{color:var(--text);font-weight:600}
 .app-rec .dt{width:8px;height:8px;border-radius:4px;background:var(--alert);flex:none;display:inline-block}
 .app-rec .dt.on{background:var(--ok-strong)}
@@ -70,7 +70,7 @@
 .app-rec .rcy.h{height:22px;font-family:Archivo,sans-serif;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--dust)}
 .app-rec .rcy.h span{text-align:right}
 .app-rec .rcf{display:flex;flex-direction:column;gap:3px;margin-bottom:6px}
-.app-rec .rcf .rcfl{display:flex;justify-content:space-between;font-size:13px;color:var(--dust)}
+.app-rec .rcf .rcfl{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--dust)}
 .app-rec .rcf .rcfl b{color:var(--text);font-weight:600}
 .app-rec .rcf .rcfl small{color:var(--quiet);font-weight:600;margin-left:6px}
 .app-rec .rcf .br{height:6px;border-radius:3px;background:var(--fill-quiet);overflow:hidden}
