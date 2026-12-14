@@ -1,0 +1,58 @@
+import { expect, test } from '@playwright/test';
+import { adminApi, apiError, route } from './admin-mocks';
+import { adminHandlers } from './admin-handlers';
+import { infrastructure } from './page-fixtures';
+
+test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1440, height: 1000 }); });
+
+test('An outdated build with running servers says to stop them first and blocks the update', async ({ page }) => {
+    const { recorder } = await adminApi(page, recorder => adminHandlers(recorder));
+    await page.goto('/admin/servers');
+    await expect(page.locator('.sth')).toContainText('Update needed');
+    await expect(page.locator('.cmp')).toContainText('Build ID24672274chevron_right25628655');
+    await expect(page.locator('.cmp')).toContainText('Arma version2.22');
+    await expect(page.locator('.upd9')).toContainText('Stop every server first. 2 servers are running: Main and Dev');
+    await expect(page.getByRole('button', { name: 'Update' })).toBeDisabled();
+    for (const path of ['isUpdating', 'latest', 'current', 'installed']) expect(recorder.find('GET', `/servers/infrastructure/${path}`)).toHaveLength(1);
+});
+
+test('An outdated build with every server stopped updates and reports the new version', async ({ page }) => {
+    let installed = infrastructure.installed;
+    const { recorder } = await adminApi(page, recorder => [
+        route(recorder, 'get', '/servers/infrastructure/installed', () => installed),
+        route(recorder, 'get', '/servers/infrastructure/update', () => { installed = { ...installed, installedVersion: '2.24' }; return { newVersion: '2.24', updateOutput: 'Success! App 233780 fully installed.' }; }),
+        ...adminHandlers(recorder, { gameServers: infrastructure.stopped })
+    ]);
+    await page.goto('/admin/servers');
+    await page.getByRole('button', { name: 'Update' }).click();
+    await expect(page.getByRole('dialog')).toContainText('Version updated from 2.22 to 2.24');
+    await expect(page.getByRole('dialog')).toContainText('Success! App 233780 fully installed.');
+    expect(recorder.find('GET', '/servers/infrastructure/update')).toHaveLength(1);
+    await expect(page.locator('.cmp')).toContainText('Arma version2.24');
+});
+
+test('An up-to-date build can be forced with Shift held', async ({ page }) => {
+    const { recorder } = await adminApi(page, recorder => [route(recorder, 'get', '/servers/infrastructure/update', { newVersion: '2.22', updateOutput: 'Already up to date' }), ...adminHandlers(recorder, { current: infrastructure.upToDate, gameServers: infrastructure.stopped })]);
+    await page.goto('/admin/servers');
+    await expect(page.locator('.sth')).toContainText('Up to date');
+    await expect(page.getByRole('button', { name: 'Update' })).toBeDisabled();
+    await page.keyboard.down('Shift');
+    await expect(page.getByRole('button', { name: 'Force update' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Force update' }).click();
+    await page.keyboard.up('Shift');
+    await expect(page.getByRole('dialog')).toContainText('Already up to date');
+    expect(recorder.find('GET', '/servers/infrastructure/update')).toHaveLength(1);
+});
+
+test('A failed update shows the API error', async ({ page }) => {
+    await adminApi(page, recorder => [route(recorder, 'get', '/servers/infrastructure/update', () => apiError('SteamCMD exited with code 8', 500)), ...adminHandlers(recorder, { gameServers: infrastructure.stopped })]);
+    await page.goto('/admin/servers');
+    await page.getByRole('button', { name: 'Update' }).click();
+    await expect(page.getByRole('dialog')).toContainText('SteamCMD exited with code 8');
+});
+
+test('Server status that fails to load shows the failed state', async ({ page }) => {
+    await adminApi(page, recorder => [route(recorder, 'get', '/servers/infrastructure/latest', () => apiError('Steam did not answer', 500)), ...adminHandlers(recorder)]);
+    await page.goto('/admin/servers');
+    await expect(page.getByText('The server status did not load')).toBeVisible();
+});
