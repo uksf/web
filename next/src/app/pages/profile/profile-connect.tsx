@@ -1,0 +1,51 @@
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useCore } from '../../core-context';
+import { isApiError } from '../../query';
+import { ConfirmProfileDialog } from './profile-dialog';
+
+export const discordInvite = 'https://discord.uk-sf.co.uk';
+
+const redirects = {
+    Steam: { icon: 'sports_esports', site: 'steamcommunity.com', path: '/steamconnection', extra: '' },
+    Discord: { icon: 'forum', site: 'discord.com', path: '/discordconnection', extra: ' We will automatically add you to our Discord server' }
+} as const;
+
+export type RedirectService = keyof typeof redirects;
+
+export function ConnectRedirectDialog({ service, onClose }: { service: RedirectService; onClose: () => void }) {
+    const { api } = useCore();
+    const target = redirects[service];
+    return <ConfirmProfileDialog icon={target.icon} title={`Connect ${service}`} confirmLabel="Continue" onClose={onClose} onConfirm={() => window.location.assign(`${api.apiUrl}${target.path}`)}
+        body={<>{"By pressing 'Continue' you will be redirected to "}<b>{target.site}</b>{` where you will be asked to log in. We can only see your ${service} User ID. We can read no more information about your account than this.${target.extra}`}</>} />;
+}
+
+export function useConnectionCallback(onDone: () => void) {
+    const { api, messages } = useCore();
+    const [params] = useSearchParams();
+    const navigate = useNavigate();
+    const [joinPrompt, setJoinPrompt] = useState(false);
+    const handled = useRef(false);
+    const steamId = params.get('steamid');
+    const discordId = params.get('discordid');
+    const code = params.get('validation') ?? '';
+    const added = params.get('added') === 'true';
+    useEffect(() => {
+        if (handled.current || (!steamId && !discordId)) return;
+        handled.current = true;
+        const finish = (message: string | null) => {
+            navigate('/profile', { replace: true });
+            onDone();
+            if (message) messages.show(message);
+            else setJoinPrompt(true);
+        };
+        const failed = (error: unknown) => finish(isApiError(error) ? error.error : 'Connection failed');
+        const service = steamId ? 'Steam' : 'Discord';
+        const id = steamId ?? discordId ?? '';
+        if (id === 'fail') return finish(`${service} failed to connect`);
+        const path = steamId ? `/steamcode/${encodeURIComponent(id)}` : `/discordcode/${encodeURIComponent(id)}`;
+        api.request('POST', path, { code }).then(() => finish(steamId ? 'Steam successfully connected' : added ? 'Discord successfully connected' : null), failed);
+    }, [steamId, discordId, code, added, api, messages, navigate, onDone]);
+    if (!joinPrompt) return null;
+    return <ConfirmProfileDialog icon="forum" title="Discord successfully connected" body="We were unable to add you to our Discord server. Please join by pressing 'Join Discord'" confirmLabel="Join Discord" onClose={() => setJoinPrompt(false)} onConfirm={() => { setJoinPrompt(false); window.open(discordInvite, '_blank', 'noopener'); }} />;
+}
