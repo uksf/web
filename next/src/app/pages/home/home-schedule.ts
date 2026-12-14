@@ -5,7 +5,8 @@ import { apiKey } from '../../query';
 
 type Campaign = { id: string; name: string; status: number };
 type Operation = { id: string; title: string };
-type Mission = { id: string; operationId: string; title: string; scheduledTime: string; missionName?: string; warno?: string; status: number; launchedAt?: string | null };
+export type MissionAo = { name: string; x: number; y: number; radius: number | null; terrain: string; worldSize: number | null; source: number; grid?: string | null };
+type Mission = { id: string; operationId: string; title: string; scheduledTime: string; missionName?: string; warno?: string; status: number; launchedAt?: string | null; launchedServerId?: string | null; ao?: MissionAo | null };
 type MissionDto = { mission: Mission; serverName?: string };
 
 export type ScheduledOp = {
@@ -18,6 +19,8 @@ export type ScheduledOp = {
     hasWarno: boolean;
     warnoPath: string;
     complete: boolean;
+    ao: MissionAo | null;
+    launchedServerId: string | null;
 };
 
 const campaignStatus = { past: 1 } as const;
@@ -39,6 +42,8 @@ function toOp(campaignId: string, operations: Operation[], dto: MissionDto): Sch
         server: dto.serverName ?? '',
         hasWarno: !!mission.warno?.trim(),
         warnoPath: `/operations/campaigns/${campaignId}/operations/${mission.operationId}/missions/${mission.id}/warno`,
+        ao: mission.ao ?? null,
+        launchedServerId: mission.launchedServerId ?? null,
         complete: mission.status !== missionStatus.scheduled
     };
 }
@@ -69,12 +74,16 @@ export function nextMainOp(ops: ScheduledOp[], now: Date): ScheduledOp | null {
 }
 
 export function weekDays(now: Date): Date[] {
-    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
-    return Array.from({ length: 7 }, (_, index) => new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + index));
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now);
+    const number = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find(part => part.type === type)?.value);
+    const today = new Date(Date.UTC(number('year'), number('month') - 1, number('day'), 12));
+    const monday = today.getUTCDate() - ((today.getUTCDay() + 6) % 7);
+    return Array.from({ length: 7 }, (_, index) => new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), monday + index, 12)));
 }
 
 export function sameDay(a: Date, b: Date): boolean {
-    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    const date = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: 'numeric', day: 'numeric' });
+    return date.format(a) === date.format(b);
 }
 
 export function countdown(from: Date, to: Date): string {
@@ -86,9 +95,9 @@ export function countdown(from: Date, to: Date): string {
     return `${minutes}m`;
 }
 
-const dayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-const timeFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-const weekdayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short' });
+const dayFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short' });
+const timeFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const weekdayFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short' });
 
 export const formatDay = (date: Date) => dayFormat.format(date).replace(',', '');
 export const formatTime = (date: Date) => timeFormat.format(date);

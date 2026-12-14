@@ -5,7 +5,7 @@ import { useActionCounts, useFunding } from './home-actions';
 import { discordUrl, onlineCount, teamspeakGroups, teamspeakUrl, useDiscordOnline, useInstagram, useTeamspeakOnline, type Application, type OnlineAccounts } from './home-data';
 import { ApplicantHero, GuestHero, HeroFrame, MemberHero } from './home-hero';
 import { LiveBanner, OpHero } from './home-op-hero';
-import { nextMainOp, useSchedule } from './home-schedule';
+import { nextMainOp, useSchedule, type MissionAo, type ScheduledOp } from './home-schedule';
 import { ActionNeeded, Funding, Week } from './home-side';
 import './home.css';
 
@@ -33,6 +33,8 @@ function Gallery() {
     return <section className="gal mos" aria-label="UKSF in action" data-testid="gallery">{images.map(image => <img key={image.id} src={image.base64 || image.media_url} alt="UKSF in action" />)}</section>;
 }
 
+type LiveServer = { id: string; name: string; status: { running: boolean; startedAt: string | null; mission: string | null; map: string | null; ao: MissionAo | null } };
+
 function MemberHome({ phone }: { phone: boolean }) {
     const { account, permissions } = useAuthState();
     const schedule = useSchedule();
@@ -40,8 +42,12 @@ function MemberHome({ phone }: { phone: boolean }) {
     const funding = useFunding();
     const reviewer = permissions.includes('COMMAND') || permissions.includes('RECRUITER');
     const counts = useActionCounts(account?.id ?? '', permissions.includes('COMMAND'), permissions.includes('RECRUITER'));
+    const servers = useApiQuery<{ servers: LiveServer[] }>(permissions.some(permission => ['NCO', 'SERVERS', 'COMMAND'].includes(permission)) ? '/gameservers' : null, { refetchInterval: 60_000 });
     const now = new Date();
-    const op = schedule.data ? nextMainOp(schedule.data, now) : null;
+    const scheduled = schedule.data ? nextMainOp(schedule.data, now) : null;
+    const running = servers.data?.servers.find(server => server.status.running && server.status.startedAt && server.status.mission);
+    const standalone: ScheduledOp | null = running && running.status.startedAt ? { title: running.status.mission!, operation: '', start: new Date(running.status.startedAt), launchedAt: new Date(running.status.startedAt), map: running.status.map ?? '', server: running.name, hasWarno: false, warnoPath: '', complete: false, ao: running.status.ao ?? null, launchedServerId: running.id } : null;
+    const op = scheduled?.launchedAt ? { ...scheduled, ao: (running?.id === scheduled.launchedServerId ? running.status.ao : null) ?? scheduled.ao } : standalone ?? scheduled;
     const hero = schedule.isPending ? <HeroFrame phone={phone}><div className="k">Next main op</div><h1><span className="skl app-hero-skl" /></h1></HeroFrame>
         : op ? <OpHero op={op} phone={phone} /> : <MemberHero phone={phone} noOp={schedule.isSuccess} />;
     const live = op?.launchedAt ? <LiveBanner title={op.title} launchedAt={op.launchedAt} online={online.data ? onlineCount(online.data) : null} /> : null;

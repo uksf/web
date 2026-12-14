@@ -48,8 +48,8 @@ test('the week ahead lists this week from Monday with the main op on its day', a
     const week = page.getByTestId('week');
     await expect(week.locator('.tl .d')).toHaveText(['Mon 2', 'Tue 3', 'Wed 4', 'Thu 5', 'Fri 6', 'Sat 7', 'Sun 8']);
     await expect(week.locator('.tl.today .d')).toHaveText('Wed 4');
-    await expect(week.locator('.tl:not(.empty)')).toHaveText(['Sat 7Iron Wake 2Main op · 19:30']);
-    await expect(week.locator('.tl.empty')).toHaveCount(6);
+    await expect(week.locator('.tl:not(.empty)')).toHaveText(['Wed 4TrainingTraining · 19:30–22:00 UK', 'Sat 7Iron Wake 2Main op · 19:30']);
+    await expect(week.locator('.tl.empty')).toHaveCount(5);
 });
 
 test('the hero and Action needed show placeholders until their data arrives', async ({ page }) => {
@@ -58,12 +58,14 @@ test('the hero and Action needed show placeholders until their data arrives', as
     const held = [http.get(`${apiUrl}/campaigns`, async () => { await gate; return HttpResponse.json([]); }), http.get(`${apiUrl}/commandrequests`, async () => { await gate; return HttpResponse.json({ myRequests: [], otherRequests: [] }); })];
     await open(page, homeNow, [...held, ...homeData()]);
     await expect(page.getByTestId('hero').locator('h1 .skl')).toBeVisible();
+    await expect(page.getByTestId('hero').locator('canvas')).toHaveAttribute('data-tone', 'main');
+    await expect(page.getByTestId('hero').locator('svg.app-ao')).toHaveCount(0);
     await expect(page.getByTestId('action-needed').locator('.skl')).toBeVisible();
     await expect(page.getByTestId('week')).toHaveCount(0);
     release();
     await expect(page.getByTestId('hero').locator('.k')).toHaveText('No main op scheduled · Your local time');
     await expect(page.getByTestId('action-needed')).toContainText('Review 1 application');
-    await expect(page.getByTestId('week').locator('.tl.empty')).toHaveCount(7);
+    await expect(page.getByTestId('week').locator('.tl.empty')).toHaveCount(6);
 });
 
 test('the week ahead and hero stay quiet when the campaigns fail to load', async ({ page }) => {
@@ -80,7 +82,58 @@ test('the phone layout stacks action, hero, week, funding and community', async 
     const home = page.getByTestId('home');
     await expect(home.getByTestId('hero').locator('.k')).toHaveText('Next main op · 2d 23h');
     await expect(home.getByTestId('hero').locator('.meta').first()).toHaveText('Sat 7 Nov · 19:30 · Altis');
-    await expect(home.getByTestId('week').locator('.wk')).toHaveText(['7SatIron Wake 2Main opWARNO issued19:30']);
+    await expect(home.getByTestId('week').locator('.wk')).toHaveText(['4WedTrainingTraining19:30–22:00 UK', '7SatIron Wake 2Main opWARNO issued19:30']);
     const order = await home.locator(':scope > *').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-testid')));
     expect(order).toEqual(['action-needed', 'hero', 'week', 'funding', 'discord', 'teamspeak']);
+});
+
+test('mission AO displays its objective and grid over main-op sand', async ({ page }) => {
+    const ao = { name: 'OBJ KESTREL', x: 4521, y: 7783, radius: 500, terrain: 'Altis', worldSize: 30000, source: 0, grid: '4521 7783' };
+    await open(page, homeNow, scheduleHandlers([{ ...ironWake2, ao }]));
+    const hero = page.getByTestId('hero');
+    await expect(hero.locator('canvas')).toHaveAttribute('data-tone', 'main');
+    await expect(hero.locator('svg.app-ao')).toHaveAttribute('aria-label', 'Objective OBJ KESTREL, grid 4521 7783');
+    await expect(hero.locator('svg.app-ao')).toContainText('GR 4521 7783');
+});
+
+for (const source of [4, null]) {
+    test(`no objective is shown for AO source ${source}`, async ({ page }) => {
+        const ao = source === null ? null : { name: 'Terrain centre', x: 1, y: 2, radius: null, terrain: 'Altis', worldSize: 30000, source, grid: '0000' };
+        await open(page, homeNow, scheduleHandlers([{ ...ironWake2, ao }]));
+        await expect(page.getByTestId('hero').locator('h1')).toHaveText('Iron Wake 2');
+        await expect(page.getByTestId('hero').locator('svg.app-ao')).toHaveCount(0);
+    });
+}
+
+test('authorised users see a standalone live server objective', async ({ page }) => {
+    const server = { id: 's1', name: 'Training server', status: { running: true, startedAt: '2026-11-04T19:30:00Z', mission: 'CQB refresher', map: 'Altis', ao: { name: 'Training area', x: 1, y: 2, source: 0, grid: '1234' } } };
+    await open(page, homeNow, [http.get(`${apiUrl}/gameservers`, () => HttpResponse.json({ servers: [server] })), ...scheduleHandlers([ironWake2])]);
+    await expect(page.getByRole('region', { name: 'Live operation' })).toContainText('CQB refresher is live');
+    await expect(page.getByTestId('hero').locator('svg.app-ao')).toHaveAttribute('aria-label', 'Objective Training area, grid 1234');
+});
+
+test('members do not request restricted game servers', async ({ page }) => {
+    await page.clock.setFixedTime(homeNow);
+    const { calls } = await mockApi(page, { role: 'member', extra: scheduleHandlers([ironWake2]) });
+    await page.goto('/home');
+    await expect(page.getByTestId('hero').locator('h1')).toHaveText('Iron Wake 2');
+    expect(calls).not.toContain('GET /gameservers');
+});
+
+test('an objective without an API grid does not invent one', async ({ page }) => {
+    const ao = { name: 'Kestrel Ridge', x: 1, y: 2, radius: null, terrain: 'Altis', worldSize: 30000, source: 1 };
+    await open(page, homeNow, scheduleHandlers([{ ...ironWake2, ao }]));
+    const marker = page.getByTestId('hero').locator('svg.app-ao');
+    await expect(marker).toHaveAttribute('aria-label', 'Objective Kestrel Ridge');
+    await expect(marker).not.toContainText('GR ');
+});
+
+test('the week uses UK dates even when viewed from another timezone', async ({ browser }) => {
+    const context = await browser.newContext({ timezoneId: 'America/Los_Angeles' });
+    const page = await context.newPage();
+    await open(page, new Date('2026-12-04T00:30:00Z'), scheduleHandlers([ironWake2]));
+    const week = page.getByTestId('week');
+    await expect(week.locator('.tl.today')).toContainText('Fri 4');
+    await expect(week.locator('.app-training')).toContainText('Wed 2');
+    await context.close();
 });
