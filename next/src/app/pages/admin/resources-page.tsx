@@ -4,6 +4,7 @@ import { useApiQuery } from '../../query';
 import { AdminPage, useLayout } from './admin-layout';
 import { HistoryView, type Range } from './resource-history-view';
 import { LiveView } from './resource-live-view';
+import { OpsView } from './resource-ops-view';
 import { runLabel, type ResourceRun } from './resource-model';
 import { shortDate } from './format';
 import '../../../ui/admin-resources.css';
@@ -42,18 +43,19 @@ export function ResourcesPage() {
     const [run, setRun] = useState('');
     const [range, setRange] = useState<Range>();
     const [custom, setCustom] = useState(false);
-    const show = (next: Range | undefined, nextChip?: Chip, nextRun = '') => { setRange(next); setChip(nextChip); setRun(nextRun); };
+    const [ops, setOps] = useState(false);
+    const show = (next: Range | undefined, nextChip?: Chip, nextRun = '') => { setRange(next); setChip(nextChip); setRun(nextRun); setOps(false); };
     const pickChip = (name: Chip) => { const hours = chips.find(([label]) => label === name)?.[1] ?? 0; const now = Date.now(); show(hours ? { from: now - hours * 3600000, to: now } : undefined, name); };
     const pickRun = (id: string) => { const found = runs.data?.find(item => item.id === id); if (found) show({ from: Date.parse(found.start), to: found.end ? Date.parse(found.end) : Date.now() }, undefined, found.id); };
     const options = (runs.data ?? []).map(item => ({ value: item.id, label: runName(item) }));
     const selected = options.find(option => option.value === run);
-    const chipBar = <div className={phone ? 'prb' : 'chs'} role="group" aria-label="Time range">{chips.map(([name]) => <button type="button" className={name === chip ? 'on' : ''} aria-pressed={name === chip} onClick={() => pickChip(name)} key={name}>{name}</button>)}</div>;
+    const chipBar = <div className={phone ? 'prb' : 'chs'} role="group" aria-label="Time range">{chips.map(([name]) => <button type="button" className={name === chip && !ops ? 'on' : ''} aria-pressed={name === chip && !ops} onClick={() => pickChip(name)} key={name}>{name}</button>)}</div>;
     const picker = <Select className={selected ? 'sel' : 'sel ph'} value={run} options={options} onChange={pickRun} label="Recorded run"><span className="f">{selected?.label ?? 'Recorded run'}</span><i className="mi">arrow_drop_down</i></Select>;
     const customLabel = range && !chip && !run ? `${shortDate(new Date(range.from), false)} – ${shortDate(new Date(range.to), false)}` : 'Custom range';
     const bar = phone
         ? <>{chipBar}<div className="prr">{picker}<button type="button" className="ib" aria-label="Custom range" onClick={() => setCustom(true)}><i className="mi">date_range</i></button></div></>
-        : <div className="rb">{chipBar}{picker}<button type="button" className="sel" style={{ minWidth: 0 }} onClick={() => setCustom(true)}><i className="mi">date_range</i><span>{customLabel}</span></button><span className="f" /></div>;
-    const content = <>{bar}{range ? <HistoryView range={range} runs={runs.data ?? []} layout={layout} onZoom={next => show(next)} key={`${range.from}-${range.to}`} /> : <LiveView layout={layout} />}</>;
+        : <div className="rb">{chipBar}{picker}<button type="button" className="sel" style={{ minWidth: 0 }} onClick={() => setCustom(true)}><i className="mi">date_range</i><span>{customLabel}</span></button><span className="f" /><button type="button" className={ops ? 'osb on' : 'osb'} aria-pressed={ops} onClick={() => setOps(!ops)}><i className="mi">leaderboard</i>Op summary</button></div>;
+    const content = <>{bar}{ops && !phone ? <OpsView runs={runs.data ?? []} onOpen={pickRun} /> : range ? <HistoryView range={range} runs={runs.data ?? []} layout={layout} onZoom={next => show(next)} key={`${range.from}-${range.to}`} /> : <LiveView layout={layout} />}</>;
     return <AdminPage tab="Resources" body={phone ? 'pr' : 'p1body'} overlay={custom ? <CustomRange range={range} onShow={next => show(next)} onClose={() => setCustom(false)} /> : null}>
         {phone ? content : <div className="rs">{content}</div>}
     </AdminPage>;

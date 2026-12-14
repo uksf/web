@@ -1,4 +1,5 @@
-export type Training = { id: string; name: string; shortName: string; teamspeakGroup?: string };
+export type Training = { id: string; name: string; shortName: string; teamspeakGroup?: string; categoryId?: string | null };
+export type TrainingCategory = { id: string; name: string };
 export type Rank = { id: string; name: string; abbreviation: string; teamspeakGroup: string; discordRoleId: string; order: number };
 export type Role = { id: string; name: string; order?: number; roleType?: number };
 export type RolesDataset = { roles: Role[] };
