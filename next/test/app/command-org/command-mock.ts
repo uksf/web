@@ -18,11 +18,12 @@ function memberPage(state: CommandState, url: URL) {
     const page = Number(url.searchParams.get('page') ?? 1);
     const size = Number(url.searchParams.get('pageSize') ?? 15);
     const query = (url.searchParams.get('query') ?? '').toLowerCase();
-    const view = url.searchParams.get('viewMode');
+    const view = url.searchParams.get('viewMode')?.toLowerCase();
     let list = [...state.census].sort((a, b) => a.lastname.localeCompare(b.lastname));
     if (view === 'coc') list = list.filter(member => ['m-holloway', 'm-abernethy', 'm-fairbairn', 'm-kowalski'].includes(member.id));
     if (view === 'unit') list = list.filter(member => member.unitObject?.id === 'u-boat');
-    if (query) list = list.filter(member => query.split('||').some(group => group.split('&&').every(term => JSON.stringify(member).toLowerCase().includes(term.trim()))));
+    const text = (member: Member) => [member.firstname, member.lastname, member.rankObject?.name, member.roleObject?.name, ...(member.unitObjects ?? []).map(unit => unit.name)].join(' ').toLowerCase();
+    if (query) list = list.filter(member => query.split('||').some(group => group.split('&&').every(term => text(member).includes(term.trim()))));
     return { totalCount: list.length, data: list.slice((page - 1) * size, page * size) };
 }
 
