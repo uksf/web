@@ -65,7 +65,7 @@ export function TeamspeakDialog({ accountId, identities, onConnected, onClose }:
         <p>Join our TeamSpeak at <a href="ts3server://uk-sf.co.uk">uk-sf.co.uk</a>, then choose your name. We send a code to that name</p>
         <p className="warn">Choose your own name, or the code goes to someone else</p>
         <div className="fld"><label id="teamspeak-name">TeamSpeak name</label>
-            <Select className="inp" label="TeamSpeak name" options={options} value={selected} onChange={setSelected}>{options.find(option => option.value === selected)?.label ?? <span className="ph">{list.length ? 'Select your TeamSpeak name' : clients.isPending ? 'Loading names' : 'TeamSpeak service not connected'}</span>}<i className="dd" aria-hidden="true">expand_more</i></Select>
+            <Select className="inp" listClassName="prof-list" label="TeamSpeak name" options={options} value={selected} onChange={setSelected}>{options.find(option => option.value === selected)?.label ?? <span className="ph">{list.length ? 'Select your TeamSpeak name' : clients.isPending ? 'Loading names' : 'TeamSpeak service not connected'}</span>}<i className="dd" aria-hidden="true">expand_more</i></Select>
         </div>
         {requestCode.error ? <p className="err" role="alert">{requestCode.error.error}</p> : null}
         <DialogButtons><CancelButton onClick={onClose} /><button className="btn sm" type="submit" disabled={!canRequest}>Request Code</button></DialogButtons>
