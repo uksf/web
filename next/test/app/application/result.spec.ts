@@ -1,0 +1,70 @@
+import { expect, test } from '@playwright/test';
+import { http } from 'msw';
+import { apiUrl } from '../mock-api';
+import { called, ok, openApplication } from './fixtures';
+
+test('a submitted applicant sees the next steps and the latest chat, and sends a message', async ({ page }) => {
+    const { calls, hubs } = await openApplication(page, 'submitted');
+    await expect(page.getByRole('heading', { name: 'Submitted', exact: true })).toBeVisible();
+    await expect(page.getByText('Cdt.Mercer.T')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Open the guide' })).toHaveAttribute('href', '/modpack/guide');
+    const chat = page.getByRole('region', { name: 'Application chat' });
+    await expect(chat.locator('.m')).toHaveCount(4);
+    await expect(chat.locator('.m').last()).toContainText('Great. Join TeamSpeak at 19:00');
+    await chat.getByRole('button', { name: 'Show 4 earlier messages' }).click();
+    await expect(chat.locator('.m')).toHaveCount(8);
+    await expect(chat.locator('.m').first()).toContainText('Welcome. I will be your recruitment officer.');
+    await chat.getByLabel('Message').fill('See you Saturday');
+    await chat.getByRole('button', { name: 'Send' }).click();
+    await expect(chat.locator('.m').last()).toContainText('See you Saturday');
+    expect(called(calls, 'PUT', '/commentthread/thread-1')[0].body).toEqual({ content: 'See you Saturday' });
+    await expect(chat.getByLabel('Message')).toHaveValue('');
+    await expect.poll(() => hubs.connected('commentThread')).toBe(true);
+    hubs.send('commentThread', 'ReceiveComment', { id: 'live-1', author: 'recruiter-1', displayName: 'Sgt.Thackeray.B', content: 'Live reply', timestamp: new Date().toISOString() });
+    await expect(chat.locator('.m').last()).toContainText('Live reply');
+    hubs.send('commentThread', 'DeleteComment', 'live-1');
+    await expect(chat.getByText('Live reply')).toHaveCount(0);
+});
+
+test('an applicant deletes their own message', async ({ page }) => {
+    const { calls } = await openApplication(page, 'submitted', [http.post(`${apiUrl}/commentthread/thread-1/c7`, () => ok())]);
+    const own = page.locator('.m.me').filter({ hasText: 'Modpack is installed' });
+    await own.hover();
+    await own.getByRole('button', { name: 'Delete comment' }).click();
+    await expect(page.getByText('Modpack is installed')).toHaveCount(0);
+    expect(called(calls, 'POST', '/commentthread/thread-1/c7')).toHaveLength(1);
+});
+
+test('an applicant edits the submitted application', async ({ page }) => {
+    const { calls } = await openApplication(page, 'submitted', [http.put(`${apiUrl}/accounts/applicant-1/application`, () => ok())]);
+    await page.getByRole('button', { name: 'Edit' }).click();
+    const form = page.getByRole('form', { name: 'Edit Application' });
+    await expect(form.getByLabel('How much experience do you have playing Arma?')).toHaveValue(/Around 2,000 hours/);
+    await expect(form.getByRole('checkbox', { name: 'Medic' })).toHaveAttribute('aria-checked', 'true');
+    await expect(form.getByRole('combobox', { name: 'Where did you hear about UKSF?' })).toContainText('Reddit');
+    const update = form.getByRole('button', { name: 'Update' });
+    await expect(update).toBeDisabled();
+    await form.getByRole('checkbox', { name: 'Officer' }).click();
+    await update.click();
+    await expect(page.getByRole('dialog')).toContainText('Your application was successfully updated');
+    expect(called(calls, 'PUT', '/accounts/applicant-1/application')[0].body).toEqual({ name: '', armaExperience: 'Around 2,000 hours, mostly co-op and some public milsim servers.', unitsExperience: 'No', background: 'Software tester from Leeds. I play most evenings and I like slow, planned operations.', militaryExperience: false, reference: 'Reddit', rolePreferences: ['NCO', 'Officer', 'Medic'] });
+});
+
+test('a rejected applicant sees the decision and the chat', async ({ page }) => {
+    await openApplication(page, 'rejected');
+    await expect(page.getByRole('heading', { name: 'Application rejected' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Application chat' }).getByLabel('Message')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Edit' })).toHaveCount(0);
+});
+
+test('an accepted member sees their application with the SR1 and a closed chat', async ({ page }) => {
+    const { calls } = await openApplication(page, 'accepted');
+    await expect(page.getByRole('heading', { name: 'Accepted' })).toBeVisible();
+    await expect(page.getByText('Sgt.Thackeray.B').first()).toBeVisible();
+    await expect(page.getByText('24 Nov 2026')).toBeVisible();
+    await expect(page.getByText('27 Nov 2026')).toBeVisible();
+    await expect(page.getByText('14 Mar 1998')).toBeVisible();
+    await expect(page.getByText('This chat closed when you joined')).toBeVisible();
+    await expect(page.getByLabel('Message')).toHaveCount(0);
+    expect(called(calls, 'GET', '/accounts/recruiter-1')).toHaveLength(1);
+});

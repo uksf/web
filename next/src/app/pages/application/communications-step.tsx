@@ -4,7 +4,7 @@ import { useAuth } from '../../../core/auth-context';
 import { LoadingState } from '../../../ui/states';
 import { useCore } from '../../core-context';
 import { discordInviteUrl, failure, nextPlatform, type ApplicantAccount, type Platform } from './application-data';
-import { ConfirmHost, type Confirmation } from './application-dialog';
+import type { Confirmation } from './application-dialog';
 import { Help, StepHead } from './application-parts';
 import { TeamspeakConnect } from './teamspeak-connect';
 
@@ -20,7 +20,7 @@ const connectText = {
     discord: 'You will go to discord.com to sign in. We can only see your Discord User ID. We can read no more information about your account than this. We will automatically add you to our Discord server'
 };
 
-function useConnectReturn(setConfirmation: (value: Confirmation) => void): boolean {
+export function useConnectReturn(setConfirmation: (value: Confirmation) => void): boolean {
     const { api, messages } = useCore();
     const auth = useAuth();
     const navigate = useNavigate();
@@ -53,11 +53,9 @@ function ConnectPlatform({ platform, onConnect }: { platform: 'steam' | 'discord
     </section>;
 }
 
-export function CommunicationsStep({ account }: { account: ApplicantAccount }) {
+export function CommunicationsStep({ account, pending, setConfirmation }: { account: ApplicantAccount; pending: boolean; setConfirmation: (value: Confirmation) => void }) {
     const { api } = useCore();
     const auth = useAuth();
-    const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
-    const pending = useConnectReturn(setConfirmation);
     const platform = nextPlatform(account);
     const connect = (target: 'steam' | 'discord') => setConfirmation({
         title: `Connect ${target === 'steam' ? 'Steam' : 'Discord'}`, body: connectText[target], confirmLabel: 'Continue', icon: target === 'steam' ? 'sports_esports' : 'forum',
@@ -70,6 +68,5 @@ export function CommunicationsStep({ account }: { account: ApplicantAccount }) {
             : platform === 'teamspeak' ? <TeamspeakConnect account={account} onConnected={() => void auth.refresh()} />
                 : <ConnectPlatform platform={platform} onConnect={() => connect(platform)} />}
         <Help />
-        <ConfirmHost confirmation={confirmation} onClose={() => setConfirmation(null)} />
     </div>;
 }

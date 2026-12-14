@@ -1,3 +1,5 @@
+.app-shell.vh:has(.app-apply) { height: auto !important; }
+.app-shell.vh:has(.app-apply) .vh-b { height: auto !important; }
 .app-apply { display: flex; flex-direction: column; font-size: 15px; min-width: 0; }
 .app-apply .fc { width: 100%; max-width: 680px; min-width: 0; }
 .app-apply .fc.wide { max-width: 1100px; }
@@ -41,6 +43,7 @@
 .app-apply .tiles button { height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--hairline); color: var(--dust); cursor: pointer; }
 .app-apply .tiles button.on { color: var(--gold); box-shadow: inset 0 0 0 1.5px var(--gold); background: rgba(254, 196, 0, .07); }
 .app-apply .acts.end { align-items: flex-end; }
+.app-apply .acts.end .btn { height: var(--hero-button-height); }
 .app-apply .grow { flex: 1; }
 .app-apply .details { gap: 18px; }
 .app-apply .g2s { grid-template-columns: minmax(0, 1fr) 380px; }

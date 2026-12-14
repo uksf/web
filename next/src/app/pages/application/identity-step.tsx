@@ -3,7 +3,7 @@ import { useAuth } from '../../../core/auth-context';
 import { createPasskey, isPasskeyCancelled } from '../../../core/passkey';
 import { useCore } from '../../core-context';
 import { failure, trackEvent } from './application-data';
-import { Help, Panel, StepHead, TextField } from './application-parts';
+import { Help, Panel, SignInHint, StepHead, TextField } from './application-parts';
 import { DobField, NationField } from './identity-fields';
 import { displayName, dobError, emailError, nameOnly, passwordError } from './identity-rules';
 
@@ -114,7 +114,7 @@ export function IdentityStep({ onPrevious }: { onPrevious: () => void }) {
             <DobField value={dob} onChange={value => { setDob(value); if (value.day && value.month && value.year) setTouched(current => ({ ...current, dob: true })); }} error={shown('dob')} />
             <NationField value={values.nation} onChange={set('nation')} />
         </Panel>
-        <div className="nav2"><button type="button" className="btn q" disabled={pending} onClick={onPrevious}>Previous</button><span className="sp" /><button type="submit" className={ready ? 'btn' : 'btn off'} disabled={!ready}>Next</button></div>
+        <div className="nav2"><button type="button" className="btn q" disabled={pending} onClick={onPrevious}>Previous</button><SignInHint /><span className="sp" /><button type="submit" className={ready ? 'btn' : 'btn off'} disabled={!ready}>Next</button></div>
         <Help />
     </form>;
 }

@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../core/auth-context';
 import { EmailField, PasswordField, StaySignedIn } from '../../../auth-fields';
 import { useCore } from '../../core-context';
+import { LoginArt } from './login-art';
 import { message, SignInForm } from './sign-in-form';
 import './login.css';
 
@@ -55,10 +56,10 @@ export function LoginPage() {
     const [mode, setMode] = useState<Mode>('sign-in');
     const [email, setEmail] = useState('');
     const code = params.get('reset');
-    return <section className="app-login pn">
+    return <div className="app-login-page"><section className="app-login">
         {code ? <SetPasswordForm code={code} />
             : mode === 'request' ? <RequestResetForm onDone={value => { setEmail(value); setMode('requested'); }} onBack={() => setMode('sign-in')} />
-                : mode === 'requested' ? <div className="stack"><div><h1 className="ttl">Check your email</h1></div><p className="lead">If an account exists for <b>{email}</b>, we have sent it a link to reset your password</p><button type="button" className="btn q lg wide" onClick={() => setMode('sign-in')}>Return to sign in</button></div>
+                : mode === 'requested' ? <div className="stack"><div><h1 className="ttl">Check your email</h1></div><p className="lead">If an account exists for <b>{email}</b>, we have sent it a link to reset your password</p><p className="lead small start">Not there after a few minutes? Check your spam folder</p><button type="button" className="btn q lg wide" onClick={() => setMode('sign-in')}>Return to sign in</button></div>
                     : <SignInForm onReset={() => setMode('request')} />}
-    </section>;
+    </section><LoginArt /></div>;
 }

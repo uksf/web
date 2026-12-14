@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { discordUrl, teamspeakUrl } from './application-data';
 
 export function StepHead({ step, next, bar, title, lead, kicker = 'Application to join UKSF' }: { step?: string; next?: string; bar?: string; title: string; lead?: ReactNode; kicker?: string }) {
@@ -6,6 +7,10 @@ export function StepHead({ step, next, bar, title, lead, kicker = 'Application t
         {step ? <div className="wb"><div className="acts"><span className="stp">{step}</span><span className="sp" /><span className="stp">{next}</span></div><div className="bar"><i style={{ width: bar }} /></div></div> : null}
         <div className="stack hd"><span className="k">{kicker}</span><h1 className="ttl">{title}</h1>{lead ? <p className="lead">{lead}</p> : null}</div>
     </>;
+}
+
+export function SignInHint() {
+    return <span className="nsi">Already started an application? <Link to="/login" onClick={() => window.localStorage.setItem('auth_redirect_url', '/application')}>Sign in</Link> to continue</span>;
 }
 
 export function Help({ note }: { note?: string }) {
