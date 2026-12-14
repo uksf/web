@@ -58,7 +58,7 @@ export function logColour(step: BuildStep, index: number): string {
 }
 
 const london = 'Europe/London';
-const parts = (value: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: london, ...options }).format(new Date(value));
+const parts = (value: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: london, ...options }).format(new Date(value)).replace('Sept', 'Sep');
 
 export const dayMonth = (value: string) => parts(value, { day: 'numeric', month: 'short' });
 export const fullDate = (value: string) => parts(value, { day: 'numeric', month: 'short', year: 'numeric' });

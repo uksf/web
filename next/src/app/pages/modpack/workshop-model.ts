@@ -1,3 +1,5 @@
+import { dayMonth } from './status';
+
 export type WorkshopModStatus = 'Installing' | 'InstalledPendingRelease' | 'Installed' | 'Updating' | 'UpdatedPendingRelease' | 'Uninstalling' | 'Uninstalled' | 'UninstalledPendingRelease' | 'Error' | 'InterventionRequired';
 
 export type WorkshopMod = {
@@ -71,7 +73,7 @@ export function groupMods(mods: WorkshopMod[], search: string): Section[] {
 }
 
 export function modDetail(mod: WorkshopMod, key: SectionKey): string {
-    if (key === 'updatesAvailable' && validDate(mod.updatedDate)) return `Updated on Steam ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }).format(new Date(mod.updatedDate))}`;
+    if (key === 'updatesAvailable' && validDate(mod.updatedDate)) return `Updated on Steam ${dayMonth(mod.updatedDate)}`;
     if (key === 'installed') return [mod.modpackVersionFirstAdded ? `Added with ${mod.modpackVersionFirstAdded}` : '', mod.modpackVersionLastUpdated ? `updated with ${mod.modpackVersionLastUpdated}` : ''].filter(Boolean).join(' · ');
     if (key === 'needsAttention' && interventionRequired(mod) && !mod.statusMessage) return 'Choose which files to install';
     return mod.statusMessage;

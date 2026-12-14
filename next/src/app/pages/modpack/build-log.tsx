@@ -62,7 +62,7 @@ export function BuildLog({ title, summary, build, controls, closeLink, phone }: 
         {build ? <div className="lgg">
             <nav className="pn lgs" aria-label="Build steps">{build.steps.map(item => {
                 const itemStatus = stepStatus(item);
-                return <button type="button" className={item.index === index ? 'on' : ''} aria-current={item.index === index ? 'step' : undefined} style={tone(itemStatus.colour)} key={item.index} onClick={() => selectStep(item.index)}><i className="mi">{itemStatus.icon}</i>{item.name}<small>{item.finished ? shortDuration(item.startTime, item.endTime) : ''}</small></button>;
+                return <button type="button" className={item.index === index ? 'on' : ''} aria-current={item.index === index ? 'step' : undefined} style={tone(itemStatus.colour)} key={item.index} onClick={() => selectStep(item.index)}><i className="mi">{itemStatus.icon}</i>{item.name}<small>{item.finished ? shortDuration(item.startTime, item.endTime) : item.running ? shortDuration(item.startTime, new Date(now).toISOString()) : ''}</small></button>;
             })}</nav>
             <div className="pn lgp"><div className="lgt" style={tone(status?.colour ?? '#8a8272')}><i className="mi">{status?.icon}</i><b>{step?.name}</b><span className="f" />{scrollButton}</div>{lines}</div>
         </div> : <PageLoading label="Loading the log" />}

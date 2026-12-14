@@ -67,7 +67,7 @@ export function devBuild(number: number, result: Result | 'running', message: st
     const allSteps = steps(startTime, result);
     return {
         id: `build-${number}`, version, buildNumber: number, environment,
-        commit: { after: 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678', before: '0000000000000000000000000000000000000000', baseBranch: 'main', branch: 'refs/heads/main', message: `${message}\n\nCo-authored-by: Hartley` },
+        commit: { after: 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678', before: '0000000000000000000000000000000000000000', baseBranch: 'main', branch: 'refs/heads/main', message },
         running, finished: !running, startTime, endTime: running ? '0001-01-01T00:00:00Z' : add(startTime, 197), buildResult: running ? 0 : result, builderId: 'admin-1', isRebuild: false, hasSteps: true,
         steps: allSteps
     };
@@ -76,7 +76,7 @@ export function devBuild(number: number, result: Result | 'running', message: st
 export const devBuilds = () => devRows.map(([number, result, message, start]) => devBuild(number, result, message, start));
 
 export const rcBuilds = () => [
-    devBuild(2, 1, 'Release candidate 2', '2026-10-27T10:00:00Z', 1, '5.24.3'),
+    { ...devBuild(2, 'running', 'Typhoon HUD fix', '2026-10-27T13:40:00Z', 1, '5.24.3'), commit: { after: 'b1b2c3d4e5f60718293a4b5c6d7e8f9012345678', before: 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678', baseBranch: 'release', branch: 'refs/heads/release', message: 'Typhoon HUD fix\nPersistence save throttling' } },
     devBuild(1, 2, 'Release candidate 1', '2026-10-26T10:00:00Z', 1, '5.24.3'),
     { ...devBuild(3, 1, 'Release 5.24.2', '2026-10-24T17:00:00Z', 0, '5.24.2'), id: 'release-build-5.24.2' },
     devBuild(1, 1, 'Release candidate 1', '2026-10-23T10:00:00Z', 1, '5.24.2')

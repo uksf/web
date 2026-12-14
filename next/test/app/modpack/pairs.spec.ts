@@ -41,7 +41,7 @@ const pairs: Pair[] = [
     { board: 'Mod-21-Dev-build-none-selected', width: 1440, height: 1000, path: '/modpack/builds-dev?build=missing' },
     { board: 'Mobile-108-Tablet-Dev-build', width: 768, height: 900, path: '/modpack/builds-dev?build=build-964' },
     { board: 'Mobile-78-Phone-Dev-builds', width: 375, height: 1000, path: '/modpack/builds-dev' },
-    { board: 'Mobile-79-Phone-Dev-build-open', width: 375, height: 1250, path: '/modpack/builds-dev?build=build-964' },
+    { board: 'Mobile-79-Phone-Dev-build-open', width: 375, height: 1250, path: '/modpack/builds-dev?build=build-963' },
     { board: 'Mobile-83-Phone-Build-log', width: 375, height: 1000, path: '/modpack/builds-dev?build=build-964&log=true' },
     { board: 'Mod-7-RC-build', width: 1440, height: 1000, path: '/modpack/builds-rc' },
     { board: 'Mod-8-RC-build-log', width: 1440, height: 1000, path: '/modpack/builds-rc?version=5.24.3&build=build-2-rc0&log=true' },

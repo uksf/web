@@ -1,6 +1,8 @@
+.modpack.mpk { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
 body.mpk-open { overflow: hidden; }
 
-.mpk-layer { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: 12vh 12px 24px; }
+.mpk-layer { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: clamp(24px, 18vh, 230px) 12px 24px; }
 .mpk-layer .mpk-scrim { position: fixed; inset: 0; background: rgba(6,5,4,.66); }
 .modpack.mpk-layer .qdl { position: relative; left: auto; top: auto; transform: none; width: min(520px, 100%); max-width: 100%; }
 .mpk-layer .mpk-form { display: contents; }
@@ -39,3 +41,16 @@ body.mpk-open { overflow: hidden; }
     .modpack .lgg > .lgs { height: auto; flex-direction: row; overflow-x: auto; }
     .modpack .lgg > .lgp { height: 60vh; }
 }
+
+.mpk .shot { position: relative; overflow: hidden; flex: none; }
+.mpk .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+
+.mpk .add10 button:not(.off) { color: var(--gold); border-color: rgba(255,240,210,.24); cursor: pointer; }
+.mpk .add10 button:not(.off) .mi { color: var(--gold); }
+
+.modpack-phone.mpk { display: flex; flex-direction: column; gap: 16px; }
+.modpack-phone.mpk .pm { padding-top: 4px; }
+
+.mpk .mseg button { display: flex; align-items: center; height: 30px; padding: 0 12px; border: 0; border-radius: 4px; background: transparent; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--dust); cursor: pointer; }
+.mpk .mseg button.on { background: rgba(254,196,0,.16); color: var(--text); }
+.mpk .mta { field-sizing: content; height: auto; }

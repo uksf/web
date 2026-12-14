@@ -12,7 +12,7 @@ function Item({ text }: { text: string }) {
 
 function Shots({ step }: { step: GuideStep }) {
     if (!step.shots.length) return <span />;
-    return <div className="mgim">{step.shots.map(([caption, file]) => <figure className={step.shots.length > 1 ? 'shot s' : 'shot'} key={file}><img src={`/modpack-guide/${file}.png`} alt={caption} loading="lazy" /><figcaption>{caption}</figcaption></figure>)}</div>;
+    return <div className="mgim">{step.shots.map(([caption, file]) => <a className={step.shots.length > 1 ? 'shot s' : 'shot'} key={file} href={`/modpack-guide/${file}.png`} target="_blank" rel="noreferrer" title={`${caption}, open full size`}><img src={`/modpack-guide/${file}.png`} alt={caption} loading="lazy" /></a>)}</div>;
 }
 
 function Step({ step, index }: { step: GuideStep; index: number }) {

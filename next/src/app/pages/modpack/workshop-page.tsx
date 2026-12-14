@@ -11,9 +11,9 @@ import { InstallDialog, type InstallRequest } from './install-dialog';
 import { InterventionDialog, type Resolution } from './intervention-dialog';
 import { Menu, type MenuItem } from './menu';
 import { useWorkshop, workshopPath } from './workshop-data';
-import { canDelete, canUninstall, groupMods, hasError, interventionLabel, interventionRequired, modDetail, neverReleased, steamUrl, updateAvailable, type SectionKey, type WorkshopMod } from './workshop-model';
+import { canDelete, canUninstall, groupMods, hasError, hasFilesToSelect, interventionLabel, interventionRequired, modDetail, neverReleased, steamUrl, updateAvailable, type SectionKey, type WorkshopMod } from './workshop-model';
 
-type Action = { key: string; label: string; icon: string; tone?: 'gold' | 'del'; run: () => void };
+type Action = { key: string; label: string; short?: string; icon: string; tone?: 'gold' | 'del'; run: () => void };
 type Confirm = { kind: 'Uninstall' | 'Delete'; mod: WorkshopMod };
 
 function ModName({ name }: { name: string }) {
@@ -52,11 +52,11 @@ function Row({ mod, section, actions }: { mod: WorkshopMod; section: SectionKey;
 
 function PhoneRow({ mod, section, actions }: { mod: WorkshopMod; section: SectionKey; actions: Action[] }) {
     const items: MenuItem[] = [...actions.map(action => ({ key: action.key, label: action.label, icon: action.icon, tone: action.tone === 'del' ? 'del' : undefined, onSelect: action.run })), ...infoLinks(mod)];
-    const primary = actions.filter(action => action.tone === 'gold');
+    const inline = actions.filter(action => action.label !== 'Uninstall');
     return <div className="pwk" data-testid="workshop-mod">
         <span className="t"><b><ModName name={mod.name} /></b><span className="f" /><Menu className="ib" label={`Actions for ${mod.name}`} trigger={<i className="mi">more_vert</i>} items={items} /></span>
         <small><Detail mod={mod} section={section} /></small>
-        {primary.length ? <span className="acts">{primary.map(action => <button type="button" className="gd" key={action.key} onClick={action.run}>{action.label}</button>)}</span> : null}
+        {inline.length ? <span className="acts">{inline.map(action => <button type="button" className={action.tone === 'gold' ? 'gd' : action.tone === 'del' ? 'gb gx' : 'gb'} key={action.key} onClick={action.run}>{action.short ?? action.label}</button>)}</span> : null}
     </div>;
 }
 
@@ -90,7 +90,7 @@ export function WorkshopPage() {
         if (!admin) return errorActions;
         return [
             ...errorActions,
-            ...interventionRequired(mod) ? [{ key: 'resolve', label: interventionLabel(mod), icon: 'checklist', tone: 'gold' as const, run: () => setResolving(mod) }] : [],
+            ...interventionRequired(mod) ? [{ key: 'resolve', label: interventionLabel(mod), short: hasFilesToSelect(mod) ? 'Select files' : undefined, icon: 'checklist', tone: 'gold' as const, run: () => setResolving(mod) }] : [],
             ...updateAvailable(mod) ? [{ key: 'update', label: 'Update', icon: 'system_update_alt', tone: 'gold' as const, run: () => update(mod) }] : [],
             ...canUninstall(mod) ? [neverReleased(mod) ? { key: 'uninstall', label: 'Delete', icon: 'delete_outline', tone: 'del' as const, run: () => setConfirm({ kind: 'Delete', mod }) } : { key: 'uninstall', label: 'Uninstall', icon: 'eject', run: () => setConfirm({ kind: 'Uninstall', mod }) }] : [],
             ...canDelete(mod) ? [{ key: 'delete', label: 'Delete', icon: 'delete_outline', tone: 'del' as const, run: () => setConfirm({ kind: 'Delete', mod }) }] : []
