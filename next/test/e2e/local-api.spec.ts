@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Response } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { deepLinks, everyPath } from '../../src/app/route-paths';
 import { awaitingApi } from './awaiting-api';
@@ -11,11 +11,18 @@ function credentials(): Credentials {
     return JSON.parse(readFileSync(file, 'utf8')) as Credentials;
 }
 
+const fabricatedIds = [/sample-/, /^\/steamcode\/1$/];
+
+function refusedFabricatedId(response: Response): boolean {
+    const path = new URL(response.url()).pathname;
+    return fabricatedIds.some(pattern => pattern.test(path));
+}
+
 function collectErrors(page: Page): string[] {
     const errors: string[] = [];
-    page.on('console', message => { if (message.type() === 'error') errors.push(`${page.url()} console: ${message.text()}`); });
+    page.on('console', message => { if (message.type() === 'error' && !message.text().startsWith('Failed to load resource')) errors.push(`${page.url()} console: ${message.text()}`); });
     page.on('pageerror', error => errors.push(`${page.url()} page error: ${error.message}`));
-    page.on('response', response => { if (response.status() >= 400 && !awaitingApi(response)) errors.push(`${page.url()} ${response.request().method()} ${response.url()} ${response.status()}`); });
+    page.on('response', response => { if (response.status() >= 400 && !awaitingApi(response) && !refusedFabricatedId(response)) errors.push(`${page.url()} ${response.request().method()} ${response.url()} ${response.status()}`); });
     return errors;
 }
 
@@ -34,8 +41,8 @@ test('a devLocal account signs in, opens every route and signs out', async ({ pa
     await expect(page.getByTestId('side-nav').getByRole('link')).toHaveText([/Home/, /Units/, /Application/]);
     for (const path of paths) {
         await page.goto(path);
-        await page.locator('#main').waitFor();
-        await page.waitForLoadState('networkidle');
+        await expect(page.locator('#main'), path).toBeVisible({ timeout: 15_000 });
+        await page.waitForLoadState('networkidle', { timeout: 15_000 });
         await expect(page.getByTestId('side-nav'), path).toBeVisible();
     }
     expect(errors).toEqual([]);

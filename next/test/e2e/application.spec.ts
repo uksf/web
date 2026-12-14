@@ -100,6 +100,7 @@ test('an applicant signs up, confirms the email, applies, chats, edits and reset
 
     db('seed-teamspeak');
     await page.reload();
+    await expect(page.getByRole('button', { name: 'Connect Steam' }), 'Run the API with UKSF_FEATURE_OFF=USE_MEMORY_DATA_CACHE so it reads the seeded TeamSpeak identity').toBeVisible();
     await connectSteamThroughTheApi(page);
     await expect(page.getByRole('heading', { name: 'Connect Discord' })).toBeVisible();
     db('seed-discord');

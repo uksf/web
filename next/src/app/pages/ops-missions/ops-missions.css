@@ -48,3 +48,13 @@
 #ops-root.ops-app .p1body.aarw { display: flex; flex-direction: column; }
 #ops-root.vh.ops-app .aar { flex: none; height: calc(100vh - 220px); min-height: 480px; }
 #ops-root.vp.ops-app .aar { flex: none; height: calc(100vh - 260px); min-height: 400px; }
+@media (max-width: 1023px) {
+    #ops-root.vh.ops-app .trd > :is(.sec2, .wd, .ilist) { width: 100%; }
+    #ops-root.vh.ops-app .tocw { display: none; }
+}
+@media (max-width: 639px) {
+    #ops-root.vh.ops-app .pn { padding: 16px; }
+    #ops-root.vh.ops-app .ch { flex-wrap: wrap; }
+    #ops-root.vh.ops-app .cf { min-width: 0; }
+    #ops-root.vh.ops-app .gal > .pn { flex-basis: 100%; }
+}
