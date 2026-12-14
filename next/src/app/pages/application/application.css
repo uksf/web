@@ -16,7 +16,7 @@
 .app-apply .frm .btn { height: var(--button-height); }
 .app-apply .fx4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .app-apply .fx4 .pn { display: flex; flex-direction: column; }
-.app-apply h2.st { font-size: 20px; font-weight: 800; letter-spacing: -.6px; line-height: 1.1; margin: 0; color: var(--text); font-family: var(--font); text-transform: none; }
+.app-apply h2.st, .app-apply .pn h2.st { font-size: 20px; font-weight: 800; letter-spacing: -.6px; line-height: 1.1; margin: 0; color: var(--text); font-family: var(--font); text-transform: none; }
 .app-apply .isec { padding: 14px 0 0; }
 .app-apply .help { font-size: 13px; margin: 0; }
 .app-apply .help a { color: var(--gold); font-weight: 600; }
