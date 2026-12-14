@@ -54,6 +54,11 @@ export const resourceRuns = [
     { id: 'run-05', kind: 'op', runKey: 'op', label: 'Op', start: '2026-12-05T18:58:00Z', end: '2026-12-05T22:40:00Z', instances: ['op:server'] },
     { id: 'run-tr', kind: 'untracked', runKey: '/srv/arma/training/Profiles', label: 'training', start: '2026-11-28T18:45:00Z', end: '2026-11-28T21:00:00Z', instances: [] }
 ];
+export const runSummaries = [
+    { runId: 'run-12', runEnd: opEnd, samples: 0, peakPlayers: null, avgHostCpuPercent: null, avgHostMemoryMiB: null, avgArmaCpuCentiCores: null, avgArmaMemoryMiB: null, partial: false, pending: true },
+    { runId: 'run-05', runEnd: '2026-12-05T22:40:00Z', samples: 1332, peakPlayers: 31, avgHostCpuPercent: 61, avgHostMemoryMiB: 52000, avgArmaCpuCentiCores: 342, avgArmaMemoryMiB: 9114, partial: false, pending: false },
+    { runId: 'run-tr', runEnd: '2026-11-28T21:00:00Z', samples: 810, peakPlayers: 12, avgHostCpuPercent: 48, avgHostMemoryMiB: 40000, avgArmaCpuCentiCores: 120, avgArmaMemoryMiB: 4300, partial: true, pending: false }
+];
 
 const historyTimes = Array.from({ length: 50 }, (_, index) => Date.parse(opStart) + index * 5 * 60000);
 const series = (label: string, unit: string, values: (index: number) => number) => ({ label, unit, avg: historyTimes.map((_, index) => values(index)), min: historyTimes.map((_, index) => values(index) - 5), max: historyTimes.map((_, index) => values(index) + 5) });

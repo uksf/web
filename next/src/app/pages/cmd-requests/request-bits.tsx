@@ -31,6 +31,7 @@ const approvedVerbs: Record<string, string> = { promotion: 'promoted to', demoti
 export function Sentence({ item }: { item: HistoryItem }) {
     const [from, to] = change(item.data);
     const key = item.colorKey;
+    if (item.state === null) return <div className="tx"><b>{item.data.displayRecipient}</b>{` ${typeStyle(key, item.displayType).label.toLowerCase()}, state unknown`}</div>;
     const approved = item.state === reviewState.approved;
     const [verb, value] = approved
         ? key === 'loa' ? ['away', from] : approvedVerbs[key] ? [approvedVerbs[key], to] : key === 'unit-removal' ? ['removed from', from] : key === 'discharge' ? ['discharged', ''] : [item.data.type.toLowerCase(), to]

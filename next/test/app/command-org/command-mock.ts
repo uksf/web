@@ -1,15 +1,15 @@
 import type { Page } from '@playwright/test';
 import { http, HttpResponse, type RequestHandler } from 'msw';
-import { memberName, type Member, type Rank, type Role, type Training, type Unit, type UnitTree } from '../../../src/app/pages/command-org/types';
+import { memberName, type Member, type Rank, type Role, type Training, type TrainingCategory, type Unit, type UnitTree } from '../../../src/app/pages/command-org/types';
 import { apiUrl, mockApi, type MockOptions } from '../mock-api';
 import * as fixtures from './fixtures';
 
 export type Call = { method: string; path: string; search: string; body: unknown };
 
-export type CommandState = { ranks: Rank[]; roles: Role[]; trainings: Training[]; census: Member[]; tree: UnitTree; units: Unit[]; unit: Unit; failing: string[] };
+export type CommandState = { ranks: Rank[]; roles: Role[]; trainings: Training[]; categories: TrainingCategory[]; census: Member[]; tree: UnitTree; units: Unit[]; unit: Unit; failing: string[] };
 
 export function initialState(): CommandState {
-    return { ranks: structuredClone(fixtures.ranks), roles: structuredClone(fixtures.roles), trainings: structuredClone(fixtures.trainings), census: structuredClone(fixtures.census), tree: structuredClone(fixtures.unitTree), units: structuredClone(fixtures.allUnits), unit: structuredClone(fixtures.airTroop), failing: [] };
+    return { ranks: structuredClone(fixtures.ranks), roles: structuredClone(fixtures.roles), trainings: structuredClone(fixtures.trainings), categories: structuredClone(fixtures.trainingCategories), census: structuredClone(fixtures.census), tree: structuredClone(fixtures.unitTree), units: structuredClone(fixtures.allUnits), unit: structuredClone(fixtures.airTroop), failing: [] };
 }
 
 const json = (value: unknown) => HttpResponse.json(value as Record<string, unknown>);
@@ -40,7 +40,7 @@ export function commandHandlers(state: CommandState, calls: Call[]): RequestHand
     return [
         http.all(`${apiUrl}/*`, async ({ request }) => {
             const url = new URL(request.url);
-            if (!/^\/(ranks|roles|trainings|units|command\/members|accounts\/[^/]+\/(qualifications|training))/.test(url.pathname)) return undefined;
+            if (!/^\/(ranks|roles|trainings|training-categories|units|command\/members|accounts\/[^/]+\/(qualifications|training))/.test(url.pathname)) return undefined;
             if (await record(request)) return fail();
             return undefined;
         }),
@@ -77,6 +77,11 @@ export function commandHandlers(state: CommandState, calls: Call[]): RequestHand
         http.post(`${apiUrl}/trainings`, async ({ request }) => { state.trainings = [...state.trainings, { ...(await request.json() as Training), id: `training-new-${state.trainings.length}` }]; return new HttpResponse(null, { status: 200 }); }),
         http.patch(`${apiUrl}/trainings`, async ({ request }) => { const body = await request.json() as Training; state.trainings = state.trainings.map(item => item.id === body.id ? body : item); return json(state.trainings); }),
         http.delete(`${apiUrl}/trainings/:id`, ({ params }) => { state.trainings = state.trainings.filter(item => item.id !== params.id); return json(state.trainings); }),
+        http.put(`${apiUrl}/trainings/:id/category`, async ({ params, request }) => { const { categoryId } = await request.json() as { categoryId: string | null }; state.trainings = state.trainings.map(item => item.id === params.id ? { ...item, categoryId } : item); return json(state.trainings); }),
+        http.get(`${apiUrl}/training-categories`, () => json(state.categories)),
+        http.post(`${apiUrl}/training-categories`, async ({ request }) => { state.categories = [...state.categories, { id: `category-new-${state.categories.length}`, name: (await request.json() as TrainingCategory).name }]; return json(state.categories); }),
+        http.patch(`${apiUrl}/training-categories/:id`, async ({ params, request }) => { const { name } = await request.json() as TrainingCategory; state.categories = state.categories.map(item => item.id === params.id ? { ...item, name } : item); return json(state.categories); }),
+        http.delete(`${apiUrl}/training-categories/:id`, ({ params }) => { state.categories = state.categories.filter(item => item.id !== params.id); state.trainings = state.trainings.map(item => item.categoryId === params.id ? { ...item, categoryId: null } : item); return json(state.categories); }),
         http.get(`${apiUrl}/units/tree`, () => json(state.tree)),
         http.get(`${apiUrl}/units/exists/:check`, ({ params, request }) => {
             const ignore = new URL(request.url).searchParams.get('id');

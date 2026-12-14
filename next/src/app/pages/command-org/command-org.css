@@ -70,6 +70,8 @@
 .app-command .kt .ferr { white-space: normal; }
 .app-command .kt.gut { margin-left: 0; }
 .app-command .kt .bh .ac button { padding: 2px; }
+.app-command .kt .bh.cfm { min-height: 54px; }
+.app-command .kt .bh.cfm .ki { width: 280px; font-weight: 400; }
 .app-command .kt .kr .mo { width: auto; overflow: hidden; text-overflow: ellipsis; }
 .app-command .u7split { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); }
 .app-command .u7tb { flex-wrap: wrap; }

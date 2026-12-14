@@ -1,0 +1,46 @@
+import { expect, test } from '@playwright/test';
+import { adminApi, apiError, route } from './admin-mocks';
+import { emptyHistory, resourceEvents, resourceRuns, resourcesLive, runSummaries } from './resource-fixtures';
+
+test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1440, height: 1000 }); });
+
+type Reply = Parameters<typeof route>[3];
+const open = async (page: Parameters<typeof adminApi>[0], summary: Reply = runSummaries) => {
+    const mock = await adminApi(page, recorder => [
+        route(recorder, 'get', '/resources/live', resourcesLive),
+        route(recorder, 'get', '/resources/runs', resourceRuns),
+        route(recorder, 'get', '/resources/runs/summary', summary),
+        route(recorder, 'get', '/resources/history', emptyHistory),
+        route(recorder, 'get', '/resources/events', resourceEvents)
+    ]);
+    await page.goto('/admin/resources');
+    await page.getByRole('button', { name: 'Op summary' }).click();
+    return mock;
+};
+
+const rowTexts = (page: Parameters<typeof adminApi>[0]) => page.getByTestId('op-summary-row').evaluateAll(rows => rows.map(row => [...row.querySelectorAll('td')].map(cell => cell.textContent)));
+
+test('the op summary lists each run with peak players and average load, and a pending run has no figures', async ({ page }) => {
+    const { recorder } = await open(page);
+    await expect(page.getByTestId('op-summary-row')).toHaveCount(3);
+    expect(await rowTexts(page)).toEqual([
+        ['12 DecOp', 'Summary pending…', 'arrow_forwardOpen'],
+        ['5 DecOp', '3 h 42 min', '31', '61%', '3.42 cores', '8.9 GiB', 'arrow_forwardOpen'],
+        ['28 Novtraining', '2 h 15 minPartial', '12', '48%', '1.20 cores', '4.2 GiB', 'arrow_forwardOpen']
+    ]);
+    await expect(page.locator('.cmp4 > div')).toHaveText(['Peak players31Last run: 12 on average', 'Host load, average61%13 points above the last run']);
+    expect(recorder.find('GET', '/resources/runs/summary')).toHaveLength(1);
+});
+
+test('opening a run from the op summary loads that run', async ({ page }) => {
+    const { recorder } = await open(page);
+    await page.getByTestId('op-summary-row').nth(1).getByRole('button', { name: 'Open' }).click();
+    await expect(page.getByTestId('op-summary')).toHaveCount(0);
+    await expect.poll(() => recorder.find('GET', '/resources/history').map(call => call.query.from)).toEqual(['2026-12-05T18:58:00.000Z']);
+});
+
+test('a failed op summary shows the error state', async ({ page }) => {
+    await open(page, () => apiError('Summary store offline', 500));
+    await expect(page.getByTestId('op-summary')).toContainText('The op summary did not load');
+    await expect(page.getByTestId('op-summary')).toContainText('Summary store offline');
+});

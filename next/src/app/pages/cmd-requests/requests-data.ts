@@ -26,7 +26,7 @@ export type RequestItem = { data: CommandRequest; displayReason: string; display
 
 export type RequestsResponse = { myRequests: RequestItem[]; otherRequests: RequestItem[] };
 
-export type HistoryItem = { data: CommandRequest; displayReason: string; displayType: string; colorKey: string; state: number; overridden: boolean; overriddenBy?: string; reviews: Review[] };
+export type HistoryItem = { data: CommandRequest; displayReason: string; displayType: string; colorKey: string; state: number | null; overridden: boolean; overriddenBy?: string; reviews: Review[] };
 
 export type HistoryPage = { data: HistoryItem[]; totalCount: number };
 
@@ -82,7 +82,8 @@ export function useRequests() {
 
 export function historyPath(page: number, pageSize: number, filter: string): string {
     const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
-    if (filter) params.set('query', filter);
+    const query = filter.replace(/\p{Cc}/gu, '');
+    if (query) params.set('query', query);
     return `${requestsPath}/history?${params}`;
 }
 
@@ -91,6 +92,7 @@ export function joinNames(names: string[]): string {
 }
 
 export function historyResult(item: HistoryItem, accountId: string): { word: string; text: string; icon: string; colour: string } {
+    if (item.state === null) return { word: 'Unknown', text: 'State unknown', icon: 'help_outline', colour: '#a39880' };
     if (item.overridden) {
         const word = item.state === reviewState.approved ? 'Approval overridden' : 'Rejection overridden';
         return { word: 'Overridden', text: `${word} by ${item.overriddenBy ?? 'unknown'}`, icon: 'gavel', colour: '#e0c27a' };
@@ -102,6 +104,7 @@ export function historyResult(item: HistoryItem, accountId: string): { word: str
 }
 
 export function historyNames(item: HistoryItem, accountId: string): string {
+    if (item.state === null) return '';
     if (item.overridden) return item.overriddenBy ?? '';
     return joinNames(item.reviews.filter(review => review.state === item.state).map(review => reviewerName(review, accountId)));
 }
