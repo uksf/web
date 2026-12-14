@@ -131,7 +131,7 @@ test('an objective without an API grid does not invent one', async ({ page }) =>
 test('the week uses UK dates even when viewed from another timezone', async ({ browser }) => {
     const context = await browser.newContext({ timezoneId: 'America/Los_Angeles' });
     const page = await context.newPage();
-    await open(page, new Date('2026-11-04T00:30:00Z'), scheduleHandlers([ironWake2]));
+    await open(page, new Date('2026-12-04T00:30:00Z'), scheduleHandlers([ironWake2]));
     const week = page.getByTestId('week');
     await expect(week.locator('.tl.today')).toContainText('Fri 4');
     await expect(week.locator('.app-training')).toContainText('Wed 2');
