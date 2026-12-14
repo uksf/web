@@ -21,19 +21,22 @@ export function Week({ ops, now, phone }: { ops: ScheduledOp[]; now: Date; phone
     const days = weekDays(now).map(day => ({ day, ops: ops.filter(op => sameDay(op.start, day)) }));
     const label = (day: Date) => `${formatWeekday(day)} ${day.getDate()}`;
     if (phone) {
-        const events = days.flatMap(({ day, ops: dayOps }) => dayOps.map(op => ({ day, op })));
         return <section className="pn" data-testid="week"><h2>The week ahead</h2>
-            {events.length ? events.map(({ day, op }) => <div className={`wk k-main${sameDay(day, now) ? ' today' : ''}`} key={op.warnoPath}>
-                <div className="dd"><b>{day.getDate()}</b><span>{formatWeekday(day)}</span></div>
-                <div className="ev"><b>{op.title}</b><span><em className="ch">Main op</em>{op.hasWarno ? 'WARNO issued' : null}</span></div>
-                <div className="tm">{formatTime(op.start)}</div>
-            </div>) : <p className="none">Nothing on this week</p>}
+            {days.flatMap(({ day, ops: dayOps }) => [
+                ...(day.getDay() === 3 ? [<div className={`wk k-training${sameDay(day, now) ? ' today' : ''}`} key="training"><div className="dd"><b>{day.getDate()}</b><span>{formatWeekday(day)}</span></div><div className="ev"><b>Training</b><span><em className="ch">Training</em></span></div><div className="tm">19:30–22:00 UK</div></div>] : []),
+                ...dayOps.map(op => <div className={`wk k-main${sameDay(day, now) ? ' today' : ''}`} key={op.warnoPath}><div className="dd"><b>{day.getDate()}</b><span>{formatWeekday(day)}</span></div><div className="ev"><b>{op.title}</b><span><em className="ch">Main op</em>{op.hasWarno ? 'WARNO issued' : null}</span></div><div className="tm">{formatTime(op.start)}</div></div>)
+            ])}
         </section>;
     }
     return <section className="pn" data-testid="week"><h2>The week ahead</h2><div className="tls">
-        {days.map(({ day, ops: dayOps }) => dayOps.length
-            ? dayOps.map(op => <div key={op.warnoPath} className={`tl${sameDay(day, now) ? ' today' : ''}`}><span className="d">{label(day)}</span><i className="pt" /><span className="n"><b>{op.title}</b><small>Main op · {formatTime(op.start)}</small></span></div>)
-            : <div key={formatDay(day)} className={`tl empty${sameDay(day, now) ? ' today' : ''}`}><span className="d">{label(day)}</span><i className="pt" /><span className="n">Nothing on</span></div>)}
+        {days.flatMap(({ day, ops: dayOps }) => {
+            const training = day.getDay() === 3;
+            return [
+                ...(training ? [<div key="training" className={`tl app-training${sameDay(day, now) ? ' today' : ''}`}><span className="d">{label(day)}</span><i className="pt" /><span className="n"><b>Training</b><small>Training · 19:30–22:00 UK</small></span></div>] : []),
+                ...dayOps.map(op => <div key={op.warnoPath} className={`tl${sameDay(day, now) ? ' today' : ''}`}><span className="d">{label(day)}</span><i className="pt" /><span className="n"><b>{op.title}</b><small>Main op · {formatTime(op.start)}</small></span></div>),
+                ...(!training && !dayOps.length ? [<div key={formatDay(day)} className={`tl empty${sameDay(day, now) ? ' today' : ''}`}><span className="d">{label(day)}</span><i className="pt" /><span className="n">Nothing on</span></div>] : [])
+            ];
+        })}
     </div></section>;
 }
 

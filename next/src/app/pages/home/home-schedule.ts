@@ -5,7 +5,8 @@ import { apiKey } from '../../query';
 
 type Campaign = { id: string; name: string; status: number };
 type Operation = { id: string; title: string };
-type Mission = { id: string; operationId: string; title: string; scheduledTime: string; missionName?: string; warno?: string; status: number; launchedAt?: string | null };
+export type MissionAo = { name: string; x: number; y: number; radius: number | null; terrain: string; worldSize: number | null; source: number; grid?: string | null };
+type Mission = { id: string; operationId: string; title: string; scheduledTime: string; missionName?: string; warno?: string; status: number; launchedAt?: string | null; launchedServerId?: string | null; ao?: MissionAo | null };
 type MissionDto = { mission: Mission; serverName?: string };
 
 export type ScheduledOp = {
@@ -18,6 +19,8 @@ export type ScheduledOp = {
     hasWarno: boolean;
     warnoPath: string;
     complete: boolean;
+    ao: MissionAo | null;
+    launchedServerId: string | null;
 };
 
 const campaignStatus = { past: 1 } as const;
@@ -39,6 +42,8 @@ function toOp(campaignId: string, operations: Operation[], dto: MissionDto): Sch
         server: dto.serverName ?? '',
         hasWarno: !!mission.warno?.trim(),
         warnoPath: `/operations/campaigns/${campaignId}/operations/${mission.operationId}/missions/${mission.id}/warno`,
+        ao: mission.ao ?? null,
+        launchedServerId: mission.launchedServerId ?? null,
         complete: mission.status !== missionStatus.scheduled
     };
 }

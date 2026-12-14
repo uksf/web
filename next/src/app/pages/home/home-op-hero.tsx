@@ -16,7 +16,7 @@ export function OpHero({ op, phone }: { op: ScheduledOp; phone: boolean }) {
     const operation = op.operation ? ` · Operation ${op.operation}` : '';
     const kicker = launchedAt ? `Live now${operation}` : phone ? `Next main op · ${countdown(now, op.start)}` : `Next main op${operation}`;
     const corner = phone ? null : <div className={launchedAt ? 'cd live' : 'cd'} data-testid="countdown">{launchedAt ? <b><i />Live</b> : <b>{countdown(now, op.start)}</b>}<span className="k">{launchedAt ? `${countdown(launchedAt, now)} in` : 'until start'}</span></div>;
-    return <HeroFrame phone={phone} corner={corner}>
+    return <HeroFrame phone={phone} corner={corner} ao={op.ao} tone="main">
         <div className="k">{kicker}</div>
         <h1>{op.title}</h1>
         <Meta op={op} phone={phone} />

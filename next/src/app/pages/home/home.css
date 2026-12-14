@@ -5,6 +5,7 @@
 .app-home-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .app-home .hero { position: relative; overflow: hidden; }
 .app-home .hero .app-hero-sand { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.app-home .hero .app-ao { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .app-home .hero .tx { max-width: min(520px, calc(100% - 72px)); }
 .app-home .meta { flex-wrap: wrap; gap: 6px 22px; }
 .app-home .cta { flex-wrap: wrap; }
@@ -25,6 +26,7 @@
 .app-home.phone .gal.mos { grid-template-columns: 1fr 1fr; grid-template-rows: 200px 120px 120px; }
 .app-home.phone .gal.mos img:first-child { grid-column: span 2; grid-row: auto; }
 .app-home .tl, .app-home .wk { --kc: var(--u-primary); }
+.app-home .tl.app-training, .app-home .wk.k-training { --kc: #8aa4c0; }
 .app-home .wk .ch { color: var(--kc); }
 .app-home a.nd { color: inherit; text-decoration: none; }
 .app-home a.nd:focus-visible { outline: 2px solid var(--u-primary); outline-offset: 2px; border-radius: 4px; }
