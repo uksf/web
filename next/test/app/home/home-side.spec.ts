@@ -9,7 +9,7 @@ test('Action needed counts the command requests waiting on my review and the app
     const { calls } = await mockApi(page, { role: 'admin', extra: pendingActions() });
     await page.goto('/home');
     const card = page.getByTestId('action-needed');
-    await expect(card.locator('h2 .n')).toHaveText('3');
+    await expect(card.locator('h2 .n')).toHaveText('2');
     await expect(card.getByRole('link')).toHaveText(['how_to_regReview 2 command requestschevron_right', 'person_addReview 1 applicationchevron_right']);
     expect(calls).toEqual(expect.arrayContaining(['GET /commandrequests', 'GET /recruitment/applications/active']));
     await card.getByRole('link', { name: /Review 1 application/ }).click();

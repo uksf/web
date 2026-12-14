@@ -15,8 +15,8 @@ export function useNow(): Date {
     return now;
 }
 
-export function HeroFrame({ phone, guest, children }: { phone: boolean; guest?: boolean; children: React.ReactNode }) {
-    return <section className="hero pn" data-testid="hero"><Sand name={phone ? (guest ? 'phone-guest' : 'phone') : 'home'} className="app-hero-sand" /><div className="scrim" /><div className="tx">{children}</div></section>;
+export function HeroFrame({ phone, guest, children, corner }: { phone: boolean; guest?: boolean; children: React.ReactNode; corner?: React.ReactNode }) {
+    return <section className="hero pn" data-testid="hero"><Sand name={phone ? (guest ? 'phone-guest' : 'phone') : 'home'} className="app-hero-sand" /><div className="scrim" /><div className="tx">{children}</div>{corner}</section>;
 }
 
 export function MemberHero({ phone, noOp = false }: { phone: boolean; noOp?: boolean }) {

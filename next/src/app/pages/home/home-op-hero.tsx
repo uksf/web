@@ -5,8 +5,9 @@ import { countdown, formatDay, formatTime, type ScheduledOp } from './home-sched
 
 function Meta({ op, phone }: { op: ScheduledOp; phone: boolean }) {
     const when = op.launchedAt ? <><b>Started</b> · {formatTime(op.launchedAt)}</> : <><b>{formatDay(op.start)}</b> · {formatTime(op.start)}</>;
-    if (phone) return <><div className="meta">{when}{op.map ? <> · {op.map}</> : null}</div>{op.server ? <div className="meta app-meta-line">{op.server}</div> : null}</>;
-    return <div className="meta"><span>{when}</span>{op.map ? <span>{op.map}</span> : null}{op.server ? <span>{op.server}</span> : null}</div>;
+    const phoneWhen = op.launchedAt ? <>Started · <b>{formatTime(op.launchedAt)}</b></> : <>{formatDay(op.start)} · <b>{formatTime(op.start)}</b></>;
+    if (phone) return <><div className="meta">{phoneWhen}{op.map ? <> · {op.map}</> : null}</div>{op.server ? <div className="meta app-meta-line">{op.server}</div> : null}</>;
+    return <div className="meta"><span>{when}</span>{op.map ? <span>{op.map}</span> : null}{op.server ? <span className="app-server">{op.server}</span> : null}</div>;
 }
 
 export function OpHero({ op, phone }: { op: ScheduledOp; phone: boolean }) {
@@ -14,12 +15,12 @@ export function OpHero({ op, phone }: { op: ScheduledOp; phone: boolean }) {
     const { launchedAt } = op;
     const operation = op.operation ? ` · Operation ${op.operation}` : '';
     const kicker = launchedAt ? `Live now${operation}` : phone ? `Next main op · ${countdown(now, op.start)}` : `Next main op${operation}`;
-    return <HeroFrame phone={phone}>
+    const corner = phone ? null : <div className={launchedAt ? 'cd live' : 'cd'} data-testid="countdown">{launchedAt ? <b><i />Live</b> : <b>{countdown(now, op.start)}</b>}<span className="k">{launchedAt ? `${countdown(launchedAt, now)} in` : 'until start'}</span></div>;
+    return <HeroFrame phone={phone} corner={corner}>
         <div className="k">{kicker}</div>
         <h1>{op.title}</h1>
         <Meta op={op} phone={phone} />
         <div className="cta">{launchedAt ? <a className="btn" href={teamspeakUrl}>Join TeamSpeak</a> : op.hasWarno ? <Link className="btn" to={op.warnoPath}>Read the WARNO</Link> : null}</div>
-        {phone ? null : <div className={launchedAt ? 'cd live' : 'cd'} data-testid="countdown">{launchedAt ? <b><i />Live</b> : <b>{countdown(now, op.start)}</b>}<span className="k">{launchedAt ? `${countdown(launchedAt, now)} in` : 'until start'}</span></div>}
     </HeroFrame>;
 }
 

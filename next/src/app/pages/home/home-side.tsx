@@ -10,9 +10,8 @@ export function ActionNeeded({ counts }: { counts: ActionCounts }) {
         counts.requests ? { icon: 'how_to_reg', text: `Review ${plural(counts.requests, 'command request')}`, to: '/command/requests' } : null,
         counts.applications ? { icon: 'person_add', text: `Review ${plural(counts.applications, 'application')}`, to: '/recruitment' } : null
     ].filter(row => row !== null);
-    const total = counts.requests + counts.applications;
     return <section className="pn tdc" data-testid="action-needed">
-        <h2>Action needed{total ? <span className="n">{total}</span> : null}</h2>
+        <h2>Action needed{rows.length ? <span className="n">{rows.length}</span> : null}</h2>
         {rows.length ? rows.map(row => <Link className="nd" key={row.to} to={row.to}><span className="tdi" aria-hidden="true">{row.icon}</span><b>{row.text}</b><span className="tdi ch" aria-hidden="true">chevron_right</span></Link>)
             : <div className="td ok"><span className="tdi" aria-hidden="true">task_alt</span><span className="tdt"><b>No action needed</b></span></div>}
     </section>;
