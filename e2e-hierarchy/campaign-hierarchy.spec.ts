@@ -58,7 +58,7 @@ test.describe('isolated campaign hierarchy', () => {
             }
             try {
                 const host = new URL(u).host;
-                return !host.endsWith('fonts.gstatic.com') && !host.endsWith('fonts.googleapis.com') && !host.endsWith('use.fontawesome.com');
+                return !host.endsWith('use.fontawesome.com');
             } catch {
                 return true;
             }
