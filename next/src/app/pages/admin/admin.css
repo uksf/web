@@ -11,7 +11,7 @@
 @media (max-width: 1279px) { .admin.admin-app:not(.tablet):not(.phone) .atb .inp2 { width: 260px; } }
 @media (max-width: 1023px) { .admin.admin-app .atb .inp2 { flex: 1 1 100%; width: auto; } }
 .admin.admin-app .qov { position: fixed; z-index: 60; }
-.admin.admin-app .qdl { position: fixed; top: max(80px, 22vh); width: min(460px, calc(100vw - 32px)); }
+.admin.admin-app .qdl { position: fixed; top: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; }
 .admin.admin-app .gb:disabled, .admin.admin-app .gd:disabled { opacity: .4; cursor: default; }
 .admin.admin-app .vr .inp2 { height: 32px; }
 .admin.admin-app .vr .v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

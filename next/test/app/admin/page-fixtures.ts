@@ -14,12 +14,12 @@ export const runs = [26, 25, 24, 23, 22].map((day, index) => ({ id: `r${day}`, s
 export const failedRun = { id: 'r27', started: london('2026-10-27T03:59:00'), state: 2, fileCount: 983, archiveBytes: 1679.4 * mib, rawBytes: 0, archiveName: 'uksf-backup-20261027-025959.zip.enc', error: 'Google Drive upload failed: invalid_grant', skips: [], databases: [] };
 export const runningRun = { id: 'r28', started: london('2026-10-28T03:59:00'), state: 0, fileCount: 0, archiveBytes: 0, rawBytes: 0, archiveName: '', skips: [], databases: [] };
 
-const node = (path: string, name: string, hasChildren = true) => ({ name, path, isDirectory: true, hasChildren });
+const node = (path: string, name: string) => ({ name, path, isDirectory: true, hasChildren: true });
 export const tree: Record<string, ReturnType<typeof node>[]> = {
-    '': ['B:\\', 'C:\\', 'D:\\', 'E:\\', 'F:\\', 'G:\\', 'H:\\', 'T:\\'].map(drive => node(drive, drive, drive === 'C:\\')),
-    'C:\\': [node('C:\\Server', 'Server'), node('C:\\Users', 'Users', false)],
-    'C:\\Server': [node('C:\\Server\\Arma', 'Arma'), node('C:\\Server\\Nginx', 'Nginx', false)],
-    'C:\\Server\\Arma': [node('C:\\Server\\Arma\\configs', 'configs', false), node('C:\\Server\\Arma\\Profiles', 'Profiles', false), node('C:\\Server\\Arma\\mpmissions', 'mpmissions', false)]
+    '': ['B:\\', 'C:\\', 'D:\\', 'E:\\', 'F:\\', 'G:\\', 'H:\\', 'T:\\'].map(drive => node(drive, drive)),
+    'C:\\': [node('C:\\Server', 'Server'), node('C:\\Users', 'Users')],
+    'C:\\Server': [node('C:\\Server\\Arma', 'Arma'), node('C:\\Server\\Nginx', 'Nginx')],
+    'C:\\Server\\Arma': [node('C:\\Server\\Arma\\configs', 'configs'), node('C:\\Server\\Arma\\Profiles', 'Profiles'), node('C:\\Server\\Arma\\mpmissions', 'mpmissions')]
 };
 
 export const infrastructure = {
