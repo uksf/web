@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
 import { timeAgo } from '../../time';
 import { useBoards, useFolders, type FolderMetadata } from './info-api';
-import './info.css';
+import './section.css';
 
 const areas = [
     ['info_outline', 'About', 'Find out more about our unit', '/information/about'],

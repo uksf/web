@@ -9,7 +9,7 @@ import { ancestors, DocTree, type TreeActions } from './doc-tree';
 import { DocView } from './doc-view';
 import { documentPath, foldersPath, rootFolder, useFolders, useRefetch, type DocumentMetadata, type FolderMetadata } from './info-api';
 import { Confirm } from './overlay';
-import './info.css';
+import './section.css';
 
 type Deleting = { title: string; body: string; path: string } | null;
 

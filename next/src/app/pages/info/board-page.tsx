@@ -11,7 +11,7 @@ import { appendDone, findCard, mergeBoardUpdate, moveCard, type CardDrop } from 
 import { CardDialog } from './card-dialog';
 import { boardPath, doneColumn, useRefetch, type Board, type BoardCard } from './info-api';
 import { Columns, PhoneColumns } from './kanban';
-import './info.css';
+import './section.css';
 
 function NewCard({ boardId, onCreated }: { boardId: string; onCreated: () => void }) {
     const { messages } = useCore();

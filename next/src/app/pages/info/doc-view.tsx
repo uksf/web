@@ -60,10 +60,10 @@ export function DocView({ metadata, crumb, toc }: { metadata: DocumentMetadata; 
         <div className="rc"><article className="art2" data-testid="document">
             <div className="dm"><span className="crumb">{crumb}</span><span className="f" /><span className="upd">{editing ? 'Editing' : saving ? 'Saving' : `Updated ${timeAgo(updated)}`}</span>
                 {metadata.canWrite && content.data ? editing
-                    ? <button type="button" className="gd" onClick={save}><i className="mi">check</i>Save</button>
+                    ? <button type="button" className="gd" onClick={save}>Save</button>
                     : <button type="button" className="gb" disabled={saving} onClick={() => { draft.current = null; setEditing(true); }}><i className="mi">edit</i>Edit</button> : null}
             </div>
-            {editing ? null : <h1>{metadata.name}</h1>}
+            <h1>{metadata.name}</h1>
             {content.isPending ? <span className="emp3" role="status">Loading document</span> : content.isError ? <span className="emp3">The document did not load</span> : <DocEditor text={content.data.text} editing={editing} onChange={text => { draft.current = text; }} />}
         </article></div>
         {toc && !editing && content.data ? <Contents text={content.data.text} /> : null}

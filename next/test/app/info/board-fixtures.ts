@@ -3,6 +3,7 @@ export const members = [
     { id: 'm-holloway', displayName: 'Sgt.Holloway.P' }, { id: 'm-okafor', displayName: 'Cpl.Okafor.N' },
     { id: 'm-calloway', displayName: 'FltLt.Calloway.E' }, { id: 'm-fairbairn', displayName: 'LCpl.Fairbairn.G' },
     { id: 'm-ashworth', displayName: 'Maj.Ashworth.R' }, { id: 'm-thackeray', displayName: 'Sgt.Thackeray.B' },
+    { id: 'member-1', displayName: 'SqnLdr.Hartley.J' }, { id: 'admin-1', displayName: 'SqnLdr.Hartley.J' },
 ];
 
 export const units = [{ id: 'u-sabre', name: 'Sabre Squadron' }, { id: 'u-jsfaw', name: 'JSFAW' }, { id: 'u-sfsg', name: 'SFSG' }];

@@ -39,3 +39,4 @@
 .info .as div span{display:none}
 .info .hub{grid-template-columns:1fr}
 }
+.info.info-docs-phone .rc:has(.art2):not(:has(.rich-text-toolbar)){background:none;border:0;padding:0;width:auto}

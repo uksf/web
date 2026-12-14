@@ -7,7 +7,7 @@ import { QueryView } from '../../states';
 import { BoardDialog } from './board-dialog';
 import { boardsPath, useBoards, useRefetch, type BoardListItem } from './info-api';
 import { Confirm, MenuItems } from './overlay';
-import './info.css';
+import './section.css';
 
 function BoardTile({ board, admin, onSettings, onDelete }: { board: BoardListItem; admin: boolean; onSettings: () => void; onDelete: () => void }) {
     const [menu, setMenu] = useState(false);

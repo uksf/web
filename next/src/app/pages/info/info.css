@@ -1,8 +1,6 @@
 @import "./kanban.css";
 @import "./card.css";
 @import "./dialog.css";
-@import "./layout.css";
-@import "./phone.css";
 .info .mi{white-space:nowrap}
 .info i{flex:0 1 auto;width:auto;height:auto;border-radius:0;background:none}
 .info i.dot{width:10px;height:10px;border-radius:5px;flex:none}

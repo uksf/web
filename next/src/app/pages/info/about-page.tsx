@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import './about-images.css';
-import './info.css';
+import './section.css';
 import sand from './about-sand.json';
 import { paintCanvas } from '../../../ui/paint';
 
