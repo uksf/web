@@ -30,7 +30,7 @@ function Tabs({ scrolls }: { scrolls: boolean }) {
 
 const endTabs: AdminTab[] = ['Variables', 'Channels', 'Resources'];
 
-export function AdminPage({ tab, body = 'ab', overlay, children }: { tab: AdminTab; body?: string; overlay?: ReactNode; children: ReactNode }) {
+export function AdminPage({ tab, body = 'abd', overlay, children }: { tab: AdminTab; body?: string; overlay?: ReactNode; children: ReactNode }) {
     const layout = useLayout();
     const classes = ['admin', 'admin-app', layout === 'desk' ? '' : layout, layout === 'tablet' && endTabs.includes(tab) ? 'tabs-end' : ''].filter(Boolean).join(' ');
     return <div className={classes} data-testid="admin"><div className="pg"><div className="ph"><div><h1>Admin</h1></div></div><Tabs scrolls={layout !== 'desk'} /><div className={body}>{children}</div>{overlay}</div></div>;

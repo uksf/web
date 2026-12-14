@@ -34,3 +34,4 @@
 @media (max-width: 1279px) { .admin.admin-app .el2, .admin.admin-app .ch3.odd { grid-template-columns: minmax(0, 1fr); } .admin.admin-app .ch3.c3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .admin.admin-app .am2 .r { grid-template-columns: 150px minmax(100px,1fr) 64px 64px 96px 88px 64px 56px; } }
 @media (max-width: 1023px) { .admin.admin-app .ht { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .app-shell.vh:has(.admin-app), .app-shell:has(.admin-app) .vh-b { height: auto !important; }
+.admin.admin-app .abd { display: flex; flex-direction: column; gap: 12px; }
