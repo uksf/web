@@ -1,0 +1,107 @@
+import { useState } from 'react';
+import { useCore } from '../../core-context';
+import { isApiError, useApiMutation } from '../../query';
+import type { LaunchResult } from './server-detail';
+import { isSaving, type GameServer, type GameServersUpdate, type Mission, type MissionReport, type MissionUploadResponse, type ValidationReport } from './servers-model';
+import { errorText, useTransfer } from './transfer';
+
+export type ServerDialog =
+    | { kind: 'stop' | 'kill' | 'delete'; server: GameServer }
+    | { kind: 'killAll' }
+    | { kind: 'report'; report: MissionReport; rest: MissionReport[] }
+    | { kind: 'mixed'; files: File[] };
+
+type Update = (change: (current: GameServersUpdate) => GameServersUpdate) => void;
+
+const isReport = (value: unknown): value is ValidationReport => typeof value === 'object' && value !== null && 'title' in value && 'detail' in value;
+
+function plural(count: number, word: string) {
+    return `${count} ${word}${count === 1 ? '' : 's'}`;
+}
+
+export function launchResult(mission: Mission, reports: ValidationReport[], failed: boolean): LaunchResult | undefined {
+    if (!failed && !reports.length) return undefined;
+    const errors = reports.filter(report => report.error).length;
+    const warnings = reports.length - errors;
+    const counts = [errors ? plural(errors, 'problem') : '', warnings ? plural(warnings, 'warning') : ''].filter(Boolean).join(', ');
+    const title = failed ? 'Did not launch' : `Launched with ${warnings === 1 ? 'a warning' : 'warnings'}`;
+    return { failed, title, summary: `Last launch · ${mission.path}${counts ? ` · ${counts}` : ''}`, problems: reports };
+}
+
+export function useServerActions(servers: GameServer[], update: Update, refetch: () => void, onDeleted: () => void) {
+    const { messages, api } = useCore();
+    const transfer = useTransfer();
+    const [pending, setPending] = useState<string[]>([]);
+    const [results, setResults] = useState<Record<string, LaunchResult>>({});
+    const [dialog, setDialog] = useState<ServerDialog | null>(null);
+    const [uploading, setUploading] = useState(false);
+    const order = useApiMutation<{ previousIndex: number; newIndex: number }>('PATCH', '/gameservers/order');
+    const send = (path: string, body?: object) => api.request<unknown>('POST', path, body);
+    const busy = async (id: string, work: () => Promise<unknown>) => {
+        setPending(current => [...current, id]);
+        try { await work(); refetch(); } catch (error) { messages.show(errorText(error, 'An error occurred')); } finally { setPending(current => current.filter(item => item !== id)); }
+    };
+    const launch = async (server: GameServer, mission: Mission) => {
+        setPending(current => [...current, server.id]);
+        setResults(({ [server.id]: _, ...rest }) => rest);
+        try {
+            const reports = await send(`/gameservers/${encodeURIComponent(server.id)}/launch`, { missionName: mission.path });
+            const result = launchResult(mission, Array.isArray(reports) ? reports.filter(isReport) : [], false);
+            if (result) setResults(current => ({ ...current, [server.id]: result }));
+            refetch();
+        } catch (error) {
+            const reports = isApiError(error) && error.statusCode === 400 && error.detailCode === 1 && error.validation ? error.validation.reports.filter(isReport) : null;
+            const result = reports ? launchResult(mission, reports, true) : undefined;
+            if (result) setResults(current => ({ ...current, [server.id]: result }));
+            else messages.show(errorText(error, 'The server did not launch'));
+        } finally {
+            setPending(current => current.filter(item => item !== server.id));
+        }
+    };
+    const stop = (server: GameServer) => server.status.players.length ? setDialog({ kind: 'stop', server }) : void busy(server.id, () => send(`/gameservers/${encodeURIComponent(server.id)}/stop`));
+    const confirm = () => {
+        const open = dialog;
+        setDialog(null);
+        if (!open) return;
+        if (open.kind === 'stop') void busy(open.server.id, () => send(`/gameservers/${encodeURIComponent(open.server.id)}/stop`));
+        if (open.kind === 'kill') void busy(open.server.id, () => send(`/gameservers/${encodeURIComponent(open.server.id)}/kill?confirmDataLoss=${isSaving(open.server)}`));
+        if (open.kind === 'delete') void busy(open.server.id, async () => { await api.request('DELETE', `/gameservers/${encodeURIComponent(open.server.id)}`); onDeleted(); });
+        if (open.kind === 'killAll') void busy('all', () => send(`/gameservers/killall?confirmDataLoss=${servers.some(isSaving)}`));
+        if (open.kind === 'mixed') void upload(open.files);
+        if (open.kind === 'report' && open.rest.length) setDialog({ kind: 'report', report: open.rest[0], rest: open.rest.slice(1) });
+    };
+    const upload = async (files: File[]) => {
+        if (!files.length) return;
+        const form = new FormData();
+        for (const file of files) form.append(file.name, file);
+        setUploading(true);
+        try {
+            const response = await transfer.upload<MissionUploadResponse>('/missions/upload', form);
+            update(current => ({ ...current, missions: response.missions }));
+            const [first, ...rest] = response.missionReports;
+            if (first) setDialog({ kind: 'report', report: first, rest });
+        } catch (error) {
+            messages.show(errorText(error, 'Max size for all selected files is 50MB'));
+        } finally {
+            setUploading(false);
+        }
+    };
+    const dropFiles = (files: File[]) => {
+        const pbos = files.filter(file => /\.pbo$/i.test(file.name));
+        if (!files.length) return;
+        if (!pbos.length) messages.show('None of those files are PBO files');
+        else if (pbos.length < files.length) setDialog({ kind: 'mixed', files: pbos });
+        else void upload(pbos);
+    };
+    const move = (from: number, to: number) => {
+        update(current => {
+            const list = [...current.servers];
+            const [moved] = list.splice(from, 1);
+            list.splice(to, 0, moved);
+            return { ...current, servers: list };
+        });
+        order.mutateAsync({ previousIndex: from, newIndex: to }).catch(error => { messages.show(errorText(error, 'The order could not be saved')); refetch(); });
+    };
+    const toggleControl = (disabled: boolean) => send('/gameservers/disabled', { state: !disabled }).then(refetch).catch(error => messages.show(errorText(error, 'An error occurred')));
+    return { pending, results, dialog, uploading, setDialog, launch, stop, confirm, upload, dropFiles, move, toggleControl, dismiss: (id: string) => setResults(({ [id]: _, ...rest }) => rest) };
+}
