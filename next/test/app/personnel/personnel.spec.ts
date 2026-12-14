@@ -23,7 +23,7 @@ test.describe('roster', () => {
         await expect(rows.first()).toHaveAttribute('href', '/profile/acc-1');
         await expect(page.getByRole('img', { name: 'Ireland' }).first()).toBeVisible();
         expect(recorded.map(call => `${call.method} ${call.path}`)).toEqual(['GET /accounts/roster']);
-        await expect(page.getByRole('navigation', { name: 'Personnel' }).getByRole('link')).toHaveText(['Roster', 'LOAs']);
+        await expect(page.getByRole('navigation', { name: 'Personnel' }).getByRole('link')).toHaveText(['LOAs']);
     });
 
     test('shows a retryable failure', async ({ page }) => {

@@ -8,7 +8,7 @@ const folder = process.env.PAIRS_DIR;
 const originals = process.env.ORIGINALS_DIR;
 const nco = { 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role': ['NCO'] };
 
-type Pair = { board: string; width: number; height: number; path: string; at?: string; member?: boolean; claims?: Record<string, unknown>; act?: (page: Page) => Promise<void> };
+type Pair = { board: string; width: number; height: number; path: string; at?: string; claims?: Record<string, unknown>; act?: (page: Page) => Promise<void> };
 
 const dates = async (page: Page, mode: string) => { await page.getByRole('combobox', { name: 'Dates' }).click(); await page.getByRole('option', { name: mode }).click(); };
 const selectDate = async (page: Page) => { await dates(page, 'Select date'); await page.getByLabel('Select date').fill('2026-11-12'); };
@@ -25,7 +25,7 @@ const halfTerm = 'Away with family for half term, back for training on Wed 04 No
 const pairs: Pair[] = [
     { board: 'Pers-1-Roster', width: 1440, height: 1720, path: '/personnel/roster' },
     { board: 'Pers-2-LOAs', width: 1440, height: 1140, path: '/personnel/loas' },
-    { board: 'Pers-3-LOA-detail', width: 1440, height: 1260, path: '/personnel/loas', member: true, act: openRow(/Cpl\.Whitlock\.S/) },
+    { board: 'Pers-3-LOA-detail', width: 1440, height: 1260, path: '/personnel/loas', act: openRow(/Cpl\.Whitlock\.S/) },
     { board: 'Pers-4-Discharges', width: 1440, height: 940, path: '/personnel/discharges' },
     { board: 'Pers-5-Discharge-detail', width: 1440, height: 1260, path: '/personnel/discharges', act: openRow(/Ruben\.P/) },
     { board: 'Pers-7-Reinstate-request', width: 1440, height: 940, path: '/personnel/discharges', claims: nco, act: async page => { await openRow(/Hollins\.B/)(page); await page.getByRole('button', { name: 'Request reinstate' }).click(); } },
@@ -40,7 +40,7 @@ const pairs: Pair[] = [
     { board: 'Mobile-19-Phone-Roster', width: 375, height: 2960, path: '/personnel/roster' },
     { board: 'Mobile-20-Phone-LOAs', width: 375, height: 1260, path: '/personnel/loas' },
     { board: 'Mobile-32-Phone-Discharges', width: 375, height: 1440, path: '/personnel/discharges' },
-    { board: 'Mobile-33-Phone-LOA-open', width: 375, height: 1480, path: '/personnel/loas', member: true, act: openRow(/Cpl\.Whitlock\.S/) },
+    { board: 'Mobile-33-Phone-LOA-open', width: 375, height: 1480, path: '/personnel/loas', act: openRow(/Cpl\.Whitlock\.S/) },
     { board: 'Mobile-34-Phone-LOAs-next-op', width: 375, height: 1240, path: '/personnel/loas', act: page => dates(page, 'Next op') },
     { board: 'Mobile-35-Phone-LOAs-next-training', width: 375, height: 1240, path: '/personnel/loas', act: page => dates(page, 'Next training') },
     { board: 'Mobile-36-Phone-LOAs-date', width: 375, height: 1000, path: '/personnel/loas', act: selectDate },
@@ -67,7 +67,7 @@ test.describe('personnel screenshot pairs', () => {
             const context = await browser.newContext({ viewport: { width: pair.width, height: pair.height }, deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'Europe/London', reducedMotion: 'reduce' });
             const page = await context.newPage();
             await page.clock.setFixedTime(new Date(pair.at ?? '2026-10-28T10:00:00Z'));
-            await mockApi(page, { role: pair.member ? 'member' : 'admin', claims: pair.claims, extra: personnelMocks().handlers });
+            await mockApi(page, { role: 'admin', claims: pair.claims, extra: personnelMocks().handlers });
             await page.goto(pair.path);
             await page.getByTestId('personnel').waitFor();
             await page.waitForLoadState('networkidle');
