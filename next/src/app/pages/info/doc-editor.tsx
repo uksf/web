@@ -1,0 +1,46 @@
+import { useEffect, useRef } from 'react';
+import type { Delta } from 'quill';
+import { toolbarGroups } from '../../../ui/rich-text-editor';
+
+type Ops = { ops: unknown[] };
+
+export function parseDocument(text: string | null | undefined): Ops {
+    if (!text) return { ops: [] };
+    try {
+        const parsed: unknown = JSON.parse(text);
+        if (parsed && typeof parsed === 'object' && 'ops' in parsed && Array.isArray(parsed.ops)) return { ops: parsed.ops };
+        if (Array.isArray(parsed)) return { ops: parsed };
+    } catch {
+        return { ops: [{ insert: text.endsWith('\n') ? text : `${text}\n` }] };
+    }
+    return { ops: [] };
+}
+
+async function mount(host: HTMLDivElement, toolbar: HTMLDivElement | null, text: string, onChange: (text: string) => void, cancelled: () => boolean) {
+    const [{ default: Quill }, { default: TableUp, TableSelection, TableMenuContextmenu }] = await Promise.all([import('quill'), import('quill-table-up')]);
+    if (cancelled()) return;
+    Quill.register({ [`modules/${TableUp.moduleName}`]: TableUp }, true);
+    const table = { full: true, fullSwitch: false };
+    const editor: InstanceType<typeof Quill> = new Quill(host, toolbar
+        ? { modules: { toolbar: { container: toolbar, handlers: { table: () => (editor.getModule(TableUp.moduleName) as InstanceType<typeof TableUp>).insertTable(3, 3, 'user') } }, [TableUp.moduleName]: { ...table, modules: [{ module: TableSelection }, { module: TableMenuContextmenu }] } } }
+        : { readOnly: true, modules: { toolbar: false, [TableUp.moduleName]: table } });
+    editor.setContents(parseDocument(text) as unknown as Delta);
+    editor.on('text-change', () => onChange(JSON.stringify(editor.getContents())));
+}
+
+export function DocEditor({ text, editing, onChange }: { text: string; editing: boolean; onChange: (text: string) => void }) {
+    const host = useRef<HTMLDivElement>(null);
+    const toolbar = useRef<HTMLDivElement>(null);
+    const change = useRef(onChange);
+    change.current = onChange;
+    useEffect(() => {
+        let disposed = false;
+        const element = host.current;
+        if (element) void mount(element, editing ? toolbar.current : null, text, next => change.current(next), () => disposed);
+        return () => { disposed = true; element?.replaceChildren(); element?.classList.remove('ql-container', 'ql-disabled'); toolbar.current?.classList.remove('ql-toolbar'); };
+    }, [editing, text]);
+    return <>
+        {editing ? <div className="rich-text-toolbar" ref={toolbar}>{toolbarGroups.map((group, index) => <span key={index}>{group.map(([format, icon]) => { const [name, setting] = format.split(':'); return <button key={format} type="button" className={`ql-${name}`} value={setting} aria-label={icon}><i className="mi">{icon}</i></button>; })}</span>)}</div> : null}
+        <div className={`rich-text-editor${editing ? '' : ' ro'}`} ref={host} data-testid="document-content" />
+    </>;
+}

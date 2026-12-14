@@ -8,7 +8,7 @@ import { OpsRichTextEditor, type OpsEditorProps } from './rich-text-ops';
 export type { RichText } from './rich-text-ops';
 export { plainRichText, caretDelta, intelBlankDelta } from './rich-text-ops';
 
-const groups = [
+export const toolbarGroups = [
     [['bold', 'format_bold'], ['italic', 'format_italic'], ['underline', 'format_underlined'], ['strike', 'strikethrough']],
     [['blockquote', 'format_quote'], ['code-block', 'code']],
     [['header:1', 'looks_one'], ['header:2', 'looks_two']],
@@ -40,7 +40,7 @@ function InfoRichTextEditor({ value, onChange }: { value: Delta; onChange: (valu
         if (host.current && toolbar.current) void mountRichTextEditor(host.current, toolbar.current, value, next => change.current(next), () => disposed);
         return () => { disposed = true; host.current?.replaceChildren(); };
     }, []);
-    return <><div className="rich-text-toolbar" ref={toolbar}>{groups.map((group, index) => <span key={index}>{group.map(([format, icon]) => { const [name, setting] = format.split(':'); return <button key={format} type="button" className={`ql-${name}`} value={setting} aria-label={icon}><i className="mi">{icon}</i></button>; })}</span>)}</div><div className="rich-text-editor" ref={host} /></>;
+    return <><div className="rich-text-toolbar" ref={toolbar}>{toolbarGroups.map((group, index) => <span key={index}>{group.map(([format, icon]) => { const [name, setting] = format.split(':'); return <button key={format} type="button" className={`ql-${name}`} value={setting} aria-label={icon}><i className="mi">{icon}</i></button>; })}</span>)}</div><div className="rich-text-editor" ref={host} /></>;
 }
 
 export function RichTextEditor(props: { value: Delta; onChange: (value: Delta) => void } | OpsEditorProps) {
