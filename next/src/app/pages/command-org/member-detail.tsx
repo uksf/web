@@ -33,7 +33,7 @@ export function MemberDetail({ member, troopName, onRequest, onQualifications, o
         <div><p className="m6k">Training</p><div className="m6tags">{member.trainings.map(training => <span key={training.id}>{training.name}</span>)}<button type="button" className="mFc" onClick={() => onRequest('training')}><i className="mi">add</i>Add or remove</button></div></div>
         <div><p className="m6k">Qualifications</p>
             <div className="m6q">{qualifications.map(([key, label, description]) => <label key={key}><button type="button" className={`m6sw${member.qualifications[key] ? ' on' : ''}`} role="switch" aria-label={label} aria-checked={member.qualifications[key]} disabled={pending} onClick={() => toggle(key)} />{label}<small>{description}</small></label>)}</div>
-            {sfm ? <div className="mDq"><span className="mi ic">medical_services</span>Medic attachment<small>{troop ? `Attached to ${troop}` : 'Not attached to a troop'}</small><button type="button" onClick={() => onRequest('medic')}>{troop ? 'Change' : 'Attach'}</button></div> : null}
+            {sfm ? <div className="mDq"><span className="mi mdq-icon" aria-hidden="true">medical_services</span>Medic attachment<small>{troop ? `Attached to ${troop}` : 'Not attached to a troop'}</small><button type="button" onClick={() => onRequest('medic')}>{troop ? 'Change' : 'Attach'}</button></div> : null}
         </div>
     </>;
 }

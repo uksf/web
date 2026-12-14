@@ -20,7 +20,7 @@ export function UnitEditor({ initial, units, editing, path, pending, phone, onSu
     const choice = (label: string, id: string, value: string, options: { value: string; label: string }[], onChange: (value: string) => void) =>
         <div className="cf"><label htmlFor={id}>{label}</label><div className="inp2"><Select id={id} value={value} options={options} onChange={onChange} className="val" /><span className="f" /><i className="mi">arrow_drop_down</i></div></div>;
     const branchName = branches.find(branch => branch.value === String(draft.branch))?.label;
-    const prefer = <span className="chk"><button type="button" className="bx" role="checkbox" aria-label="Prefer displaying the short name" aria-checked={draft.preferShortname} onClick={togglePrefer} />Prefer displaying the short name</span>;
+    const prefer = <label className="pref"><button type="button" className="bx" role="checkbox" aria-label="Prefer displaying the short name" aria-checked={draft.preferShortname} onClick={togglePrefer} />Prefer displaying the short name</label>;
     const header = <div className="u7h"><div>{creating ? <><b>New unit</b> <small>{branchName}</small></> : <><b>{editing.name}</b> {editing.callsign ? <span className="cs">{editing.callsign}</span> : null}{path.length ? <small>{path.join(' › ')}</small> : null}</>}</div><span className="f" /></div>;
     const body: ReactNode = <>
         {header}

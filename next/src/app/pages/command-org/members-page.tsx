@@ -51,25 +51,37 @@ function Members({ state, path, query }: { state: ReturnType<typeof useMembersSt
     const end = Math.min(total, (page + 1) * size);
     const hint = <div className="m6hint"><i className="mi">info</i>Combine words with <code>AND</code> or <code>OR</code>, for example <code>Medic AND Sabre</code></div>;
     const list = grouped && root
-        ? <GroupedMembers root={root} members={members} selected={current?.id ?? null} collapsed={collapsed} phone={phone} onToggle={id => setCollapsed(items => items.includes(id) ? items.filter(item => item !== id) : [...items, id])} onSelect={select} />
-        : <FlatMembers members={members} selected={current?.id ?? null} phone={phone} onSelect={select} />;
+        ? <GroupedMembers root={root} members={members} selected={current?.id ?? null} collapsed={collapsed} onToggle={id => setCollapsed(items => items.includes(id) ? items.filter(item => item !== id) : [...items, id])} onSelect={select} />
+        : <FlatMembers members={members} selected={current?.id ?? null} onSelect={select} />;
     const picker = <div className="pk8"><Select id="command-member-picker" label="Member" value={current?.id ?? ''} options={members.map(member => ({ value: member.id, label: memberName(member) }))} onChange={id => update({ member: id })} className="sel"><span className="lb">Member</span><b>{current ? memberName(current) : 'Select a member'}</b><span className="f" /><small>{current ? `${current.roleObject?.name ?? ''} · ${current.unitObject?.name ?? ''}` : ''}</small><i className="mi">expand_more</i></Select></div>;
+    const searchBox = <div className="inp2"><i className="mi">search</i><input className={text ? '' : 'ph'} aria-label="Search members" placeholder="Name, rank, role or unit" value={text} onChange={event => search(event.target.value)} /></div>;
+    const views = <span className="m6seg" role="group" aria-label="Members to show">{viewModes.map(([mode, label]) => <button type="button" key={mode} className={view === mode ? 'on' : undefined} aria-pressed={view === mode} onClick={() => update({ view: mode === 'all' ? null : mode, page: null })}>{label}</button>)}</span>;
+    const toggleGroup = () => update({ group: grouped ? null : 'true', page: null });
+    const collapse = <button type="button" className="ib gb" aria-label={allCollapsed ? 'Expand all units' : 'Collapse all units'} onClick={() => setCollapsed(allCollapsed || !root ? [] : groupIds(root))}><i className="mi">{allCollapsed ? 'unfold_more' : 'unfold_less'}</i></button>;
+    const pager = <span className="m6pg">{`${start} – ${end} of ${total}`}<button type="button" aria-label="Previous page" disabled={page === 0} onClick={() => update({ page: page - 1 ? String(page - 1) : null })}><i className="mi">chevron_left</i></button><button type="button" aria-label="Next page" disabled={end >= total} onClick={() => update({ page: String(page + 1) })}><i className="mi">chevron_right</i></button></span>;
+    const listPanel = <div className={`pn m6t m7l ${grouped ? 'mBl' : 'mFl'}`}>{list}</div>;
+    const overlays = <>
+        {phone && current ? <Sheet title="Member" onBack={() => update({ member: null })}><div className="mFs">{detail(current)}</div></Sheet> : null}
+        {request ? <NewRequestSlot request={request} onClose={() => setRequest(null)} onCreated={() => void query.refetch()} /> : null}
+    </>;
+    if (phone) return <div className="m6 mFp" data-testid="members">
+        <div className="m6tb">{searchBox}{views}<button type="button" className={`ib gb${grouped ? ' sel2' : ''}`} aria-label="Group by unit" aria-pressed={grouped} onClick={toggleGroup}><i className="mi">account_tree</i></button>{grouped ? collapse : null}</div>
+        <QueryView query={query} failed="Members did not load">{() => <>{listPanel}{grouped ? null : pager}</>}</QueryView>
+        {hint}
+        {overlays}
+    </div>;
     return <div className="m6" data-testid="members">
         <div className="m6tb">
-            <div className="inp2"><i className="mi">search</i><input className={text ? '' : 'ph'} aria-label="Search members" placeholder="Name, rank, role or unit" value={text} onChange={event => search(event.target.value)} /></div>
+            {searchBox}
             {grouped ? hint : null}
-            <span className="m6seg" role="group" aria-label="Members to show">{viewModes.map(([mode, label]) => <button type="button" key={mode} className={view === mode ? 'on' : undefined} aria-pressed={view === mode} onClick={() => update({ view: mode === 'all' ? null : mode, page: null })}>{label}</button>)}</span>
-            <button type="button" className={`gb${grouped ? ' sel2' : ''}`} aria-pressed={grouped} onClick={() => update({ group: grouped ? null : 'true', page: null })}><i className="mi">account_tree</i>Group by unit</button>
-            {grouped ? null : <span className="gb m6sort"><Select id="command-member-sort" label="Sort members" value={sort} options={sorts} onChange={value => { const [mode, dir] = value.split(':'); update({ sort: mode === 'name' ? null : mode, dir: dir === '1' ? null : dir, page: null }); }} className="val" /><i className="mi">arrow_drop_down</i></span>}
+            {views}
+            <button type="button" className={`gb${grouped ? ' sel2' : ''}`} aria-pressed={grouped} onClick={toggleGroup}><i className="mi">account_tree</i>Group by unit</button>
+            {grouped ? null : <Select id="command-member-sort" label="Sort members" value={sort} options={sorts} onChange={value => { const [mode, dir] = value.split(':'); update({ sort: mode === 'name' ? null : mode, dir: dir === '1' ? null : dir, page: null }); }} className="gb m6sort" iconClassName="mi" />}
             <span className="f" />
-            {grouped ? <button type="button" className="ib gb" aria-label={allCollapsed ? 'Expand all units' : 'Collapse all units'} onClick={() => setCollapsed(allCollapsed || !root ? [] : groupIds(root))}><i className="mi">{allCollapsed ? 'unfold_more' : 'unfold_less'}</i></button>
-                : <span className="m6pg">{`${start} – ${end} of ${total}`}<button type="button" aria-label="Previous page" disabled={page === 0} onClick={() => update({ page: page - 1 ? String(page - 1) : null })}><i className="mi">chevron_left</i></button><button type="button" aria-label="Next page" disabled={end >= total} onClick={() => update({ page: String(page + 1) })}><i className="mi">chevron_right</i></button></span>}
+            {grouped ? collapse : pager}
         </div>
         {grouped ? null : hint}
-        <QueryView query={query} failed="Members did not load">{() => phone
-            ? <div className={`pn m6t m7l ${grouped ? 'mBl' : 'mFl'}`}>{list}</div>
-            : <div className="m6split">{tablet ? picker : <div className={`pn m6t m7l ${grouped ? 'mBl' : 'mFl'}`}>{list}</div>}{current ? <div className="pn m6sp mFd" data-testid="member-detail">{detail(current)}</div> : null}</div>}</QueryView>
-        {phone && current ? <Sheet title="Member" onBack={() => update({ member: null })} footer={null}><div className="mFs">{detail(current)}</div></Sheet> : null}
-        {request ? <NewRequestSlot request={request} onClose={() => setRequest(null)} onCreated={() => void query.refetch()} /> : null}
+        <QueryView query={query} failed="Members did not load">{() => <div className="m6split">{tablet ? picker : listPanel}{current ? <div className="pn m6sp mFd" data-testid="member-detail">{detail(current)}</div> : null}</div>}</QueryView>
+        {overlays}
     </div>;
 }

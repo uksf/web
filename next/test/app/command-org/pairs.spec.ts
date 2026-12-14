@@ -9,7 +9,11 @@ const now = new Date('2026-11-04T12:00:00Z');
 
 type Pair = { board: string; width: number; height: number; path: string; act?: (page: Page) => Promise<void> };
 
-const click = (name: string | RegExp, role: 'button' | 'tab' = 'button') => async (page: Page) => { await page.getByRole(role, { name, exact: typeof name === 'string' }).first().click(); };
+const click = (name: string | RegExp, role: 'button' | 'tab' = 'button') => async (page: Page) => {
+    const exact = page.getByRole(role, { name, exact: true });
+    const target = typeof name === 'string' && !await exact.count() ? page.getByRole(role, { name: new RegExp(`${name}$`) }) : exact;
+    await target.first().click();
+};
 const steps = (...actions: ((page: Page) => Promise<void>)[]) => async (page: Page) => { for (const action of actions) await action(page); };
 const fill = (label: string, value: string) => async (page: Page) => { await page.getByLabel(label, { exact: true }).last().fill(value); await page.waitForTimeout(400); };
 const drag = async (page: Page) => {

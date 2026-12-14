@@ -33,12 +33,26 @@
 .app-command .mBt { border: 0; font: inherit; color: inherit; text-align: start; cursor: pointer; }
 .app-command .mFc { background: none; cursor: pointer; font-family: inherit; }
 .app-command .m6sort { display: inline-flex; align-items: center; gap: 2px; padding: 0 6px 0 12px; }
-.app-command .m6sort > button { appearance: none; border: 0; background: none; font: inherit; color: inherit; padding: 0; }
 .app-command .m6sort .mi { font-size: 18px; }
 .app-command .pk8 > button.sel { appearance: none; border: 0; font: inherit; color: inherit; text-align: start; cursor: pointer; }
 .app-command .mBi .ch { position: absolute; right: 14px; font-size: 18px; color: var(--quiet); }
 .app-command .mBi { position: relative; }
 .app-command .mFs { display: flex; flex-direction: column; gap: 20px; }
+.app-command .pref { grid-column: 1/-1; display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text); }
+.app-command .pref .bx { appearance: none; font: inherit; color: inherit; margin: 0; width: 18px; height: 18px; border: 0; border-radius: 4px; flex: none; box-shadow: var(--command-org-check-ring); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.app-command .pref .bx[aria-checked=true] { background: var(--gold); box-shadow: none; }
+.app-command .pref .bx[aria-checked=true]::after { content: 'check'; font-family: var(--icon); color: var(--on-gold); font-size: 15px; font-weight: 700; }
+.app-command .mDq .mdq-icon { grid-row: 1/3; font-size: 20px; color: var(--dust); }
+.app-command .mFp { display: flex; flex-direction: column; gap: 12px; }
+.app-command .mFp .m6tb { flex-wrap: wrap; gap: 8px; }
+.app-command .mFp .m6tb .inp2 { flex: 0 0 100%; width: auto; }
+.app-command .mFp .m6seg { flex: 1; }
+.app-command .mFp .m6seg button { flex: 1; justify-content: center; padding: 0 6px; }
+.app-command .mFp .pn.m6t { padding: 0; }
+.app-command .mFp .mBi { padding-left: calc(14px + var(--d, 1) * 10px); padding-right: 12px; }
+.app-command .mFp .m7u { padding-left: calc(6px + var(--d) * 10px); }
+.app-command .mFp .m6pg { justify-content: center; }
+.app-command .mFp .m6hint { margin: 0; }
 .app-command .m6sw:disabled { opacity: .6; }
 .app-command .m6empty { padding: 28px; color: var(--quiet); font-size: 14px; text-align: center; }
 .app-command .kt .ac button { appearance: none; border: 0; background: none; padding: 4px; display: inline-flex; color: var(--quiet); }

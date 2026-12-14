@@ -15,7 +15,7 @@ test('members load a page from the API, the first member opens, and paging asks 
     await page.getByRole('button', { name: 'Next page' }).click();
     await expect(page).toHaveURL(/page=1/);
     await expect(page.getByText(`16 – 30 of ${census.length}`)).toBeVisible();
-    expect(memberCalls(calls).at(-1)?.page).toBe('2');
+    await expect.poll(() => memberCalls(calls).at(-1)?.page).toBe('2');
 });
 
 test('search, view mode and sort go to the API and the URL', async ({ page }) => {
@@ -24,16 +24,16 @@ test('search, view mode and sort go to the API and the URL', async ({ page }) =>
     await page.getByRole('textbox', { name: 'Search members' }).fill('medic and boat');
     await expect(page.getByTestId('member-row')).toHaveCount(1);
     await expect(page.getByTestId('member-row')).toContainText('Fairbairn');
-    expect(memberCalls(calls).at(-1)?.query).toBe('medic&&boat');
+    await expect.poll(() => memberCalls(calls).at(-1)?.query).toBe('medic&&boat');
     await expect(page).toHaveURL(/filter=medic\+and\+boat/);
     await page.getByRole('textbox', { name: 'Search members' }).fill('');
     await page.getByRole('button', { name: 'My CoC' }).click();
     await expect(page.getByTestId('member-row')).toHaveCount(4);
-    expect(memberCalls(calls).at(-1)?.viewMode).toBe('Coc');
+    await expect.poll(() => memberCalls(calls).at(-1)?.viewMode).toBe('Coc');
     await page.getByRole('combobox', { name: 'Sort members' }).click();
     await page.getByRole('option', { name: 'Rank (High - Low)' }).click();
     await expect(page).toHaveURL(/sort=rank/);
-    expect(memberCalls(calls).at(-1)).toMatchObject({ sortMode: 'Rank', sortDirection: '1', viewMode: 'Coc' });
+    await expect.poll(() => memberCalls(calls).at(-1)).toMatchObject({ sortMode: 'Rank', sortDirection: '1', viewMode: 'Coc' });
 });
 
 test('a qualification switch saves straight away with PUT', async ({ page }) => {
