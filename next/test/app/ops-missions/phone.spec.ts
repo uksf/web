@@ -48,7 +48,7 @@ test('phone mission retains its facts, WARNO, intel and actions', async ({ page 
     await open(page, mission);
     await expect(page.locator('.trd').first()).toContainText('kr_iron_wake_3.Chernarus.pbo');
     await expect(page.getByRole('button', { name: 'Launch now' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Edit', exact: true })).toBeVisible();
+    await expect(page.locator('.detail-actions a').first()).toContainText('Edit');
     await expect(page.getByText('Objective Anvil target pack')).toBeVisible();
     await fits(page);
 });

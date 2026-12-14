@@ -20,6 +20,7 @@
     #ops-root.opc.ops-app .detail-title { order: 1; }
     #ops-root.opc.ops-app .trd:has(> .detail-heading) > .facts { order: 2; }
     #ops-root.opc.ops-app .detail-actions { order: 3; margin-left: 0; flex-wrap: wrap; }
+    #ops-root.opc.ops-app .detail-actions > :is(.b1, .b2) { flex: 1; justify-content: center; }
     #ops-root.opc.ops-app .facts { flex-direction: column; gap: 6px; font-size: 13.5px; }
     #ops-root.opc.ops-app .nxl .ac { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     #ops-root.opc.ops-app .nxl .ac a { justify-content: center; padding: 0 8px; }
