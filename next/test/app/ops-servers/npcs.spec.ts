@@ -75,6 +75,17 @@ test('uploading a voice sends the sample and name, then generates all moods', as
     await expect(page).toHaveURL(/voice=sergeant_ivanov/);
 });
 
+test('the phone upload form keeps its actions inline and the file chooser on its own row', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 1000 });
+    await openNpcs(page, {}, '/operations/npcs?upload=1');
+    const form = page.getByRole('form', { name: 'Upload voice' });
+    const actions = form.locator('.ft4');
+    const chooser = form.getByText('Choose WAV');
+    const sample = form.getByText('No file chosen');
+    await expect(actions).toHaveCSS('position', 'static');
+    expect((await chooser.boundingBox())!.y).toBeGreaterThan((await sample.boundingBox())!.y);
+});
+
 test('an upload the API rejects shows its error', async ({ page }) => {
     await openNpcs(page, { uploadError: 'A voice with that ID already exists' }, '/operations/npcs?upload=1');
     const form = page.getByRole('form', { name: 'Upload voice' });
