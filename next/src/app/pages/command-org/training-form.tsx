@@ -1,4 +1,5 @@
 import { Fragment, useState, type FormEvent, type ReactNode } from 'react';
+import { Button } from '../../../ui/button';
 import type { ApiClient } from '../../../core/api';
 import { Sheet } from './sheet';
 import type { Training } from './types';
@@ -35,7 +36,7 @@ export function TrainingRowForm({ initial, editing, columns, pending, onSubmit, 
             const input = <span className={`ki${error ? ' bad' : index === 0 ? ' on' : ''}${!editing && !draft[field] ? ' ph' : ''}`}><span><input aria-label={label} aria-invalid={error ? true : undefined} placeholder={editing ? undefined : label} value={draft[field]} autoFocus={index === 0} onChange={event => update(field, event.target.value)} /></span></span>;
             return error ? <span className="kib" key={field}>{input}<span className="ferr" role="alert"><i className="mi">error_outline</i>{error}</span></span> : <span key={field} style={{ display: 'contents' }}>{input}</span>;
         })}
-        <span className="ac wd ctl"><button type="submit" className={`sbg${valid && !pending ? '' : ' off'}`} disabled={!valid || pending}>{editing ? 'Save' : 'Add'}</button><button type="button" className="sbc" onClick={onCancel}>Cancel</button></span>
+        <span className="ac wd ctl"><Button type="submit" disabled={!valid || pending}>{editing ? 'Save' : 'Add'}</Button><Button type="button" variant="quiet" onClick={onCancel}>Cancel</Button></span>
     </form>;
 }
 

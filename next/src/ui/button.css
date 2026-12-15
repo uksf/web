@@ -17,6 +17,18 @@
     white-space: nowrap;
 }
 
+button.ui-btn {
+    appearance: none;
+    cursor: pointer;
+}
+
+button.ui-btn:disabled {
+    background: var(--fill-quiet);
+    color: var(--quiet);
+    border-color: transparent;
+    cursor: default;
+}
+
 .ui-btn.hero {
     height: var(--hero-button-height);
     padding: 0 var(--space-20);

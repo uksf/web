@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Button } from '../../../ui/button';
 import type { ApiClient } from '../../../core/api';
 import type { Rank } from './types';
 import { Sheet } from './sheet';
@@ -44,8 +45,8 @@ export function RankRowForm({ initial, editing, columns, mode, pending, onSubmit
         <Cell label="TeamSpeak group" value={draft.teamspeakGroup} error={errors.teamspeakGroup} placeholder={placeholders ? 'TeamSpeak group' : undefined} onChange={value => update('teamspeakGroup', value)} />
         <Cell label="Discord role ID" value={draft.discordRoleId} placeholder={placeholders ? 'Discord role ID' : undefined} onChange={value => update('discordRoleId', value)} />
         <span className="ac wd ctl">
-            <button type="submit" className={`sbg${valid && !pending ? '' : ' off'}`} disabled={!valid || pending}>{mode === 'edit' ? 'Save' : 'Add'}</button>
-            <button type="button" className="sbc" onClick={onCancel}>Cancel</button>
+            <Button type="submit" disabled={!valid || pending}>{mode === 'edit' ? 'Save' : 'Add'}</Button>
+            <Button type="button" variant="quiet" onClick={onCancel}>Cancel</Button>
         </span>
     </form>;
 }

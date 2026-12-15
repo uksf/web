@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Button } from '../../../ui/button';
 import type { ApiClient } from '../../../core/api';
 import { useApiMutation, useApiQuery, useSetApiData } from '../../query';
 import { usePhone } from '../../shell/use-phone';
@@ -31,7 +32,7 @@ function RoleRowForm({ initial, editing, pending, onSubmit, onCancel }: { initia
     const input = <span className={`ki${error ? ' bad' : ' on'}${!editing && !name ? ' ph' : ''}`}><span><input name="name" aria-label="Role name" aria-invalid={error ? true : undefined} placeholder={editing ? undefined : 'Role name'} value={name} autoFocus onChange={event => setName(event.target.value)} /></span></span>;
     return <form className="kr add top" style={{ gridTemplateColumns: columns }} onSubmit={submit} aria-label={editing ? `Edit ${editing.name}` : 'New role'} onKeyDown={event => { if (event.key === 'Escape') onCancel(); }}>
         {error ? <span className="kib">{input}<span className="ferr" role="alert"><i className="mi">error_outline</i>{error}</span></span> : input}
-        <span className="ac wd ctl"><button type="submit" className={`sbg${valid && !pending ? '' : ' off'}`} disabled={!valid || pending}>{editing ? 'Save' : 'Add'}</button><button type="button" className="sbc" onClick={onCancel}>Cancel</button></span>
+        <span className="ac wd ctl"><Button type="submit" disabled={!valid || pending}>{editing ? 'Save' : 'Add'}</Button><Button type="button" variant="quiet" onClick={onCancel}>Cancel</Button></span>
     </form>;
 }
 
