@@ -67,6 +67,14 @@ for (const [label, id, path, callsign, count] of [['self', selfId, '/profile', '
     });
 }
 
+test('ladder steps expose held and unheld status', async ({ page }) => {
+    await setup(page);
+    await page.goto('/profile');
+    const training = page.getByRole('region', { name: 'Training and qualifications' });
+    await expect(training.getByLabel('Med 2: held')).toBeVisible();
+    await expect(training.getByLabel('Med 3: not held')).toBeVisible();
+});
+
 test('unmatched assignment never falls back to a membership', async ({ page }) => {
     await setup(page, [http.get(`${apiUrl}/units`, () => HttpResponse.json([units[0]])), ...handlers]);
     await page.goto('/profile');
