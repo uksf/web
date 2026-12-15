@@ -1,5 +1,6 @@
 .ops-servers .pd4 .drop4 .f { display: none; }
-.ops-servers .pd4 .drop4 .b2 { width: 100%; justify-content: center; }
+.ops-servers .pd4 .drop4 > span.b2 { flex: 0 0 100%; justify-content: center; }
+.ops-servers:where(.ops-page-npcs) .ft4 { justify-content: flex-end; }
 .ops-servers .pd4 .acts { display: flex; gap: 8px; }
 .ops-servers .pd4 .acts :is(a, button) { flex: 1 1 0%; justify-content: center; }
 .ops-servers .pd4 .tiles { grid-template-columns: 1fr 1fr; }
