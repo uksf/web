@@ -75,6 +75,19 @@ test('ladder steps expose held and unheld status', async ({ page }) => {
     await expect(training.getByLabel('Med 3: not held')).toBeVisible();
 });
 
+test('held indicator stays inside its ladder step on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await setup(page);
+    await page.goto('/profile');
+    const step = page.getByLabel('Med 2: held');
+    await expect(step).toBeVisible();
+    const box = await step.boundingBox();
+    const mark = await step.locator('[aria-hidden="true"]').boundingBox();
+    expect(box).not.toBeNull();
+    expect(mark).not.toBeNull();
+    expect(mark!.y + mark!.height).toBeLessThanOrEqual(box!.y + box!.height);
+});
+
 test('unmatched assignment never falls back to a membership', async ({ page }) => {
     await setup(page, [http.get(`${apiUrl}/units`, () => HttpResponse.json([units[0]])), ...handlers]);
     await page.goto('/profile');
