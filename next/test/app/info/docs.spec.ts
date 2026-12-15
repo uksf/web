@@ -144,4 +144,6 @@ test('logged out visitors go to login, guests can read about', async ({ page }) 
     await expect(page).toHaveURL(/\/login/);
     await page.goto('/information/about');
     await expect(page).toHaveURL(/\/information\/about/);
+    await expect(page.getByRole('heading', { name: 'Join us' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Apply to join' })).toHaveAttribute('href', '/application');
 });
