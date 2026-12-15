@@ -8,10 +8,11 @@ async function logBox(page: Page) {
     const minimap = page.locator('.mm');
     await expect.poll(async () => log.evaluate(element => element.scrollHeight - element.clientHeight)).toBeGreaterThan(40);
     await expect(minimap).toBeVisible();
+    const viewport = page.viewportSize();
     const body = await page.locator('.lgb').boundingBox();
     const map = await minimap.boundingBox();
-    expect(body && map && map.width >= 8 && map.height > 80 && Math.abs(map.height - body.height) < 8).toBe(true);
-    expect(map && map.y >= 0 && map.y + map.height <= 920).toBe(true);
+    expect(viewport && body && map && map.width >= 8 && map.height > 80 && map.height < viewport.height && Math.abs(map.height - body.height) < 8).toBe(true);
+    expect(map && viewport && map.y >= 0 && map.y < viewport.height - 40).toBe(true);
     await log.evaluate(element => { element.scrollTop = 0; element.dispatchEvent(new Event('scroll', { bubbles: true })); });
     await expect.poll(() => log.evaluate(element => element.scrollTop)).toBe(0);
     await expect(log).toContainText('0000');

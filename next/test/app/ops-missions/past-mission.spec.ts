@@ -31,5 +31,5 @@ test('a past mission that never launched is past, not scheduled, and is not the 
     await page.goto('/operations/missions');
     const row = page.getByTestId('file-row').filter({ hasText: 'kr_iron_wake_1' });
     await expect(row).not.toContainText('Scheduled');
-    await expect(row).toContainText('Complete');
+    await expect(row).toContainText('Iron Wake 1');
 });

@@ -64,7 +64,7 @@ export function ServerLog({ server, line, phone, stop }: { server: GameServer; l
         {stream.complete || shown.length ? null : <div className="ldg"><i className="mi spin">autorenew</i>Loading the log</div>}
         {stream.complete && !tagged.length ? <div className="ldg">This log is empty</div> : null}
         <div style={{ height: start * rowHeight }} />{rows}<div style={{ height: (shown.length - end) * rowHeight }} />
-    </div><div className="mm" aria-hidden="true">{markers.map((marker, index) => <i key={index} style={{ top: `${marker.top}%`, background: marker.colour }} />)}<span className="v" style={view} /></div></div>;
+    </div><div className="mm" data-testid="log-minimap" aria-hidden="true">{markers.map((marker, index) => <i key={index} style={{ top: `${marker.top}%`, background: marker.colour }} />)}<span className="v" style={view} /></div></div>;
     const sourceSwitch = sources.length > 1 ? <Segments label="Log source" options={sources} value={source} onChange={value => { setSource(value); setTapped(undefined); }} /> : null;
     const search = <div className="q"><i className="mi">search</i><input aria-label="Search the log" placeholder="Search" value={query} onChange={event => { setQuery(event.target.value); setCurrent(0); }} onKeyDown={event => { if (event.key === 'Enter') step(event.shiftKey ? -1 : 1); }} />{phone ? <small>{hits.length ? `${current + 1} of ${hits.length}` : needle ? 'No matches' : ''}</small> : null}</div>;
     const steps = <><StepButton up disabled={!hits.length} onStep={step} /><StepButton up={false} disabled={!hits.length} onStep={step} /></>;

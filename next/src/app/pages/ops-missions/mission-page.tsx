@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Facts, Icon, Pill, Section } from '../../../ops-missions-bits';
 import { MissionStatus, errorText, missionPath, operationPath, useCan, useIntel, useMissions, useMission, useSend, type MissionDto, type Place } from './data';
-import { clock, fileMissing, mapLabel, mapOfFile, missionStatus, nextMission, plural, when } from './format';
+import { clock, fileMissing, mapLabel, mapOfFile, missionOpen, missionStatus, nextMission, plural, when } from './format';
 import { LaunchButton } from './launch';
 import { OpsLayout } from './ops-layout';
 import { Body, ConfirmDelete, IntelList, LinkButton, StateCard } from './parts';
@@ -42,7 +42,7 @@ export function missionFacts(dto: MissionDto): [string, string, { color: string 
     const { mission } = dto;
     const facts: [string, string, { color: string }?][] = [['event', when(mission.scheduledTime)], ['dns', dto.serverName || 'No server'], ['map', mapLabel(mapOfFile(mission.missionName)) || 'No map']];
     facts.push(fileMissing(dto) ? ['warning', 'No mission file', missingFile] : ['description', mission.missionName]);
-    if (mission.status === MissionStatus.Scheduled && mission.autoLaunch && !fileMissing(dto)) facts.push(['schedule', `Launches by itself at ${clock(new Date(mission.scheduledTime))}`]);
+    if (missionOpen(mission) && mission.autoLaunch && !fileMissing(dto)) facts.push(['schedule', `Launches by itself at ${clock(new Date(mission.scheduledTime))}`]);
     if (mission.launchedAt) facts.push(['play_circle', `Launched ${when(mission.launchedAt)}`]);
     return facts;
 }

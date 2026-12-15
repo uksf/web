@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { ActionCounts, FundingMonth } from './home-actions';
-import { formatDay, formatTime, formatWeekday, sameDay, weekDays, type ScheduledOp } from './home-schedule';
+import { formatDay, formatTime, formatWeekday, listedThisWeek, sameDay, weekDays, type ScheduledOp } from './home-schedule';
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
@@ -17,8 +17,9 @@ export function ActionNeeded({ counts }: { counts: ActionCounts }) {
     </section>;
 }
 
-export function Week({ ops, now, phone }: { ops: ScheduledOp[]; now: Date; phone: boolean }) {
-    const days = weekDays(now).map(day => ({ day, ops: ops.filter(op => sameDay(op.start, day)) }));
+export function Week({ ops, now, phone, runningServerId }: { ops: ScheduledOp[]; now: Date; phone: boolean; runningServerId?: string | null }) {
+    const shown = ops.filter(op => listedThisWeek(op, now, runningServerId));
+    const days = weekDays(now).map(day => ({ day, ops: shown.filter(op => sameDay(op.start, day)) }));
     const label = (day: Date) => `${formatWeekday(day)} ${day.getUTCDate()}`;
     if (phone) {
         return <section className="pn" data-testid="week"><h2>The week ahead</h2>

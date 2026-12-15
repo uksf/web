@@ -69,8 +69,18 @@ export function useSchedule() {
     });
 }
 
-export function nextMainOp(ops: ScheduledOp[], now: Date): ScheduledOp | null {
-    return ops.find(op => op.launchedAt) ?? ops.find(op => !op.complete && op.start.getTime() >= now.getTime()) ?? null;
+export function isLive(op: ScheduledOp, runningServerId?: string | null): boolean {
+    if (!op.launchedAt || op.complete) return false;
+    if (runningServerId === undefined) return true;
+    return !!runningServerId && op.launchedServerId === runningServerId;
+}
+
+export function listedThisWeek(op: ScheduledOp, now: Date, runningServerId?: string | null): boolean {
+    return op.complete || isLive(op, runningServerId) || op.start.getTime() >= now.getTime();
+}
+
+export function nextMainOp(ops: ScheduledOp[], now: Date, runningServerId?: string | null): ScheduledOp | null {
+    return ops.find(op => isLive(op, runningServerId)) ?? ops.find(op => !op.complete && op.start.getTime() >= now.getTime()) ?? null;
 }
 
 export function weekDays(now: Date): Date[] {

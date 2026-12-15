@@ -44,15 +44,16 @@ function MemberHome({ phone }: { phone: boolean }) {
     const counts = useActionCounts(account?.id ?? '', permissions.includes('COMMAND'), permissions.includes('RECRUITER'));
     const servers = useApiQuery<{ servers: LiveServer[] }>(permissions.some(permission => ['NCO', 'SERVERS', 'COMMAND'].includes(permission)) ? '/gameservers' : null, { refetchInterval: 60_000 });
     const now = new Date();
-    const scheduled = schedule.data ? nextMainOp(schedule.data, now) : null;
     const running = servers.data?.servers.find(server => server.status.running && server.status.startedAt && server.status.mission);
+    const runningId = servers.isSuccess ? (running?.id ?? null) : undefined;
+    const scheduled = schedule.data ? nextMainOp(schedule.data, now, runningId) : null;
     const standalone: ScheduledOp | null = running && running.status.startedAt ? { title: running.status.mission!, operation: '', start: new Date(running.status.startedAt), launchedAt: new Date(running.status.startedAt), map: running.status.map ?? '', server: running.name, hasWarno: false, warnoPath: '', complete: false, ao: running.status.ao ?? null, launchedServerId: running.id } : null;
     const op = scheduled?.launchedAt ? { ...scheduled, ao: (running?.id === scheduled.launchedServerId ? running.status.ao : null) ?? scheduled.ao } : standalone ?? scheduled;
     const hero = schedule.isPending ? <HeroFrame phone={phone}><div className="k">Next main op</div><h1><span className="skl app-hero-skl" /></h1></HeroFrame>
         : op ? <OpHero op={op} phone={phone} /> : <MemberHero phone={phone} noOp={schedule.isSuccess} />;
     const live = op?.launchedAt ? <LiveBanner title={op.title} launchedAt={op.launchedAt} online={online.data ? onlineCount(online.data) : null} /> : null;
     const action = reviewer ? <ActionNeeded counts={counts} /> : null;
-    const week = schedule.data ? <Week ops={schedule.data} now={now} phone={phone} /> : null;
+    const week = schedule.data ? <Week ops={schedule.data} now={now} phone={phone} runningServerId={runningId} /> : null;
     const fund = funding.data ? <Funding month={funding.data} /> : null;
     if (phone) return <div className="app-home phone" data-testid="home">{action}{live}{hero}{week}{fund}<Discord /><Teamspeak /></div>;
     return <div className="vh-m app-home" data-testid="home">{live}{hero}<aside className="side" data-testid="sidebar">{action}{week}{fund}<Discord /><Teamspeak /></aside></div>;
