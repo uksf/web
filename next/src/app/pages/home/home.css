@@ -4,6 +4,7 @@
 .app-home.vh-m { min-width: 0; }
 .app-home-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .app-home .hero { position: relative; overflow: hidden; }
+.app-home:not(.phone) .hero.guest { height: 420px; }
 .app-home .hero .app-hero-sand { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .app-home .hero .app-ao { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .app-home .hero .tx { max-width: min(520px, calc(100% - 72px)); }
