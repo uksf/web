@@ -72,7 +72,7 @@ test('history search, SR1 filter, sort and paging call the API and keep the URL'
     await page.getByRole('textbox', { name: 'Search history' }).fill('');
     await page.getByRole('combobox', { name: 'SR1' }).click();
     await page.getByRole('option', { name: 'Cpl.Okafor.N' }).click();
-    await expect.poll(completed).toContain('recruiterId=r-okafor');
+    await expect.poll(completed).toContain('query=&sortMode=dateCompleted&sortDirection=-1&recruiterId=r-okafor');
     await expect(page.getByTestId('history').locator('a.rcr').first()).toContainText('Prentice.V');
     await page.getByRole('combobox', { name: 'Sort' }).click();
     await page.getByRole('option', { name: 'Name, A to Z' }).click();
@@ -81,6 +81,22 @@ test('history search, SR1 filter, sort and paging call the API and keep the URL'
     await page.reload();
     await expect(page.getByRole('combobox', { name: 'Sort' })).toContainText('Name, A to Z');
     await expect(page.getByRole('combobox', { name: 'SR1' })).toContainText('Cpl.Okafor.N');
+});
+
+test('clearing the search and picking an SR1 on a slow CPU keeps both changes', async ({ page }) => {
+    const { mock, api } = recruiterOptions();
+    await mockApi(page, mock);
+    await page.goto('/recruitment?filter=lusk+and+m');
+    await expect(page.getByTestId('history').locator('a.rcr')).toHaveCount(0);
+    const devtools = await page.context().newCDPSession(page);
+    await devtools.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+    await page.getByRole('textbox', { name: 'Search history' }).fill('');
+    await page.getByRole('combobox', { name: 'SR1' }).click();
+    await page.getByRole('option', { name: 'Cpl.Okafor.N' }).click();
+    await expect(page).toHaveURL(/filter=&.*recruiter=r-okafor/);
+    await devtools.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    await expect(page.getByTestId('history').locator('a.rcr').first()).toContainText('Prentice.V');
+    expect(api.sent.filter(item => item.path.startsWith('/recruitment/applications/completed')).at(-1)?.path).toContain('query=&sortMode=dateCompleted&sortDirection=-1&recruiterId=r-okafor');
 });
 
 test('taking applications and the lead SR1 switches update account settings', async ({ page }) => {

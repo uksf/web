@@ -32,13 +32,20 @@ type HistoryState = ReturnType<typeof readState>;
 function useHistoryState() {
     const [params, setParams] = useSearchParams();
     const latest = useRef(params);
-    useEffect(() => { latest.current = params; }, [params]);
+    const awaited = useRef('');
+    useEffect(() => {
+        if (awaited.current && awaited.current !== params.toString()) return;
+        awaited.current = '';
+        latest.current = params;
+    }, [params]);
     const state = readState(params);
-    const update = (next: Partial<HistoryState>) => setParams(() => {
+    const update = (next: Partial<HistoryState>) => {
         const merged = { ...readState(latest.current), ...next };
         const [mode, dir] = merged.sort.split(':');
-        return { filter: merged.filter, page: String(merged.page), size: String(merged.size), recruiter: merged.recruiter, sort: mode, dir };
-    }, { replace: true });
+        latest.current = new URLSearchParams({ filter: merged.filter, page: String(merged.page), size: String(merged.size), recruiter: merged.recruiter, sort: mode, dir });
+        awaited.current = latest.current.toString();
+        setParams(latest.current, { replace: true });
+    };
     return [state, update] as const;
 }
 
