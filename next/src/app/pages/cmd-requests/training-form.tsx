@@ -63,10 +63,14 @@ export function TrainingForm({ memberIds, onDone, footer, phone }: { memberIds: 
     const toggle = (cell: Cell) => setExcluded(current => current.includes(cellKey(cell)) ? current.filter(item => item !== cellKey(cell)) : [...current, cellKey(cell)]);
     const cells = members.flatMap(member => trainings.map(training => ({ member, training }))).filter(cell => !fixed(cell) && chosen(cell));
     const formId = 'cmdreq-form-training';
-    const submit = (event: FormEvent) => {
+    const submit = async (event: FormEvent) => {
         event.preventDefault();
         if (!cells.length || pending) return;
-        void send(calls(cells, remove));
+        const batch = calls(cells, remove);
+        const failed = await send(batch);
+        if (!failed.length) return;
+        const keep = new Set(failed.flatMap(index => (batch[index][2] as { accountIds: string[] }).accountIds));
+        setMembers(current => current.filter(member => keep.has(member)));
     };
     const grid = members.length > (phone ? 0 : 1) && trainings.length > 0;
     return <>

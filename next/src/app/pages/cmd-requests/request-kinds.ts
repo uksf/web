@@ -16,7 +16,7 @@ export const requestKinds: { kind: RequestKind; icon: string; colour: string; la
 
 export const kindLabel = (kind: RequestKind) => requestKinds.find(item => item.kind === kind)!.label;
 
-export const multiRecipient = (kind: RequestKind) => kind === 'rank' || kind === 'transfer' || kind === 'role';
+export const multiRecipient = (kind: RequestKind) => kind === 'rank' || kind === 'transfer' || kind === 'role' || kind === 'discharge';
 
 export const createPath: Record<Exclude<RequestKind, 'training'>, string> = {
     rank: '/commandrequests/create/rank',

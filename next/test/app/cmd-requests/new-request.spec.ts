@@ -40,7 +40,7 @@ const single: [kind: string, fill: (page: Page) => Promise<void>, path: string, 
     ['Chain of command position', async page => { await pick(page, 'Recipient', 'Sgt.Holloway.P'); await pick(page, 'Unit', 'SFM'); await pick(page, 'Position', 'NCOiC'); }, 'chainofcommandposition', { recipient: 'holloway', value: 'sfm', secondaryValue: 'NCOiC' }],
     ['Unit removal', async page => { await pick(page, 'Recipient', 'Pte.Fenwick.C'); await pick(page, 'Unit', 'Pathfinders'); }, 'unitremoval', { recipient: 'fenwick', value: 'pathfinders' }],
     ['Medic attachment', async page => { await pick(page, 'Recipient', 'Sgt.Holloway.P'); await pick(page, 'Troop', 'Air Troop'); }, 'medicattachment', { recipient: 'holloway', troopId: 'air' }],
-    ['Discharge', async page => { await pick(page, 'Recipient', 'Pte.Gallagher.S'); }, 'discharge', { recipient: 'gallagher' }]
+    ['Discharge', async page => { await chips(page, 'Recipients', ['Pte.Gallagher.S']); }, 'discharge', { recipient: 'gallagher' }]
 ];
 
 for (const [kind, fill, path, body] of single) {
@@ -58,7 +58,7 @@ for (const [kind, fill, path, body] of single) {
 test('a rejected create shows the API error', async ({ page }) => {
     await openRequests(page, { failWith: { status: 400, error: 'An equivalent request already exists' } });
     await open(page, 'Discharge');
-    await pick(page, 'Recipient', 'Pte.Gallagher.S');
+    await chips(page, 'Recipients', ['Pte.Gallagher.S']);
     await dialog(page).getByLabel('Reason').fill('Inactive');
     await submit(page).click();
     await expect(page.getByText('An equivalent request already exists')).toBeVisible();
@@ -122,7 +122,7 @@ test.describe('phone', () => {
         const form = page.getByRole('dialog', { name: 'Discharge' });
         await form.getByRole('button', { name: 'Back' }).click();
         await sheet.getByRole('button', { name: 'Discharge', exact: true }).click();
-        await form.getByRole('combobox', { name: 'Recipient' }).click();
+        await form.getByRole('combobox', { name: 'Recipients' }).fill('Pte.Gallagher.S');
         await page.getByRole('option', { name: 'Pte.Gallagher.S' }).click();
         await form.getByLabel('Reason').fill('Inactive');
         await form.getByRole('button', { name: 'Submit discharge request' }).click();

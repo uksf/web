@@ -35,10 +35,15 @@ export function RequestForm({ kind, memberIds, onDone, footer }: { kind: Exclude
     const needsValue = kind !== 'discharge' && kind !== 'medic';
     const ready = targets.length > 0 && (!needsValue || !!value) && (kind !== 'position' || !!secondary) && !!reason.trim();
     const formId = `cmdreq-form-${kind}`;
-    const submit = (event: FormEvent) => {
+    const submit = async (event: FormEvent) => {
         event.preventDefault();
         if (!ready || pending) return;
-        void send(targets.map((target): Call => ['POST', createPath[kind], body(kind, target, value, secondary, reason)]));
+        const sent = targets.map((target): Call => ['POST', createPath[kind], body(kind, target, value, secondary, reason)]);
+        const failed = await send(sent);
+        if (!failed.length) return;
+        const left = targets.filter((_, index) => failed.includes(index));
+        if (multi) setRecipients(left);
+        else setRecipient(left[0] ?? '');
     };
     const pickRecipient = (next: string) => { setRecipient(next); if (kind === 'position' || kind === 'removal') { setValue(''); setSecondary(''); } };
     const label = kind === 'discharge' ? 'Submit discharge request' : targets.length > 1 ? `Submit ${targets.length} requests` : 'Submit request';
