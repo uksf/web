@@ -36,7 +36,6 @@ test('a two-recipient discharge keeps only the failed recipient for retry', asyn
     await request(page).getByRole('button', { name: 'Submit discharge request' }).click();
     await expect.poll(() => posts.map(item => item.recipient).sort()).toEqual(['dunmore', 'ellingham']);
     await expect(page.getByText('Recipient is already discharged')).toBeVisible();
-    await page.getByRole('dialog', { name: 'Recipient is already discharged' }).getByRole('button', { name: 'Close' }).click();
     await expect(request(page)).toBeVisible();
     await expect(request(page).getByRole('button', { name: 'Remove Pte.Dunmore.W' })).toBeVisible();
     await expect(request(page).getByRole('button', { name: 'Remove Pte.Ellingham.O' })).toHaveCount(0);
@@ -57,7 +56,6 @@ test('a two-recipient rank request keeps only the failed recipient for retry', a
     await request(page).getByRole('button', { name: 'Submit 2 requests' }).click();
     await expect.poll(() => posts.map(item => item.recipient).sort()).toEqual(['dunmore', 'ellingham']);
     await expect(page.getByText('Rank change was rejected')).toBeVisible();
-    await page.getByRole('dialog', { name: 'Rank change was rejected' }).getByRole('button', { name: 'Close' }).click();
     await expect(request(page)).toBeVisible();
     await expect(request(page).getByRole('button', { name: 'Remove Pte.Dunmore.W' })).toBeVisible();
     await expect(request(page).getByRole('button', { name: 'Remove Pte.Ellingham.O' })).toHaveCount(0);
