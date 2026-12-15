@@ -42,12 +42,16 @@ export function DocView({ metadata, crumb, toc }: { metadata: DocumentMetadata; 
     const draft = useRef<string | null>(null);
     const save = () => {
         if (saving || !content.data) return;
-        setEditing(false);
         setSaving(true);
-        api.request<DocumentContent>('PUT', path, { newText: draft.current ?? content.data.text, lastKnownUpdated: content.data.lastUpdated })
-            .then(saved => setData<DocumentContent>(path, () => saved))
+        const text = draft.current ?? content.data.text;
+        api.request<DocumentContent>('PUT', path, { newText: text, lastKnownUpdated: content.data.lastUpdated }, { handleForbidden: false })
+            .then(saved => {
+                draft.current = null;
+                setEditing(false);
+                setData<DocumentContent>(path, () => saved);
+            })
             .catch((error: { error?: string }) => messages.show(error.error ?? 'The document was not saved'))
-            .finally(() => { setSaving(false); draft.current = null; });
+            .finally(() => setSaving(false));
     };
     const failure = content.isError && content.error?.statusCode ? content.error.error : null;
     useEffect(() => { if (failure) messages.show(failure); }, [failure, messages]);

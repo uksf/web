@@ -1,0 +1,56 @@
+import { expect, test, type Page } from '@playwright/test';
+import { http, HttpResponse } from 'msw';
+import { apiUrl } from '../mock-api';
+import { infoState, mockInfo } from './info-mock';
+
+const saved = JSON.stringify({ ops: [{ insert: 'Server saved this text.\n' }] });
+const typed = ' Medics carry more.';
+
+async function edit(page: Page) {
+    await page.goto('/information/docs?folder=f-medical&document=d-sop');
+    await page.getByRole('button', { name: 'Edit' }).click();
+    const editor = page.locator('.ql-editor[contenteditable="true"]');
+    await editor.click();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type(typed);
+    return editor;
+}
+
+function reject(status: number, error: string) {
+    return http.put(`${apiUrl}/docs/folders/:id/documents/:doc/content`, () => HttpResponse.json({ error, statusCode: status }, { status }));
+}
+
+test('a successful save shows the saved body', async ({ page }) => {
+    await mockInfo(page, 'member', infoState(), [
+        http.put(`${apiUrl}/docs/folders/:id/documents/:doc/content`, () => HttpResponse.json({ text: saved, lastUpdated: '2026-12-15T00:00:00Z' }))
+    ]);
+    await edit(page);
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByTestId('document')).toContainText('Server saved this text.');
+    await expect(page.getByTestId('document')).not.toContainText('Medics carry more.');
+    await expect(page.getByRole('button', { name: 'Edit' })).toBeVisible();
+});
+
+for (const [status, error] of [[409, 'Save was rejected'], [403, 'You cannot edit this document'], [500, 'The document was not saved']] as const) {
+    test(`a ${status} save keeps the typed draft`, async ({ page }) => {
+        await mockInfo(page, 'member', infoState(), [reject(status, error)]);
+        const editor = await edit(page);
+        await page.getByRole('button', { name: 'Save' }).click();
+        await expect(page.getByText(error)).toBeVisible();
+        await expect(editor).toContainText('Medics carry more.');
+        await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
+    });
+}
+
+test('a status 0 save keeps the typed draft', async ({ page }) => {
+    await mockInfo(page, 'member');
+    await page.route(`${apiUrl}/docs/folders/*/documents/*/content`, route => {
+        if (route.request().method() === 'PUT') return route.abort('failed');
+        return route.fallback();
+    });
+    const editor = await edit(page);
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Network error - unable to reach the server')).toBeVisible();
+    await expect(editor).toContainText('Medics carry more.');
+    await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
+});
