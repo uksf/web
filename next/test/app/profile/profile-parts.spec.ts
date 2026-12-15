@@ -73,10 +73,20 @@ test('a command viewer sees held training groups from the training endpoints', a
     await expect(training).toContainText('2/3');
     await expect(training.locator('.tch')).toHaveText(['FAC']);
     await expect(training).not.toContainText('Mortar');
-    await expect(training).not.toContainText('Medic');
+    await expect(training.locator('.qrow')).toHaveCount(0);
     await expect.poll(() => seen.some(item => item.startsWith('GET /accounts/training?') && item.includes('ids=member-1'))).toBe(true);
     await expect.poll(() => seen).toContain('GET /trainings');
     await expect.poll(() => seen).toContain('GET /training-categories');
+});
+
+test('a member without command does not request training', async ({ page }) => {
+    const seen = watch(page);
+    await mockProfile(page, { extra: catalogue });
+    await page.goto('/profile');
+    await expect(page.getByRole('region', { name: 'Current posting' })).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('region', { name: 'Training and qualifications' })).toHaveCount(0);
+    expect(seen.some(item => item.includes('/accounts/training'))).toBe(false);
 });
 
 test('viewing another member shows that member\'s assigned callsign', async ({ page }) => {

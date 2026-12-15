@@ -116,6 +116,12 @@ export function enlisted(record: ServiceRecordEntry[] | null | undefined): strin
     return (sorted.find(entry => /accepted/i.test(entry.occurence)) ?? sorted[0])?.timestamp ?? null;
 }
 
+export function assignedCallsign(units: { name: string; callsign?: string | null }[] | undefined, unit: string | undefined): string | null {
+    if (!units || !unit) return null;
+    const callsign = units.find(item => item.name === unit)?.callsign?.trim();
+    return callsign || null;
+}
+
 export function parentUnit(record: ServiceRecordEntry[] | null | undefined, unit: string | undefined): string | null {
     const current = postings(record)[0];
     if (!current || !unit) return null;
