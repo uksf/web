@@ -1,11 +1,11 @@
 import { test, type Page } from '@playwright/test';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
+import { renderPage } from '../../render';
 import { mockApi } from '../mock-api';
 import { personnelMocks } from './personnel-mocks';
 
 const folder = process.env.PAIRS_DIR;
-const originals = process.env.ORIGINALS_DIR;
 const nco = { 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role': ['NCO'] };
 
 type Pair = { board: string; width: number; height: number; path: string; at?: string; claims?: Record<string, unknown>; act?: (page: Page) => Promise<void> };
@@ -61,9 +61,12 @@ function sideBySide(left: Buffer, right: Buffer): Buffer {
 }
 
 test.describe('personnel screenshot pairs', () => {
-    test.skip(!folder || !originals, 'Set PAIRS_DIR and ORIGINALS_DIR to write the pair images');
+    test.skip(!folder, 'Set PAIRS_DIR to write the pair images');
     for (const pair of pairs) {
         test(pair.board, async ({ browser }) => {
+            const original = await renderPage(browser, `/design/originals/screens/${pair.board}.dc.html`, pair.width, pair.height);
+            const before = await original.page.screenshot();
+            await original.context.close();
             const context = await browser.newContext({ viewport: { width: pair.width, height: pair.height }, deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'Europe/London', reducedMotion: 'reduce' });
             const page = await context.newPage();
             await page.clock.setFixedTime(new Date(pair.at ?? '2026-10-28T10:00:00Z'));
@@ -78,7 +81,7 @@ test.describe('personnel screenshot pairs', () => {
             const after = await page.screenshot();
             await context.close();
             await mkdir(folder!, { recursive: true });
-            await writeFile(`${folder}/${pair.board}.png`, sideBySide(after, await readFile(`${originals}/${pair.board}.png`)));
+            await writeFile(`${folder}/${pair.board}.png`, sideBySide(after, before));
         });
     }
 });
