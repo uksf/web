@@ -13,7 +13,7 @@
 .command-org .u7n .dg { color:var(--command-org-unit-handle); font-size:17px; margin-right:-4px; }
 .command-org .u7p { padding:24px 28px; display:flex; flex-direction:column; gap:0; }
 .command-org .u7hint { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:440px; color:var(--quiet); font-size:14px; text-align:center; }
-.command-org .u7hint .mi { font-size:34px; color:var(--command-org-unit-handle); }
+.command-org .u7hint .mi { font-size:34px; line-height:1; color:var(--command-org-unit-handle); }
 .command-org .u7hint b { color:var(--dust); font-size:15px; }
 .command-org .u7tb .gd .mi { color:var(--on-gold); }
 .command-org .u7tb .m6seg a { display:inline-flex; align-items:center; padding:0 12px; font-size:13.5px; font-weight:600; color:var(--dust); }
