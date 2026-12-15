@@ -23,12 +23,13 @@ const chips = (label: string, values: string[]) => async (page: Page) => {
     }
 };
 const drag = async (page: Page) => {
-    const source = await page.getByRole('button', { name: 'Move Mortars' }).boundingBox();
     const target = await page.getByTestId('unit-row').filter({ hasText: 'Air Troop' }).boundingBox();
-    if (!source || !target) return;
+    if (!target) throw new Error('Air Troop row has no bounding box');
     await page.getByRole('button', { name: 'Move Mortars' }).hover();
     await page.mouse.down();
     await page.mouse.move(target.x + 60, target.y + target.height / 2, { steps: 8 });
+    await page.mouse.move(target.x + 62, target.y + target.height / 2);
+    await page.getByText('Move into', { exact: false }).waitFor();
 };
 
 const pairs: Pair[] = [
