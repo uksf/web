@@ -34,7 +34,7 @@ function ganttRow(loa: Loa, start: Day, length: number, target: Day | null): Gan
     const tags = tagsOf(loa);
     const dim = target !== null && !covers(loa, target);
     const left = Math.max(from, start), right = Math.min(to, end);
-    if (right <= left) return { loa, dim, bar: null, label: { left: from >= end ? 100 : 0, text: range(from, to - 1), tags } };
+    if (right <= left) return { loa, dim, bar: null, label: null };
     const west = from < start, east = to > end;
     const bar = { left: percent(left, start, length), width: percent(right, start, length) - percent(left, start, length), colour: colourOf(loa), west, east };
     const until = `until ${dayName(to - 1)}`;

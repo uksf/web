@@ -41,4 +41,3 @@ export function stepMove(unit: FlatUnit, step: number): UnitMove | null {
     return { unitId: unit.node.id, parentId: unit.parent.id, index, sameParent: true, parentName: unit.parent.name, after: null };
 }
 
-export const unitCount = (node: TreeNode) => node.memberIds?.length ?? 0;

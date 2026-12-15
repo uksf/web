@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { Fragment, useState, type FormEvent, type ReactNode } from 'react';
 import type { ApiClient } from '../../../core/api';
 import { Sheet } from './sheet';
 import type { Training } from './types';
@@ -8,6 +8,8 @@ export type TrainingDraft = { name: string; shortName: string; teamspeakGroup: s
 export const emptyTraining: TrainingDraft = { name: '', shortName: '', teamspeakGroup: '' };
 
 const fields: [keyof TrainingDraft, string, string][] = [['name', 'Training', 'That name is already in use'], ['shortName', 'Short name', 'That short name is already in use'], ['teamspeakGroup', 'TeamSpeak', 'That ID is already in use']];
+
+const sheetLabels: Record<keyof TrainingDraft, string> = { name: 'Name', shortName: 'Short name', teamspeakGroup: 'TeamSpeak group ID' };
 
 const unique = (ignoreId?: string) => (api: ApiClient, value: string) => api.request<boolean>('GET', `/trainings/check-unique?check=${encodeURIComponent(value)}${ignoreId ? `&ignoreId=${ignoreId}` : ''}`);
 
@@ -41,7 +43,7 @@ export function TrainingSheet({ initial, editing, subtitle, pending, onSubmit, o
     const { draft, update, errors, valid } = useTrainingDraft(initial, editing);
     return <Sheet title={editing ? 'Training' : 'New training'} onBack={onCancel} footer={<><button type="button" className={`gd wide${valid && !pending ? '' : ' off'}`} disabled={!valid || pending} onClick={() => onSubmit(draft)}>{editing ? 'Save' : 'Add training'}</button><button type="button" className="gb wide" onClick={onCancel}>Cancel</button></>}>
         <div className="u7q"><div className="u7p"><div className="r7h"><b>{editing ? editing.name : 'New training'}</b>{subtitle ? <small>{subtitle}</small> : null}</div>
-            <div style={{ marginTop: 16 }}><div className="u7g">{fields.map(([field, label], index) => <div className="cf" key={field}><label htmlFor={`training-${field}`}>{field === 'teamspeakGroup' ? 'TeamSpeak group ID' : label}</label><div className={`inp2${errors[field] ? ' er' : ''}`}><input id={`training-${field}`} value={draft[field]} placeholder={editing ? undefined : index === 0 ? 'Required' : 'Optional'} aria-invalid={errors[field] ? true : undefined} onChange={event => update(field, event.target.value)} /></div>{errors[field] ? <span className="u7e" role="alert">{errors[field]}</span> : null}</div>)}{children}</div></div>
+            <div style={{ marginTop: 16 }}><div className="u7g">{fields.map(([field], index) => <Fragment key={field}>{field === 'teamspeakGroup' ? children : null}<div className="cf"><label htmlFor={`training-${field}`}>{sheetLabels[field]}</label><div className={`inp2${errors[field] ? ' er' : ''}`}><input id={`training-${field}`} value={draft[field]} placeholder={editing ? undefined : index === 0 ? 'Required' : 'Optional'} aria-invalid={errors[field] ? true : undefined} onChange={event => update(field, event.target.value)} /></div>{errors[field] ? <span className="u7e" role="alert">{errors[field]}</span> : null}</div></Fragment>)}</div></div>
         </div>{onDelete ? <div style={{ marginTop: 18 }}><button type="button" className="gx" onClick={onDelete}><i className="mi">delete_outline</i>Delete training</button></div> : null}</div>
     </Sheet>;
 }

@@ -1,11 +1,11 @@
 import { test, type Page } from '@playwright/test';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
+import { renderPage } from '../../render';
 import { mockApi } from '../mock-api';
 import { personnelMocks } from './personnel-mocks';
 
 const folder = process.env.PAIRS_DIR;
-const originals = process.env.ORIGINALS_DIR;
 const nco = { 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role': ['NCO'] };
 
 type Pair = { board: string; width: number; height: number; path: string; at?: string; claims?: Record<string, unknown>; act?: (page: Page) => Promise<void> };
@@ -28,8 +28,8 @@ const pairs: Pair[] = [
     { board: 'Pers-3-LOA-detail', width: 1440, height: 1260, path: '/personnel/loas', act: openRow(/Cpl\.Whitlock\.S/) },
     { board: 'Pers-4-Discharges', width: 1440, height: 940, path: '/personnel/discharges' },
     { board: 'Pers-5-Discharge-detail', width: 1440, height: 1260, path: '/personnel/discharges', act: openRow(/Ruben\.P/) },
-    { board: 'Pers-7-Reinstate-request', width: 1440, height: 940, path: '/personnel/discharges', claims: nco, act: async page => { await openRow(/Hollins\.B/)(page); await page.getByRole('button', { name: 'Request reinstate' }).click(); } },
-    { board: 'Pers-8-Reinstate-requested', width: 1440, height: 940, path: '/personnel/discharges', claims: nco, act: openRow(/Tate\.M/) },
+    { board: 'Pers-7-Reinstate-request', width: 1440, height: 940, path: '/personnel/discharges', claims: nco, act: async page => { await openRow(/Ruben\.P/)(page); await page.getByRole('button', { name: 'Request reinstate' }).click(); await page.getByRole('dialog').getByRole('textbox').fill('Back from university and has time for Saturday ops again.'); } },
+    { board: 'Pers-8-Reinstate-requested', width: 1440, height: 940, path: '/personnel/discharges', claims: nco, act: async page => { await openRow(/Ruben\.P/)(page); await page.getByRole('button', { name: 'Request reinstate' }).click(); await page.getByRole('dialog').getByRole('textbox').fill('Back from university and has time for Saturday ops again.'); await page.getByRole('dialog').getByRole('button', { name: 'Submit' }).click(); await page.getByRole('dialog').waitFor({ state: 'detached' }); } },
     { board: 'Pers-9-LOAs-no-matches', width: 1440, height: 900, path: '/personnel/loas?filter=Zimmerman' },
     { board: 'Pers-10-LOAs-next-op', width: 1440, height: 1280, path: '/personnel/loas', act: page => dates(page, 'Next op') },
     { board: 'Pers-11-LOAs-next-training', width: 1440, height: 1280, path: '/personnel/loas', act: page => dates(page, 'Next training') },
@@ -39,12 +39,12 @@ const pairs: Pair[] = [
     { board: 'Pers-15-New-LOA-invalid', width: 1440, height: 900, path: '/personnel/loas', act: newLoa(halfTerm, '30/10/2026', '29/10/2026') },
     { board: 'Mobile-19-Phone-Roster', width: 375, height: 2960, path: '/personnel/roster' },
     { board: 'Mobile-20-Phone-LOAs', width: 375, height: 1260, path: '/personnel/loas' },
-    { board: 'Mobile-32-Phone-Discharges', width: 375, height: 1440, path: '/personnel/discharges' },
+    { board: 'Mobile-32-Phone-Discharges', width: 375, height: 1440, path: '/personnel/discharges', act: openRow(/Ruben\.P/) },
     { board: 'Mobile-33-Phone-LOA-open', width: 375, height: 1480, path: '/personnel/loas', act: openRow(/Cpl\.Whitlock\.S/) },
     { board: 'Mobile-34-Phone-LOAs-next-op', width: 375, height: 1240, path: '/personnel/loas', act: page => dates(page, 'Next op') },
     { board: 'Mobile-35-Phone-LOAs-next-training', width: 375, height: 1240, path: '/personnel/loas', act: page => dates(page, 'Next training') },
     { board: 'Mobile-36-Phone-LOAs-date', width: 375, height: 1000, path: '/personnel/loas', act: selectDate },
-    { board: 'Mobile-37-Phone-New-LOA', width: 375, height: 812, path: '/personnel/loas', act: newLoa('', '', '') },
+    { board: 'Mobile-37-Phone-New-LOA', width: 375, height: 812, path: '/personnel/loas', act: newLoa(halfTerm, '30/10/2026', '01/11/2026') },
     { board: 'Mobile-38-Phone-New-LOA-late', width: 375, height: 812, path: '/personnel/loas', at: '2026-10-28T13:00:00Z', act: newLoa('Called in to work tonight.', '28/10/2026', '28/10/2026') },
     { board: 'Mobile-122-Tablet-Roster', width: 768, height: 1200, path: '/personnel/roster' },
     { board: 'Mobile-123-Tablet-LOAs', width: 768, height: 1260, path: '/personnel/loas' }
@@ -61,9 +61,12 @@ function sideBySide(left: Buffer, right: Buffer): Buffer {
 }
 
 test.describe('personnel screenshot pairs', () => {
-    test.skip(!folder || !originals, 'Set PAIRS_DIR and ORIGINALS_DIR to write the pair images');
+    test.skip(!folder, 'Set PAIRS_DIR to write the pair images');
     for (const pair of pairs) {
         test(pair.board, async ({ browser }) => {
+            const original = await renderPage(browser, `/design/originals/screens/${pair.board}.dc.html`, pair.width, pair.height);
+            const before = await original.page.screenshot();
+            await original.context.close();
             const context = await browser.newContext({ viewport: { width: pair.width, height: pair.height }, deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'Europe/London', reducedMotion: 'reduce' });
             const page = await context.newPage();
             await page.clock.setFixedTime(new Date(pair.at ?? '2026-10-28T10:00:00Z'));
@@ -78,7 +81,7 @@ test.describe('personnel screenshot pairs', () => {
             const after = await page.screenshot();
             await context.close();
             await mkdir(folder!, { recursive: true });
-            await writeFile(`${folder}/${pair.board}.png`, sideBySide(after, await readFile(`${originals}/${pair.board}.png`)));
+            await writeFile(`${folder}/${pair.board}.png`, sideBySide(after, before));
         });
     }
 });

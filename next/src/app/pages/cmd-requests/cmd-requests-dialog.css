@@ -28,7 +28,7 @@
 .cmdreq-layer .dh { display: flex; align-items: center; gap: 10px; }
 .cmdreq-layer .ttl3 { margin: 0; font-size: 22px; font-weight: 800; }
 .cmdreq-layer .ib { width: 36px; height: 36px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: var(--text); cursor: pointer; }
-.cmdreq-layer .nr2 { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: min(510px, calc(100vh - 270px)); }
+.cmdreq-layer .nr2 { display: grid; grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; min-height: min(496px, calc(100vh - 284px)); }
 .cmdreq-layer .rail { display: flex; flex-direction: column; gap: 2px; padding-right: 14px; border-right: 1px solid var(--hairline); }
 .cmdreq-layer .rail button { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 10px; border-radius: 4px; font-size: 13.5px; color: var(--dust); text-align: start; }
 .cmdreq-layer .rail button .mi { font-size: 19px; color: var(--tc); }
@@ -41,7 +41,7 @@
 .cmdreq-layer .chips { position: relative; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 40px; padding: 6px 8px; border-radius: 6px; background: rgba(255,255,255,.035); box-shadow: inset 0 0 0 1px rgba(255,240,210,.18); }
 .cmdreq-layer .chips .cp2 { height: 28px; padding: 0 4px 0 10px; border-radius: 14px; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--text); background: rgba(255,255,255,.08); cursor: pointer; }
 .cmdreq-layer .chips .cp2 .mi { font-size: 16px; }
-.cmdreq-layer .chips input { flex: 1 1 120px; min-width: 120px; height: 28px; padding: 0 0 0 4px; border: 0; outline: 0; background: none; color: var(--text); font: 14px var(--font); }
+.cmdreq-layer .chips input { flex: 1 1 120px; min-width: 120px; height: 21px; padding: 0 0 0 4px; border: 0; outline: 0; background: none; color: var(--text); font: 14px var(--font); }
 .cmdreq-layer :is(.chips input, .rsx)::placeholder { color: var(--quiet); opacity: 1; }
 .cmdreq-options { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); max-height: 240px; overflow: auto; padding: 6px; border-radius: 6px; background: var(--panel-2); box-shadow: var(--shadow-overlay); font-size: 14px; }
 .cmdreq-options [role=option] { padding: 8px; border-radius: 4px; cursor: pointer; }
@@ -78,4 +78,8 @@
 .cmdreq-full .grd > span.gh { font-size: 10.5px; letter-spacing: .3px; line-height: 1.2; overflow-wrap: normal; }
 @media (max-width: 639px) {
     .cmdreq-layer .chips input { min-width: 0; }
+}
+@media (min-width: 640px) {
+    .cmdreq-layer .ovl { top: 64px; }
+    .cmdreq-layer .dlg3 { top: 160px; left: calc(50% + 42px); max-height: calc(100vh - 192px); }
 }

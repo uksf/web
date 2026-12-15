@@ -100,6 +100,8 @@
 .app-units .u7med .mi{font-size:16px;color:var(--ok)}
 .app-units .u6oc>ul{width:max-content;min-width:100%}
 @media (max-width:639px){
+.app-units{gap:14px}
+.app-units .pn.u6cc,.app-units .pn.u6tb2{padding:18px}
 .app-units .u6stabs{overflow:hidden;margin-right:-16px}
 .app-units .u6stabs a{white-space:nowrap;padding:10px 10px}
 .app-units .ph h1{font-size:28px}

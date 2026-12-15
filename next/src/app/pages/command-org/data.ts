@@ -31,5 +31,5 @@ export function useShowError() {
 
 export function barWidth(count: number, most: number): number {
     if (!count || !most) return 0;
-    return Math.max(4, Math.round((count / most) * 60));
+    return Math.round(4 + (count / most) * 56);
 }

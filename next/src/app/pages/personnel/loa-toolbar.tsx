@@ -4,7 +4,8 @@ import type { DateMode, LoaFilters, ViewMode } from './loa-data';
 import { SearchField } from './personnel-frame';
 
 const viewOptions: (SelectOption & { value: ViewMode; icon: string })[] = [{ value: 'all', label: 'All', icon: 'people_outline' }, { value: 'coc', label: 'My CoC', icon: 'people' }, { value: 'mine', label: 'Mine', icon: 'person' }];
-const dateOptions: (SelectOption & { value: DateMode; icon: string })[] = [{ value: 'all', label: 'All dates', icon: 'calendar_view_month' }, { value: 'nextOp', label: 'Next op', icon: 'public' }, { value: 'nextTraining', label: 'Next training', icon: 'school' }, { value: 'select', label: 'Select date', icon: 'date_range' }];
+const dateIcon = 'calendar_view_month';
+const dateOptions: (SelectOption & { value: DateMode; icon: string })[] = [{ value: 'all', label: 'All dates', icon: dateIcon }, { value: 'nextOp', label: 'Next op', icon: dateIcon }, { value: 'nextTraining', label: 'Next training', icon: dateIcon }, { value: 'select', label: 'Select date', icon: dateIcon }];
 
 function option(options: { value: string; icon: string }[]) {
     return (item: SelectOption) => <><i className="mi" aria-hidden="true">{options.find(entry => entry.value === item.value)?.icon}</i>{item.label}<i className="mi" aria-hidden="true">arrow_drop_down</i></>;
