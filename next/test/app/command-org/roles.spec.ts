@@ -5,7 +5,7 @@ test('roles load with member counts and an admin adds a role', async ({ page }) 
     const { writes, state } = await mockCommand(page);
     await page.goto('/command/roles');
     await expect(page.getByTestId('role-row')).toHaveCount(31);
-    await page.getByRole('button', { name: 'New role name' }).click();
+    await page.getByRole('button', { name: 'Add role' }).click();
     const form = page.getByRole('form', { name: 'New role' });
     await form.getByLabel('Role name').fill('Rifleman');
     await expect(form.getByRole('alert')).toHaveText(/already in use/);
@@ -48,7 +48,7 @@ test('a command member who is not an admin sees roles read only', async ({ page 
     await mockCommand(page, { claims: { 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role': ['COMMAND'] } });
     await page.goto('/command/roles');
     await expect(page.getByTestId('role-row').first()).toContainText('2iC JSFAW');
-    await expect(page.getByRole('button', { name: 'New role name' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Add role' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Delete / })).toHaveCount(0);
 });
 
@@ -63,4 +63,22 @@ test('on a phone a role opens in a sheet that saves', async ({ page }) => {
     await expect(sheet).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Sharpshooter/ })).toBeVisible();
     expect(writes().map(call => `${call.method} ${call.path}`)).toEqual(['PATCH /roles']);
+});
+
+test('roles use the ranks and training layout: an Add role button above an A to Z table', async ({ page }) => {
+    await mockCommand(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/command/roles');
+    await expect(page.getByTestId('role-row')).toHaveCount(31);
+    await expect(page.getByRole('button', { name: 'New role name' })).toHaveCount(0);
+    await expect(page.getByRole('textbox')).toHaveCount(0);
+    const names = await page.getByTestId('role-row').locator('.nm').allTextContents();
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+    const button = await page.locator('[data-testid="roles"] > .bar').getByRole('button', { name: 'Add role' }).boundingBox();
+    const table = await page.locator('[data-testid="roles"] .kt').boundingBox();
+    if (!button || !table) throw new Error('the Add role button or the roles table has no box');
+    expect(button.y + button.height).toBeLessThan(table.y);
+    expect(Math.round(table.width)).toBe(1000);
+    await page.getByRole('button', { name: 'Add role' }).click();
+    await expect(page.getByRole('form', { name: 'New role' }).getByLabel('Role name')).toBeFocused();
 });

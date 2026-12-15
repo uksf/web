@@ -57,7 +57,7 @@ test('a role is added and deleted on the local API', async ({ page }) => {
     const failures = apiFailures(page);
     const name = `E2E Role ${stamp}`;
     await page.goto('/command/roles');
-    await page.getByRole('button', { name: 'New role name' }).click();
+    await page.getByRole('button', { name: 'Add role' }).click();
     const form = page.getByRole('form', { name: 'New role' });
     await form.getByLabel('Role name').fill(name);
     await form.getByRole('button', { name: 'Add' }).click();

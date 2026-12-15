@@ -55,7 +55,7 @@ const pairs: Pair[] = [
     { board: 'Cmd-19-Delete-rank', width: 1440, height: 900, path: '/command/ranks', act: click('Delete Corporal') },
     { board: 'Cmd-20-Delete-unused-rank', width: 1440, height: 900, path: '/command/ranks', act: click('Delete Captain') },
     { board: 'Cmd-14-Roles', width: 1440, height: 1660, path: '/command/roles' },
-    { board: 'Cmd-21-Add-role', width: 1440, height: 1660, path: '/command/roles', act: steps(click('New role name'), fill('Role name', 'Signaller')) },
+    { board: 'Cmd-21-Add-role', width: 1440, height: 1660, path: '/command/roles', act: steps(click('Add role'), fill('Role name', 'Signaller')) },
     { board: 'Cmd-15-Training', width: 1440, height: 2324, path: '/command/training' },
     { board: 'Cmd-16-Add-training', width: 1440, height: 2382, path: '/command/training', act: steps(click('Add Aviation training'), fill('Training', 'Combat Ready Puma'), fill('Short name', 'Puma'), fill('TeamSpeak', '125')) },
     { board: 'Cmd-22-Delete-training', width: 1440, height: 900, path: '/command/training', act: click('Delete Sniper Qualified') },
