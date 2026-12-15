@@ -35,6 +35,7 @@ export class Auth {
     }
     async impersonate(accountId: string): Promise<void> {
         this.save(await this.api.request<TokenResponse>('GET', `/auth/impersonate?accountId=${encodeURIComponent(accountId)}`), true);
+        await this.refresh();
     }
     async resetPassword(code: string, email: string, password: string, stayLogged: boolean): Promise<void> {
         this.save(await this.api.request<TokenResponse>('POST', `/auth/passwordReset/${encodeURIComponent(code)}`, { email, password }), stayLogged);
