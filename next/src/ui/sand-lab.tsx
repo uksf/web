@@ -13,11 +13,11 @@ function Patch({ name, width, height }: { name: SandName; width: number; height:
 }
 
 function SandLab() {
-    return <main style={{ minHeight: '100vh', padding: 24, display: 'flex', flexDirection: 'column', gap: 16, background: '#0c0b09', color: '#e6dfd0', font: '13px "JetBrains Mono", monospace' }}>
+    return <main style={{ minHeight: '100vh', padding: 16, display: 'flex', flexDirection: 'column', gap: 16, background: '#0c0b09', color: '#e6dfd0', font: '13px "JetBrains Mono", monospace' }}>
         <style>{fill}</style>
-        <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
             <Patch name="home" width={880} height={764} />
-            <Patch name="page" width={600} height={764} />
+            <Patch name="page" width={480} height={764} />
         </div>
         <pre style={{ margin: 0 }}>{JSON.stringify(wind, null, 2)}</pre>
     </main>;
