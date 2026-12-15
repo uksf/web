@@ -20,6 +20,7 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
     const [values, setValues] = useState({ name: '', email: '', password: '', stay: true });
     const [pending, setPending] = useState(false);
     const [error, setError] = useState('');
+    const [passwordRejected, setPasswordRejected] = useState(false);
     const busy = useRef(false);
     const stay = useRef(values.stay);
     const autofill = useRef<AbortController | null>(null);
@@ -34,7 +35,7 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
         }
     };
     const fail = (text: string) => { busy.current = false; setPending(false); setError(text); };
-    const start = () => { autofill.current?.abort(); busy.current = true; setPending(true); setError(''); };
+    const start = () => { autofill.current?.abort(); busy.current = true; setPending(true); setError(''); setPasswordRejected(false); };
 
     const completePasskey = (passkey: PasskeyCredential) => auth.loginWithPasskey(passkey, stay.current).then(finish, (failure: Failure) => {
         if (failure?.statusCode === 404) signalUnknownCredential(passkey.credential['id'] as string);
@@ -76,6 +77,7 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
             return finish();
         }, (failure: Failure) => {
             fail(message(failure, 'Sign-in failed'));
+            setPasswordRejected(true);
             void offerAutofill();
         });
     };
@@ -94,7 +96,7 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
         <div><h1 className="ttl">Sign in</h1><p className="lead">Members and applicants</p></div>
         <input type="text" className="app-honeypot" name="formName" tabIndex={-1} autoComplete="off" aria-hidden="true" data-bwignore="" data-1p-ignore="" data-lpignore="true" value={values.name} onChange={event => setValues({ ...values, name: event.target.value })} />
         <EmailField id="email" value={values.email} onChange={email => setValues({ ...values, email })} placeholder="you@example.com" autoComplete="username webauthn" />
-        <PasswordField id="password" label="Password" value={values.password} onChange={password => setValues({ ...values, password })} bad={!!error} autoComplete="current-password" />
+        <PasswordField id="password" label="Password" value={values.password} onChange={password => setValues({ ...values, password })} bad={passwordRejected} autoComplete="current-password" />
         {error ? <div className="err" role="alert"><i className="mi">error_outline</i>{error}</div> : null}
         <StaySignedIn checked={values.stay} onChange={value => setValues({ ...values, stay: value })} trailing={<><span className="sp" /><button type="button" className="lk" onClick={onReset}>Reset Password</button></>} />
         <button type="submit" disabled={!filled || pending} className={filled ? 'btn lg wide' : 'btn q lg wide off'}>Sign in</button>

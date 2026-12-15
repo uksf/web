@@ -67,6 +67,26 @@ test('a cancelled passkey prompt shows no error and an unknown passkey is signal
     expect(log).toContainEqual({ signal: { rpId: '127.0.0.1', credentialId: 'cred-1' } });
 });
 
+test('the empty password field takes a click, and only a rejected password marks it red', async ({ page }) => {
+    await fakeWebAuthn(page, { conditional: false, createCapability: false });
+    await mockApi(page, { role: 'guest', extra: [
+        http.post(`${apiUrl}/auth/passkey/options`, () => HttpResponse.error()),
+        http.post(`${apiUrl}/auth/login`, () => HttpResponse.json({ error: 'Incorrect password', statusCode: 400 }, { status: 400 }))] });
+    await page.goto('/login');
+    const password = page.locator('#password');
+    expect((await password.boundingBox())!.height).toBeGreaterThan(16);
+    await page.getByRole('button', { name: /Sign in with a passkey/ }).click();
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(password.locator('..')).not.toHaveClass(/\bbad\b/);
+    await password.click();
+    await expect(password).toBeFocused();
+    await page.getByLabel('Email Address').fill('james.hartley@example.com');
+    await password.fill('wrong');
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(page.getByRole('alert')).toHaveText(/Incorrect password/);
+    await expect(password.locator('..')).toHaveClass(/\bbad\b/);
+});
+
 async function fillAndSubmit(page: Page, honeypot = '') {
     await page.getByLabel('Email Address').fill('james.hartley@example.com');
     await page.locator('#password').locator('..').click();
