@@ -44,7 +44,6 @@ a { text-decoration: none; color: inherit; }
 .app-shell .vh-n a { cursor: pointer; }
 .app-main { position: relative; z-index: 2; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 20px; padding: 32px 44px; }
 .vh-b > .app-main.home { padding: 0; }
-@media (max-width: 1279px) { .vh-b > .app-main { padding: 28px; } }
 .app-shell.vp .app-main { padding: 14px 16px 96px; }
 
 .app-bell, .app-profile { position: static; display: flex; }

@@ -28,7 +28,7 @@
 .cmdreq-layer .dh { display: flex; align-items: center; gap: 10px; }
 .cmdreq-layer .ttl3 { margin: 0; font-size: 22px; font-weight: 800; }
 .cmdreq-layer .ib { width: 36px; height: 36px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: var(--text); cursor: pointer; }
-.cmdreq-layer .nr2 { display: grid; grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; min-height: min(510px, calc(100vh - 270px)); }
+.cmdreq-layer .nr2 { display: grid; grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; min-height: min(496px, calc(100vh - 284px)); }
 .cmdreq-layer .rail { display: flex; flex-direction: column; gap: 2px; padding-right: 14px; border-right: 1px solid var(--hairline); }
 .cmdreq-layer .rail button { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 10px; border-radius: 4px; font-size: 13.5px; color: var(--dust); text-align: start; }
 .cmdreq-layer .rail button .mi { font-size: 19px; color: var(--tc); }
