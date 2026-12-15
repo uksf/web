@@ -107,6 +107,7 @@ test('an account update on the hub reloads the members', async ({ page }) => {
     await page.goto('/command/members');
     await expect(page.getByTestId('member-row')).toHaveCount(15);
     const before = memberCalls(calls).length;
+    await expect.poll(() => hubs.connected('all')).toBe(true);
     state.census[0].lastname = 'Aaronson';
     hubs.send('all', 'ReceiveAccountUpdate');
     await expect(page.getByTestId('member-row').first()).toContainText('Aaronson');
