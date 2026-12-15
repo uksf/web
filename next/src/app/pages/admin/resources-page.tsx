@@ -6,14 +6,14 @@ import { HistoryView, type Range } from './resource-history-view';
 import { LiveView } from './resource-live-view';
 import { OpsView } from './resource-ops-view';
 import { runLabel, type ResourceRun } from './resource-model';
-import { shortDate } from './format';
+import { dayTime } from './format';
 import '../../../ui/admin-resources.css';
 import '../../../ui/admin-resources-small.css';
 
 const chips = [['Live', 0], ['Last 1 h', 1], ['Last 4 h', 4], ['Last 12 h', 12], ['Last 1 d', 24]] as const;
 type Chip = typeof chips[number][0];
 
-const runName = (run: ResourceRun) => `${run.kind === 'op' ? 'Op' : runLabel(run.runKey)} · ${shortDate(run.start, false)}${run.end ? '' : ' (running)'}`;
+const runName = (run: ResourceRun) => `${run.kind === 'op' ? 'Op' : runLabel(run.runKey)} · ${dayTime(run.start)}${run.end ? '' : ' (running)'}`;
 const localInput = (at: number) => { const date = new Date(at - new Date(at).getTimezoneOffset() * 60000); return date.toISOString().slice(0, 16); };
 
 function CustomRange({ range, onShow, onClose }: { range?: Range; onShow: (range: Range) => void; onClose: () => void }) {
@@ -51,7 +51,7 @@ export function ResourcesPage() {
     const selected = options.find(option => option.value === run);
     const chipBar = <div className={phone ? 'prb' : 'chs'} role="group" aria-label="Time range">{chips.map(([name]) => <button type="button" className={name === chip && !ops ? 'on' : ''} aria-pressed={name === chip && !ops} onClick={() => pickChip(name)} key={name}>{name}</button>)}</div>;
     const picker = <Select className={selected ? 'sel' : 'sel ph'} value={run} options={options} onChange={pickRun} label="Recorded run"><span className="f">{selected?.label ?? 'Recorded run'}</span><i className="mi">arrow_drop_down</i></Select>;
-    const customLabel = range && !chip && !run ? `${shortDate(new Date(range.from), false)} – ${shortDate(new Date(range.to), false)}` : 'Custom range';
+    const customLabel = range && !chip && !run ? `${dayTime(range.from)} – ${dayTime(range.to)}` : 'Custom range';
     const bar = phone
         ? <>{chipBar}<div className="prr">{picker}<button type="button" className="ib" aria-label="Custom range" onClick={() => setCustom(true)}><i className="mi">date_range</i></button></div></>
         : <div className="rb">{chipBar}{picker}<button type="button" className="sel" style={{ minWidth: 0 }} onClick={() => setCustom(true)}><i className="mi">date_range</i><span>{customLabel}</span></button><span className="f" /><button type="button" className={ops ? 'osb on' : 'osb'} aria-pressed={ops} onClick={() => setOps(!ops)}><i className="mi">leaderboard</i>Op summary</button></div>;

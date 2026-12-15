@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { useApiQuery } from '../../query';
 import { PageFailed, PageLoading } from '../../states';
 import type { Layout } from './admin-layout';
-import { longDate } from './format';
+import { dayTime } from './format';
 import { duration, historyCharts, peakText } from './resource-history-model';
-import { momentTime, Plot } from './resource-plot';
+import { Plot } from './resource-plot';
 import { coreCount, mib, orderedArma, percent, ruleName, runLabel, type ArmaSample, type ResourceEvent, type ResourceHistory, type ResourceRun, type ResourceSample } from './resource-model';
 import { processColumns, ResourceTable, type Column } from './resource-tables';
 
@@ -17,9 +17,7 @@ const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour
 export const zoomTo = (event: ResourceEvent, now: number): Range => ({ from: Date.parse(event.start) - eventPaddingMs, to: (event.end ? Date.parse(event.end) : now) + eventPaddingMs });
 
 function span(range: Range): string {
-    const minutes = Math.round((range.to - range.from) / 60000);
-    const length = minutes >= 60 ? `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}` : `${minutes} min`;
-    return `${longDate(new Date(range.from))} – ${clock.format(new Date(range.to))} (${length})`;
+    return `${dayTime(range.from)} – ${clock.format(new Date(range.to))}`;
 }
 
 export function AlertCounts({ events }: { events: ResourceEvent[] }) {
@@ -61,7 +59,7 @@ function Moment({ at, onClose }: { at: number; onClose: () => void }) {
     const query = useApiQuery<ResourceSample | null>(`/resources/sample?at=${iso(at)}`);
     const sample = query.data;
     const red = sample?.alerts.filter(alert => alert.level === 'red').length ?? 0;
-    return <div className="pn" style={{ padding: 0 }} aria-label="Selected moment" role="region"><div className="ph3"><b>{`At ${momentTime(sample ? Date.parse(sample.at) : at)}`}</b>{red ? <span className="pl red">{`${red} ${red === 1 ? 'alert' : 'alerts'} active`}</span> : null}<span className="f" /><button type="button" className="lk" onClick={onClose}><i className="mi">close</i>Close</button></div>
+    return <div className="pn" style={{ padding: 0 }} aria-label="Selected moment" role="region"><div className="ph3"><b>{`At ${dayTime(sample ? Date.parse(sample.at) : at, true)}`}</b>{red ? <span className="pl red">{`${red} ${red === 1 ? 'alert' : 'alerts'} active`}</span> : null}<span className="f" /><button type="button" className="lk" onClick={onClose}><i className="mi">close</i>Close</button></div>
         <div className="pk" style={{ padding: '0 6px 6px' }}>{query.isPending ? <PageLoading /> : query.isError ? <PageFailed title="That moment did not load" detail={query.error.error} onRetry={() => void query.refetch()} /> : !sample ? <div className="mu" style={{ padding: '8px 10px' }}>No sample at that moment</div> : <>
             {sample.arma.length ? <ResourceTable columns={armaColumns} rows={orderedArma(sample.arma)} rowKey={row => row.series} level={row => sample.alerts.some(alert => alert.target === row.series && alert.level === 'red') ? 'red' : ''} /> : null}
             <ResourceTable columns={processColumns(sample)} rows={sample.processes} rowKey={row => String(row.pid)} limit={15} />

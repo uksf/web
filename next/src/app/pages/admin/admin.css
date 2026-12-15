@@ -13,14 +13,18 @@
 .admin.admin-app .qov { position: fixed; z-index: 60; }
 .admin.admin-app .qdl { position: fixed; top: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; }
 .admin.admin-app .gb:disabled, .admin.admin-app .gd:disabled { opacity: .4; cursor: default; }
+.admin.admin-app .gd.off:disabled { opacity: 1; }
 .admin.admin-app .vr .inp2 { height: 32px; }
+.admin.admin-app .inp2 input:focus-visible { outline: none; }
+.admin.admin-app .inp2:not(.er):has(input:focus-visible) { box-shadow: inset 0 0 0 1px rgba(255,240,210,.45); }
 .admin.admin-app .vr .v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 1023px) { .admin.admin-app .vr { grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; } .admin.admin-app .vfind .inp2 { width: 100%; } }
+@media (max-width: 1023px) { .admin.admin-app .vr { grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; } }
+.admin.admin-app.phone .vfind .inp2 { width: 100%; }
 @media (max-width: 639px) { .admin.admin-app .vf.vs { grid-template-columns: 1fr; } .admin.admin-app .vf .gb { margin-top: 0; } .admin.admin-app .vr { grid-template-columns: minmax(0,1fr) auto; height: auto; padding: 8px 14px; } .admin.admin-app .vr .v { grid-column: 1 / -1; grid-row: 2; } }
 .admin.admin-app .hb.ok { background: rgba(143,199,154,.08); }
 .admin.admin-app .hb > b.ok .mi { color: #8fc79a; }
 .admin.admin-app .tb td button.lk { display: inline-flex; flex-direction: row; white-space: nowrap; cursor: pointer; }
-.admin.admin-app .tb th button { font: inherit; color: inherit; display: inline-flex; align-items: center; gap: 2px; cursor: pointer; }
+.admin.admin-app .tb th button { font: inherit; color: inherit; display: inline-flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 2px; cursor: pointer; }
 .admin.admin-app .rc2[role] { cursor: crosshair; outline-offset: 2px; }
 .admin.admin-app .rci .mi { font-size: 15px; color: #a39880; vertical-align: -3px; }
 .admin.admin-app .pn.tp, .admin.admin-app .pk > div { overflow-x: auto; }
@@ -32,7 +36,11 @@
 .admin.admin-app .lane .row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin.admin-app .lane .ax { grid-template-columns: minmax(0, 330px) minmax(0, 1fr); }
 .admin.admin-app .lane .ev { padding: 0; cursor: pointer; }
-@media (max-width: 1279px) { .admin.admin-app .el2, .admin.admin-app .ch3.odd { grid-template-columns: minmax(0, 1fr); } .admin.admin-app .ch3.c3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .admin.admin-app .am2 .r { grid-template-columns: 150px minmax(100px,1fr) 64px 64px 96px 88px 64px 56px; } }
+@media (max-width: 1279px) { .admin.admin-app .el2, .admin.admin-app .ch3.odd { grid-template-columns: minmax(0, 1fr); } .admin.admin-app .ch3.c3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1023px) { .admin.admin-app .ht { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.vh-b > .app-main:has(> .admin-app) { padding: 32px 44px; }
+.app-shell.vp .app-main:has(> .admin-app) { padding: 14px 16px 96px; }
 .app-shell.vh:has(.admin-app), .app-shell:has(.admin-app) .vh-b { height: auto !important; }
+.admin.admin-app:not(.tablet):not(.phone) .am2 .r { grid-template-columns: 190px minmax(140px,1fr) 128px 96px 88px 64px; }
+@media (max-width: 1279px) { .admin.admin-app:not(.tablet):not(.phone) .am2 .r { grid-template-columns: 150px minmax(100px,1fr) 96px 88px 64px 56px; } }
 .admin.admin-app .abd { display: flex; flex-direction: column; gap: 12px; }

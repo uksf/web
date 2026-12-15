@@ -6,7 +6,7 @@ const shortNoSeconds = new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: '
 const day = new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'short', year: 'numeric' });
 
 function parts(format: Intl.DateTimeFormat, at: string | Date) {
-    return Object.fromEntries(format.formatToParts(new Date(at)).map(part => [part.type, part.value]));
+    return Object.fromEntries(format.formatToParts(new Date(at)).map(part => [part.type, part.type === 'month' ? part.value.slice(0, 3) : part.value]));
 }
 
 export function longDate(at: string | Date): string {
@@ -19,8 +19,16 @@ export function shortDate(at: string | Date, seconds = true): string {
     return `${p.day}/${p.month} ${p.hour}:${p.minute}${seconds ? `:${p.second}` : ''}`;
 }
 
+const stamp = new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+
+export function dayTime(at: string | Date | number, seconds = false): string {
+    const p = parts(stamp, new Date(at));
+    return `${p.day} ${p.month}, ${p.hour}:${p.minute}${seconds ? `:${p.second}` : ''}`;
+}
+
 export function dayDate(at: string | Date): string {
-    return day.format(new Date(at));
+    const p = parts(day, at);
+    return `${p.day} ${p.month} ${p.year}`;
 }
 
 export const count = (value: number) => value.toLocaleString('en-GB');

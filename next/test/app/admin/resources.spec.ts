@@ -106,7 +106,7 @@ test('Picking a recorded op shows its range, lifecycle and charts; clicking a ch
     const { recorder } = await resources()(page);
     await page.goto('/admin/resources');
     await page.getByRole('combobox', { name: 'Recorded run' }).click();
-    await page.getByRole('option', { name: 'Op · 12/12 18:52' }).click();
+    await page.getByRole('option', { name: 'Op · 12 Dec, 18:52' }).click();
     await expect.poll(() => recorder.last('GET', '/resources/history')?.query).toEqual({ from: '2026-12-12T18:52:00.000Z', to: '2026-12-12T22:58:00.000Z' });
     await expect(page.getByRole('button', { name: 'Live' })).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('.lane .row.lc .ll')).toHaveText(['Op started', 'Op stopped']);
@@ -115,7 +115,7 @@ test('Picking a recorded op shows its range, lifecycle and charts; clicking a ch
     await chart.click({ position: { x: box.width / 2, y: 40 } });
     await expect.poll(() => recorder.last('GET', '/resources/sample')?.query.at).toMatch(/^2026-12-12T20:/);
     const moment = page.getByRole('region', { name: 'Selected moment' });
-    await expect(moment).toContainText('At 20:42:00');
+    await expect(moment).toContainText('At 12 Dec, 20:42:00');
     await expect(moment).toContainText('1 alert active');
     await expect(moment.locator('tr.red')).toContainText('Jarvis');
     await moment.getByRole('button', { name: 'Close' }).click();
@@ -126,10 +126,10 @@ test('Clicking an alert zooms to it with five minutes either side', async ({ pag
     const { recorder } = await resources()(page);
     await page.goto('/admin/resources');
     await page.getByRole('combobox', { name: 'Recorded run' }).click();
-    await page.getByRole('option', { name: 'Op · 12/12 18:52' }).click();
+    await page.getByRole('option', { name: 'Op · 12 Dec, 18:52' }).click();
     await page.getByRole('button', { name: /^Jarvis: Arma server overloaded/ }).click();
     await expect.poll(() => recorder.last('GET', '/resources/history')?.query).toEqual({ from: '2026-12-12T20:35:00.000Z', to: '2026-12-12T20:50:00.000Z' });
-    await expect(page.getByRole('button', { name: /date_range/ })).toContainText('12/12 20:35 – 12/12 20:50');
+    await expect(page.getByRole('button', { name: /date_range/ })).toContainText('12 Dec, 20:35 – 12 Dec, 20:50');
 });
 
 test('A custom range opens from its button, validates and loads; Escape closes it', async ({ page }) => {
@@ -160,7 +160,7 @@ test('Resources on a phone shows the chips, run picker and stacked live view', a
     await expect(page.locator('.psv')).toHaveCount(3);
     await expect(page.locator('.p2x .pn')).toHaveCount(4);
     await page.getByRole('combobox', { name: 'Recorded run' }).click();
-    await page.getByRole('option', { name: 'Op · 12/12 18:52' }).click();
+    await page.getByRole('option', { name: 'Op · 12 Dec, 18:52' }).click();
     await expect(page.getByText('Dashed gold lines mark server and mission changes')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });

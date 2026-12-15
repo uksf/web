@@ -42,8 +42,8 @@ body:has(.modpack-phone) { background: var(--canvas); }
 .modpack-phone .gd .mi { color: inherit; }
 .modpack-phone .gb { padding: 0 14px; border: 1px solid rgba(255,240,210,.45); font-weight: 600; color: var(--text); background: var(--fill-quiet); }
 .modpack-phone .gb .mi { color: inherit; font-size: 18px; }
-.modpack-phone .pnav button, .modpack-phone .pnav a, .modpack-phone .pm > a.gb { justify-content: center; }
-.modpack-phone .pnav button[aria-disabled="true"] { opacity: .45; }
+.modpack-phone .pnav button, .modpack-phone .pnav a, .modpack-phone .pm > a.gb, .modpack-phone .pm > button.gd { justify-content: center; }
+.modpack-phone .pnav button:is([aria-disabled="true"], :disabled) { opacity: .45; }
 .modpack-phone .pah { display: flex; align-items: center; gap: 8px; }
 .modpack-phone .pah .bk { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-left: -8px; }
 .modpack-phone .pah .bk .mi { font-size: 22px; color: var(--text); }
@@ -91,7 +91,7 @@ body:has(.modpack-phone) { background: var(--canvas); }
 .modpack-phone .prow:first-child { border-top: 0; }
 .modpack-phone .prow .t { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--text); }
 .modpack-phone .prow .t .f { flex: 1; }
-.modpack-phone .prow .t .mi { font-size: 19px; color: var(--c); }
+.modpack-phone .prow .t .mi { font-size: 19px; line-height: 1; color: var(--c); }
 .modpack-phone .prow .t small + .mi { font-size: 20px; color: var(--dust); }
 .modpack-phone .prow .bw { font-weight: 700; text-decoration: none; }
 .modpack-phone .prow .t em { font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
