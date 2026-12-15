@@ -73,7 +73,7 @@ test('roles use the ranks and training layout: an Add role button above an A to 
     await expect(page.getByRole('button', { name: 'New role name' })).toHaveCount(0);
     await expect(page.getByRole('textbox')).toHaveCount(0);
     const names = await page.getByTestId('role-row').locator('.nm').allTextContents();
-    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+    expect(names).toEqual([...names].sort());
     const button = await page.locator('[data-testid="roles"] > .bar').getByRole('button', { name: 'Add role' }).boundingBox();
     const table = await page.locator('[data-testid="roles"] .kt').boundingBox();
     if (!button || !table) throw new Error('the Add role button or the roles table has no box');
