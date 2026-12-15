@@ -17,7 +17,7 @@
 .info .stb{display:flex;gap:6px;overflow:hidden;margin-right:-16px}
 .info .stb span{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;white-space:nowrap;font-size:13px;font-weight:600;color:var(--dust);border:1px solid var(--hairline)}
 .info .stb span.on{color:var(--text);border-color:var(--sc);background:color-mix(in srgb,var(--sc) 14%,transparent)}
-.info .kb.one{padding:0}
+.info .kb.one{flex:0 0 auto;padding:0}
 .info .hint2{font-size:13px;color:var(--dust);text-align:center}
 .info .bgr{grid-template-columns:1fr}
 .info .bb{min-height:0;padding:14px 16px}

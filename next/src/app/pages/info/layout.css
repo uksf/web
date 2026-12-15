@@ -12,6 +12,10 @@
 .info .bdlg{width:min(680px,calc(100vw - 32px))}
 .info .gb{appearance:none;font:inherit}
 .info-board{min-height:calc(100vh - 136px)}
+.info-boards>.emp{flex:none;height:max(220px,calc(100vh - 210px))}
+.info .board-denied{flex:0 0 max(300px,calc(100vh - 136px));color:var(--text)}
+.info .emp.board-denied>.mi{font-size:36px}
+.info .emp.board-denied .gb .mi{font-size:24px}
 .info .kcs{overflow-x:auto}
 .info .kcol{min-width:200px}
 .info .kb{flex:1;min-height:60px}
@@ -68,7 +72,7 @@
 .info .td.on{background:rgba(254,196,0,.12);color:var(--text);font-weight:600}
 .info .td.on>a .mi{color:var(--gold)}
 .info .tf:hover,.info .td:not(.on):hover,.info .act{background:rgba(255,255,255,.05)}
-.info .ta{display:flex;align-items:center;gap:2px;opacity:0}
+.info .ta{display:flex;align-items:center;gap:2px;opacity:0;position:absolute;right:0;background:var(--panel)}
 .info :is(.tf,.td):is(:hover,:focus-within,.act) .ta{opacity:1}
 .info .mw{position:relative;display:inline-flex}
 .info .tr .mnu{top:30px}
