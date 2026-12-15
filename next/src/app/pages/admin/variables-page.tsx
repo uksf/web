@@ -12,17 +12,25 @@ export type VariableItem = { id?: string; key: string; item: unknown };
 const display = (item: unknown) => typeof item === 'string' ? item : JSON.stringify(item);
 const groupOf = (key: string) => key.split('_')[0];
 
+function savedItem(original: unknown, text: string): unknown {
+    if (text === display(original)) return original;
+    if (typeof original === 'string') return text;
+    return JSON.parse(text);
+}
+
 function useKeyTaken(key: string) {
     const { api } = useCore();
     const [taken, setTaken] = useState(false);
+    const [blocked, setBlocked] = useState(false);
     useEffect(() => {
         setTaken(false);
+        setBlocked(false);
         if (!key) return;
         let live = true;
-        const timer = setTimeout(() => void api.request<VariableItem | null>('POST', `/variables/${encodeURIComponent(key)}`).then(found => { if (live) setTaken(!!found); }, () => undefined), 200);
+        const timer = setTimeout(() => void api.request<VariableItem | null>('POST', `/variables/${encodeURIComponent(key)}`, {}).then(found => { if (live) setTaken(!!found); }, () => { if (live) setBlocked(true); }), 200);
         return () => { live = false; clearTimeout(timer); };
     }, [key, api]);
-    return taken;
+    return { taken, blocked };
 }
 
 function Field({ label, value, onChange, error }: { label: string; value: string; onChange: (value: string) => void; error?: string }) {
@@ -33,20 +41,26 @@ function Field({ label, value, onChange, error }: { label: string; value: string
 function AddForm({ onAdded }: { onAdded: () => void }) {
     const [key, setKey] = useState('');
     const [item, setItem] = useState('');
-    const taken = useKeyTaken(key.trim());
+    const check = useKeyTaken(key.trim());
     const add = useApiMutation<{ key: string; item: string }>('PUT', '/variables');
-    const ready = !!key.trim() && !!item && !taken && !add.isPending;
+    const ready = !!key.trim() && !!item && !check.taken && !check.blocked && !add.isPending;
     const submit = () => {
         if (!ready) return;
         add.mutate({ key: key.trim(), item }, { onSuccess: () => { setKey(''); setItem(''); onAdded(); } });
     };
-    return <form className="vf vs" onSubmit={event => { event.preventDefault(); submit(); }}><Field label="Key" value={key} onChange={setKey} error={taken ? 'That key is already in use' : undefined} /><Field label="Item" value={item} onChange={setItem} error={add.error?.error} /><button type="submit" className="gb" disabled={!ready}>Add variable</button></form>;
+    return <form className="vf vs" onSubmit={event => { event.preventDefault(); submit(); }}><Field label="Key" value={key} onChange={setKey} error={check.taken ? 'That key is already in use' : undefined} /><Field label="Item" value={item} onChange={setItem} error={add.error?.error} /><button type="submit" className="gb" disabled={!ready}>Add variable</button></form>;
 }
 
 function Row({ variable, onSaved, onDelete }: { variable: VariableItem; onSaved: (list: VariableItem[]) => void; onDelete: () => void }) {
+    const { messages } = useCore();
     const [editing, setEditing] = useState<string>();
     const edit = useApiMutation<VariableItem, VariableItem[]>('PATCH', '/variables');
-    const save = () => edit.mutate({ key: variable.key, item: editing ?? '' }, { onSuccess: list => { setEditing(undefined); onSaved(list); } });
+    const save = () => {
+        if (editing === undefined) return;
+        let item: unknown;
+        try { item = savedItem(variable.item, editing); } catch { messages.show('Item is not valid JSON'); return; }
+        edit.mutate({ key: variable.key, item }, { onSuccess: list => { setEditing(undefined); onSaved(list); } });
+    };
     if (editing !== undefined) {
         return <form className="vr v3" onSubmit={event => { event.preventDefault(); save(); }}><span className="mono">{variable.key}</span><span className="inp2"><input className="val" aria-label={`Value of ${variable.key}`} value={editing} onChange={event => setEditing(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') setEditing(undefined); }} /></span><span className="rwas"><button type="submit" className="rwa" disabled={edit.isPending || !editing}>Save</button><button type="button" className="rwa" onClick={() => setEditing(undefined)}>Cancel</button></span></form>;
     }

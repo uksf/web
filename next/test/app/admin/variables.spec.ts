@@ -108,3 +108,53 @@ test('Variables that fail to load show the failed state', async ({ page }) => {
     await page.goto('/admin/variables');
     await expect(page.getByText('The variables did not load')).toBeVisible();
 });
+
+const typed = [{ key: 'BUILD_FLAGS', item: { enabled: true, count: 2 } }, { key: 'BUILD_LIMIT', item: 4 }];
+
+test('an unchanged object value is saved as the original object', async ({ page }) => {
+    const { recorder } = await adminApi(page, recorder => [route(recorder, 'get', '/variables', typed), route(recorder, 'patch', '/variables', typed)]);
+    await page.goto('/admin/variables');
+    await page.getByRole('button', { name: 'Edit BUILD_FLAGS' }).click();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect.poll(() => recorder.last('PATCH', '/variables')?.body).toEqual({ key: 'BUILD_FLAGS', item: { enabled: true, count: 2 } });
+});
+
+test('an unchanged number value is saved as the original number', async ({ page }) => {
+    const { recorder } = await adminApi(page, recorder => [route(recorder, 'get', '/variables', typed), route(recorder, 'patch', '/variables', typed)]);
+    await page.goto('/admin/variables');
+    await page.getByRole('button', { name: 'Edit BUILD_LIMIT' }).click();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect.poll(() => recorder.last('PATCH', '/variables')?.body).toEqual({ key: 'BUILD_LIMIT', item: 4 });
+});
+
+test('edited object text is parsed before it is saved', async ({ page }) => {
+    const { recorder } = await adminApi(page, recorder => [route(recorder, 'get', '/variables', typed), route(recorder, 'patch', '/variables', typed)]);
+    await page.goto('/admin/variables');
+    await page.getByRole('button', { name: 'Edit BUILD_FLAGS' }).click();
+    await page.getByRole('textbox', { name: 'Value of BUILD_FLAGS' }).fill('{"enabled":false}');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect.poll(() => recorder.last('PATCH', '/variables')?.body).toEqual({ key: 'BUILD_FLAGS', item: { enabled: false } });
+});
+
+test('invalid JSON is refused and the editor stays open', async ({ page }) => {
+    const { recorder } = await adminApi(page, recorder => [route(recorder, 'get', '/variables', typed), route(recorder, 'patch', '/variables', typed)]);
+    await page.goto('/admin/variables');
+    await page.getByRole('button', { name: 'Edit BUILD_FLAGS' }).click();
+    await page.getByRole('textbox', { name: 'Value of BUILD_FLAGS' }).fill('{');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Item is not valid JSON')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Value of BUILD_FLAGS' })).toHaveValue('{');
+    expect(recorder.find('PATCH', '/variables')).toHaveLength(0);
+});
+
+test('a failed key check keeps Add disabled', async ({ page }) => {
+    const { recorder } = await adminApi(page, recorder => [
+        route(recorder, 'get', '/variables', typed),
+        route(recorder, 'post', '/variables/:key', () => apiError('check failed', 500))
+    ]);
+    await page.goto('/admin/variables');
+    await page.getByRole('textbox', { name: 'Key', exact: true }).fill('BUILD_NEW');
+    await expect.poll(() => recorder.last('POST', '/variables/BUILD_NEW')?.body).toEqual({});
+    await page.getByRole('textbox', { name: 'Item' }).fill('value');
+    await expect(page.getByRole('button', { name: 'Add variable' })).toBeDisabled();
+});
