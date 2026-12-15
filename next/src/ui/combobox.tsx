@@ -5,7 +5,7 @@ export type ComboOption = { value: string; label: string };
 
 export const filterHint = 'Type to filter';
 
-type Common = { label: string; options: ComboOption[]; placeholder: string; className?: string; listClassName?: string };
+type Common = { id?: string; label: string; options: ComboOption[]; placeholder: string; className?: string; listClassName?: string };
 type SingleProps = Common & { multiple?: false; value: string; onChange: (value: string) => void };
 type MultiProps = Common & { multiple: true; value: string[]; onChange: (value: string[]) => void };
 
@@ -16,7 +16,8 @@ export function matchOptions(options: ComboOption[], text: string): ComboOption[
 
 export function Combobox(props: SingleProps | MultiProps) {
     const { label, options, placeholder, className = '', listClassName = '' } = props;
-    const id = useId();
+    const ownId = useId();
+    const id = props.id ?? ownId;
     const input = useRef<HTMLInputElement>(null);
     const [text, setText] = useState('');
     const [open, setOpen] = useState(false);
