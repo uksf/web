@@ -31,9 +31,11 @@ test('a multi select shows Type to filter while open and keeps its chips', async
     await input.fill('Wren');
     await page.getByRole('option', { name: 'Pte.Wren.B' }).click();
     await expect(dialog(page).getByRole('button', { name: 'Remove Pte.Wren.B' })).toBeVisible();
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await input.click();
     await expect(input).toHaveAttribute('placeholder', 'Type to filter');
     await expect(page.getByRole('option', { name: 'Pte.Wren.B' })).toHaveCount(0);
-    await dialog(page).getByLabel('Reason').click();
+    await dialog(page).getByRole('heading', { name: 'New request' }).click();
     await expect(page.getByRole('listbox')).toHaveCount(0);
     await expect(input).toHaveAttribute('placeholder', 'Add recipient');
     await expect(dialog(page).getByRole('button', { name: 'Remove Pte.Wren.B' })).toBeVisible();
@@ -47,13 +49,13 @@ test('a single select filters, shows Type to filter while open and keeps the sel
     await expect(role).toHaveAttribute('placeholder', 'Select');
     await role.click();
     await expect(role).toHaveAttribute('placeholder', 'Type to filter');
-    await expect(page.getByRole('option')).toHaveCount(3);
+    await expect(page.getByRole('option')).toHaveCount(4);
     await role.fill('sec');
     await expect(page.getByRole('option')).toHaveText(['Section 2IC']);
     await page.keyboard.press('Enter');
     await expect(page.getByRole('listbox')).toHaveCount(0);
     await expect(role).toHaveValue('Section 2IC');
-    await dialog(page).getByLabel('Reason').click();
+    await dialog(page).getByRole('heading', { name: 'New request' }).click();
     await role.click();
     await expect(role).toHaveValue('');
     await expect(role).toHaveAttribute('placeholder', 'Type to filter');

@@ -1,5 +1,5 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
-import { Select } from '../../../ui/command-requests-select';
+import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { Combobox } from '../../../ui/combobox';
 import { ChipPicker, type Option } from './chip-picker';
 import { createPath, multiRecipient, useMembers, usePositions, useValueOptions, valueLabel, type RequestKind } from './request-kinds';
 import { useSend, type Call } from './send';
@@ -7,9 +7,9 @@ import { useSend, type Call } from './send';
 export type FooterState = { formId: string; disabled: boolean; pending: boolean; label: string; danger: boolean };
 
 function Pick({ label, options, value, onChange, optional = false, placeholder = 'Select' }: { label: string; options: Option[]; value: string; onChange: (value: string) => void; optional?: boolean; placeholder?: string }) {
-    const current = options.find(option => option.value === value);
-    return <div className="cf"><label>{label}{optional ? <> <span className="nt2">optional</span></> : null}</label>
-        <Select label={label} className={`dsel${current ? '' : ' ph'}`} value={current?.label ?? ''} placeholder={placeholder} options={options.map(option => option.label)} onChange={next => onChange(options.find(option => option.label === next)?.value ?? '')} />
+    const id = useId();
+    return <div className="cf"><label htmlFor={id}>{label}{optional ? <> <span className="nt2">optional</span></> : null}</label>
+        <Combobox id={id} label={label} className="dsel" listClassName="cmdreq-options" value={value} placeholder={placeholder} options={options} onChange={onChange} />
     </div>;
 }
 
