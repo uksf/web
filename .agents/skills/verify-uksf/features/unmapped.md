@@ -21,6 +21,7 @@
 - `api:DELETE /passkeys/{id}`
 - `api:DELETE /ranks/{id}`
 - `api:DELETE /roles/{id}`
+- `api:DELETE /training-categories/{categoryId}`
 - `api:DELETE /trainings/{trainingId}`
 - `api:DELETE /units/{id}`
 - `api:DELETE /variables/{key}`
@@ -28,6 +29,7 @@
 - `api:GET /accounts/active`
 - `api:GET /accounts/members`
 - `api:GET /accounts/roster`
+- `api:GET /accounts/training`
 - `api:GET /accounts/{id}`
 - `api:GET /application/analytics/funnel`
 - `api:GET /artillery/{key}`
@@ -48,12 +50,14 @@
 - `api:GET /campaigns/{id}`
 - `api:GET /command/members`
 - `api:GET /commandrequests`
+- `api:GET /commandrequests/history`
 - `api:GET /data/invalidate`
 - `api:GET /dev-run/{runId}`
 - `api:GET /dev-run/{runId}/status`
 - `api:GET /discharges`
 - `api:GET /discharges/reinstate/{id}`
 - `api:GET /discord/channelContents`
+- `api:GET /discord/online`
 - `api:GET /discord/roles`
 - `api:GET /discord/updateuserroles`
 - `api:GET /discord/{accountId}/onlineUserDetails`
@@ -68,6 +72,7 @@
 - `api:GET /docs/folders/{folderId}/documents/{documentId}/content`
 - `api:GET /gameservers`
 - `api:GET /gameservers/disabled`
+- `api:GET /gameservers/killall`
 - `api:GET /gameservers/{id}/log/download`
 - `api:GET /gameservers/{id}/mods`
 - `api:GET /gameservers/{id}/mods/reset`
@@ -87,6 +92,7 @@
 - `api:GET /logging/error`
 - `api:GET /logging/launcher`
 - `api:GET /missions`
+- `api:GET /missions/ao/{fileName}`
 - `api:GET /missions/archived`
 - `api:GET /missions/{fileName}/download`
 - `api:GET /modpack/builds`
@@ -118,6 +124,7 @@
 - `api:GET /resources/history`
 - `api:GET /resources/live`
 - `api:GET /resources/runs`
+- `api:GET /resources/runs/summary`
 - `api:GET /resources/sample`
 - `api:GET /roles`
 - `api:GET /servers/infrastructure/current`
@@ -127,11 +134,13 @@
 - `api:GET /servers/infrastructure/update`
 - `api:GET /steamconnection`
 - `api:GET /steamconnection/application`
-- `api:GET /steamconnection/success`
-- `api:GET /steamconnection/success/application`
+- `api:GET /steamconnection/success/application/{transaction?}`
+- `api:GET /steamconnection/success/{transaction?}`
 - `api:GET /teamspeak/reload`
 - `api:GET /teamspeak/{accountId}/onlineUserDetails`
 - `api:GET /teamspeak/{teamspeakId}`
+- `api:GET /telemetry/time`
+- `api:GET /training-categories`
 - `api:GET /trainings`
 - `api:GET /trainings/check-unique`
 - `api:GET /units`
@@ -153,6 +162,7 @@
 - `api:PATCH /modpack/releases/{version}`
 - `api:PATCH /ranks`
 - `api:PATCH /roles`
+- `api:PATCH /training-categories/{categoryId}`
 - `api:PATCH /trainings`
 - `api:PATCH /units/{id}/order`
 - `api:PATCH /units/{id}/parent`
@@ -160,6 +170,7 @@
 - `api:POST /accounts/create/passkey/options`
 - `api:POST /accounts/resend-email-code`
 - `api:POST /accounts/{accountId}/teamspeak/{teamspeakId}`
+- `api:POST /auth/impersonate/stop`
 - `api:POST /auth/passkey`
 - `api:POST /auth/passwordReset`
 - `api:POST /auth/passwordReset/{code}`
@@ -168,6 +179,8 @@
 - `api:POST /boards/{boardId}/cards`
 - `api:POST /boards/{boardId}/cards/{cardId}/commentthread`
 - `api:POST /campaigns`
+- `api:POST /campaigns/ao/backfill`
+- `api:POST /campaigns/ao/terrains/import`
 - `api:POST /campaigns/{campaignId}/operations`
 - `api:POST /campaigns/{campaignId}/operations/{operationId}/missions`
 - `api:POST /campaigns/{campaignId}/operations/{operationId}/missions/{missionId}/launch`
@@ -226,6 +239,8 @@
 - `api:POST /roles/{check}`
 - `api:POST /scheduled-actions/{name}/run`
 - `api:POST /steamcode/{steamId}`
+- `api:POST /telemetry/runs/{runId}/producers`
+- `api:POST /training-categories`
 - `api:POST /trainings`
 - `api:POST /units`
 - `api:POST /variables/{key}`
@@ -257,7 +272,10 @@
 - `api:PUT /intelpages`
 - `api:PUT /modpack/releases/{version}`
 - `api:PUT /modpack/releases/{version}/changelog`
+- `api:PUT /recruitment/recruiters/{accountId}/sr1-enabled`
 - `api:PUT /roles`
+- `api:PUT /telemetry/runs/{runId}/producers/{producerId:int}/segments/{segNo:int}`
+- `api:PUT /trainings/{trainingId}/category`
 - `api:PUT /units/{id}`
 - `api:PUT /variables`
 - `game:mission_stats`

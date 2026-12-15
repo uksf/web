@@ -40,23 +40,31 @@ try
     var consumed = new HashSet<AttributeSyntax>();
     var controllers = new List<(TypeDeclarationSyntax Type, List<string> Bases, List<(string Verb, string Template)> Actions)>();
     string[] markers = ["Controller", "ApiController", "NonController", "Route"];
-    foreach (var type in nodes.OfType<TypeDeclarationSyntax>().Where(type => type is ClassDeclarationSyntax or RecordDeclarationSyntax))
+    var declarations = nodes.OfType<TypeDeclarationSyntax>().Where(type => type is ClassDeclarationSyntax or RecordDeclarationSyntax);
+    foreach (var parts in declarations.GroupBy(TypeKey).Select(group => group.ToList()))
     {
-        var attributeNames = type.AttributeLists.SelectMany(list => list.Attributes).Select(attribute => Attribute(attribute.Name)).ToList();
-        var baseNames = type.BaseList?.Types.Select(base_ => Name(base_.Type)).ToList() ?? [];
-        var methods = type.Members.OfType<MethodDeclarationSyntax>().ToList();
+        var type = parts[0];
+        var attributeLists = parts.SelectMany(part => part.AttributeLists).ToList();
+        var attributeNames = attributeLists.SelectMany(list => list.Attributes).Select(attribute => Attribute(attribute.Name)).ToList();
+        var baseLists = parts.Where(part => part.BaseList is not null).ToList();
+        var baseNames = baseLists.SelectMany(part => part.BaseList!.Types.Select(base_ => Name(base_.Type))).ToList();
+        var modifiers = parts.SelectMany(part => part.Modifiers).ToList();
+        var methods = parts.SelectMany(part => part.Members.OfType<MethodDeclarationSyntax>()).ToList();
         var candidate = type.Identifier.ValueText.EndsWith("Controller") || attributeNames.Any(markers.Contains) || baseNames.Any(name => name.EndsWith("Controller") || name.EndsWith("ControllerBase")) || methods.Any(method => Routing(method.AttributeLists).Count > 0);
         if (!candidate) continue;
-        if (type.Modifiers.Any(SyntaxKind.PartialKeyword)) Refuse(type, $"partial controller {type.Identifier.ValueText} is not supported");
+        if (parts.Count > 1 && !parts.All(part => part is ClassDeclarationSyntax && part.Modifiers.Any(SyntaxKind.PartialKeyword))) Refuse(parts[1], $"controller {type.Identifier.ValueText} is declared more than once without partial on every class declaration");
+        var folders = parts.Select(part => Path.GetDirectoryName(part.SyntaxTree.FilePath) ?? "").Distinct().ToList();
+        if (folders.Count > 1) Refuse(type, $"partial controller {type.Identifier.ValueText} has parts in more than one folder: {string.Join(", ", parts.Select(part => part.SyntaxTree.FilePath).Distinct())}");
+        if (baseLists.Count > 1) Refuse(baseLists[1], $"partial controller {type.Identifier.ValueText} has a base list on more than one part");
         if (attributeNames.Contains("NonController")) Refuse(type, "[NonController] is not supported");
         if (!type.Identifier.ValueText.EndsWith("Controller")) Refuse(type, "a controller name must end in Controller");
         if (baseNames.Count == 0 || baseNames[0] is not ("ControllerBase" or "Controller")) Refuse(type, "a controller must derive directly from ControllerBase or Controller");
-        if (type.Parent is TypeDeclarationSyntax) Refuse(type, "nested controller is not supported");
-        if (!type.Modifiers.Any(SyntaxKind.PublicKeyword)) Refuse(type, "controller is not public");
-        if (type.Modifiers.Any(SyntaxKind.AbstractKeyword) || type.Modifiers.Any(SyntaxKind.StaticKeyword)) Refuse(type, "abstract or static controller is not supported");
-        if (type.TypeParameterList is not null) Refuse(type, "generic controller is not supported");
+        if (parts.Any(part => part.Parent is TypeDeclarationSyntax)) Refuse(type, "nested controller is not supported");
+        if (!modifiers.Any(modifier => modifier.IsKind(SyntaxKind.PublicKeyword))) Refuse(type, "controller is not public");
+        if (modifiers.Any(modifier => modifier.IsKind(SyntaxKind.AbstractKeyword) || modifier.IsKind(SyntaxKind.StaticKeyword))) Refuse(type, "abstract or static controller is not supported");
+        if (parts.Any(part => part.TypeParameterList is not null)) Refuse(type, "generic controller is not supported");
         var bases = new List<string>();
-        foreach (var attribute in Routing(type.AttributeLists))
+        foreach (var attribute in Routing(attributeLists))
         {
             if (Attribute(attribute.Name) != "Route") Refuse(attribute, "only [Route] is supported on a controller");
             bases.Add(Template(attribute, required: true));
@@ -69,6 +77,7 @@ try
             var attributes = Routing(method.AttributeLists);
             var isPublic = method.Modifiers.Any(SyntaxKind.PublicKeyword) && !method.Modifiers.Any(SyntaxKind.StaticKeyword);
             var nonAction = method.AttributeLists.SelectMany(list => list.Attributes).Any(attribute => Attribute(attribute.Name) == "NonAction");
+            if (method.Modifiers.Any(SyntaxKind.PartialKeyword) && (isPublic || attributes.Count > 0)) Refuse(method, $"partial action {method.Identifier.ValueText} is not supported");
             if (attributes.Count == 0)
             {
                 if (isPublic) Refuse(method, $"public method {method.Identifier.ValueText} has no verb attribute, so MVC treats it as an action");
@@ -141,7 +150,7 @@ catch (InvalidDataException error)
     return 2;
 }
 
-List<AttributeSyntax> Routing(SyntaxList<AttributeListSyntax> lists)
+List<AttributeSyntax> Routing(IEnumerable<AttributeListSyntax> lists)
 {
     foreach (var list in lists.Where(list => list.Target is not null))
         if (list.Attributes.Any(attribute => routing.Contains(Attribute(attribute.Name)))) Refuse(list, "routing attribute with a target specifier");
@@ -156,6 +165,13 @@ string Template(AttributeSyntax attribute, bool required)
     if (positional.Count != 1 || positional[0].Expression is not LiteralExpressionSyntax literal || !literal.IsKind(SyntaxKind.StringLiteralExpression)) Refuse(attribute, "route template is not one string literal");
     return ((LiteralExpressionSyntax)positional[0].Expression).Token.ValueText;
 }
+
+static string TypeKey(TypeDeclarationSyntax type) => string.Join(".", type.Ancestors().Select(ancestor => ancestor switch
+{
+    BaseNamespaceDeclarationSyntax space => string.Join(".", space.Name.DescendantNodesAndSelf().OfType<SimpleNameSyntax>().Select(name => name.Identifier.ValueText)),
+    TypeDeclarationSyntax outer => outer.Identifier.ValueText,
+    _ => null,
+}).Where(name => name is not null).Reverse().Append(type.Identifier.ValueText));
 
 static bool Absolute(string template) => template.StartsWith('/') || template.StartsWith("~/");
 

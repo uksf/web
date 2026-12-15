@@ -37,3 +37,5 @@ Last clean pass: web `4bbf2e8e` with API `f09f386d`, 2026-12-09. Not exercised l
 ## Not yet mapped
 
 [unmapped.md](unmapped.md) lists every entry point that no feature file maps yet, by exact id. In words: passkey sign-up and sign-in, the real Communications step (Teamspeak, Steam, and Discord linking), editing a submitted application, recruitment review, the personnel roster, units, operations and campaigns, documents, modpack builds, admin pages including the resource monitor, SignalR hubs, NPC events and the commands the API pushes to the game, persistence saves, server status, shutdown events, and mission stats events.
+
+The React app in `next/` is a separate site with its own build and deploy (`.github/workflows/deploy-next.yml`). This skill does not start it, `scripts/surface.mjs` does not list its routes, and no feature file maps it.
