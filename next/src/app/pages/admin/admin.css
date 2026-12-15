@@ -24,7 +24,7 @@
 .admin.admin-app .hb.ok { background: rgba(143,199,154,.08); }
 .admin.admin-app .hb > b.ok .mi { color: #8fc79a; }
 .admin.admin-app .tb td button.lk { display: inline-flex; flex-direction: row; white-space: nowrap; cursor: pointer; }
-.admin.admin-app .tb th button { font: inherit; color: inherit; display: inline-flex; align-items: center; gap: 2px; cursor: pointer; }
+.admin.admin-app .tb th button { font: inherit; color: inherit; display: inline-flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 2px; cursor: pointer; }
 .admin.admin-app .rc2[role] { cursor: crosshair; outline-offset: 2px; }
 .admin.admin-app .rci .mi { font-size: 15px; color: #a39880; vertical-align: -3px; }
 .admin.admin-app .pn.tp, .admin.admin-app .pk > div { overflow-x: auto; }
