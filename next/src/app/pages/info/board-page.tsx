@@ -74,7 +74,7 @@ export function BoardPage() {
     if (query.isPending) return <div className="info info-board"><PageLoading label="Loading board" /></div>;
     if (query.isError) {
         const status = query.error?.statusCode;
-        if (status === 403) return <div className="info info-board"><section className="app-state" role="alert"><i className="mi">lock</i><b>You don't have access to this board</b><div className="r"><Link className="app-bt b" to="/information/boards"><i className="mi">arrow_back</i>Back to Boards</Link></div></section></div>;
+        if (status === 403) return <div className="info info-board"><section className="emp board-denied" role="alert"><i className="mi">lock</i><b>You don't have access to this board</b><Link className="gb" to="/information/boards"><i className="mi">arrow_back</i>Back to Boards</Link></section></div>;
         return <div className="info info-board">{status === 404 ? <PageNotFound title="Board not found" detail="This board does not exist or was deleted" back={{ label: 'Back to Boards', to: '/information/boards' }} /> : <PageFailed title="Board did not load" onRetry={reload} />}</div>;
     }
     const board = query.data;

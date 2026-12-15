@@ -12,6 +12,8 @@
 .info .bdlg{width:min(680px,calc(100vw - 32px))}
 .info .gb{appearance:none;font:inherit}
 .info-board{min-height:calc(100vh - 136px)}
+.info .board-denied{flex:0 0 600px;color:var(--text)}
+.info .board-denied>.mi{font-size:36px}
 .info .kcs{overflow-x:auto}
 .info .kcol{min-width:200px}
 .info .kb{flex:1;min-height:60px}
