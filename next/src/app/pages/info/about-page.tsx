@@ -1,8 +1,6 @@
-import { useLayoutEffect, useRef } from 'react';
 import './about-images.css';
 import './section.css';
-import sand from './about-sand.json';
-import { paintCanvas } from '../../../ui/paint';
+import { Sand } from '../../../ui/sand';
 
 const facts = [['Main ops', 'Saturday 19:30'], ['Training', 'Wednesday 19:30'], ['Running since', '2011'], ['Basic Training', '4 weeks']];
 const sections = [
@@ -14,14 +12,8 @@ const sections = [
     ['When we play', '80% center', 'Main operations: every Saturday from 19:30 UK time, until late.', 'Training: every Wednesday from 19:30 UK time, until about 22:00. Specialist units also train on other days.', 'Optional side operations sometimes run on other evenings.'],
 ];
 
-function AboutCanvas() {
-    const ref = useRef<HTMLCanvasElement>(null);
-    useLayoutEffect(() => { if (ref.current) paintCanvas(ref.current, sand.band); }, []);
-    return <canvas ref={ref} data-sand="band" width={sand.band.w} height={sand.band.h} aria-hidden="true" />;
-}
-
 function About() {
-    return <div className="abt"><div className="hero"><div className="art"><AboutCanvas /><div className="scrim" /></div><div className="cap"><span className="ak">About UKSF</span><h1>British special forces, in Arma 3, since 2011</h1><p className="lead">We are a milsim community that plays as a British special forces task force. This page tells you how we play, what we value, and how to join</p></div></div><div className="facts">{facts.map(([label, value]) => <div className="pn" key={label}><span className="ak">{label}</span><b>{value}</b></div>)}</div><div className="grid2">{sections.map(([title, position, ...paragraphs], index) => <section className="pn side" key={title}><div className={`ph ${index === 0 ? 'c1' : `img-about-a${index + 1}`}`} style={{ backgroundPosition: position }} /><div className="in"><h2 className="at">{title}</h2>{paragraphs.map(text => <p key={text}>{text}</p>)}</div></section>)}</div></div>;
+    return <div className="abt"><div className="hero"><div className="art"><Sand name="about" /><div className="scrim" /></div><div className="cap"><span className="ak">About UKSF</span><h1>British special forces, in Arma 3, since 2011</h1><p className="lead">We are a milsim community that plays as a British special forces task force. This page tells you how we play, what we value, and how to join</p></div></div><div className="facts">{facts.map(([label, value]) => <div className="pn" key={label}><span className="ak">{label}</span><b>{value}</b></div>)}</div><div className="grid2">{sections.map(([title, position, ...paragraphs], index) => <section className="pn side" key={title}><div className={`ph ${index === 0 ? 'c1' : `img-about-a${index + 1}`}`} style={{ backgroundPosition: position }} /><div className="in"><h2 className="at">{title}</h2>{paragraphs.map(text => <p key={text}>{text}</p>)}</div></section>)}</div></div>;
 }
 
 export function AboutPage() {

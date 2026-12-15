@@ -1,11 +1,15 @@
 import { useLayoutEffect, useRef } from 'react';
 import boards from '../particles.json';
 import extra from '../sand-extra.json';
+import about from '../app/pages/info/about-sand.json';
+import login from '../sign-in-sand.json';
+import profile from '../profile-mine-sand.json';
+import profilePhone from '../profile-phone-sand.json';
 import { mountSand, type SandBoard } from './sand-engine';
 
-const sand: Record<string, SandBoard> = { ...boards, ...extra };
+const sand: Record<string, SandBoard> = { ...boards, ...extra, about: about.band, login: login.band, profile: profile.band, 'profile-phone': profilePhone.band };
 
-export type SandName = 'page' | 'page-phone' | 'page-out' | 'home' | 'phone' | 'phone-guest';
+export type SandName = 'page' | 'page-phone' | 'page-out' | 'home' | 'phone' | 'phone-guest' | 'about' | 'login' | 'profile' | 'profile-phone';
 export type SandTone = 'main' | 'side' | 'training';
 
 export const toneColours: Record<SandTone, string> = { main: '#fec400', side: '#8fb08a', training: '#8aa4c0' };
