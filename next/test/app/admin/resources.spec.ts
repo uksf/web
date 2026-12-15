@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { adminApi, apiError, route } from './admin-mocks';
-import { emptyHistory, momentSample, nextSample, quietLive, resourceEvents, resourceHistory, resourceRuns, resourcesLive, unsupportedLive, waitingLive } from './resource-fixtures';
+import { emptyHistory, momentSample, nextSample, quietLive, resourceEvents, resourceHistory, resourceRuns, resourcesLive, runningServers, unsupportedLive, waitingLive } from './resource-fixtures';
 
 test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1440, height: 1000 }); });
 
@@ -39,6 +39,24 @@ test('Hovering a live chart shows that moment on every chart', async ({ page }) 
     await expect(page.locator('.rc2 .tt').first()).toContainText('Main');
     await page.getByRole('heading', { name: 'Admin' }).hover();
     await expect(page.locator('.rc2 .tt')).toHaveCount(0);
+});
+
+test('A running server shows its mission, FPS and AI count', async ({ page }) => {
+    const { hubs } = await resources()(page);
+    await page.goto('/admin/resources');
+    const main = page.locator('.am2 .r').filter({ hasText: 'Main' });
+    await expect(main).toBeVisible();
+    const tops = await page.locator('.am2 .r.hd span').evaluateAll(els => els.map(el => el.getBoundingClientRect().top));
+    expect(tops, `header cells are not on one row: ${tops.join(',')}`).toHaveLength(8);
+    expect(Math.max(...tops) - Math.min(...tops), `header cells are not on one row: ${tops.join(',')}`).toBeLessThan(20);
+    await expect(page.locator('.am2 .mu')).toContainText('Iron Wake 2 · started 18:52');
+    await expect(main).toContainText('41');
+    await expect(main).toContainText('182');
+    await expect(page.locator('.am2 .r').filter({ hasText: 'Jarvis' })).toContainText('24');
+    await expect.poll(() => hubs.connected('resources')).toBe(true);
+    hubs.send('resources', 'ReceiveRunningServers', [{ ...runningServers[0], fps: 33, aiCount: 190 }]);
+    await expect(main).toContainText('33');
+    await expect(main).toContainText('190');
 });
 
 test('A sample from the resources hub replaces the latest reading and clears its alerts', async ({ page }) => {

@@ -41,7 +41,11 @@ function sample(index: number, count: number) {
 }
 
 const samples = Array.from({ length: 90 }, (_, index) => sample(index, 90));
-export const resourcesLive = { supported: true, storing: true, samples, latest: samples[samples.length - 1] };
+export const runningServers = [{
+    id: 'srv-main', name: 'Main', fps: 41, aiCount: 182, mission: 'Iron Wake 2', startedAt: '2026-12-12T18:52:00Z',
+    headless: [{ name: 'Jarvis', fps: 24 }, { name: 'Friday', fps: 47 }]
+}];
+export const resourcesLive = { supported: true, storing: true, samples, latest: samples[samples.length - 1], servers: runningServers };
 export const nextSample = { ...sample(90, 91), at: new Date(latestAt + 10000).toISOString(), alerts: [] };
 export const waitingLive = { supported: true, storing: true, samples: [], latest: null };
 export const unsupportedLive = { supported: false, storing: false, samples: [], latest: null };
@@ -55,8 +59,8 @@ export const resourceRuns = [
     { id: 'run-tr', kind: 'untracked', runKey: '/srv/arma/training/Profiles', label: 'training', start: '2026-11-28T18:45:00Z', end: '2026-11-28T21:00:00Z', instances: [] }
 ];
 export const runSummaries = [
-    { runId: 'run-12', runEnd: opEnd, samples: 0, peakPlayers: null, avgHostCpuPercent: null, avgHostMemoryMiB: null, avgArmaCpuCentiCores: null, avgArmaMemoryMiB: null, partial: false, pending: true },
-    { runId: 'run-05', runEnd: '2026-12-05T22:40:00Z', samples: 1332, peakPlayers: 31, avgHostCpuPercent: 61, avgHostMemoryMiB: 52000, avgArmaCpuCentiCores: 342, avgArmaMemoryMiB: 9114, partial: false, pending: false },
+    { runId: 'run-12', runEnd: opEnd, samples: 0, peakPlayers: null, avgHostCpuPercent: null, avgHostMemoryMiB: null, avgArmaCpuCentiCores: null, avgArmaMemoryMiB: null, partial: false, pending: true, mission: 'Iron Wake 2' },
+    { runId: 'run-05', runEnd: '2026-12-05T22:40:00Z', samples: 1332, peakPlayers: 31, avgHostCpuPercent: 61, avgHostMemoryMiB: 52000, avgArmaCpuCentiCores: 342, avgArmaMemoryMiB: 9114, partial: false, pending: false, mission: 'Iron Wake 1' },
     { runId: 'run-tr', runEnd: '2026-11-28T21:00:00Z', samples: 810, peakPlayers: 12, avgHostCpuPercent: 48, avgHostMemoryMiB: 40000, avgArmaCpuCentiCores: 120, avgArmaMemoryMiB: 4300, partial: true, pending: false }
 ];
 

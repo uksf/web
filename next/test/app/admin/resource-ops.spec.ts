@@ -24,8 +24,8 @@ test('the op summary lists each run with peak players and average load, and a pe
     const { recorder } = await open(page);
     await expect(page.getByTestId('op-summary-row')).toHaveCount(3);
     expect(await rowTexts(page)).toEqual([
-        ['12 DecOp', 'Summary pending…', 'arrow_forwardOpen'],
-        ['5 DecOp', '3 h 42 min', '31', '61%', '3.42 cores', '8.9 GiB', 'arrow_forwardOpen'],
+        ['12 DecIron Wake 2', 'Summary pending…', 'arrow_forwardOpen'],
+        ['5 DecIron Wake 1', '3 h 42 min', '31', '61%', '3.42 cores', '8.9 GiB', 'arrow_forwardOpen'],
         ['28 Novtraining', '2 h 15 minPartial', '12', '48%', '1.20 cores', '4.2 GiB', 'arrow_forwardOpen']
     ]);
     await expect(page.locator('.cmp4 > div')).toHaveText(['Peak players31Last run: 12 on average', 'Host load, average61%13 points above the last run']);

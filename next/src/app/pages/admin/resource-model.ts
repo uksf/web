@@ -6,7 +6,9 @@ export type ArmaSample = { series: string; label: string; run: string; managed: 
 export type ProcessSample = { pid: number; name: string; cpu: number | null; rssMiB: number; state: string; blocked: string | null; group: string };
 export type ActiveAlert = { rule: string; target: string; level: 'amber' | 'red'; detail: string };
 export type ResourceSample = { at: string; interval: number; host: HostSample; groups: GroupSample[]; arma: ArmaSample[]; processes: ProcessSample[]; collectorMs: number | null; alerts: ActiveAlert[] };
-export type ResourcesLive = { supported: boolean; storing: boolean; samples: ResourceSample[]; latest: ResourceSample | null };
+export type HeadlessFps = { name: string; fps: number | null };
+export type RunningServer = { id: string; name: string; fps: number | null; aiCount: number; mission: string | null; startedAt: string | null; headless: HeadlessFps[] };
+export type ResourcesLive = { supported: boolean; storing: boolean; samples: ResourceSample[]; latest: ResourceSample | null; servers?: RunningServer[] };
 export type ResourceRun = { id: string; kind: 'op' | 'untracked'; runKey: string; label: string; start: string; end: string | null; instances: string[] };
 export type ResourceEvent = { id: string; rule: string; target: string; label: string; level: 'amber' | 'red'; start: string; end: string | null; peak: number | null; detail: string; lastSeen: string };
 export type HistorySeries = { label: string; unit: string; avg: (number | null)[]; min: (number | null)[]; max: (number | null)[] };
@@ -20,6 +22,7 @@ export const serverLoadNote = 'Main game thread busy time, as a % of one core. N
 export const liveWindowMs = 15 * 60 * 1000;
 
 export const dash = '–';
+export const figure = (value: number | null | undefined) => value == null ? dash : String(value);
 export const hostCpuPercent = (host: HostSample) => host.cpu === null || host.cpus === 0 ? null : Math.round(host.cpu / host.cpus);
 export const percent = (value: number | null) => value === null ? dash : `${value}%`;
 export const mib = (value: number | null) => value === null ? dash : value >= 1024 ? `${(value / 1024).toFixed(1)} GiB` : `${value} MiB`;
@@ -71,6 +74,42 @@ export function orderedArma(arma: ArmaSample[]): ArmaSample[] {
 export function appendLive(samples: ResourceSample[], sample: ResourceSample): ResourceSample[] {
     const at = Date.parse(sample.at);
     return [...samples.filter(existing => at - Date.parse(existing.at) <= liveWindowMs && existing.at !== sample.at), sample];
+}
+
+const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const same = (left: string, right: string) => left.toLowerCase() === right.toLowerCase();
+
+export function serverFor(arma: ArmaSample, servers: RunningServer[]): RunningServer | undefined {
+    const prefixed = servers.find(server => arma.series === `gs:${server.id}` || arma.series.startsWith(`gs:${server.id}:`));
+    return prefixed ?? servers.find(server => same(server.name, arma.label) || server.headless.some(client => same(client.name, arma.label)));
+}
+
+export function instanceFps(arma: ArmaSample, server?: RunningServer): number | null {
+    if (!server) return null;
+    return arma.role === 'hc' ? server.headless.find(client => same(client.name, arma.label))?.fps ?? null : server.fps;
+}
+
+export function instanceAi(arma: ArmaSample, server?: RunningServer): number | null {
+    return arma.role === 'server' ? server?.aiCount ?? null : null;
+}
+
+export function missionText(server: RunningServer): string | null {
+    if (!server.mission) return null;
+    const at = server.startedAt ? Date.parse(server.startedAt) : Number.NaN;
+    return Number.isNaN(at) ? server.mission : `${server.mission} · started ${clock.format(at)}`;
+}
+
+export function groupMission(instances: ArmaSample[], servers: RunningServer[]): string | null {
+    const seen = new Set<string>();
+    const lines: string[] = [];
+    for (const arma of instances) {
+        const server = serverFor(arma, servers);
+        if (!server || seen.has(server.id)) continue;
+        seen.add(server.id);
+        const line = missionText(server);
+        if (line) lines.push(line);
+    }
+    return lines.length ? lines.join(' · ') : null;
 }
 
 const round1 = (value: number) => Math.round(value * 10) / 10;

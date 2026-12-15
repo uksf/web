@@ -2,7 +2,7 @@ import { useApiQuery } from '../../query';
 import { QueryView } from '../../states';
 import { coreCount, dash, mib, percent, runLabel, type ResourceRun } from './resource-model';
 
-export type RunSummary = { runId: string; runEnd: string | null; samples: number; peakPlayers: number | null; avgHostCpuPercent: number | null; avgHostMemoryMiB: number | null; avgArmaCpuCentiCores: number | null; avgArmaMemoryMiB: number | null; partial: boolean; pending: boolean };
+export type RunSummary = { runId: string; runEnd: string | null; samples: number; peakPlayers: number | null; avgHostCpuPercent: number | null; avgHostMemoryMiB: number | null; avgArmaCpuCentiCores: number | null; avgArmaMemoryMiB: number | null; partial: boolean; pending: boolean; mission?: string | null };
 
 const compared = 5;
 const day = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short' });
@@ -39,7 +39,7 @@ export function OpsView({ runs, onOpen }: { runs: ResourceRun[]; onOpen: (id: st
             <div className="pn tp" style={{ background: 'transparent' }}><table className="tb"><thead><tr><th className="s" style={{ width: '21%' }}>Op<i className="mi">arrow_downward</i></th>{heads.map(([name, width]) => <th style={{ width }} key={name}>{name}</th>)}</tr></thead><tbody>
                 {summaries.map(summary => {
                     const run = runs.find(item => item.id === summary.runId);
-                    const name = run ? run.kind === 'op' ? run.label || 'Op' : runLabel(run.runKey) : 'Recorded run';
+                    const name = summary.mission || (run ? run.kind === 'op' ? run.label || 'Op' : runLabel(run.runKey) : 'Recorded run');
                     return <tr key={summary.runId} data-testid="op-summary-row"><td className="b">{run ? day.format(new Date(run.start)) : dash}<small>{name}</small></td>
                         {summary.pending ? <td colSpan={5} className="mu">Summary pending…</td> : <>
                             <td>{length(run, summary.runEnd)}{summary.partial ? <small>Partial</small> : null}</td>
