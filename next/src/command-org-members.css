@@ -39,7 +39,7 @@
 .command-org .mBg { display:grid; grid-template-columns:repeat(3,1fr); gap:var(--space-10); }
 .command-org .mBt { position:relative; display:flex; flex-direction:column; gap:var(--space-4); padding:14px; border-radius:8px; background:var(--command-org-tile); min-width:0; text-decoration:none; }
 .command-org .mBt small { font-size:12px; color:var(--dust); }
-.command-org .mBt b { font-size:16px; font-weight:600; color:var(--text); }
+.command-org .mBt b { flex-grow:1; font-size:16px; font-weight:600; color:var(--text); }
 .command-org .mBt .a { display:flex; align-items:center; gap:var(--space-4); margin-top:var(--space-10); font-size:13px; font-weight:600; color:var(--dust); }
 .command-org .mBt .a .mi { font-size:16px; }
 .command-org .mBw.h { background:var(--command-org-tile-active); box-shadow:inset 0 0 0 1px var(--gold-chip); }

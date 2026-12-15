@@ -51,7 +51,7 @@ export function requestHandlers(sent: Sent[], mock: RequestsMock = {}): RequestH
 
 export async function openRequests(page: Page, mock: RequestsMock = {}, options: Partial<MockOptions> = {}, path = '/command/requests') {
     const sent: Sent[] = [];
-    const api = await mockApi(page, { role: 'admin', ...options, extra: [...requestHandlers(sent, mock), ...(options.extra ?? [])] });
+    const api = await mockApi(page, { role: 'admin', ...options, extra: [...(options.extra ?? []), ...requestHandlers(sent, mock)] });
     await page.goto(path);
     await page.locator('#main').waitFor();
     return { sent, ...api };

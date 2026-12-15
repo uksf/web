@@ -81,7 +81,7 @@ test('an SFM medic shows their troop attachment and each request button opens it
         await detail.getByRole('button', { name: button }).click();
         await expect(dialog.getByRole('tab', { selected: true })).toHaveText(new RegExp(tab));
         if (recipient === 'chips') await expect(dialog.getByRole('button', { name: `Remove ${name}` })).toBeVisible();
-        else await expect(dialog.getByRole('combobox', { name: 'Recipient', exact: true })).toHaveText(new RegExp(name));
+        else await expect(dialog.getByRole('combobox', { name: 'Recipient', exact: true })).toHaveValue(name);
         await dialog.getByRole('button', { name: 'Cancel' }).click();
         await expect(dialog).toHaveCount(0);
     }

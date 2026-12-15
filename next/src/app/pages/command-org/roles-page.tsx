@@ -28,7 +28,7 @@ function useRoleName(initial: string, editing?: Role) {
 function RoleRowForm({ initial, editing, pending, onSubmit, onCancel }: { initial: string; editing?: Role; pending: boolean; onSubmit: (name: string) => void; onCancel: () => void }) {
     const { name, setName, error, valid } = useRoleName(initial, editing);
     const submit = (event: FormEvent) => { event.preventDefault(); if (valid && !pending) onSubmit(name.trim()); };
-    const input = <span className={`ki${error ? ' bad' : ' on'}`}><span><input name="name" aria-label="Role name" aria-invalid={error ? true : undefined} value={name} autoFocus onChange={event => setName(event.target.value)} /></span></span>;
+    const input = <span className={`ki${error ? ' bad' : ' on'}${!editing && !name ? ' ph' : ''}`}><span><input name="name" aria-label="Role name" aria-invalid={error ? true : undefined} placeholder={editing ? undefined : 'Role name'} value={name} autoFocus onChange={event => setName(event.target.value)} /></span></span>;
     return <form className="kr add top" style={{ gridTemplateColumns: columns }} onSubmit={submit} aria-label={editing ? `Edit ${editing.name}` : 'New role'} onKeyDown={event => { if (event.key === 'Escape') onCancel(); }}>
         {error ? <span className="kib">{input}<span className="ferr" role="alert"><i className="mi">error_outline</i>{error}</span></span> : input}
         <span className="ac wd ctl"><button type="submit" className={`sbg${valid && !pending ? '' : ' off'}`} disabled={!valid || pending}>{editing ? 'Save' : 'Add'}</button><button type="button" className="sbc" onClick={onCancel}>Cancel</button></span>
@@ -81,10 +81,11 @@ function Roles({ roles }: { roles: Role[] }) {
         {dialog}
     </div>;
 
-    return <div className="k5" style={{ maxWidth: 760 }} data-testid="roles"><div className="pn kt">
+    return <div className="k5" style={{ maxWidth: 1000 }} data-testid="roles">
+        {admin ? <div className="bar"><button type="button" className="gd" onClick={() => setForm({})}><i className="mi">add</i>Add role</button></div> : null}
+        <div className="pn kt">
         <div className="kr kh" style={{ gridTemplateColumns: columns }}><span>Role</span><span className="nr">Members</span><span /></div>
-        {admin ? form && !form.role ? <RoleRowForm initial="" pending={pending} onSubmit={submit} onCancel={() => setForm(null)} />
-            : <div className="kr" style={{ gridTemplateColumns: columns }}><button type="button" className="ki ph" onClick={() => setForm({})}>New role name</button></div> : null}
+        {admin && form && !form.role ? <RoleRowForm initial="" pending={pending} onSubmit={submit} onCancel={() => setForm(null)} /> : null}
         {roles.map(role => {
             if (form?.role?.id === role.id) return <RoleRowForm key={role.id} initial={role.name} editing={role} pending={pending} onSubmit={submit} onCancel={() => setForm(null)} />;
             const members = count(role);

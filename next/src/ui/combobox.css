@@ -1,0 +1,10 @@
+.ui-combo { position: relative; cursor: text; }
+.ui-combo.one { display: flex; align-items: center; }
+.ui-combo.one input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--text); font: inherit; text-overflow: ellipsis; }
+.ui-combo input::placeholder { color: var(--quiet); opacity: 1; }
+.ui-combo-arrow { flex: none; color: var(--quiet); pointer-events: none; }
+.ui-combo-list { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); max-height: 240px; overflow: auto; padding: 6px; border-radius: 6px; background: var(--panel-2); box-shadow: var(--shadow-overlay); font-size: 14px; color: var(--text); cursor: default; }
+.ui-combo-list [role=option] { padding: 8px; border-radius: 4px; cursor: pointer; }
+.ui-combo-list [role=option].on { background: var(--fill-quiet); }
+.ui-combo-list [role=option][aria-selected=true] { color: var(--gold); }
+.ui-combo-none { padding: 8px; color: var(--quiet); }
