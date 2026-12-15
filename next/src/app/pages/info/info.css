@@ -42,6 +42,7 @@
 .info-about .about-join img{width:50%;aspect-ratio:2/1;object-fit:cover;border-radius:6px}
 .info-about .about-join .in{flex:1;min-width:0}
 .info-about .about-join .acts{display:flex;flex-wrap:wrap;gap:8px}
+.info-about .about-join p a{color:var(--gold);font-weight:700}
 @media(max-width:767px){.info-about .about-join{flex-direction:column;align-items:stretch}.info-about .about-join img{width:100%}}
 .info-about .abt .hero{height:420px;border-radius:12px;overflow:hidden;position:relative}
 .info-about .abt .art{position:absolute;inset:0;overflow:hidden;background:var(--bg-hero)}

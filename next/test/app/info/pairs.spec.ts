@@ -2,7 +2,9 @@ import { test, type Page } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { renderPage } from '../../render';
 import { PNG } from 'pngjs';
-import type { Role } from '../mock-api';
+import { http, HttpResponse } from 'msw';
+import { guestShots } from '../../../src/ui/guest-shots';
+import { apiUrl, type Role } from '../mock-api';
 import { infoState, mockInfo, type InfoState } from './info-mock';
 
 const folder = process.env.PAIRS_DIR;
@@ -66,7 +68,7 @@ test.describe('information screenshot pairs', () => {
             await page.clock.setFixedTime(now);
             const state = infoState();
             pair.data?.(state);
-            await mockInfo(page, pair.role ?? 'member', state);
+            await mockInfo(page, pair.role ?? 'member', state, [http.get(`${apiUrl}/instagram`, () => HttpResponse.json(guestShots.map((base64, index) => ({ id: `i${index}`, base64 })) ))]);
             await page.goto(pair.start);
             await page.locator('#main').waitFor();
             await page.waitForLoadState('networkidle');
