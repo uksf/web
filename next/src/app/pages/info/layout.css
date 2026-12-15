@@ -13,7 +13,7 @@
 .info .gb{appearance:none;font:inherit}
 .info-board{min-height:calc(100vh - 136px)}
 .info-boards>.emp{flex:none;height:max(220px,calc(100vh - 210px))}
-.info .board-denied{flex:0 0 600px;color:var(--text)}
+.info .board-denied{flex:1;color:var(--text)}
 .info .emp.board-denied>.mi{font-size:36px}
 .info .emp.board-denied .gb .mi{font-size:24px}
 .info .kcs{overflow-x:auto}
