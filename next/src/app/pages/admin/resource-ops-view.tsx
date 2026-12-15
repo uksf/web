@@ -36,7 +36,7 @@ export function OpsView({ runs, onOpen }: { runs: ResourceRun[]; onOpen: (id: st
     return <div className="pn ops" data-testid="op-summary"><div className="ah" style={{ padding: 0 }}><b>Op summary</b><span className="mu sm">Each op beside the previous ones, from the recorded runs</span></div>
         <QueryView query={query} failed="The op summary did not load">{summaries => summaries.length ? <>
             <div className="cmp4">{comparison(summaries).map(([label, value, note, up]) => <div key={label}>{label}<b>{value}</b><span className={up ? 'up' : undefined}>{note}</span></div>)}</div>
-            <div className="pn tp" style={{ background: 'transparent' }}><table className="tb"><tbody><tr><th className="s" style={{ width: '21%' }}>Op<i className="mi">arrow_downward</i></th>{heads.map(([name, width]) => <th style={{ width }} key={name}>{name}</th>)}</tr>
+            <div className="pn tp" style={{ background: 'transparent' }}><table className="tb"><thead><tr><th className="s" style={{ width: '21%' }}>Op<i className="mi">arrow_downward</i></th>{heads.map(([name, width]) => <th style={{ width }} key={name}>{name}</th>)}</tr></thead><tbody>
                 {summaries.map(summary => {
                     const run = runs.find(item => item.id === summary.runId);
                     const name = run ? run.kind === 'op' ? run.label || 'Op' : runLabel(run.runKey) : 'Recorded run';

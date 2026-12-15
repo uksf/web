@@ -51,7 +51,7 @@ function DeltaContent() {
             all[all.length - 1].push(line);
             return all;
         }, []);
-        return <table className="kt" key={index}>{rows.map((row, r) => <tr key={r}>{row.map((cell, c) => r === 0 ? <th key={c}>{cell.text}</th> : <td key={c}>{cell.text}</td>)}</tr>)}</table>;
+        return <table className="kt" key={index}><thead><tr>{rows[0]?.map((cell, c) => <th key={c}>{cell.text}</th>)}</tr></thead><tbody>{rows.slice(1).map((row, r) => <tr key={r}>{row.map((cell, c) => <td key={c}>{cell.text}</td>)}</tr>)}</tbody></table>;
     })}</>;
 }
 

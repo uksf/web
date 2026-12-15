@@ -16,7 +16,7 @@ export function Warno({ blocks }: { blocks: WarnoBlock[] }) {
         if (tag === 'map') return <div className="wmap" key={index}>{body}</div>;
         if (tag === 'table') {
             const [head, ...rows] = body as string[][];
-            return <table key={index}><tr>{head.map(cell => <th key={cell}>{cell}</th>)}</tr>{rows.map(row => <tr key={row[0]}>{row.map(cell => <td key={cell}>{cell}</td>)}</tr>)}</table>;
+            return <table key={index}><thead><tr>{head.map(cell => <th key={cell}>{cell}</th>)}</tr></thead><tbody>{rows.map(row => <tr key={row[0]}>{row.map(cell => <td key={cell}>{cell}</td>)}</tr>)}</tbody></table>;
         }
         const Tag = tag;
         return <Tag key={index}>{body as string}</Tag>;

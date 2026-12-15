@@ -94,6 +94,7 @@ test('mission AO displays its objective and grid over main-op sand', async ({ pa
     await expect(hero.locator('canvas')).toHaveAttribute('data-tone', 'main');
     await expect(hero.locator('svg.app-ao')).toHaveAttribute('aria-label', 'Objective OBJ KESTREL, grid 4521 7783');
     await expect(hero.locator('svg.app-ao')).toContainText('GR 4521 7783');
+    await expect(hero.locator('.meta span')).toHaveText(['Sat 7 Nov · 19:30', 'AO OBJ KESTREL, Altis', 'UKSF Main server']);
 });
 
 for (const source of [4, null]) {
@@ -102,6 +103,7 @@ for (const source of [4, null]) {
         await open(page, homeNow, scheduleHandlers([{ ...ironWake2, ao }]));
         await expect(page.getByTestId('hero').locator('h1')).toHaveText('Iron Wake 2');
         await expect(page.getByTestId('hero').locator('svg.app-ao')).toHaveCount(0);
+        await expect(page.getByTestId('hero').locator('.meta span')).toHaveText(['Sat 7 Nov · 19:30', 'Altis', 'UKSF Main server']);
     });
 }
 
