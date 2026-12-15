@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 
 const palette = ['#a08a62', '#e2cd9f', '#c9bfab', '#a39880', '#b89a68'];
 const weights = [0.32, 0.2, 0.18, 0.18, 0.12];
-const boards = { page: [1440, 1208, 9000], 'page-phone': [375, 1764, 3200], 'page-out': [375, 1862, 3400] } as const;
+const boards = { page: [1440, 1208, 15000], 'page-phone': [375, 1764, 5200], 'page-out': [375, 1862, 5500] } as const;
 
 function prng(seed: number) {
     return () => {
@@ -22,7 +22,7 @@ function field(random: () => number) {
         const warp = Math.sin(along / 210) * 26 + Math.sin(along / 77 + 1.3) * 7 + patch * 30;
         const band = Math.pow(0.5 + 0.5 * Math.sin(((across + warp) / 150) * Math.PI * 2), 2.4);
         const ripple = 0.75 + 0.25 * Math.sin(((across + warp * 0.5) / 13) * Math.PI * 2);
-        return Math.min(1, 0.06 + band * ripple * (0.45 + 0.55 * (0.5 + patch)));
+        return Math.min(1, 0.03 + band * ripple * (0.4 + 0.6 * (0.5 + patch)));
     };
 }
 
@@ -43,8 +43,9 @@ function board(w: number, h: number, n: number, seed: number) {
         for (let k = 0; k < clump && grains.length < n; k++) {
             const gx = Math.min(w, Math.max(0, x + (k ? (random() - 0.5) * 3 : 0)));
             const gy = Math.min(h, Math.max(0, y + (k ? (random() - 0.5) * 3 : 0)));
-            const size = Math.round(5 + 11 * Math.pow(random(), 2.2));
-            const alpha = Math.round(8 + 20 * at * random() + 6 * random());
+            const haze = random() < 0.2;
+            const size = haze ? Math.round(18 + 12 * random()) : Math.round(5 + 10 * Math.pow(random(), 2.2));
+            const alpha = haze ? Math.round(4 + 7 * at) : Math.round(7 + 18 * at * random() + 5 * random());
             grains.push([Math.round(gx * 10) / 10, Math.round(gy * 10) / 10, size, alpha, pick(random)]);
         }
     }

@@ -57,8 +57,8 @@ async function leave(page: Page) {
     await page.evaluate(() => document.querySelector('[data-px-host]')!.dispatchEvent(new PointerEvent('pointerleave')));
 }
 
-test('hero sand loosens under the pointer, keeps frames under 20 ms, and settles back byte-identical', async ({ page }) => {
-    test.setTimeout(120_000);
+test('hero sand swirls under the pointer and keeps frames under 20 ms', async ({ page }) => {
+    test.setTimeout(60_000);
     const errors = watchErrors(page);
     await page.addInitScript(() => {
         const work: number[] = ((window as SandWindow).frameWork = []);
@@ -72,32 +72,57 @@ test('hero sand loosens under the pointer, keeps frames under 20 ms, and settles
     await openHome(page, 'no-preference');
     await keepBase(page, hero);
     await page.evaluate(() => { (window as SandWindow).frameWork!.length = 0; });
-    await sweep(page, hero, 500);
-    const early = await changedPixels(page, hero);
-    await sweep(page, hero, 2500);
-    const late = await changedPixels(page, hero);
-    expect(early).toBeGreaterThan(0);
-    expect(late).toBeGreaterThan(early);
+    await sweep(page, hero, 2000);
+    expect(await changedPixels(page, hero)).toBeGreaterThan(500);
     const work = (await page.evaluate(() => (window as SandWindow).frameWork!)).sort((a, b) => a - b);
     expect(work.length).toBeGreaterThan(60);
     expect(work[Math.floor(work.length * 0.95)]).toBeLessThan(20);
-    await leave(page);
-    await expect.poll(() => changedPixels(page, hero), { timeout: 60_000, intervals: [500] }).toBe(0);
     expect(errors).toEqual([]);
 });
 
-test('page dust moves under the pointer and settles back byte-identical', async ({ page }) => {
-    test.setTimeout(120_000);
+test('after the pointer leaves, hero and page dust return to the exact pixels and the frame loop stops', async ({ page }) => {
+    test.setTimeout(60_000);
     const errors = watchErrors(page);
+    await page.addInitScript(() => {
+        const calls = { count: 0 };
+        (window as SandWindow & { frameCalls?: typeof calls }).frameCalls = calls;
+        const request = window.requestAnimationFrame.bind(window);
+        window.requestAnimationFrame = callback => { calls.count += 1; return request(callback); };
+    });
     await openHome(page, 'no-preference');
+    await keepBase(page, hero);
     await keepBase(page, pageDust);
-    const box = (await page.locator('[data-testid="side-nav"]').boundingBox())!;
-    const end = Date.now() + 3000;
-    for (let turn = 0; Date.now() < end; turn += 1) await page.mouse.move(box.x + box.width / 2 + 30 * Math.cos(turn), 400 + 200 * Math.sin(turn * 0.3), { steps: 4 });
+    await sweep(page, hero, 1500);
+    expect(await changedPixels(page, hero)).toBeGreaterThan(0);
     expect(await changedPixels(page, pageDust)).toBeGreaterThan(0);
     await leave(page);
-    await expect.poll(() => changedPixels(page, pageDust), { timeout: 60_000, intervals: [500] }).toBe(0);
+    await page.waitForTimeout(6000);
+    expect(await changedPixels(page, hero)).toBe(0);
+    expect(await changedPixels(page, pageDust)).toBe(0);
+    const frames = () => page.evaluate(() => (window as SandWindow & { frameCalls?: { count: number } }).frameCalls!.count);
+    const settled = await frames();
+    await page.waitForTimeout(500);
+    expect(await frames()).toBe(settled);
+    expect(await page.locator(hero).getAttribute('data-vortices')).toBe('0');
     expect(errors).toEqual([]);
+});
+
+test('a pointer sweep across the hero never keeps more than 3 vortices alive', async ({ page }) => {
+    test.setTimeout(60_000);
+    await openHome(page, 'no-preference');
+    await page.evaluate(selector => {
+        const canvas = document.querySelector<HTMLCanvasElement>(selector)!;
+        const seen: number[] = ((window as SandWindow & { vortexCounts?: number[] }).vortexCounts = []);
+        new MutationObserver(() => seen.push(Number(canvas.dataset.vortices))).observe(canvas, { attributes: true, attributeFilter: ['data-vortices'] });
+    }, hero);
+    const box = (await page.locator(hero).boundingBox())!;
+    for (let pass = 0; pass < 6; pass += 1) {
+        await page.mouse.move(box.x + 20, box.y + box.height * (0.2 + pass * 0.12), { steps: 3 });
+        await page.mouse.move(box.x + box.width - 20, box.y + box.height * (0.3 + pass * 0.1), { steps: 12 });
+    }
+    const seen = await page.evaluate(() => (window as SandWindow & { vortexCounts?: number[] }).vortexCounts!);
+    expect(Math.max(...seen)).toBe(3);
+    expect(seen.filter(count => count > 3)).toEqual([]);
 });
 
 test('nothing moves under reduced motion', async ({ page }) => {
