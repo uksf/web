@@ -55,7 +55,7 @@ export function TrainingCard({ accountId }: { accountId: string }) {
                 : ids.length && groups.length ? <div className="tgs">{groups.map(item => <div className="tg" key={item.name}>
                     <div className="tgl"><span>{item.name}</span><em>{`${item.held}/${item.total}`}</em></div>
                     {item.ladder
-                        ? <div className="lad">{item.items.map(step => <span className={step.held ? 'stp on' : 'stp'} role="img" aria-label={`${step.label}: ${step.held ? 'held' : 'not held'}`} key={step.label}><b>{step.label}</b>{step.held ? <span aria-hidden="true"> ✓</span> : null}</span>)}</div>
+                        ? <div className="lad">{item.items.map(step => <span className={step.held ? 'stp on' : 'stp'} role="img" aria-label={`${step.label}: ${step.held ? 'held' : 'not held'}`} key={step.label}><b>{step.label}{step.held ? <span aria-hidden="true"> ✓</span> : null}</b></span>)}</div>
                         : <div className="chw">{item.items.map(step => <span className="tch" key={step.label}>{step.label}</span>)}</div>}
                 </div>)}</div>
                     : <p className="emp">No training recorded</p>}
