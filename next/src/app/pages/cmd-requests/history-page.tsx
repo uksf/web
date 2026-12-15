@@ -39,7 +39,6 @@ export function HistoryPage() {
         const timer = setTimeout(() => setParams(text ? { filter: text } : {}, { replace: true }), 300);
         return () => clearTimeout(timer);
     }, [text, filter, setParams]);
-    useEffect(() => setOpen(query.data?.data[0]?.data.id ?? null), [query.data]);
     const link = (target: number) => `?${new URLSearchParams({ ...(filter ? { filter } : {}), page: String(target) })}`;
     return <div className="app-cmdreq history" data-testid="command-requests-history">
         <CommandHeader />

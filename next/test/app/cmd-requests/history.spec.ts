@@ -4,13 +4,13 @@ import { openRequests, type Sent } from './handlers';
 
 const historyGets = (sent: Sent[]) => sent.filter(call => call.path.startsWith('/commandrequests/history')).map(call => call.path);
 
-test('the requests page shows the five newest history items with outcomes', async ({ page }) => {
+test('the requests page shows the newest history items with outcomes', async ({ page }) => {
     const { sent } = await openRequests(page);
     const side = page.getByRole('region', { name: 'History' });
     await expect(side.getByText('Approved · 3 Dec · Maj.Ashworth.R and You')).toBeVisible();
     await expect(side.getByText('Rejected · 2 Dec · WO2.Kendrick.D')).toBeVisible();
     await expect(side.getByText('Overridden · 29 Nov · Maj.Ashworth.R')).toBeVisible();
-    expect(historyGets(sent)).toContain('/commandrequests/history?page=1&pageSize=5');
+    expect(historyGets(sent)).toContain('/commandrequests/history?page=1&pageSize=20');
     await side.getByRole('link', { name: 'All history' }).click();
     await expect(page).toHaveURL(/\/command\/requests\/history$/);
 });
