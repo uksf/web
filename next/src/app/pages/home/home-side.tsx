@@ -17,7 +17,7 @@ export function ActionNeeded({ counts }: { counts: ActionCounts }) {
     </section>;
 }
 
-export function Week({ ops, now, phone, runningServerId }: { ops: ScheduledOp[]; now: Date; phone: boolean; runningServerId?: string | null }) {
+export function Week({ ops, now, phone, runningServerId }: { ops: ScheduledOp[]; now: Date; phone: boolean; runningServerId?: string | readonly string[] | null }) {
     const shown = ops.filter(op => listedThisWeek(op, now, runningServerId));
     const days = weekDays(now).map(day => ({ day, ops: shown.filter(op => sameDay(op.start, day)) }));
     const label = (day: Date) => `${formatWeekday(day)} ${day.getUTCDate()}`;

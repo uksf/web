@@ -69,17 +69,18 @@ export function useSchedule() {
     });
 }
 
-export function isLive(op: ScheduledOp, runningServerId?: string | null): boolean {
+export function isLive(op: ScheduledOp, runningServerId?: string | readonly string[] | null): boolean {
     if (!op.launchedAt || op.complete) return false;
     if (runningServerId === undefined) return true;
-    return !!runningServerId && op.launchedServerId === runningServerId;
+    const ids = typeof runningServerId === 'string' ? [runningServerId] : runningServerId ?? [];
+    return !!op.launchedServerId && ids.includes(op.launchedServerId);
 }
 
-export function listedThisWeek(op: ScheduledOp, now: Date, runningServerId?: string | null): boolean {
+export function listedThisWeek(op: ScheduledOp, now: Date, runningServerId?: string | readonly string[] | null): boolean {
     return op.complete || isLive(op, runningServerId) || op.start.getTime() >= now.getTime();
 }
 
-export function nextMainOp(ops: ScheduledOp[], now: Date, runningServerId?: string | null): ScheduledOp | null {
+export function nextMainOp(ops: ScheduledOp[], now: Date, runningServerId?: string | readonly string[] | null): ScheduledOp | null {
     return ops.find(op => isLive(op, runningServerId)) ?? ops.find(op => !op.complete && op.start.getTime() >= now.getTime()) ?? null;
 }
 
