@@ -29,7 +29,7 @@ export class ApiClient {
         private readonly onForbidden: () => void = () => {}
     ) {}
 
-    async request<T>(method: string, path: string, body?: unknown): Promise<T> {
+    async request<T>(method: string, path: string, body?: unknown, options?: { handleForbidden?: boolean }): Promise<T> {
         const headers: Record<string, string> = {};
         const token = this.token();
         if (token) headers.Authorization = `Bearer ${token}`;
@@ -47,7 +47,7 @@ export class ApiClient {
         try { data = text ? JSON.parse(text) : undefined; } catch { data = text; }
         if (!response.ok) {
             if (response.status === 401) this.onUnauthorized();
-            if (response.status === 403) this.onForbidden();
+            if (response.status === 403 && options?.handleForbidden !== false) this.onForbidden();
             if (data && typeof data === 'object' && 'statusCode' in data) throw data;
             throw this.error(response.statusText || 'Unknown error', response.status);
         }

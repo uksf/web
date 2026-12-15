@@ -35,7 +35,7 @@ const pairs: Pair[] = [
     { board: 'Info-13-Board-settings', width: 1440, height: 900, start: '/information/boards', role: 'admin', act: async page => { await openBoard(page); await page.getByRole('button', { name: 'Board settings' }).click(); await page.getByRole('dialog').getByText('Sabre Squadron').waitFor(); } },
     { board: 'Info-16-Docs-new-document', width: 1440, height: 900, start: '/information/docs', act: async page => { await tree(page).getByRole('button', { name: 'Create new document in Medical' }).click(); await page.getByRole('dialog').waitFor(); } },
     { board: 'Info-17-Boards-empty', width: 1440, height: 900, start: '/information/boards', role: 'admin', data: state => { state.boards = []; } },
-    { board: 'Info-18-Board-access-denied', width: 1440, height: 900, start: '/information/boards', data: state => { state.boardStatus = 403; }, act: async page => { await page.getByRole('link', { name: 'Unit Tasks' }).click(); await page.getByText('You do not have the permissions').waitFor(); } },
+    { board: 'Info-18-Board-access-denied', width: 1440, height: 900, start: '/information/boards', data: state => { state.boardStatus = 403; }, act: async page => { await page.getByRole('link', { name: 'Unit Tasks' }).click(); await page.getByText("You don't have access to this board").waitFor(); } },
     { board: 'Info-19-Docs-tree-hidden', width: 1440, height: 900, start: '/information/docs', act: async page => { await openSop(page); await page.getByRole('button', { name: 'Hide docs' }).click(); } },
     { board: 'Mobile-24-Phone-Information', width: 375, height: 1110, start: '/information', full: true },
     { board: 'Mobile-25-Phone-Docs', width: 375, height: 812, start: '/information/docs', act: openMedical },

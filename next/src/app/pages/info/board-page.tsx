@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
 import { useCore } from '../../core-context';
 import { useHub } from '../../hubs';
-import { useApiMutation, useApiQuery, useSetApiData } from '../../query';
+import { apiKey, useApiMutation, useSetApiData } from '../../query';
+import type { ApiError } from '../../../core/api';
 import { usePhone } from '../../shell/use-phone';
 import { PageFailed, PageLoading, PageNotFound } from '../../states';
 import { BoardDialog } from './board-dialog';
@@ -35,10 +37,10 @@ export function BoardPage() {
     const admin = permissions.includes('ADMIN');
     const phone = usePhone();
     const path = boardPath(boardId);
-    const query = useApiQuery<Board>(path, { staleTime: 0 });
+    const { api } = useCore();
+    const query = useQuery<Board, ApiError>({ queryKey: apiKey(path), queryFn: () => api.request('GET', path, undefined, { handleForbidden: false }), staleTime: 0 });
     const setData = useSetApiData();
     const refetch = useRefetch();
-    const { api } = useCore();
     const [settings, setSettings] = useState(false);
     const reload = () => void refetch(path);
     useHub(`board?boardId=${boardId}`, {
@@ -72,6 +74,7 @@ export function BoardPage() {
     if (query.isPending) return <div className="info info-board"><PageLoading label="Loading board" /></div>;
     if (query.isError) {
         const status = query.error?.statusCode;
+        if (status === 403) return <div className="info info-board"><section className="app-state" role="alert"><i className="mi">lock</i><b>You don't have access to this board</b><div className="r"><Link className="app-bt b" to="/information/boards"><i className="mi">arrow_back</i>Back to Boards</Link></div></section></div>;
         return <div className="info info-board">{status === 404 ? <PageNotFound title="Board not found" detail="This board does not exist or was deleted" back={{ label: 'Back to Boards', to: '/information/boards' }} /> : <PageFailed title="Board did not load" onRetry={reload} />}</div>;
     }
     const board = query.data;

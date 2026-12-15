@@ -128,8 +128,11 @@ test('board access denied and missing board states', async ({ page }) => {
     state.boardStatus = 403;
     await mockInfo(page, 'member', state);
     await page.goto('/information/boards/unit-tasks');
+    await expect(page).toHaveURL(/\/information\/boards\/unit-tasks$/);
+    await expect(page.getByRole('alert')).toHaveText(/You don't have access to this board/);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.getByRole('link', { name: 'Back to Boards' }).click();
     await expect(page).toHaveURL(/\/information\/boards$/);
-    await expect(page.getByText('You do not have the permissions needed to view this page')).toBeVisible();
     state.boardStatus = 200;
     await page.goto('/information/boards/missing');
     await expect(page.getByText('Board not found')).toBeVisible();
