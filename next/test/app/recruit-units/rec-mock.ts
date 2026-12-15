@@ -15,6 +15,7 @@ const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 export function recruitmentApi(options: RecOptions = {}) {
     const sent: Sent[] = [];
     const applications = clone(details);
+    const activity = clone(stats.activity);
     const threads = clone(comments);
     const record = async (request: Request) => {
         const url = new URL(request.url);
@@ -36,7 +37,7 @@ export function recruitmentApi(options: RecOptions = {}) {
             return HttpResponse.json({ data: many.slice((page - 1) * size, page * size).map((item, index) => ({ ...item, account: { ...item.account, id: index < matched.length ? item.account.id : `${item.account.id}-${page}-${index}` } })), totalCount: many.length + 4 });
         }),
         http.get(`${apiUrl}/recruitment/recruiters`, () => HttpResponse.json(recruiters)),
-        http.get(`${apiUrl}/recruitment/stats`, () => HttpResponse.json(options.withoutSr1 ? { ...stats, activity: stats.activity.filter(item => item.account.id !== 'member-1') } : stats)),
+        http.get(`${apiUrl}/recruitment/stats`, () => HttpResponse.json({ ...stats, activity: options.withoutSr1 ? activity.filter(item => item.account.id !== 'member-1') : activity })),
         http.get(`${apiUrl}/application/analytics/funnel`, () => HttpResponse.json(funnel)),
         http.get(`${apiUrl}/recruitment/applications/:id`, ({ params }) => {
             const found = applications[String(params.id)];
@@ -77,7 +78,7 @@ export function recruitmentApi(options: RecOptions = {}) {
             return options.failAvailability ? HttpResponse.json({ error: 'Unavailable' }, { status: 500 }) : HttpResponse.json(sent.at(-1)?.body);
         })
     ];
-    return { handlers, sent, applications };
+    return { handlers, sent, applications, activity };
 }
 
 export function recruiterOptions(options: RecOptions = {}): { mock: MockOptions; api: ReturnType<typeof recruitmentApi> } {

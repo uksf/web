@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import { useAuthState } from '../../../core/auth-context';
 import { useApiQuery } from '../../query';
+import { useHub } from '../../hubs';
 import { usePhone } from '../../shell/use-phone';
 import { PageFailed, PageLoading } from '../../states';
 import { ApplicantCard, PhoneCard } from './applicant-cards';
@@ -38,6 +39,8 @@ export function RecruitmentPage() {
     const active = useApiQuery<ActiveApplication[]>(paths.active);
     const recruiters = useApiQuery<Recruiter[]>(paths.recruiters);
     const stats = useApiQuery<StatsResponse>(paths.stats);
+    const refreshStats = () => void stats.refetch();
+    useHub('all', { ReceiveAccountUpdate: refreshStats }, refreshStats);
     const lead = permissions.includes('RECRUITER_LEAD');
     const me = account?.id ?? '';
     const ownActivity = stats.data?.activity.find(item => item.account.id === me);

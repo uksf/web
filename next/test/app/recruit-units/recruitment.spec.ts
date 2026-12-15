@@ -137,6 +137,18 @@ test('a recruiter without an SR1 row sees only read-only statuses', async ({ pag
     await expect(page.getByRole('switch', { name: 'Take applications' })).toHaveCount(0);
 });
 
+test('account updates from another viewer refresh SR1 availability', async ({ page }) => {
+    const { mock, api } = recruiterOptions();
+    const { hubs } = await mockApi(page, mock);
+    await page.goto('/recruitment');
+    const own = page.getByTestId('activity').getByRole('switch', { name: 'SqnLdr.Hartley.J takes applications' });
+    await expect(own).toHaveAttribute('aria-checked', 'false');
+    await expect.poll(() => hubs.connected('all')).toBe(true);
+    api.activity[2].account.settings.sr1Enabled = true;
+    hubs.send('all', 'ReceiveAccountUpdate');
+    await expect(own).toHaveAttribute('aria-checked', 'true');
+});
+
 test('a failed availability update retains the previous value and shows an error', async ({ page }) => {
     const { mock } = recruiterOptions({ failAvailability: true });
     await mockApi(page, mock);
