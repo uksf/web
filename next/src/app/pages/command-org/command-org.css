@@ -87,6 +87,7 @@
 .app-command .u7m > .m6seg { display: inline-flex; flex: none; align-self: flex-start; }
 .app-command .u7m > .m6seg button { flex: none; justify-content: center; }
 .app-command .u7m > .gd { justify-content: center; }
+.app-command .u7m .pn.m6t { padding: 18px; }
 .app-command .u7m > .gd .mi { color: var(--on-gold); }
 .app-command .u7m .u7n small { display: none; }
 .app-command .u7p .inp2 input:not([type=checkbox]) { width: 100%; field-sizing: fixed; }

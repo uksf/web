@@ -3,6 +3,7 @@
 .pers .inp2 input::placeholder, .pers .inp2 textarea::placeholder { color: var(--dust); }
 .pers .inp2 input[type=search]::-webkit-search-cancel-button { display: none; }
 .pers .inp2:focus-within { box-shadow: inset 0 0 0 1px rgba(255, 240, 210, .45); }
+.pers .inp2.er, .pers .inp2.er:focus-within { box-shadow: inset 0 0 0 1px var(--error-line); }
 .pers .inp2 :focus-visible { outline: 0; }
 .pers .p1f { flex: none; }
 .pers .f { flex: 1 1 auto; }

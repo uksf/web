@@ -16,7 +16,7 @@ const reject = async (page: Page) => { await page.getByRole('button', { name: 'R
 const pairs: Pair[] = [
     { board: 'Rec-1-Recruitment', width: 1440, height: 1400, path: '/recruitment', rec: { lead: true } },
     { board: 'Rec-6-Recruitment-SR1', width: 1440, height: 1400, path: '/recruitment', rec: {} },
-    { board: 'Rec-2-No-active', width: 1440, height: 1200, path: '/recruitment', rec: { active: [] } },
+    { board: 'Rec-2-No-active', width: 1440, height: 1200, path: '/recruitment', rec: { lead: true, active: [] } },
     { board: 'Rec-3-Application-submitted', width: 1440, height: 900, path: '/recruitment/tom', rec: { lead: true } },
     { board: 'Rec-4-Application-accepted', width: 1440, height: 900, path: '/recruitment/zach', rec: { lead: true } },
     { board: 'Rec-5-Application-rejected', width: 1440, height: 900, path: '/recruitment/leo', rec: { lead: true } },

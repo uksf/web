@@ -212,7 +212,6 @@
 @media (max-width:1023px){.app-rec .rc{grid-template-columns:minmax(0,1fr)}.app-rec .rvg{grid-template-columns:minmax(0,1fr)!important}.app-rec .rvh{flex-wrap:wrap}}
 .app-rec.phone{gap:14px}
 .app-rec.phone .ph{color:var(--quiet)}
-.app-rec.phone .ph h1{font-size:28px}
 .app-rec.phone .pn{padding:18px}
 .app-rec.phone .rcbar .inp2{width:100%}
 .app-rec.phone .rct{overflow-x:auto}
