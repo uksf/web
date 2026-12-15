@@ -79,3 +79,7 @@
 @media (max-width: 639px) {
     .cmdreq-layer .chips input { min-width: 0; }
 }
+@media (min-width: 640px) {
+    .cmdreq-layer .ovl { top: 64px; }
+    .cmdreq-layer .dlg3 { top: 160px; left: calc(50% + 42px); max-height: calc(100vh - 192px); }
+}

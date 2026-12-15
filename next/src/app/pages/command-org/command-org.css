@@ -53,6 +53,7 @@
 .app-command .mFp .m7u { padding-left: calc(6px + var(--d) * 10px); }
 .app-command .mFp .m6pg { justify-content: center; }
 .app-command .mFp .m6hint { margin: 0; }
+.app-command .mFp .m6tb .m6hint { flex: 0 0 100%; }
 .app-command .m6sw:disabled { opacity: .6; }
 .app-command .m6empty { padding: 28px; color: var(--quiet); font-size: 14px; text-align: center; }
 .app-command .kt .ac button { appearance: none; border: 0; background: none; padding: 4px; display: inline-flex; color: var(--quiet); }
@@ -83,8 +84,8 @@
 .app-command .u7n > .nb > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app-command .u7n > .nb .ch { margin-left: auto; font-size: 18px; color: var(--quiet); }
 .app-command .u7n small { display: inline; }
-.app-command .u7m > .m6seg { display: flex; }
-.app-command .u7m > .m6seg button { flex: 1; justify-content: center; }
+.app-command .u7m > .m6seg { display: inline-flex; flex: none; align-self: flex-start; }
+.app-command .u7m > .m6seg button { flex: none; justify-content: center; }
 .app-command .u7m > .gd { justify-content: center; }
 .app-command .u7m > .gd .mi { color: var(--on-gold); }
 .app-command .u7m .u7n small { display: none; }
@@ -111,7 +112,8 @@
 .app-command .r7 { display: flex; flex-direction: column; gap: 12px; }
 .app-command .r7 > .gd { justify-content: center; }
 .app-command .r7 > .gd .mi { color: var(--on-gold); }
-.app-command .r7l { padding: 6px 0; }
+.app-command .r7l { padding: 18px; }
+.app-command .r7l > div + div { border-top: 1px solid var(--command-org-divider); margin-top: 6px; }
 .app-command .r7r { appearance: none; border: 0; background: none; font: inherit; width: 100%; text-align: start; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 0 12px 0 14px; font-size: 15px; color: var(--text); }
 .app-command .r7r > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .app-command .r7r b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -148,4 +150,8 @@
     .app-command .u7tb .m6seg { display: flex; flex: 1 1 100%; }
     .app-command .u7tb .gd { flex: 1; justify-content: center; }
     .app-command .m6pg { justify-content: center; }
+}
+@media (min-width: 640px) {
+    .app-command-layer .ovl { top: 64px; }
+    .app-command-layer .dlg3.cc { top: 160px; left: calc(50% + 42px); max-height: calc(100vh - 192px); }
 }

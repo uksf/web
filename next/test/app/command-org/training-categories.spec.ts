@@ -93,9 +93,9 @@ test.describe('phone', () => {
         await page.goto('/command/training');
         await expect(page.locator('.r7g')).toHaveText(['Basic training', 'Infantry', 'Troop skills', 'Medical', 'Fire support', 'Aviation']);
         await page.getByRole('button', { name: /^SFC/ }).click();
-        await page.getByRole('combobox', { name: 'Category' }).click();
+        await page.getByRole('combobox', { name: 'Group' }).click();
         await page.getByRole('option', { name: 'Aviation' }).click();
-        await expect(page.getByRole('combobox', { name: 'Category' })).toHaveText('Aviation');
+        await expect(page.getByRole('combobox', { name: 'Group' })).toHaveText('Aviation');
         expect(writes()).toEqual([{ method: 'PUT', path: '/trainings/training-25/category', body: { categoryId: 'category-5' } }]);
     });
 });

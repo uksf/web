@@ -8,9 +8,11 @@ import type { Training, TrainingCategory } from './types';
 export function TrainingPhone({ groups, categories, count, form, pending, onForm, onSubmit, onAssign, onDelete, dialog }: { groups: TrainingGroup[]; categories: TrainingCategory[]; count: (training: Training) => number; form: TrainingForm | null; pending: boolean; onForm: (form: TrainingForm | null) => void; onSubmit: (draft: TrainingDraft) => void; onAssign: (training: Training, categoryId: string | null) => void; onDelete: (training: Training) => void; dialog: ReactNode }) {
     const editing = form?.training ? groups.flatMap(group => group.trainings).find(training => training.id === form.training!.id) ?? form.training : undefined;
     const options = [{ value: '', label: 'No category' }, ...categories.map(category => ({ value: category.id, label: category.name }))];
-    const category = editing ? <div className="cf"><label htmlFor="training-category">Category</label><div className="inp2"><Select id="training-category" value={editing.categoryId ?? ''} options={options} onChange={value => { if (value !== (editing.categoryId ?? '')) onAssign(editing, value || null); }} className="val" /><span className="f" /><i className="mi">arrow_drop_down</i></div></div> : null;
+    const current = editing ? editing.categoryId ?? '' : form?.categoryId ?? '';
+    const choose = (value: string) => { if (value === current) return; if (editing) onAssign(editing, value || null); else onForm({ categoryId: value || null }); };
+    const category = <div className="cf"><label htmlFor="training-category">Group</label><div className="inp2"><Select id="training-category" value={current} options={options} onChange={choose} className="val" /><span className="f" /><i className="mi">arrow_drop_down</i></div></div>;
     return <div className="r7" data-testid="training">
-        <button type="button" className="gd" onClick={() => onForm({})}><i className="mi">add</i>Add training</button>
+        <button type="button" className="gd" onClick={() => onForm({ categoryId: categories[0]?.id ?? null })}><i className="mi">add</i>Add training</button>
         <div className="pn r7l">{groups.map(group => <div key={group.category?.id ?? 'none'}>
             {categories.length ? <div className="r7g">{group.category?.name ?? 'No category'}</div> : null}
             {group.trainings.map(training => {

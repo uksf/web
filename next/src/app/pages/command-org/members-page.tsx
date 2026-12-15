@@ -66,9 +66,9 @@ function Members({ state, path, query }: { state: ReturnType<typeof useMembersSt
         {request ? <NewRequestDialog kind={request.kind} memberIds={[request.memberId]} onClose={() => setRequest(null)} onCreated={() => void query.refetch()} /> : null}
     </>;
     if (phone) return <div className="m6 mFp" data-testid="members">
-        <div className="m6tb">{searchBox}{views}<button type="button" className={`ib gb${grouped ? ' sel2' : ''}`} aria-label="Group by unit" aria-pressed={grouped} onClick={toggleGroup}><i className="mi">account_tree</i></button>{grouped ? collapse : null}</div>
+        <div className="m6tb">{searchBox}{grouped ? hint : null}{views}<button type="button" className={`ib gb${grouped ? ' sel2' : ''}`} aria-label="Group by unit" aria-pressed={grouped} onClick={toggleGroup}><i className="mi">account_tree</i></button></div>
         <QueryView query={query} failed="Members did not load">{() => <>{listPanel}{grouped ? null : pager}</>}</QueryView>
-        {hint}
+        {grouped ? null : hint}
         {overlays}
     </div>;
     return <div className="m6" data-testid="members">

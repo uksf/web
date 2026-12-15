@@ -1,0 +1,8 @@
+.p1tabs.ptabs .tfd { display: none; }
+.vp .p1tabs.ptabs { position: relative; display: flex; overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none; }
+.vp .p1tabs.ptabs a { flex: none; }
+.vp .p1tabs.ptabs a.on { scroll-initial-target: nearest; scroll-margin-inline: 56px; }
+.vp .p1tabs.ptabs .tfd.l + a.on { scroll-initial-target: none; }
+.vp .p1tabs.ptabs .tfd { position: sticky; flex: none; align-self: stretch; width: 56px; display: flex; justify-content: flex-end; align-items: center; right: -6px; margin-left: -56px; color: var(--dust); pointer-events: none; z-index: 1; background: linear-gradient(90deg, rgba(18,16,13,0), #12100d 55%); animation: linear both; animation-timeline: scroll(nearest inline); animation-name: phone-tfd-r; }
+.vp .p1tabs.ptabs .tfd.l { left: -6px; right: auto; margin-left: 0; margin-right: -56px; justify-content: flex-start; background: linear-gradient(270deg, rgba(18,16,13,0), #12100d 55%); animation-name: phone-tfd-l; }
+.vp .p1tabs.ptabs .tfd .mi { font-family: var(--icon); font-style: normal; font-weight: 400; line-height: 1; font-size: 22px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }

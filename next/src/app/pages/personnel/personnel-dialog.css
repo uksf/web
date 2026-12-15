@@ -45,3 +45,7 @@
     .pers-center { padding-top: 64px; }
     .pers-layer .row2 { gap: 12px; }
 }
+@media (min-width: 640px) {
+    .pers-layer:has(> .pers-center) { top: 64px; }
+    .pers-center { padding: 96px 16px 16px 100px; }
+}

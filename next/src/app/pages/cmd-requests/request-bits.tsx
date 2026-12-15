@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { NavLink } from 'react-router-dom';
+import '../../../ui/phone-tabs.css';
 import { change, historyResult, reviewState, typeStyle, type CommandRequest, type HistoryItem } from './requests-data';
 
 const tabs = ['Requests', 'Members', 'Units', 'Ranks', 'Roles', 'Training'];
@@ -7,7 +8,7 @@ const tabs = ['Requests', 'Members', 'Units', 'Ranks', 'Roles', 'Training'];
 export function CommandHeader() {
     return <>
         <div className="ph"><h1>Command</h1></div>
-        <nav className="p1tabs" aria-label="Command sections">{tabs.map(name => <NavLink key={name} to={`/command/${name.toLowerCase()}`} className={({ isActive }) => isActive ? 'on' : ''}>{name}</NavLink>)}</nav>
+        <nav className="p1tabs ptabs" aria-label="Command sections"><span className="tfd l" aria-hidden="true"><i className="mi">chevron_left</i></span>{tabs.map(name => <NavLink key={name} to={`/command/${name.toLowerCase()}`} className={({ isActive }) => isActive ? 'on' : ''}>{name}</NavLink>)}<span className="tfd" aria-hidden="true"><i className="mi">chevron_right</i></span></nav>
     </>;
 }
 
