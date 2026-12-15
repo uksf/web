@@ -10,8 +10,8 @@ function Pairs({ values, className }: { values: [string, string | null | undefin
 
 export function CurrentPosting({ account, now }: { account: ProfileAccount; now: Date }) {
     const since = enlisted(account.serviceRecord);
-    const units = useApiQuery<{ name: string; callsign?: string | null }[]>(account.unitAssignment ? '/units' : null);
-    const callsign = assignedCallsign(units.data, account.unitAssignment);
+    const units = useApiQuery<{ name: string; callsign?: string | null }[]>(account.unitAssignment ? `/units?${new URLSearchParams({ accountId: account.id })}` : null);
+    const callsign = !account.unitAssignment ? null : units.isError ? 'Callsign did not load' : units.isPending ? 'Loading callsign' : assignedCallsign(units.data, account.unitAssignment);
     return <section className="pn rs" aria-labelledby="posting-title">
         <h2 id="posting-title">Current posting</h2>
         <div className="post"><Pairs className="pdl" values={[['Unit', account.unitAssignment], ['Parent', parentUnit(account.serviceRecord, account.unitAssignment)], ['Callsign', callsign], ['Rank', account.rank], ['Role', account.roleAssignment]]} /></div>
