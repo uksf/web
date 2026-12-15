@@ -110,4 +110,6 @@
 .app-prof .stp { line-height: 1.5; flex: 1; min-width: 0; height: 30px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--dust); box-shadow: inset 0 0 0 1px var(--hairline); }
 .app-prof .stp.on { background: var(--gold-wash); color: var(--text); box-shadow: inset 0 0 0 1px var(--gold); }
 .app-prof .stp b { font-weight: 700; }
+.app-prof .stp i { font-style: normal; }
+.app-prof.phone .stp { display: flex; }
 .app-prof.phone .tgs { grid-template-columns: 1fr; }
