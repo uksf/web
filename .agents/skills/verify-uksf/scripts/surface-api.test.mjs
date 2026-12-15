@@ -57,6 +57,11 @@ public class AlphaController : ControllerBase { [HttpGet("a")] public string A()
 public class Dto { public string Name { get; set; } }
 [Route("[controller]")]
 public class BetaController : ControllerBase { [HttpGet("b")] public void B() {} }`)],
+  [["api:GET /one/new", "api:POST /one/x"], () => api(`namespace N;\n[Route("one")]\npublic partial\nclass ProbeController : ControllerBase { [HttpPost("x")] public void B() {} }`, { "B.cs": `namespace N { partial class ProbeController { [HttpGet("new")] public void A() {} } }` })],
+  [["api:GET /one/new"], () => api(`namespace @N.M;\n[Route("one")]\npublic partial class ProbeController : ControllerBase {}`, { "B.cs": `namespace N . M { public partial class ProbeController { [HttpGet("new")] public void A() {} } }` })],
+  [["api:GET /one/new", "api:POST /one/x"], () => api(`namespace N.M;\n[Route("one")]\npublic partial class ProbeController : ControllerBase { [HttpPost("x")] public void B() {} }`, { "B.cs": `namespace N /* note */ . M;\npublic partial class ProbeController { [HttpGet("new")] public void A() {} }` })],
+  [["api:GET /one/new", "api:POST /one/x"], () => api(`namespace N.M;\n[Route("one")]\npublic partial class ProbeController : ControllerBase { [HttpPost("x")] public void B() {} }`, { "B.cs": `namespace \\u004E.M;\npublic partial class ProbeController { [HttpGet("new")] public void A() {} }` })],
+  [["api:GET /a/x", "api:GET /b/y"], () => api(`namespace A;\n[Route("a")]\npublic partial class ProbeController : ControllerBase { [HttpGet("x")] public void X() {} }`, { "B.cs": `namespace B;\n[Route("b")]\npublic partial class ProbeController : ControllerBase { [HttpGet("y")] public void Y() {} }` })],
   [["hub:ProbeHub"], () => api(`class S { void M() { app.MapHub< Some.ProbeHub >("/probe"); } }`)],
   [[], () => api(`// app.MapHub<GhostHub>("/ghost");`)],
 ]));
@@ -66,7 +71,14 @@ test("api endpoints refuse shapes the reader cannot enumerate", () => cases([
   [/controller without a class-level/, () => api(`public class ProbeController : ControllerBase { [HttpGet] public void A() {} }`)],
   [/\[Route\] on an action is not supported/, () => api(controller("probe", `[HttpGet, Route("new")] public void A() {}`))],
   [/\[AcceptVerbs\] on an action/, () => api(controller("probe", `[AcceptVerbs("GET")] public void A() {}`))],
-  [/partial controller ProbeController/, () => api(`[Route("one")]\npublic partial\nclass ProbeController : ControllerBase {}`, { "B.cs": `[Route("two")]\npublic partial\nclass ProbeController { [HttpGet("new")] public void A() {} }` })],
+  [/declared more than once without partial/, () => api(`[Route("one")]\npublic partial class ProbeController : ControllerBase {}`, { "B.cs": `public class ProbeController { [HttpGet("new")] public void A() {} }` })],
+  [/base list on more than one part/, () => api(`[Route("one")]\npublic partial class ProbeController : ControllerBase {}`, { "B.cs": `public partial class ProbeController : IDisposable { [HttpGet("new")] public void A() {} }` })],
+  [/public method A has no verb attribute/, () => api(`[Route("one")]\npublic partial class ProbeController : ControllerBase {}`, { "B.cs": `partial class ProbeController { public void A() {} }` })],
+  [/parts in more than one folder: Other\/B\.cs, Probe\.cs/, () => api(`[Route("one")]\npublic partial class ProbeController : ControllerBase {}`, { "Other/B.cs": `public partial class ProbeController { [HttpGet("new")] public void A() {} }` })],
+  [/base list on more than one part/, () => api(`namespace N.M;\n[Route("one")]\npublic partial class ProbeController : ControllerBase { [HttpGet("x")] public void X() {} }`, { "B.cs": `namespace \\u004E /* note */ . M;\n[Route("two")]\npublic partial class ProbeController : ControllerBase { [HttpGet("y")] public void Y() {} }` })],
+  [/parts in more than one folder: Other\/B\.cs, Probe\.cs/, () => api(`namespace N.M;\n[Route("one")]\npublic partial class ProbeController : ControllerBase {}`, { "Other/B.cs": `namespace \\u004E /* note */ . M;\npublic partial class ProbeController { [HttpGet("y")] public void Y() {} }` })],
+  [/partial action A is not supported/, () => api(`[Route("probe")]\npublic partial class ProbeController : ControllerBase { [HttpGet("a")] public partial void A(); }`, { "B.cs": `public partial class ProbeController { [HttpPost] public partial void A() {} }` })],
+  [/controller is not public/, () => api(`[Route("one")]\npartial class ProbeController : ControllerBase {}`, { "B.cs": `partial class ProbeController { [HttpGet("new")] public void A() {} }` })],
   [/must derive directly from ControllerBase/, () => api(`[Route("derived")]\npublic class DerivedController : BaseController {}`, { "Base.cs": `[Route("base")]\npublic class BaseController { [HttpGet] public string Get() => "ok"; }` })],
   [/abstract or static controller/, () => api(`[Route("base")]\npublic abstract class BaseController : ControllerBase { [HttpGet] public string Get() => "ok"; }`)],
   [/route token in \/probe\/\[action\]/, () => api(controller("probe/[action]", "[HttpGet] public void A() {}"))],
