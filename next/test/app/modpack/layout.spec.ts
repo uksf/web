@@ -5,6 +5,7 @@ test('the desktop guide scrolls to troubleshooting', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await mockModpack(page, 'member');
     await page.goto('/modpack/guide');
+    await expect(page.locator('#guide-help')).toBeAttached();
     await page.mouse.move(1100, 700);
     for (let i = 0; i < 20; i++) await page.mouse.wheel(0, 700);
     await expect(page.locator('#guide-help')).toBeInViewport();

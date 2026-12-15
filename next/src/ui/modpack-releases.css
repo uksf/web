@@ -1,6 +1,6 @@
 .modpack .mrl { display: grid; grid-template-columns: var(--list-width) minmax(0,1fr); gap: 16px; align-items: start; }
 .modpack .mrv { padding: 0; display: flex; flex-direction: column; gap: 0; }
-.modpack .mrv a { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 12px; border-radius: 6px; font-size: 14.5px; color: var(--text); }
+.modpack .mrv a { display: flex; flex: none; align-items: center; gap: 10px; height: 42px; padding: 0 12px; border-radius: 6px; font-size: 14.5px; color: var(--text); }
 .modpack .mrv a small { margin-left: auto; font-size: 12.5px; color: var(--quiet); }
 .modpack .mrv a.on { background: rgba(254,196,0,.1); color: var(--gold); font-weight: 700; }
 .modpack .mrv .dr { font-size: 11.5px; font-weight: 700; color: var(--brass); background: rgba(224,194,122,.12); padding: 2px 7px; border-radius: 9px; }
