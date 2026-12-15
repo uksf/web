@@ -39,11 +39,13 @@ test('a devLocal account signs in, opens every route and signs out', async ({ pa
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page).toHaveURL(/\/home$/);
     await expect(page.getByTestId('side-nav').getByRole('link')).toHaveText([/Home/, /Units/, /Application/]);
+    const devtools = await page.context().newCDPSession(page);
     for (const path of paths) {
         await page.goto(path);
         await expect(page.locator('#main'), path).toBeVisible({ timeout: 15_000 });
         await page.waitForLoadState('networkidle', { timeout: 15_000 });
         await expect(page.getByTestId('side-nav'), path).toBeVisible();
+        await devtools.send('HeapProfiler.collectGarbage');
     }
     expect(errors).toEqual([]);
     await page.getByRole('button', { name: 'Profile menu' }).click();
