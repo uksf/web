@@ -4,6 +4,7 @@ import type { Hub } from '../../../core/hub';
 import { useCore } from '../../core-context';
 import { apiKey, useApiQuery } from '../../query';
 import { MissionStatus, errorText, useCampaigns, type MissionDto, type MissionFile, type UploadResponse } from './data';
+import { missionOpen } from './format';
 
 export type SortField = 'name' | 'date' | 'map';
 export type FilesView = { filter: string; archived: boolean; grouped: boolean; sort: SortField; dir: 'asc' | 'desc'; page: number };
@@ -59,7 +60,7 @@ export function useFileUsage(): Map<string, Usage> {
         const entry = usage.get(dto.mission.missionName) ?? {};
         const time = Date.parse(dto.mission.scheduledTime);
         if (dto.mission.status === MissionStatus.Complete && (!entry.played || time > Date.parse(entry.played.mission.scheduledTime))) entry.played = dto;
-        if (dto.mission.status === MissionStatus.Scheduled && (!entry.scheduled || time < Date.parse(entry.scheduled.mission.scheduledTime))) entry.scheduled = dto;
+        if (missionOpen(dto.mission) && (!entry.scheduled || time < Date.parse(entry.scheduled.mission.scheduledTime))) entry.scheduled = dto;
         usage.set(dto.mission.missionName, entry);
     }
     return usage;

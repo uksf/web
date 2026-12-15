@@ -68,10 +68,17 @@ export function missionSpan(missions: MissionDto[]): string {
     return first.getMonth() === last.getMonth() ? `${first.getDate()} – ${dayMonth(last)}` : `${dayMonth(first)} – ${dayMonth(last)}`;
 }
 
-export function playedSummary(missions: MissionDto[]): string {
+export function missionOpen(mission: { status: number; scheduledTime: string; launchedAt?: string | null }, now = new Date()): boolean {
+    if (mission.status !== MissionStatus.Scheduled) return false;
+    if (mission.launchedAt) return true;
+    return Date.parse(mission.scheduledTime) >= now.getTime();
+}
+
+export function playedSummary(missions: MissionDto[], now = new Date()): string {
     const played = missions.filter(dto => dto.mission.status === MissionStatus.Complete).length;
-    const left = missions.length - played;
-    return [played ? `${played} played` : '', left ? `${left} to come` : ''].filter(Boolean).join(' · ') || 'No missions yet';
+    const left = missions.filter(dto => missionOpen(dto.mission, now)).length;
+    const missed = missions.length - played - left;
+    return [played ? `${played} played` : '', left ? `${left} to come` : '', missed ? `${missed} past` : ''].filter(Boolean).join(' · ') || 'No missions yet';
 }
 
 export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -79,12 +86,13 @@ export const plural = (count: number, word: string) => `${count} ${word}${count 
 export const campaignStatus = (status: number): Status => status === CampaignStatus.Current ? 'Current' : status === CampaignStatus.Upcoming ? 'Upcoming' : 'Past';
 export const operationStatus = (status: number): Status => status === OperationStatus.Current ? 'Current' : status === OperationStatus.Upcoming ? 'Upcoming' : 'Past';
 
-export function nextMission(missions: MissionDto[]): MissionDto | undefined {
-    return missions.filter(dto => dto.mission.status === MissionStatus.Scheduled).sort((a, b) => Date.parse(a.mission.scheduledTime) - Date.parse(b.mission.scheduledTime))[0];
+export function nextMission(missions: MissionDto[], now = new Date()): MissionDto | undefined {
+    return missions.filter(dto => missionOpen(dto.mission, now)).sort((a, b) => Date.parse(a.mission.scheduledTime) - Date.parse(b.mission.scheduledTime))[0];
 }
 
-export function missionStatus(dto: MissionDto, next?: MissionDto): { status: Status; tone?: Status } {
+export function missionStatus(dto: MissionDto, next?: MissionDto, now = new Date()): { status: Status; tone?: Status } {
     if (dto.mission.status === MissionStatus.Complete) return { status: 'Complete' };
+    if (!missionOpen(dto.mission, now)) return { status: 'Past' };
     return next && next.mission.id === dto.mission.id ? { status: 'Scheduled', tone: 'Next' } : { status: 'Scheduled' };
 }
 
