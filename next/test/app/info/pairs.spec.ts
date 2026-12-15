@@ -20,7 +20,7 @@ const pairs: Pair[] = [
     { board: 'Info-1-Areas', width: 1440, height: 900, start: '/information' },
     { board: 'Info-2-About', width: 1440, height: 2360, start: '/information/about', full: true },
     { board: 'Public-8-About', width: 1440, height: 2360, start: '/information/about', role: 'guest', full: true },
-    { board: 'Info-3-Docs', width: 1440, height: 900, start: '/information/docs' },
+    { board: 'Info-3-Docs', width: 1440, height: 900, start: '/information/docs', act: openMedical },
     { board: 'Info-4-Docs-folder', width: 1440, height: 900, start: '/information/docs', act: async page => { await openMedical(page); await tree(page).getByRole('button', { name: 'Options for Medical' }).click(); } },
     { board: 'Info-5-Docs-document', width: 1440, height: 900, start: '/information/docs', act: openSop },
     { board: 'Info-6-Docs-editing', width: 1440, height: 900, start: '/information/docs', act: async page => { await openSop(page); await page.getByRole('button', { name: 'Edit' }).click(); await page.locator('.rich-text-toolbar').waitFor(); } },
