@@ -83,6 +83,7 @@ test('the phone upload form keeps its actions inline and the file chooser on its
     const chooser = form.getByText('Choose WAV');
     const sample = form.getByText('No file chosen');
     await expect(actions).toHaveCSS('position', 'static');
+    await expect(actions).toHaveCSS('justify-content', 'flex-end');
     expect((await chooser.boundingBox())!.y).toBeGreaterThan((await sample.boundingBox())!.y);
 });
 
