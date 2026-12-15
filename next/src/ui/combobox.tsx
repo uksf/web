@@ -61,13 +61,14 @@ export function Combobox(props: SingleProps | MultiProps) {
     const labelOf = (value: string) => options.find(option => option.value === value)?.label ?? value;
     const field = <input ref={input} id={id} role="combobox" aria-label={label} aria-expanded={listed} aria-controls={`${id}-list`} aria-autocomplete="list" aria-activedescendant={listed && shown[active] ? `${id}-${active}` : undefined}
         placeholder={open ? filterHint : placeholder} value={open || props.multiple ? text : selected?.label ?? ''} autoComplete="off" spellCheck={false}
-        onChange={event => type(event.target.value)} onClick={show} onBlur={close} onKeyDown={key} />;
+        onChange={event => type(event.target.value)} onBlur={close} onKeyDown={key} />;
     const list = listed ? <div className={`ui-combo-list ${listClassName}`.trim()} id={`${id}-list`} role="listbox" aria-label={label}>
-        {shown.length ? shown.map((option, index) => <div key={option.value} id={`${id}-${index}`} role="option" aria-selected={props.multiple ? false : option.value === props.value} className={index === active ? 'on' : ''} onPointerMove={() => setActive(index)} onPointerDown={event => { event.preventDefault(); choose(option); }}>{option.label}</div>)
+        {shown.length ? shown.map((option, index) => <div key={option.value} id={`${id}-${index}`} role="option" aria-selected={props.multiple ? false : option.value === props.value} className={index === active ? 'on' : ''} onPointerMove={() => setActive(index)} onMouseDown={event => event.preventDefault()} onClick={() => choose(option)}>{option.label}</div>)
             : <div className="ui-combo-none">No matches</div>}
     </div> : null;
-    const focusField = (target: EventTarget) => { if (target instanceof Element && !target.closest('button, input')) input.current?.focus(); };
-    return <div className={`ui-combo${props.multiple ? ' many' : ' one'}${open ? ' open' : ''} ${className}`.trim()} onPointerUp={event => focusField(event.target)}>
+    const fromTrigger = (target: EventTarget) => target instanceof Element && !target.closest('button, input, .ui-combo-list');
+    const openTrigger = (target: EventTarget) => { if (!(target instanceof Element) || target.closest('button, .ui-combo-list')) return; show(); if (fromTrigger(target)) input.current?.focus(); };
+    return <div className={`ui-combo${props.multiple ? ' many' : ' one'}${open ? ' open' : ''} ${className}`.trim()} onPointerUp={event => { if (fromTrigger(event.target)) input.current?.focus(); }} onClick={event => openTrigger(event.target)}>
         {props.multiple ? props.value.map(value => <button type="button" className="cp2" key={value} aria-label={`Remove ${labelOf(value)}`} onClick={() => props.onChange(props.value.filter(entry => entry !== value))}>{labelOf(value)}<i className="mi" aria-hidden="true">close</i></button>) : null}
         {field}
         {props.multiple ? null : <i className="mi ui-combo-arrow" aria-hidden="true">{open ? 'arrow_drop_up' : 'arrow_drop_down'}</i>}
