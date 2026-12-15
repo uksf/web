@@ -1,11 +1,11 @@
 import { test, type Page } from '@playwright/test';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { renderPage } from '../../render';
 import { PNG } from 'pngjs';
 import type { Role } from '../mock-api';
 import { infoState, mockInfo, type InfoState } from './info-mock';
 
 const folder = process.env.PAIRS_DIR;
-const originals = process.env.ORIGINALS_DIR;
 const now = new Date('2026-12-14T12:00:00Z');
 
 type Pair = { board: string; width: number; height: number; start: string; role?: Role; full?: boolean; data?: (state: InfoState) => void; act?: (page: Page) => Promise<void> };
@@ -19,6 +19,7 @@ const openCard = async (page: Page) => { await openBoard(page); const tab = page
 const pairs: Pair[] = [
     { board: 'Info-1-Areas', width: 1440, height: 900, start: '/information' },
     { board: 'Info-2-About', width: 1440, height: 2360, start: '/information/about', full: true },
+    { board: 'Public-8-About', width: 1440, height: 2360, start: '/information/about', role: 'guest', full: true },
     { board: 'Info-3-Docs', width: 1440, height: 900, start: '/information/docs' },
     { board: 'Info-4-Docs-folder', width: 1440, height: 900, start: '/information/docs', act: async page => { await openMedical(page); await tree(page).getByRole('button', { name: 'Options for Medical' }).click(); } },
     { board: 'Info-5-Docs-document', width: 1440, height: 900, start: '/information/docs', act: openSop },
@@ -54,9 +55,12 @@ function sideBySide(left: Buffer, right: Buffer): Buffer {
 }
 
 test.describe('information screenshot pairs', () => {
-    test.skip(!folder || !originals, 'Set PAIRS_DIR and ORIGINALS_DIR to write the pair images');
+    test.skip(!folder, 'Set PAIRS_DIR to write the pair images');
     for (const pair of pairs) {
         test(pair.board, async ({ browser }) => {
+            const original = await renderPage(browser, `/design/originals/screens/${pair.board}.dc.html`, pair.width, pair.height);
+            const before = await original.page.screenshot();
+            await original.context.close();
             const context = await browser.newContext({ viewport: { width: pair.width, height: pair.height }, deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'Europe/London', reducedMotion: 'reduce' });
             const page = await context.newPage();
             await page.clock.setFixedTime(now);
@@ -73,7 +77,7 @@ test.describe('information screenshot pairs', () => {
             const after = await page.screenshot({ fullPage: pair.full });
             await context.close();
             await mkdir(folder!, { recursive: true });
-            await writeFile(`${folder}/${pair.board}.png`, sideBySide(after, await readFile(`${originals}/${pair.board}.png`)));
+            await writeFile(`${folder}/${pair.board}.png`, sideBySide(after, before));
         });
     }
 });

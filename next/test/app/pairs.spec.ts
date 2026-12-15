@@ -24,6 +24,7 @@ const newVersion: Pair['act'] = async (page, hubs) => {
 
 const pairs: Pair[] = [
     { board: 'Home-1-Home', width: 1440, height: 1388, full: true },
+    { board: 'Public-1-Home', width: 1440, height: 1388, options: { role: 'guest' }, full: true },
     { board: 'Home-10-No-main-op', width: 1440, height: 1388, data: scheduleHandlers([ironWake1]), full: true },
     { board: 'Home-11-No-action', width: 1440, height: 1317, data: clearActions(), full: true },
     { board: 'Home-12-TeamSpeak-empty', width: 1440, height: 1209, options: { online: { commanders: [], recruiters: [], members: [], guests: [] } }, full: true },
