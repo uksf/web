@@ -1,5 +1,3 @@
-.app-shell.vh:has(.app-login-page){height:auto!important}
-.app-shell.vh:has(.app-login-page) .vh-b{height:auto!important}
 .app-login a{text-decoration:none;color:inherit}
 .app-login .btn{color:var(--on-gold)}
 .app-login .btn.q{color:var(--text)}

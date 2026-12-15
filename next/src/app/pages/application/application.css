@@ -1,5 +1,3 @@
-.app-shell.vh:has(.app-apply) { height: auto !important; }
-.app-shell.vh:has(.app-apply) .vh-b { height: auto !important; }
 .app-apply { display: flex; flex-direction: column; font-size: 15px; min-width: 0; }
 .app-apply .fc { width: 100%; max-width: 680px; min-width: 0; }
 .app-apply .fc.wide { max-width: 1100px; }

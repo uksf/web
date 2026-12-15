@@ -11,7 +11,6 @@
 @import url('../../../ui/command-org-select.css');
 @import url('../../../ui/select.css');
 
-.app-shell.vh:has(.app-command), .app-shell:has(.app-command) .vh-b { height: auto !important; }
 .app-command { display: flex; flex-direction: column; gap: 20px; min-width: 0; color: var(--text); font-size: 15px; }
 .app-command > .ph { display: flex; align-items: flex-end; gap: 16px; }
 .app-command .p1tabs { overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none; }

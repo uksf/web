@@ -40,7 +40,6 @@
 @media (max-width: 1023px) { .admin.admin-app .ht { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .vh-b > .app-main:has(> .admin-app) { padding: 32px 44px; }
 .app-shell.vp .app-main:has(> .admin-app) { padding: 14px 16px 96px; }
-.app-shell.vh:has(.admin-app), .app-shell:has(.admin-app) .vh-b { height: auto !important; }
 .admin.admin-app:not(.tablet):not(.phone) .am2 .r { grid-template-columns: 190px minmax(140px,1fr) 64px 64px 128px 96px 88px 64px; }
 @media (max-width: 1279px) { .admin.admin-app:not(.tablet):not(.phone) .am2 .r { grid-template-columns: 150px minmax(80px,1fr) 48px 40px 96px 72px 72px 48px; } }
 .admin.admin-app .abd { display: flex; flex-direction: column; gap: 12px; }
