@@ -5,7 +5,7 @@ import { usePhone } from '../../shell/use-phone';
 import { PageFailed, PageLoading } from '../../states';
 import { ApplicantCard, PhoneCard } from './applicant-cards';
 import { History } from './history';
-import { type AccountSettings, type ActiveApplication, paths, type Recruiter, type StatsResponse } from './recruitment-data';
+import { type ActiveApplication, paths, type Recruiter, type StatsResponse } from './recruitment-data';
 import { ActivityPanel, StatisticsPanel, TakingPanel } from './side-panels';
 import '../../../ui/select.css';
 import './recruitment.css';
@@ -40,9 +40,9 @@ export function RecruitmentPage() {
     const stats = useApiQuery<StatsResponse>(paths.stats);
     const lead = permissions.includes('RECRUITER_LEAD');
     const me = account?.id ?? '';
-    const settings = (account?.settings ?? { sr1Enabled: false }) as AccountSettings;
-    const taking = account ? <TakingPanel accountId={me} settings={settings} /> : null;
-    const activity = stats.data ? <ActivityPanel activity={stats.data.activity} lead={lead} phone={phone} /> : null;
+    const ownActivity = stats.data?.activity.find(item => item.account.id === me);
+    const taking = ownActivity ? <TakingPanel accountId={me} settings={ownActivity.account.settings} /> : null;
+    const activity = stats.data ? <ActivityPanel activity={stats.data.activity} lead={lead} me={me} phone={phone} /> : null;
     const list: ReactNode = active.isPending ? <PageLoading label="Loading applications" />
         : active.isError ? <PageFailed title="Active applications failed to load" onRetry={() => void active.refetch()} />
             : <ActiveList applications={active.data} me={me} Card={phone ? PhoneCard : ApplicantCard} />;

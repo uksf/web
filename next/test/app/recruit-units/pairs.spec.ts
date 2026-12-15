@@ -1,4 +1,4 @@
-import { test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 import { renderPage } from '../../render';
@@ -15,7 +15,7 @@ const reject = async (page: Page) => { await page.getByRole('button', { name: 'R
 
 const pairs: Pair[] = [
     { board: 'Rec-1-Recruitment', width: 1440, height: 1400, path: '/recruitment', rec: { lead: true } },
-    { board: 'Rec-6-Recruitment-SR1', width: 1440, height: 1400, path: '/recruitment', rec: {} },
+    { board: 'Rec-6-Recruitment-SR1', width: 1440, height: 1400, path: '/recruitment', rec: {}, act: async page => { await expect(page.getByTestId('activity').getByRole('switch', { name: 'SqnLdr.Hartley.J takes applications' })).toBeVisible(); } },
     { board: 'Rec-2-No-active', width: 1440, height: 1200, path: '/recruitment', rec: { lead: true, active: [] } },
     { board: 'Rec-3-Application-submitted', width: 1440, height: 900, path: '/recruitment/tom', rec: { lead: true } },
     { board: 'Rec-4-Application-accepted', width: 1440, height: 900, path: '/recruitment/zach', rec: { lead: true } },

@@ -8,7 +8,7 @@ const roleClaim = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role'
 export const recruiterClaims = { [roleClaim]: ['RECRUITER'] };
 export const leadClaims = { [roleClaim]: ['RECRUITER', 'RECRUITER_LEAD'] };
 
-export type RecOptions = { active?: unknown[]; failActive?: boolean; lead?: boolean; settings?: Record<string, unknown> };
+export type RecOptions = { active?: unknown[]; failActive?: boolean; lead?: boolean; settings?: Record<string, unknown>; withoutSr1?: boolean; failAvailability?: boolean };
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
@@ -36,7 +36,7 @@ export function recruitmentApi(options: RecOptions = {}) {
             return HttpResponse.json({ data: many.slice((page - 1) * size, page * size).map((item, index) => ({ ...item, account: { ...item.account, id: index < matched.length ? item.account.id : `${item.account.id}-${page}-${index}` } })), totalCount: many.length + 4 });
         }),
         http.get(`${apiUrl}/recruitment/recruiters`, () => HttpResponse.json(recruiters)),
-        http.get(`${apiUrl}/recruitment/stats`, () => HttpResponse.json(stats)),
+        http.get(`${apiUrl}/recruitment/stats`, () => HttpResponse.json(options.withoutSr1 ? { ...stats, activity: stats.activity.filter(item => item.account.id !== 'member-1') } : stats)),
         http.get(`${apiUrl}/application/analytics/funnel`, () => HttpResponse.json(funnel)),
         http.get(`${apiUrl}/recruitment/applications/:id`, ({ params }) => {
             const found = applications[String(params.id)];
@@ -72,9 +72,9 @@ export function recruitmentApi(options: RecOptions = {}) {
             threads[String(params.id)] = (threads[String(params.id)] ?? []).filter(item => item.id !== params.commentId);
             return new HttpResponse(null, { status: 200 });
         }),
-        http.put(`${apiUrl}/accounts/:id/updatesetting`, async ({ request }) => {
+        http.put(`${apiUrl}/recruitment/recruiters/:id/sr1-enabled`, async ({ request }) => {
             await record(request);
-            return HttpResponse.json(sent.at(-1)?.body);
+            return options.failAvailability ? HttpResponse.json({ error: 'Unavailable' }, { status: 500 }) : HttpResponse.json(sent.at(-1)?.body);
         })
     ];
     return { handlers, sent, applications };

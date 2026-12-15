@@ -10,42 +10,40 @@ function Switch({ label, checked, onChange, disabled }: { label: string; checked
     return <button type="button" className={checked ? 'sw on' : 'sw'} role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={onChange} />;
 }
 
-type Mutation = { id: string; settings: AccountSettings };
+type Mutation = { id: string; sr1Enabled: boolean };
 
 export function useSettingMutation() {
     const setData = useSetApiData();
     const { api } = useCore();
-    const mutation = useMutation({ mutationFn: ({ id, settings }: { id: string; settings: AccountSettings }) => api.request<AccountSettings>('PUT', `/accounts/${id}/updatesetting`, settings) });
-    const save = (id: string, settings: AccountSettings) => mutation.mutateAsync({ id, settings }).then(saved => {
-        setData<StatsResponse | undefined>(paths.stats, current => current && { ...current, activity: current.activity.map(item => item.account.id === id ? { ...item, account: { ...item.account, settings: saved } } : item) });
-        return saved;
+    const mutation = useMutation({ mutationFn: ({ id, sr1Enabled }: Mutation) => api.request<{ sr1Enabled: boolean }>('PUT', `/recruitment/recruiters/${id}/sr1-enabled`, { sr1Enabled }) });
+    const save = (id: string, sr1Enabled: boolean) => mutation.mutateAsync({ id, sr1Enabled }).then(saved => {
+        setData<StatsResponse | undefined>(paths.stats, current => current && { ...current, activity: current.activity.map(item => item.account.id === id ? { ...item, account: { ...item.account, settings: { ...item.account.settings, sr1Enabled: saved.sr1Enabled } } } : item) });
     });
-    return { save, pending: mutation.isPending };
+    return { save, pending: mutation.isPending, error: mutation.isError };
 }
 
 export function TakingPanel({ accountId, settings }: { accountId: string; settings: AccountSettings }) {
-    const [current, setCurrent] = useState(settings);
-    const { save, pending } = useSettingMutation();
-    const taking = current.sr1Enabled;
-    const toggle = () => void save(accountId, { ...current, sr1Enabled: !taking }).then(setCurrent);
-    return <div className="pn rcq"><div className="rctk"><div><b>{taking ? 'You are taking applications' : 'You are not taking applications'}</b><small>{taking ? 'New applicants can be given to you' : 'New applicants are not given to you'}</small></div><Switch label="Take applications" checked={taking} disabled={pending} onChange={toggle} /></div></div>;
+    const { save, pending, error } = useSettingMutation();
+    const taking = settings.sr1Enabled;
+    const toggle = () => void save(accountId, !taking).catch(() => undefined);
+    return <div className="pn rcq"><div className="rctk"><div><b>{taking ? 'You are taking applications' : 'You are not taking applications'}</b><small>{taking ? 'New applicants can be given to you' : 'New applicants are not given to you'}</small></div><Switch label="Take applications" checked={taking} disabled={pending} onChange={toggle} /></div>{error ? <div role="alert">Could not update application availability.</div> : null}</div>;
 }
 
-function Marker({ item, lead, onToggle }: { item: Activity; lead: boolean; onToggle: (change: Mutation) => void }) {
+function Marker({ item, editable, onToggle, disabled }: { item: Activity; editable: boolean; onToggle: (change: Mutation) => void; disabled: boolean }) {
     const on = !!item.account.settings?.sr1Enabled;
-    if (lead) return <Switch label={`${item.name} takes applications`} checked={on} onChange={() => onToggle({ id: item.account.id, settings: { ...item.account.settings, sr1Enabled: !on } })} />;
+    if (editable) return <Switch label={`${item.name} takes applications`} checked={on} disabled={disabled} onChange={() => onToggle({ id: item.account.id, sr1Enabled: !on })} />;
     return <span className={on ? 'rcon on' : 'rcon'} role="img" aria-label={on ? `${item.name} takes applications` : `${item.name} does not take applications`} />;
 }
 
 export const activityTotal = (item: Activity) => item.active + item.accepted + item.rejected;
 
-export function ActivityPanel({ activity, lead, phone }: { activity: Activity[]; lead: boolean; phone?: boolean }) {
-    const { save } = useSettingMutation();
-    const toggle = (change: Mutation) => void save(change.id, change.settings);
-    if (phone) return <div className="pn rcq"><h3>SR1 activity</h3><div>{activity.map(item => <div className="pav" key={item.account.id}><Marker item={item} lead={lead} onToggle={toggle} /><div><b>{item.name}</b><small>{`${item.active} active · ${item.accepted} accepted · ${item.rejected} rejected · ${activityTotal(item)} total`}</small></div></div>)}</div></div>;
-    return <div className="pn rcq" data-testid="activity"><h3>SR1 activity</h3><div>
+export function ActivityPanel({ activity, lead, me, phone }: { activity: Activity[]; lead: boolean; me: string; phone?: boolean }) {
+    const { save, pending, error } = useSettingMutation();
+    const toggle = (change: Mutation) => void save(change.id, change.sr1Enabled).catch(() => undefined);
+    if (phone) return <div className="pn rcq"><h3>SR1 activity</h3>{error ? <div role="alert">Could not update application availability.</div> : null}<div>{activity.map(item => <div className="pav" key={item.account.id}><Marker item={item} editable={lead || item.account.id === me} disabled={pending} onToggle={toggle} /><div><b>{item.name}</b><small>{`${item.active} active · ${item.accepted} accepted · ${item.rejected} rejected · ${activityTotal(item)} total`}</small></div></div>)}</div></div>;
+    return <div className="pn rcq" data-testid="activity"><h3>SR1 activity</h3>{error ? <div role="alert">Could not update application availability.</div> : null}<div>
         <div className="rca h"><span /><span>SR1</span><span>Active</span><span>Accepted</span><span>Rejected</span><span>Total</span></div>
-        {activity.map(item => <div className="rca" key={item.account.id}><Marker item={item} lead={lead} onToggle={toggle} /><span>{item.name}</span><span>{item.active}</span><span>{item.accepted}</span><span>{item.rejected}</span><span>{activityTotal(item)}</span></div>)}
+        {activity.map(item => <div className="rca" key={item.account.id}><Marker item={item} editable={lead || item.account.id === me} disabled={pending} onToggle={toggle} /><span>{item.name}</span><span>{item.active}</span><span>{item.accepted}</span><span>{item.rejected}</span><span>{activityTotal(item)}</span></div>)}
     </div></div>;
 }
 

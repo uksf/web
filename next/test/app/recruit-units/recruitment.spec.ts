@@ -106,21 +106,45 @@ test('taking applications and the lead SR1 switches update account settings', as
     await expect(page.getByText('You are not taking applications')).toBeVisible();
     await page.getByRole('switch', { name: 'Take applications' }).click();
     await expect(page.getByText('You are taking applications')).toBeVisible();
-    expect(api.sent.at(-1)).toEqual({ method: 'PUT', path: '/accounts/member-1/updatesetting', body: { notificationsEmail: true, notificationsTeamspeak: true, sr1Enabled: true } });
+    expect(api.sent.at(-1)).toEqual({ method: 'PUT', path: '/recruitment/recruiters/member-1/sr1-enabled', body: { sr1Enabled: true } });
+    await expect(page.getByTestId('activity').getByRole('switch')).toHaveCount(3);
     const okafor = page.getByRole('switch', { name: 'Cpl.Okafor.N takes applications' });
     await expect(okafor).toHaveAttribute('aria-checked', 'true');
     await okafor.click();
     await expect(okafor).toHaveAttribute('aria-checked', 'false');
-    expect(api.sent.at(-1)).toEqual({ method: 'PUT', path: '/accounts/r-okafor/updatesetting', body: { notificationsEmail: true, notificationsTeamspeak: true, sr1Enabled: false } });
+    expect(api.sent.at(-1)).toEqual({ method: 'PUT', path: '/recruitment/recruiters/r-okafor/sr1-enabled', body: { sr1Enabled: false } });
 });
 
-test('a recruiter who is not lead sees SR1 status dots, not switches', async ({ page }) => {
-    const { mock } = recruiterOptions();
+test('an SR1 who is not lead can change only their own activity switch', async ({ page }) => {
+    const { mock, api } = recruiterOptions();
     await mockApi(page, mock);
     await page.goto('/recruitment');
-    await expect(page.getByTestId('activity').locator('.rcon')).toHaveCount(3);
+    const activity = page.getByTestId('activity');
+    await expect(activity.locator('.rcon')).toHaveCount(2);
+    const own = activity.getByRole('switch', { name: 'SqnLdr.Hartley.J takes applications' });
+    await expect(own).toHaveAttribute('aria-checked', 'false');
+    await own.click();
+    await expect(own).toHaveAttribute('aria-checked', 'true');
+    expect(api.sent.at(-1)).toEqual({ method: 'PUT', path: '/recruitment/recruiters/member-1/sr1-enabled', body: { sr1Enabled: true } });
+});
+
+test('a recruiter without an SR1 row sees only read-only statuses', async ({ page }) => {
+    const { mock } = recruiterOptions({ withoutSr1: true });
+    await mockApi(page, mock);
+    await page.goto('/recruitment');
+    await expect(page.getByTestId('activity').locator('.rcon')).toHaveCount(2);
     await expect(page.getByTestId('activity').getByRole('switch')).toHaveCount(0);
-    await expect(page.getByTestId('activity').locator('.rcon.on')).toHaveCount(2);
+    await expect(page.getByRole('switch', { name: 'Take applications' })).toHaveCount(0);
+});
+
+test('a failed availability update retains the previous value and shows an error', async ({ page }) => {
+    const { mock } = recruiterOptions({ failAvailability: true });
+    await mockApi(page, mock);
+    await page.goto('/recruitment');
+    const own = page.getByTestId('activity').getByRole('switch', { name: 'SqnLdr.Hartley.J takes applications' });
+    await own.click();
+    await expect(page.getByRole('alert')).toContainText('Could not update application availability');
+    await expect(own).toHaveAttribute('aria-checked', 'false');
 });
 
 test('no active applications shows the empty state; a failed list shows the failure', async ({ page }) => {
