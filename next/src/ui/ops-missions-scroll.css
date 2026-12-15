@@ -7,4 +7,4 @@
 #ops-root.opm .mission-files-page.is-scrolled .mtb::before { content: ''; position: absolute; z-index: 0; top: -24px; right: -44px; bottom: -12px; left: -44px; background: var(--bg); }
 #ops-root.opm .mission-files-page.is-scrolled .mtb > * { position: relative; z-index: 1; }
 #ops-root.opm .mission-files-page .pn.tbl { overflow: visible; }
-#ops-root.opm .mission-files-page .tr.th { position: sticky; top: 140px; z-index: 3; background: linear-gradient(var(--fill-ghost), var(--fill-ghost)), var(--panel); }
+#ops-root.opm.ops-app .mission-files-page .tr.th { position: sticky; top: 140px; z-index: 3; background: linear-gradient(var(--fill-ghost), var(--fill-ghost)), var(--panel); }

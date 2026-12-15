@@ -105,6 +105,7 @@ test('the toolbar and table header stay stuck while the page scrolls', async ({ 
     await expect(page.locator('.mission-files-page.is-scrolled')).toBeAttached();
     expect(Math.round((await page.locator('.mtb').boundingBox())?.y ?? -1)).toBe(88);
     expect(Math.round((await page.locator('.tr.th').boundingBox())?.y ?? -1)).toBe(140);
+    await expect(page.locator('.tr.th')).toHaveCSS('background-color', 'rgb(26, 24, 20)');
     await page.getByRole('button', { name: 'Back to top' }).click();
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
