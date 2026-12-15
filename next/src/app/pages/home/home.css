@@ -1,8 +1,13 @@
 @import url('../../../ui/home-states.css');
 @import url('../../../ui/phone-bits.css');
 .app-main:has(> .app-home.vh-m) { padding: 0; }
-.app-home.vh-m { min-width: 0; }
+.app-home.vh-m { min-width: 0; --home-fit: max(560px, calc(100dvh - 136px)); }
+.app-home.vh-m:has(> .lb) { --home-fit: max(560px, calc(100dvh - 210px)); }
+.app-home.vh-m > .hero { height: var(--home-fit); }
 .app-home-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.app-home.vh-m .app-home-main { height: var(--home-fit); }
+.app-home.vh-m .app-home-main > .hero.guest { flex: 11 1 0; height: auto; min-height: 0; }
+.app-home.vh-m .app-home-main > .gal.mos { flex: 9 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
 .app-home .hero { position: relative; overflow: hidden; }
 .app-home:not(.phone) .hero.guest { height: 420px; }
 .app-home .hero .app-hero-sand { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
@@ -11,14 +16,14 @@
 .app-home .meta { flex-wrap: wrap; gap: 6px 22px; }
 .app-home .cta { flex-wrap: wrap; }
 .app-home .cta .btn, .app-home .cm .btn { cursor: pointer; }
-.app-home .side { min-width: 0; }
+.app-home .side { min-width: 0; grid-row: auto; }
 .app-home .cm .cn { min-width: 0; }
 .app-home .cm .cn .skl { display: block; height: 10px; width: 110px; margin-top: 5px; border-radius: 6px; background: var(--hairline); }
 .app-home .tg small.skl { height: 10px; width: 90px; border-radius: 6px; background: var(--hairline); }
 .app-home .tg span.skl { display: block; }
 .app-home .gal img { min-height: 0; }
 @media (max-width: 1279px) { .app-home.vh-m { grid-template-columns: minmax(0, 1fr) 300px; padding: 28px; } }
-@media (max-width: 1023px) { .app-home.vh-m { grid-template-columns: minmax(0, 1fr); } .app-home .hero { height: 520px; } .app-home .side { grid-row: auto; } }
+@media (max-width: 1023px) { .app-home.vh-m { grid-template-columns: minmax(0, 1fr); } .app-home .hero, .app-home.vh-m > .hero { height: 520px; } .app-home.vh-m .app-home-main { height: auto; } .app-home.vh-m .app-home-main > .hero.guest { flex: none; height: 520px; } .app-home.vh-m .app-home-main > .gal.mos { flex: none; grid-template-rows: 180px 180px; } .app-home .side { grid-row: auto; } }
 .app-home.phone { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .app-home.phone .hero { height: 400px; }
 .app-home.phone .hero .tx { position: absolute; left: 20px; right: 20px; bottom: 22px; max-width: none; z-index: 2; }
