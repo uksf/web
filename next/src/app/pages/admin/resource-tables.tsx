@@ -18,7 +18,7 @@ export function processColumns(sample: ResourceSample): Column<ProcessSample>[] 
 
 function groupColumns(sample: ResourceSample): Column<GroupSample>[] {
     return [
-        { name: 'Name', width: '26%', strong: true, text: row => row.name + (row.stopped ? ' (stopped)' : ''), sort: row => row.name },
+        { name: 'Name', width: '26%', strong: true, text: row => row.name + (row.kind === 'vm' ? ' (VM)' : '') + (row.stopped ? ' (stopped)' : ''), sort: row => row.name },
         { name: 'CPU', width: '16%', text: row => coreCount(row.cpu), sub: row => row.vcpuAllocated ? `${share(row.cpu, row.vcpuAllocated * 100) ?? '–'}% of ${row.vcpuAllocated} vCPU` : hostShare(row.cpu, sample.host.cpus * 100), sort: row => row.cpu },
         { name: 'Memory', width: '16%', text: row => mib(row.memMiB), sub: row => row.memAllocatedMiB ? `${mib(row.memAllocatedMiB)} allocated` : hostShare(row.memMiB, sample.host.memTotalMiB), sort: row => row.memMiB },
         { name: 'Disk read', width: '14%', text: row => rate(row.readKiBs), sort: row => row.readKiBs },

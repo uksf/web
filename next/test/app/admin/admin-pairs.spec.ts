@@ -26,7 +26,7 @@ const pairs: Pair[] = [
     { board: 'Admin-2-Errors', path: '/admin/errors', width: 1440, height: 900 },
     { board: 'Admin-18-Errors-open', path: '/admin/errors', width: 1440, height: 900, act: row(2) },
     { board: 'Admin-3-Logs', path: '/admin/logs', width: 1440, height: 1100 },
-    { board: 'Admin-12-Logs-no-matches', path: '/admin/logs', width: 1440, height: 900, extra: recorder => [route(recorder, 'get', '/logging/basic', request => new URL(request.url).searchParams.get('levels') ? paged([]) : paged([], 0))], act: click('Error', true) },
+    { board: 'Admin-12-Logs-no-matches', path: '/admin/logs', width: 1440, height: 900, extra: recorder => [route(recorder, 'get', '/logging/basic', request => new URL(request.url).searchParams.get('levels') ? paged([]) : paged([], 0))], act: async page => { await page.getByRole('textbox', { name: 'Filter' }).fill('teamspeak reconnect'); await page.getByRole('textbox', { name: 'Filter' }).blur(); await click('Error', true)(page); } },
     { board: 'Mobile-100-Tablet-Audit', path: '/admin/audit', width: 768, height: 1400 },
     { board: 'Mobile-39-Phone-Admin', path: '/admin/audit', width: 375, height: 1300, act: row(4) },
     { board: 'Mobile-101-Tablet-Errors', path: '/admin/errors', width: 768, height: 900 },

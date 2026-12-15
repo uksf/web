@@ -53,7 +53,8 @@ export function FilterField({ value, onChange, placeholder = 'Filter' }: { value
 export function rangeText(page: number, size: number, total: number): string {
     if (!total) return '0 of 0';
     const first = page * size + 1;
-    return `${count(first)} – ${count(Math.min(total, first + size - 1))} of ${count(total)}`;
+    const range = `${count(first)} – ${count(Math.min(total, first + size - 1))}`;
+    return total > size ? `${range} of ${count(total)}` : range;
 }
 
 export function Pager<T>({ logs, phone }: { logs: LogQuery<T>; phone?: boolean }) {
