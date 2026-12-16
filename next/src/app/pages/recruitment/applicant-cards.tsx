@@ -15,8 +15,9 @@ export function NationFlag({ nation }: { nation?: string }) {
 }
 
 function Teamspeak({ id }: { id: string }) {
-    const { data } = useTeamspeak(id);
-    return <span className="tsx"><i className={data?.online ? 'dt on' : 'dt'} />{data?.online ? `Online as ${data.nickname}` : 'Offline'}</span>;
+    const state = useTeamspeak(id);
+    const text = state.isPending ? 'Checking' : state.isError ? 'Unavailable' : state.data?.online ? `Online as ${state.data.nickname}` : 'Offline';
+    return <span className="tsx"><i className={state.data?.online ? 'dt on' : 'dt'} />{text}</span>;
 }
 
 export function ApplicantCard({ application }: { application: ActiveApplication }) {

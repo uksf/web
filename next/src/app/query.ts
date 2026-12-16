@@ -124,7 +124,7 @@ function accountReads(method: string, path: string, scope?: WriteScope): Match |
     if (path === '/units' || path.startsWith('/units/')) return unitReads;
     if (path === '/trainings' || path.startsWith('/trainings/') || path === '/training-categories' || path.startsWith('/training-categories/')) return catalogueReads;
     if (path.startsWith('/commentthread/') && !path.includes('/canpost/')) return equals(path.split('/').slice(0, 3).join('/'));
-    if (path.startsWith('/recruitment/applications/')) return anyOf(equals(path.replace(/\/recruiter$/, '')), equals('/recruitment/applications/active'), starts('/commentthread/canpost/'));
+    if (path.startsWith('/recruitment/applications/')) return anyOf(equals(path.replace(/\/recruiter$/, '')), equals('/recruitment/applications/active'), equals('/recruitment/stats'), starts('/commentthread/canpost/'));
     if (path === '/boards' || path.startsWith('/boards/')) return anyOf(equals('/boards'), starts('/boards/'));
     if (path.startsWith('/docs/folders')) return starts('/docs/folders');
     if (path === '/variables' || path.startsWith('/variables/')) return equals('/variables');

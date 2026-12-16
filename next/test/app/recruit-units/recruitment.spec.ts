@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { mockApi } from '../mock-api';
+import { http, HttpResponse } from 'msw';
+import { apiUrl, mockApi } from '../mock-api';
+import { funnel } from './rec-fixtures';
 import { recruiterOptions } from './rec-mock';
 
 const now = new Date('2026-12-09T12:00:00Z');
@@ -40,7 +42,7 @@ test('recruiter sees their applications, others, history, activity and statistic
     await expect(history.locator('a.rcr').first()).toContainText('Accepted 27 Nov');
     const outcomes = await history.locator('.o').evaluateAll(items => items.slice(0, 6).map(item => getComputedStyle(item).getPropertyValue('--oc').trim()));
     expect(outcomes).toEqual(['#6fb87a', '#ef6b5f', '#6fb87a', '#ef6b5f', '#6fb87a', '#e0b040']);
-    await expect(history.locator('a.rcr').nth(5)).toContainText('Discharged 17 Oct');
+    await expect(history.locator('a.rcr').nth(5).locator('.o')).toHaveText('person_offDischarged');
     await expect(page.getByTestId('history-range')).toHaveText('1 – 15 of 214');
     expect(api.sent.find(item => item.path.startsWith('/recruitment/applications/completed'))?.path).toBe('/recruitment/applications/completed?page=1&pageSize=15&query=&sortMode=dateCompleted&sortDirection=-1&recruiterId=');
     await expect(page.getByTestId('activity').locator('.rca:not(.h)')).toHaveCount(3);
@@ -54,6 +56,48 @@ test('recruiter sees their applications, others, history, activity and statistic
     await expect(page.getByTestId('statistics')).toContainText('Accepted1896');
     await cards.nth(1).getByRole('link', { name: 'Tom Mercer' }).click();
     await expect(page).toHaveURL(/\/recruitment\/tom$/);
+});
+
+test('statistics round durations before splitting minutes and seconds', async ({ page }) => {
+    const { mock } = recruiterOptions();
+    mock.extra = [http.get(`${apiUrl}/application/analytics/funnel`, () => HttpResponse.json({
+        ...funnel,
+        lastMonth: { ...funnel.lastMonth, avgDuration: { overall: 59.6, bounced: 119.6, proceeded: 0 } }
+    })), ...(mock.extra ?? [])];
+    await mockApi(page, mock);
+    await page.goto('/recruitment');
+    const stats = page.getByTestId('statistics');
+    await expect(stats).toContainText('All visitors1m 00s');
+    await expect(stats).toContainText('Left without Next2m 00s');
+    await expect(stats).toContainText('Pressed Next0s');
+});
+
+test('history search shows a visible keyboard focus indicator', async ({ page }) => {
+    const { mock } = recruiterOptions();
+    await mockApi(page, mock);
+    await page.goto('/recruitment');
+    const input = page.getByRole('textbox', { name: 'Search history' });
+    await input.focus();
+    await expect(input).toBeFocused();
+    const style = await input.evaluate(element => ({ style: getComputedStyle(element).outlineStyle, width: getComputedStyle(element).outlineWidth }));
+    expect(style.style).not.toBe('none');
+    expect(style.width).not.toBe('0px');
+});
+
+test('account updates refresh the active list, history and statistics', async ({ page }) => {
+    const { mock } = recruiterOptions();
+    const { calls, hubs } = await mockApi(page, mock);
+    await page.goto('/recruitment');
+    await expect(page.getByTestId('history').locator('a.rcr')).toHaveCount(15);
+    await expect.poll(() => hubs.connected('all')).toBe(true);
+    const count = (prefix: string) => calls.filter(call => call.startsWith(prefix)).length;
+    const active = count('GET /recruitment/applications/active');
+    const history = count('GET /recruitment/applications/completed');
+    const stats = count('GET /recruitment/stats');
+    hubs.send('all', 'ReceiveAccountUpdate', 'tom');
+    await expect.poll(() => count('GET /recruitment/applications/active')).toBeGreaterThan(active);
+    await expect.poll(() => count('GET /recruitment/applications/completed')).toBeGreaterThan(history);
+    await expect.poll(() => count('GET /recruitment/stats')).toBeGreaterThan(stats);
 });
 
 test('history search, SR1 filter, sort and paging call the API and keep the URL', async ({ page }) => {

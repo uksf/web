@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { QueryView } from '../../states';
 import { usePhone } from '../../shell/use-phone';
@@ -43,8 +43,21 @@ function PhoneBranch({ node, medics }: { node: ChartNode; medics: boolean }) {
     return <li><UnitNode node={node} medics={medics} />{node.children.length ? <ul>{node.children.map(child => <PhoneBranch key={child.id} node={child} medics={medics} />)}</ul> : null}</li>;
 }
 
+function revealSelected(nav: HTMLElement) {
+    const tab = nav.querySelector('[aria-current="page"]')?.getBoundingClientRect();
+    if (!tab) return;
+    const view = nav.getBoundingClientRect();
+    const right = Math.min(view.right, window.innerWidth);
+    if (tab.right > right) nav.scrollLeft += tab.right - right;
+    if (tab.left < view.left) nav.scrollLeft -= view.left - tab.left;
+}
+
 export function OrbatTabs({ type }: { type: ChartType }) {
-    return <nav className="u6stabs" aria-label="ORBAT views">{views.map(view => <Link key={view.type} to={view.to} className={view.type === type ? 'on' : ''} aria-current={view.type === type ? 'page' : undefined}>{view.label}</Link>)}</nav>;
+    const nav = useRef<HTMLElement>(null);
+    useEffect(() => { if (nav.current) revealSelected(nav.current); }, [type]);
+    return <nav ref={nav} className="u6stabs" aria-label="ORBAT views">
+        {views.map(view => <Link key={view.type} to={view.to} className={view.type === type ? 'on' : ''} aria-current={view.type === type ? 'page' : undefined}>{view.label}</Link>)}
+    </nav>;
 }
 
 export function OrbatPage({ type }: { type: ChartType }) {

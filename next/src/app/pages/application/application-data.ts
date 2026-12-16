@@ -4,7 +4,6 @@ import type { ApiClient } from '../../../core/api';
 export const applicationStates = { accepted: 0, rejected: 1, waiting: 2 } as const;
 export const membershipStates = { unconfirmed: 0, confirmed: 1, member: 2 } as const;
 export const teamspeakUrl = 'ts3server://uk-sf.co.uk';
-export const discordUrl = 'http://discord.uk-sf.co.uk';
 export const discordInviteUrl = 'https://discord.uk-sf.co.uk';
 
 export type ApplicationRecord = { state: number; applicationCommentThread?: string; recruiter?: string; dateCreated?: string; dateAccepted?: string };
@@ -41,6 +40,7 @@ export function connected(account: ApplicantAccount): boolean {
 export function derivedStep(account: ApplicantAccount): Step {
     const application = account.application;
     if (application && application.state !== applicationStates.waiting) return 'result';
+    if (account.membershipState !== membershipStates.unconfirmed && account.membershipState !== membershipStates.confirmed) return 'result';
     if (account.membershipState === membershipStates.unconfirmed) return 'email';
     if (account.membershipState === membershipStates.confirmed && !connected(account)) return 'communications';
     if (connected(account) && application?.state !== applicationStates.waiting) return 'details';

@@ -197,7 +197,8 @@
 .app-rec .rcnone{font-size:13.5px;color:var(--quiet)}
 .app-rec .rch.rcgap{margin-top:12px}
 .app-rec .rcbar{flex-wrap:wrap}
-.app-rec .rcbar .inp2 input{flex:1;min-width:0;height:100%;display:block;background:none;border:0;outline:none;padding:0;color:var(--text);font:inherit}
+.app-rec .rcbar .inp2 input{flex:1;min-width:0;height:100%;display:block;background:none;border:0;padding:0;color:var(--text);font:inherit}
+.app-rec .rcbar .inp2 input:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .app-rec .rcbar .inp2 input::placeholder{color:var(--dust);opacity:1}
 .app-rec .rcbar .pgn button{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;font-family:var(--icon);font-size:20px;color:var(--dust)}
 .app-rec .rcbar .pgn button:disabled{opacity:.35;cursor:default}

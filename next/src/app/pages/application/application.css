@@ -46,6 +46,7 @@
 .app-apply .acts.end .btn { height: var(--hero-button-height); }
 .app-apply .grow { flex: 1; }
 .app-apply .details { gap: 18px; }
+.app-apply .dset { display: contents; }
 .app-apply .g2s { grid-template-columns: minmax(0, 1fr) 380px; }
 .app-apply .sub { margin: 6px 0 0; }
 .app-apply .rtag { color: #ef5350; }

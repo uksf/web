@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useId, useRef, type KeyboardEvent } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Select } from '../../../ui/select';
 import { useApiQuery } from '../../query';
 import { FieldError } from './application-parts';
@@ -25,15 +26,20 @@ export function DobField({ value, onChange, error }: { value: Dob; onChange: (va
     </div>;
 }
 
-function useCountries(): Country[] {
-    const [countries, setCountries] = useState<Country[]>([]);
+function useCountries() {
     const nations = useApiQuery<string[]>('/accounts/nations', { staleTime: Infinity });
-    useEffect(() => {
-        let live = true;
-        fetch('/countries.json').then(response => response.json() as Promise<Country[]>).then(list => { if (live) setCountries(list); }, () => undefined);
-        return () => { live = false; };
-    }, []);
-    return nations.data ? orderCountries(countries, nations.data) : countries;
+    const catalogue = useQuery({
+        queryKey: ['countries'],
+        queryFn: async (): Promise<Country[]> => {
+            const response = await fetch('/countries.json');
+            if (!response.ok) throw new Error(`Country catalogue returned ${response.status}`);
+            return response.json() as Promise<Country[]>;
+        },
+        staleTime: Infinity,
+        retry: false
+    });
+    const countries = catalogue.data ?? [];
+    return { catalogue, countries: nations.data ? orderCountries(countries, nations.data) : countries };
 }
 
 export function flagUrl(country: Country): string {
@@ -42,11 +48,15 @@ export function flagUrl(country: Country): string {
 
 export function NationField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
     const id = useId();
-    const countries = useCountries();
+    const { countries, catalogue } = useCountries();
     const options = countries.map(country => ({ value: country.value, label: country.name, content: <span className="cty"><img className="fl" src={flagUrl(country)} alt="" width={24} height={16} />{country.name}</span> }));
     const shown = options.find(option => option.value === value);
     return <div className="fld">
         <label htmlFor={id}>Nation of Residence <em>*</em></label>
-        <Select id={id} className={shown ? 'inp' : 'inp ph'} label="Nation of Residence" value={value} onChange={onChange} options={options}><span className="f">{shown ? shown.content : 'Select your nation'}</span><i className="mi">expand_more</i></Select>
+        <Select id={id} className={shown ? 'inp' : 'inp ph'} label="Nation of Residence" value={value} onChange={onChange} options={options}>
+            <span className="f">{shown ? shown.content : catalogue.isPending ? 'Loading countries' : 'Select your nation'}</span>
+            <i className="mi">expand_more</i>
+        </Select>
+        {catalogue.isError ? <div role="alert">Countries could not be loaded. <button type="button" className="btn q sm" onClick={() => void catalogue.refetch()}>Retry countries</button></div> : null}
     </div>;
 }

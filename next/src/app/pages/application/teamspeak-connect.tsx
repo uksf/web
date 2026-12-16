@@ -7,7 +7,7 @@ import { failure, teamspeakUrl, type ApplicantAccount } from './application-data
 
 export type TeamspeakClient = { clientDbId: number; clientName: string; connected?: boolean };
 
-type Mode = { state: 'select' } | { state: 'code' } | { state: 'failed'; message: string };
+type Mode = { state: 'select' } | { state: 'code'; clientId: string } | { state: 'failed'; message: string };
 
 function clientLabel(client: TeamspeakClient, mine: number[]): string {
     return mine.includes(client.clientDbId) ? `${client.clientName} (Already connected to this account)` : client.clientName;
@@ -28,17 +28,23 @@ export function TeamspeakConnect({ account, onConnected }: { account: ApplicantA
     const mine = account.teamspeakIdentities ?? [];
     const options = list.map(client => ({ value: String(client.clientDbId), label: clientLabel(client, mine) }));
     const chosen = options.find(option => option.value === selected);
-    const canRequest = !!chosen && list.length > 0;
+    const canRequest = !!chosen && !pending;
 
     const request = () => {
-        api.request('GET', `/teamspeak/${selected}`).then(() => setMode({ state: 'code' }), error => setMode({ state: 'failed', message: failure(error, 'Unknown error. Please try again') }));
+        if (!canRequest) return;
+        const clientId = selected;
+        setPending(true);
+        api.request('GET', `/teamspeak/${clientId}`).then(
+            () => setMode({ state: 'code', clientId }),
+            error => setMode({ state: 'failed', message: failure(error, 'Unknown error. Please try again') })
+        ).finally(() => setPending(false));
     };
     const change = (value: string) => {
         setCode(value);
         const trimmed = value.trim();
-        if (pending || trimmed.length !== 24) return;
+        if (pending || trimmed.length !== 24 || mode.state !== 'code') return;
         setPending(true);
-        api.request('POST', `/accounts/${account.id}/teamspeak/${selected}`, { code: trimmed }).then(() => {
+        api.request('POST', `/accounts/${account.id}/teamspeak/${mode.clientId}`, { code: trimmed }).then(() => {
             setPending(false);
             onConnected();
         }, error => {
@@ -59,7 +65,13 @@ export function TeamspeakConnect({ account, onConnected }: { account: ApplicantA
     return <section className="pn frm">
         <div className="tx"><p>Join our TeamSpeak server at <a href={teamspeakUrl}>uk-sf.co.uk</a></p><p>When you press Request Code, we send a code to you in TeamSpeak</p><p className="warn">Select your own name from the list, or the code goes to someone else</p></div>
         <div className="acts end">
-            <div className="fld grow"><label htmlFor={nameId}>TeamSpeak name</label><Select id={nameId} className={chosen ? 'inp' : 'inp ph'} label="TeamSpeak name" value={selected} onChange={setSelected} options={options}><span className="f">{chosen ? chosen.label : list.length ? 'Select your TeamSpeak name' : clients.isPending ? 'Loading TeamSpeak names' : 'TeamSpeak service not connected'}</span><i className="mi">expand_more</i></Select></div>
+            <div className="fld grow"><label htmlFor={nameId}>TeamSpeak name</label>
+                {pending ? <span role="status">Requesting code for {chosen?.label ?? selected}</span> :
+                    <Select id={nameId} className={chosen ? 'inp' : 'inp ph'} label="TeamSpeak name" value={selected} onChange={setSelected} options={options}>
+                        <span className="f">{chosen ? chosen.label : list.length ? 'Select your TeamSpeak name' : clients.isPending ? 'Loading TeamSpeak names' : 'TeamSpeak service not connected'}</span>
+                        <i className="mi">expand_more</i>
+                    </Select>}
+            </div>
             <button type="button" className={canRequest ? 'btn' : 'btn off'} disabled={!canRequest} onClick={request}>Request Code</button>
         </div>
     </section>;
