@@ -58,7 +58,9 @@ export function Plot({ chart, times, width, height, point, marks = [], onPoint, 
     }, [[]]).filter(run => run.length);
     const interactive = !!(onPoint || onPick);
     return <div className="rc">
-        <div className="rch"><b>{chart.title}</b>{chart.note ? <span className="rcn">{chart.note}</span> : null}{chart.info ? <span className="rci" title={chart.info}><i className="mi">info</i></span> : null}<span className="rck">{chart.lines.length > 1 ? chart.lines.map((line, index) => <span key={line.id ?? line.label}><i style={{ background: palette[index % palette.length] }} />{line.label}</span>) : null}</span></div>
+        <div className="rch"><b>{chart.title}</b>{chart.note ? <span className="rcn">{chart.note}</span> : null}
+            {chart.info ? <span className="rci" title={chart.info}><i className="mi">info</i></span> : null}
+            <span className="rck">{chart.lines.length > 1 ? chart.lines.map((line, index) => <span key={line.id ?? line.label}><i style={{ background: palette[index % palette.length] }} />{line.label}</span>) : null}</span></div>
         <div className="rc2" role={interactive ? 'slider' : undefined} tabIndex={interactive ? 0 : undefined} aria-label={interactive ? `${chart.title} moment` : undefined} aria-valuemin={interactive ? 0 : undefined} aria-valuemax={interactive ? Math.max(0, times.length - 1) : undefined} aria-valuenow={interactive ? point ?? times.length - 1 : undefined} aria-valuetext={interactive && point !== undefined ? momentTime(times[point]) : undefined}
             onMouseMove={onPoint ? event => onPoint(indexAt(event)) : undefined} onMouseLeave={onPoint ? () => onPoint(undefined) : undefined} onClick={onPick ? event => onPick(indexAt(event)) : undefined} onKeyDown={interactive ? key : undefined}>
             <svg viewBox={`0 0 ${width} ${height}`} height={height} preserveAspectRatio="none">

@@ -128,14 +128,22 @@ const round1 = (value: number) => Math.round(value * 10) / 10;
 export function liveCharts(samples: ResourceSample[]): ChartData[] {
     const series = new Map<string, string>();
     for (const sample of samples) for (const arma of sample.arma) series.set(arma.series, arma.label);
-    const arma = (pick: (instance: ArmaSample) => number | null) => [...series].map(([id, label]) => ({ id, label, values: samples.map(sample => { const found = sample.arma.find(item => item.series === id); return found ? pick(found) : null; }) }));
+    const arma = (pick: (instance: ArmaSample) => number | null) => [...series].map(([id, label]) => ({
+        id, label, values: samples.map(sample => {
+            const found = sample.arma.find(item => item.series === id);
+            return found ? pick(found) : null;
+        })
+    }));
     const nets = (pick: (net: NetSample) => number | null) => samples.map(sample => round1(sample.host.nets.reduce((total, net) => total + (pick(net) ?? 0), 0) / 1024));
     const charts: ChartData[] = [
         { title: 'Arma server load', info: serverLoadNote, unit: '%', max: 100, lines: arma(instance => instance.mainThread) },
         { title: 'Players', unit: '', max: null, lines: arma(instance => instance.players).filter(line => line.values.some(value => value !== null)) },
         { title: 'Arma CPU (cores)', unit: '', max: null, lines: arma(instance => instance.cpu === null ? null : instance.cpu / 100) },
         { title: 'Host CPU', unit: '%', max: 100, lines: [{ id: 'host-cpu', label: 'Host CPU', values: samples.map(sample => hostCpuPercent(sample.host)) }] },
-        { title: 'Memory used (GiB)', unit: '', max: null, lines: [{ id: 'memory', label: 'Memory', values: samples.map(sample => round1((sample.host.memTotalMiB - sample.host.memAvailableMiB) / 1024)) }, { id: 'swap', label: 'Swap', values: samples.map(sample => round1(sample.host.swapUsedMiB / 1024)) }] },
+        { title: 'Memory used (GiB)', unit: '', max: null, lines: [
+            { id: 'memory', label: 'Memory', values: samples.map(sample => round1((sample.host.memTotalMiB - sample.host.memAvailableMiB) / 1024)) },
+            { id: 'swap', label: 'Swap', values: samples.map(sample => round1(sample.host.swapUsedMiB / 1024)) }
+        ] },
         { title: 'Network (MiB/s)', unit: '', max: null, lines: [{ id: 'net-out', label: 'Out', values: nets(net => net.txKiBs) }, { id: 'net-in', label: 'In', values: nets(net => net.rxKiBs) }] }
     ];
     return charts.filter(chart => chart.lines.length > 0);
