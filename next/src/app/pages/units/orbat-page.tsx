@@ -55,7 +55,9 @@ function revealSelected(nav: HTMLElement) {
 export function OrbatTabs({ type }: { type: ChartType }) {
     const nav = useRef<HTMLElement>(null);
     useEffect(() => { if (nav.current) revealSelected(nav.current); }, [type]);
-    return <nav ref={nav} className="u6stabs" aria-label="ORBAT views">{views.map(view => <Link key={view.type} to={view.to} className={view.type === type ? 'on' : ''} aria-current={view.type === type ? 'page' : undefined}>{view.label}</Link>)}</nav>;
+    return <nav ref={nav} className="u6stabs" aria-label="ORBAT views">
+        {views.map(view => <Link key={view.type} to={view.to} className={view.type === type ? 'on' : ''} aria-current={view.type === type ? 'page' : undefined}>{view.label}</Link>)}
+    </nav>;
 }
 
 export function OrbatPage({ type }: { type: ChartType }) {
