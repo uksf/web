@@ -29,6 +29,11 @@ const exists = (ignoreId?: string) => (api: ApiClient, value: string) => api.req
 
 export function useUnitDraft(initial: UnitDraft, units: Unit[], editing?: Unit) {
     const [draft, setDraft] = useState(initial);
+    const [savedParent, setSavedParent] = useState(initial.parent);
+    if (editing && savedParent !== initial.parent) {
+        setSavedParent(initial.parent);
+        setDraft({ ...draft, parent: initial.parent, branch: initial.branch });
+    }
     const [touched, setTouched] = useState<TextField[]>([]);
     const check = exists(editing?.id);
     const results = {
