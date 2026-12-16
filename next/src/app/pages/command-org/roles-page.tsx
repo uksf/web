@@ -9,7 +9,7 @@ import { ConfirmDialog, holdersSummary } from './confirm-dialog';
 import { barWidth, holders, useCensus, useDelete, useIsAdmin, useShowError } from './data';
 import { Sheet } from './sheet';
 import type { Role, RolesDataset } from './types';
-import { useCheck } from './use-check';
+import { checkFailure, checkReady, useCheck } from './use-check';
 
 const columns = 'minmax(0,1fr) 150px 64px';
 const checkRole = (body: Partial<Role>) => (api: ApiClient, value: string) => api.request<Role | null>('POST', `/roles/${encodeURIComponent(value)}`, body);
@@ -22,8 +22,8 @@ export function RolesPage() {
 function useRoleName(initial: string, editing?: Role) {
     const [name, setName] = useState(initial);
     const taken = useCheck(name, name.trim() !== initial.trim(), checkRole(editing ?? {}));
-    const error = taken ? 'That role is already in use' : null;
-    return { name, setName, error, valid: Boolean(name.trim()) && name.trim() !== initial.trim() && !error };
+    const error = checkFailure(taken) ?? (taken.status === 'success' && taken.value ? 'That role is already in use' : null);
+    return { name, setName, error, valid: Boolean(name.trim()) && name.trim() !== initial.trim() && checkReady(taken) && !error };
 }
 
 function RoleRowForm({ initial, editing, pending, onSubmit, onCancel }: { initial: string; editing?: Role; pending: boolean; onSubmit: (name: string) => void; onCancel: () => void }) {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ApiClient } from '../../../core/api';
 import type { Unit } from './types';
-import { useCheck } from './use-check';
+import { checkFailure, checkReady, useCheck } from './use-check';
 
 export type UnitDraft = { name: string; shortname: string; parent: string; branch: number; teamspeakGroup: string; discordRoleId: string; callsign: string; icon: string; preferShortname: boolean };
 export type TextField = 'name' | 'shortname' | 'callsign' | 'icon' | 'teamspeakGroup' | 'discordRoleId';
@@ -31,7 +31,7 @@ export function useUnitDraft(initial: UnitDraft, units: Unit[], editing?: Unit) 
     const [draft, setDraft] = useState(initial);
     const [touched, setTouched] = useState<TextField[]>([]);
     const check = exists(editing?.id);
-    const results: Partial<Record<TextField, boolean | null>> = {
+    const results = {
         name: useCheck(draft.name, draft.name !== initial.name, check),
         shortname: useCheck(draft.shortname, draft.shortname !== initial.shortname, check),
         teamspeakGroup: useCheck(draft.teamspeakGroup, draft.teamspeakGroup !== initial.teamspeakGroup, check),
@@ -40,11 +40,13 @@ export function useUnitDraft(initial: UnitDraft, units: Unit[], editing?: Unit) 
     };
     const error = (field: TextField): string | null => {
         if (required[field] && touched.includes(field) && !draft[field].trim()) return required[field] ?? null;
-        return results[field] ? taken[field] ?? null : null;
+        if (field === 'icon') return null;
+        const result = results[field];
+        return checkFailure(result) ?? (result.status === 'success' && result.value ? taken[field] ?? null : null);
     };
     const fields: TextField[] = ['name', 'shortname', 'callsign', 'icon', 'teamspeakGroup', 'discordRoleId'];
     const changed = JSON.stringify(draft) !== JSON.stringify(initial);
-    const valid = changed && Boolean(draft.name.trim() && draft.shortname.trim() && draft.parent) && fields.every(field => !error(field));
+    const valid = changed && Boolean(draft.name.trim() && draft.shortname.trim() && draft.parent) && Object.values(results).every(checkReady) && fields.every(field => !error(field));
     const setText = (field: TextField, value: string) => { setDraft(current => ({ ...current, [field]: value })); setTouched(current => current.includes(field) ? current : [...current, field]); };
     const setBranch = (branch: number) => setDraft(current => ({ ...current, branch, parent: parentOptions(units, branch, editing)[0]?.value ?? '' }));
     const setParent = (parent: string) => setDraft(current => ({ ...current, parent }));
