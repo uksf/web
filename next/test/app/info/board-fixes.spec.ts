@@ -196,6 +196,10 @@ test('a formatted description renders the advertised markdown', async ({ page })
     await expect(safe).toHaveAttribute('rel', /noreferrer/);
     await expect(dialog.getByRole('link', { name: 'Bad' })).toHaveCount(0);
     await expect(dialog.getByRole('link', { name: 'Data' })).toHaveCount(0);
+    const popup = page.waitForEvent('popup');
+    await safe.click();
+    await (await popup).close();
+    await expect(dialog.locator('textarea#card-description')).toHaveCount(0);
     await safe.focus();
     await safe.press('Enter');
     await expect(dialog.locator('textarea#card-description')).toHaveCount(0);
