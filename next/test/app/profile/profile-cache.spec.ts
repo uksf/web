@@ -24,8 +24,9 @@ test('a qualification saved after leaving Members still refreshes the profile', 
     await mockProfile(page, { role: 'admin', others: { [member.id]: { ...hartley, id: member.id, firstname: member.firstname, lastname: member.lastname } }, extra: [
         http.get(`${apiUrl}/accounts/:id/qualifications`, () => HttpResponse.json(member.qualifications)),
         http.get(`${apiUrl}/accounts/training`, () => HttpResponse.json([{ id: member.id, trainings: training }])),
-        http.put(`${apiUrl}/accounts/:id/qualifications`, async ({ request }) => {
+        http.put(`${apiUrl}/accounts/:id/qualifications`, async ({ params, request }) => {
             await gate;
+            if (params.id !== member.id) return new HttpResponse(null, { status: 404 });
             member.qualifications = await request.json() as typeof member.qualifications;
             training = ['m2'];
             return new HttpResponse(null, { status: 200 });
@@ -38,6 +39,7 @@ test('a qualification saved after leaving Members still refreshes the profile', 
     await page.getByRole('link', { name: 'Command', exact: true }).first().click();
     await page.getByRole('link', { name: 'Members', exact: true }).first().click();
     await page.getByRole('textbox', { name: 'Search members' }).fill('Kowalski');
+    await expect(page.getByTestId('member-detail')).toContainText('Kowalski');
     const medic = page.getByTestId('member-detail').getByRole('switch', { name: 'Medic' });
     await expect(medic).toHaveAttribute('aria-checked', 'false');
     const started = page.waitForRequest(request => request.method() === 'PUT' && request.url().includes('/qualifications'));
@@ -136,7 +138,8 @@ test('a late profile read cannot replace the value saved after leaving', async (
 });
 
 test('one attendance night reads night, and zero or several read nights', async ({ page }) => {
-    const deployment = { operations: 12, fieldHours: 42.5, lastDeployed: '2026-10-31T12:00:00Z', mostPlayedMap: 'Altis', attendance: [{ week: '2026-10-12', nights: 0 }, { week: '2026-10-19', nights: 1 }, { week: '2026-10-26', nights: 2 }], inField: { accuracyPercent: null, onFootMetres: 84000, flownMetres: null, timesWounded: 1, timesUnconscious: 0, explosivesPlaced: 0 } };
+    const attendance = [{ week: '2026-10-12', nights: 0 }, { week: '2026-10-19', nights: 1 }, { week: '2026-10-26', nights: 2 }];
+    const deployment = { operations: 12, fieldHours: 42.5, lastDeployed: '2026-10-31T12:00:00Z', mostPlayedMap: 'Altis', attendance, inField: { accuracyPercent: null, onFootMetres: 84000, flownMetres: null, timesWounded: 1, timesUnconscious: 0, explosivesPlaced: 0 } };
     await mockProfile(page, { role: 'member', extra: [http.get(`${apiUrl}/accounts/:id/deployments`, () => HttpResponse.json(deployment))] });
     await page.goto('/profile');
     const weeks = page.locator('.deployment-weeks span');
