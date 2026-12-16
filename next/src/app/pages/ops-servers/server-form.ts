@@ -29,7 +29,7 @@ export function apiPortOf(value: string): number | undefined {
 
 export function settingsBody(draft: ServerDraft, original?: GameServer) {
     const option = draft.runAlone ? serverOption.runAlone : original?.serverOption === serverOption.dcg ? serverOption.dcg : serverOption.none;
-    return { name: draft.name.trim(), hostName: draft.hostName.trim(), port: Number(draft.port), apiPort: apiPortOf(draft.apiPort) ?? null, numberHeadlessClients: draft.numberHeadlessClients, profileName: draft.profileName.trim(), password: draft.password, adminPassword: draft.adminPassword, environment: draft.environment, serverOption: option };
+    return { name: draft.name.trim(), hostName: draft.hostName.trim(), port: Number(draft.port), apiPort: apiPortOf(draft.apiPort) ?? 0, numberHeadlessClients: draft.numberHeadlessClients, profileName: draft.profileName.trim(), password: draft.password, adminPassword: draft.adminPassword, environment: draft.environment, serverOption: option };
 }
 
 export const settingsChanged = (draft: ServerDraft, baseline: ServerDraft, server: GameServer) => JSON.stringify(settingsBody(draft, server)) !== JSON.stringify(settingsBody(baseline, server));
