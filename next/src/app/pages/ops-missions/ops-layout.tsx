@@ -25,7 +25,11 @@ function Tabs({ active }: { active: OpsTab }) {
     return <nav className="p1tabs" aria-label="Operations">{useTabs().map(([name, to]) => <Link to={to} className={name === active ? 'on' : ''} aria-current={name === active ? 'page' : undefined} key={name}>{name}</Link>)}</nav>;
 }
 
-export function OpsLayout({ tab, family = 'opc', variant, phoneVariant, children, status, after }: { tab: OpsTab; family?: 'opc' | 'opm'; variant: string; phoneVariant?: string; children?: ReactNode; status?: ReactNode; after?: ReactNode }) {
+type OpsLayoutProps = {
+    tab: OpsTab; family?: 'opc' | 'opm'; variant: string; phoneVariant?: string; children?: ReactNode; status?: ReactNode; after?: ReactNode;
+};
+
+export function OpsLayout({ tab, family = 'opc', variant, phoneVariant, children, status, after }: OpsLayoutProps) {
     const phone = usePhone();
     const root = phone && phoneVariant ? `vp opp ${phoneVariant} ops-app` : `vh ${family} ${variant} ops-app`;
     return <>

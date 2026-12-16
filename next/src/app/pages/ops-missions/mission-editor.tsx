@@ -62,7 +62,9 @@ function MissionForm({ place, mission }: { place: { campaignId: string; operatio
     const submit = () => {
         setFailed('');
         if (!scheduledTime) return;
-        const body: CampaignMission = { ...(mission ?? { id: '', status: MissionStatus.Scheduled }), operationId, title: title.trim(), serverId: chosenServer, missionName: file, scheduledTime, autoLaunch: auto, warno: storeRichText(warno) };
+        const body: CampaignMission = { ...(mission ?? { id: '', status: MissionStatus.Scheduled }),
+            operationId, title: title.trim(), serverId: chosenServer, missionName: file,
+            scheduledTime, autoLaunch: auto, warno: storeRichText(warno) };
         const request = mission ? send('PUT', `/campaigns/${campaignId}/operations/${operationId}/missions/${mission.id}`, body) : send('POST', `/campaigns/${campaignId}/operations/${operationId}/missions`, body);
         request.then(() => navigate(back), error => setFailed(errorText(error, 'Save failed')));
     };
@@ -73,7 +75,10 @@ function MissionForm({ place, mission }: { place: { campaignId: string; operatio
         <EditForm wide title={mission ? 'Editing mission' : 'New mission'} cancel={back} submit={mission ? 'Save' : 'Create'} off={!title.trim() || !scheduledTime} pending={pending} onSubmit={submit}>
             {failed ? <div className="err" role="alert">{failed}</div> : null}
             <div className="ef g2"><Field label="Title" value={title} onChange={setTitle} /><SelectField label="Server" options={serverOptions} value={chosenServer} placeholder="Choose a server" onChange={setServer} /></div>
-            <div className="ef g3"><SelectField label="Mission file" options={fileOptions} value={file} placeholder="Choose a mission file" onChange={setFile} /><Field label="Date" type="date" value={date} onChange={setDate} /><Field label="Time" type="time" value={time} error={!time ? 'Enter a valid time' : undefined} onChange={setTime} /></div>
+            <div className="ef g3">
+                <SelectField label="Mission file" options={fileOptions} value={file} placeholder="Choose a mission file" onChange={setFile} />
+                <Field label="Date" type="date" value={date} onChange={setDate} />
+                <Field label="Time" type="time" value={time} error={!time ? 'Enter a valid time' : undefined} onChange={setTime} /></div>
             <CheckField label="Launch by itself at the scheduled time" checked={auto} onChange={setAuto} />
             <Brief title="WARNO" label="WARNO" value={warno} prose={prose} placeholder="Write the WARNO, or add it later" onChange={setWarno} />
             {mission ? <><Section title="Intel"><span className="f" /><Link className="lk2" to={`${back}/intel/new`}><Icon name="add" />Add intel</Link></Section><IntelList pages={intel} base={back} /></> : null}
@@ -86,7 +91,9 @@ function ReadWarno({ place, dto, next }: { place: Required<Place>; dto: MissionD
     return <Body>
         <Pickers place={place} />
         <div className="pn trd full">
-            <div className="ch"><b className="h2x">{`${dto.mission.title} WARNO`}</b><Pill status={state.status} tone={state.tone} /><span className="f" /><LinkButton kind="b2" icon="arrow_back" label="Mission" to={missionPath(place.campaignId, place.operationId, place.missionId)} /></div>
+            <div className="ch"><b className="h2x">{`${dto.mission.title} WARNO`}</b>
+                <Pill status={state.status} tone={state.tone} /><span className="f" />
+                <LinkButton kind="b2" icon="arrow_back" label="Mission" to={missionPath(place.campaignId, place.operationId, place.missionId)} /></div>
             <Facts items={missionFacts(dto)} />
             {dto.mission.warno ? <RichView value={dto.mission.warno} className="wd" label="WARNO" /> : <StateCard icon="description" title="No WARNO yet" detail="Command has not written the WARNO yet" />}
         </div>
@@ -105,7 +112,9 @@ export function EditMissionPage({ warno = false }: { warno?: boolean }) {
     const can = useCan();
     const mission = useMission(campaignId, operationId, missionId);
     const missions = useMissions(campaignId, operationId);
-    const status = queryState([mission], 'Mission failed to load', { title: 'Mission not found', detail: 'The mission may have been deleted, or the link is wrong', back: { label: 'Back to the operation', to: operationPath(campaignId, operationId) } });
+    const status = queryState([mission], 'Mission failed to load',
+        { title: 'Mission not found', detail: 'The mission may have been deleted, or the link is wrong',
+        back: { label: 'Back to the operation', to: operationPath(campaignId, operationId) } });
     if (status || !mission.data) return <OpsLayout tab="Campaigns" variant="c4" status={status} />;
     if (!can.command) {
         if (warno) return <OpsLayout tab="Campaigns" variant="c5"><ReadWarno place={{ campaignId, operationId, missionId }} dto={mission.data} next={nextMission(missions.data ?? [])} /></OpsLayout>;

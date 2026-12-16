@@ -35,7 +35,9 @@ function Contents({ items }: { items: string[] }) {
         const target = index === items.length - 1 ? document.getElementById('mission-intel') : document.querySelectorAll('.wd h3')[index];
         target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
-    return <div className="tocw"><nav className="toc" aria-label="On this page"><b>On this page</b>{items.map((item, index) => <a href={`#${index}`} className={index === active ? 'on' : ''} key={`${index}${item}`} onClick={event => { event.preventDefault(); jump(index); }}>{item}</a>)}</nav></div>;
+    return <div className="tocw"><nav className="toc" aria-label="On this page"><b>On this page</b>
+        {items.map((item, index) => <a href={`#${index}`} className={index === active ? 'on' : ''} key={`${index}${item}`}
+        onClick={event => { event.preventDefault(); jump(index); }}>{item}</a>)}</nav></div>;
 }
 
 export function missionFacts(dto: MissionDto): [string, string, { color: string }?][] {
@@ -60,8 +62,12 @@ function MissionDetail({ place, dto, next }: { place: Required<Place>; dto: Miss
     const base = missionPath(campaignId, operationId, mission.id);
     const played = mission.status === MissionStatus.Complete;
     const toc = mission.warno ? [...headings(mission.warno), 'Intel'] : [];
-    const confirmDelete = () => send('DELETE', `/campaigns/${campaignId}/operations/${operationId}/missions/${mission.id}`).then(() => navigate(operationPath(campaignId, operationId)), error => { setDeleting(false); setFailed(errorText(error, 'Delete failed')); });
-    const dialog = deleting ? <ConfirmDelete title={`Delete ${mission.title}?`} summary={`This deletes the WARNO and ${plural(intel.length, 'intel page')}`} action="Delete mission" pending={pending} onCancel={() => setDeleting(false)} onConfirm={confirmDelete} /> : undefined;
+    const confirmDelete = () => send('DELETE',
+        `/campaigns/${campaignId}/operations/${operationId}/missions/${mission.id}`).then(() => navigate(operationPath(campaignId, operationId)),
+        error => { setDeleting(false); setFailed(errorText(error, 'Delete failed')); });
+    const dialog = deleting ? <ConfirmDelete title={`Delete ${mission.title}?`}
+        summary={`This deletes the WARNO and ${plural(intel.length, 'intel page')}`}
+        action="Delete mission" pending={pending} onCancel={() => setDeleting(false)} onConfirm={confirmDelete} /> : undefined;
     const aar = played && mission.sessionId ? <LinkButton kind="b1" icon="article" label="Open the AAR" to={`/operations/aar?session=${encodeURIComponent(mission.sessionId)}`} /> : null;
     return <Body dialog={dialog}>
         <Pickers place={place} />
@@ -81,7 +87,9 @@ function MissionDetail({ place, dto, next }: { place: Required<Place>; dto: Miss
                 </>
                 : <>
                     <Section title="WARNO" />
-                    <StateCard icon="description" title="No WARNO yet" detail={can.command ? 'Write the WARNO so members can read it before the mission' : 'Command has not written the WARNO yet'} action={can.command ? <LinkButton kind="b1" icon="edit" label="Write the WARNO" to={`${base}/warno`} /> : undefined} />
+                    <StateCard icon="description" title="No WARNO yet"
+                        detail={can.command ? 'Write the WARNO so members can read it before the mission' : 'Command has not written the WARNO yet'}
+                        action={can.command ? <LinkButton kind="b1" icon="edit" label="Write the WARNO" to={`${base}/warno`} /> : undefined} />
                 </>}
             <div id="mission-intel"><Section title="Intel">{can.command ? <><span className="f" /><Link className="lk2" to={`${base}/intel/new`}><Icon name="add" />Add intel</Link></> : null}</Section></div>
             <IntelList pages={intel} base={base} />
@@ -93,7 +101,9 @@ export function MissionPage() {
     const { campaignId = '', operationId = '', missionId = '' } = useParams();
     const mission = useMission(campaignId, operationId, missionId);
     const missions = useMissions(campaignId, operationId);
-    const status = queryState([mission, missions], 'Mission failed to load', { title: 'Mission not found', detail: 'The mission may have been deleted, or the link is wrong', back: { label: 'Back to the operation', to: operationPath(campaignId, operationId) } });
+    const status = queryState([mission, missions], 'Mission failed to load',
+        { title: 'Mission not found', detail: 'The mission may have been deleted, or the link is wrong',
+        back: { label: 'Back to the operation', to: operationPath(campaignId, operationId) } });
     if (status || !mission.data || !missions.data) return <OpsLayout tab="Campaigns" variant="c5" status={status} />;
     const variant = mission.data.mission.warno ? 'c5' : 'c8';
     return <OpsLayout tab="Campaigns" variant={variant}><MissionDetail place={{ campaignId, operationId, missionId }} dto={mission.data} next={nextMission(missions.data)} /></OpsLayout>;

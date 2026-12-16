@@ -16,7 +16,9 @@ import { PhoneServer, PhoneServers } from './servers-phone';
 const clock = (at: number) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
 function LiveStopped({ at, onReconnect }: { at: number; onReconnect: () => void }) {
-    return <div className="lu" role="status"><i className="mi">sync_problem</i><span className="f">{`Live updates stopped at ${clock(at)}. Server states may be out of date`}</span><button type="button" className="bt s" onClick={onReconnect}>Reconnect</button></div>;
+    return <div className="lu" role="status"><i className="mi">sync_problem</i>
+        <span className="f">{`Live updates stopped at ${clock(at)}. Server states may be out of date`}</span>
+        <button type="button" className="bt s" onClick={onReconnect}>Reconnect</button></div>;
 }
 
 function hasFiles(event: DragEvent) {
@@ -45,7 +47,8 @@ function ServersView({ data, disabled, layout, refetch, update }: { data: GameSe
     const editing = params.get('edit') === '1' && chosen && (admin || canEditMods) && !isLive(chosen) ? chosen : undefined;
     const flags: Record<string, LaunchFlag> = Object.fromEntries(Object.entries(actions.results).map(([id, result]) => [id, result.failed ? 'error' : 'warning']));
     const detailProps = (server: GameServer): DetailProps => ({
-        server, missions: data.missions, mission: data.missions.find(item => item.path === missions[server.id]) ?? null, result: actions.results[server.id], admin, canEditMods, locked, pending: actions.pending.includes(server.id), now, phone,
+        server, missions: data.missions, mission: data.missions.find(item => item.path === missions[server.id]) ?? null, result: actions.results[server.id],
+            admin, canEditMods, locked, pending: actions.pending.includes(server.id), now, phone,
         actions: {
             onStop: () => actions.stop(server), onKill: () => actions.setDialog({ kind: 'kill', server }), onDelete: () => actions.setDialog({ kind: 'delete', server }),
             onLaunch: () => { const mission = data.missions.find(item => item.path === missions[server.id]); if (mission) void actions.launch(server, mission); },
@@ -53,11 +56,17 @@ function ServersView({ data, disabled, layout, refetch, update }: { data: GameSe
         }
     });
     const done = (id?: string) => { refetch(); navigate(id ? `?server=${encodeURIComponent(id)}` : '?'); };
-    const editor = (server?: GameServer) => <ServerEditor key={server?.id ?? 'new'} server={server} admin={admin} canEditMods={canEditMods} phone={phone} onDone={done} onDelete={() => server && actions.setDialog({ kind: 'delete', server })} />;
-    const toolbar = <ServerToolbar admin={admin} disabled={disabled} instanceCount={data.instanceCount} uploading={actions.uploading} vertical={phone} onToggle={() => void actions.toggleControl(disabled)} onKillAll={() => actions.setDialog({ kind: 'killAll' })} onUpload={() => picker.current?.click()} />;
+    const editor = (server?: GameServer) => <ServerEditor key={server?.id ?? 'new'} server={server} admin={admin} canEditMods={canEditMods} phone={phone}
+        onDone={done} onDelete={() => server && actions.setDialog({ kind: 'delete', server })} />;
+    const toolbar = <ServerToolbar admin={admin} disabled={disabled} instanceCount={data.instanceCount} uploading={actions.uploading} vertical={phone}
+        onToggle={() => void actions.toggleControl(disabled)} onKillAll={() => actions.setDialog({ kind: 'killAll' })}
+        onUpload={() => picker.current?.click()} />;
     const dialogs = <ServerDialogs dialog={actions.dialog} servers={servers} instanceCount={data.instanceCount} onCancel={() => actions.setDialog(null)} onConfirm={actions.confirm} />;
-    const input = <input ref={picker} type="file" accept=".pbo" multiple className="ops-vh" tabIndex={-1} aria-label="Mission files" onChange={event => { const files = Array.from(event.target.files ?? []); event.target.value = ''; void actions.upload(files); }} />;
-    const stop = (server: GameServer) => isLive(server) && !isStopping(server) ? <button type="button" className={locked ? 'b2 off' : 'b2'} disabled={locked || actions.pending.includes(server.id)} onClick={() => actions.stop(server)}>Stop</button> : null;
+    const input = <input ref={picker} type="file" accept=".pbo" multiple className="ops-vh" tabIndex={-1} aria-label="Mission files"
+        onChange={event => { const files = Array.from(event.target.files ?? []); event.target.value = ''; void actions.upload(files); }} />;
+    const stop = (server: GameServer) => isLive(server) && !isStopping(server)
+        ? <button type="button" className={locked ? 'b2 off' : 'b2'} disabled={locked || actions.pending.includes(server.id)}
+        onClick={() => actions.stop(server)}>Stop</button> : null;
     const dragProps = locked ? {} : {
         onDragEnter: (event: DragEvent) => { if (hasFiles(event)) setDropping(true); },
         onDragOver: (event: DragEvent) => { if (hasFiles(event)) event.preventDefault(); },
@@ -70,8 +79,13 @@ function ServersView({ data, disabled, layout, refetch, update }: { data: GameSe
     else if (phone && selected) body = <PhoneServer {...detailProps(selected)} />;
     else if (phone) body = <PhoneServers toolbar={toolbar} servers={servers} flags={flags} admin={admin} onMove={actions.move} />;
     else {
-        const list = layout === 'tablet' && selected && !adding ? <ServerPick servers={servers} selected={selected} admin={admin} /> : <ServerList servers={servers} selected={adding ? undefined : selected?.id} flags={flags} admin={admin} onMove={actions.move} />;
-        const detail = adding ? editor() : editing ? editor(editing) : selected ? <ServerDetail {...detailProps(selected)} /> : <div className="pn sdt emp"><div className="emp8"><i className="mi">dns</i><b>No game servers yet</b><span>{admin ? 'Add a server to launch missions on it' : 'An admin adds the game servers'}</span></div></div>;
+        const list = layout === 'tablet' && selected && !adding
+            ? <ServerPick servers={servers} selected={selected} admin={admin} />
+            : <ServerList servers={servers} selected={adding ? undefined : selected?.id} flags={flags} admin={admin} onMove={actions.move} />;
+        const detail = adding ? editor() : editing ? editor(editing)
+            : selected ? <ServerDetail {...detailProps(selected)} />
+            : <div className="pn sdt emp"><div className="emp8"><i className="mi">dns</i><b>No game servers yet</b>
+            <span>{admin ? 'Add a server to launch missions on it' : 'An admin adds the game servers'}</span></div></div>;
         const drop = <div className="drop" data-testid="drop-zone"><i className="mi">upload_file</i><b>Drop missions to upload them</b><span>Only .pbo files upload. Up to 50 MB in total</span></div>;
         body = <div className="sv">{toolbar}{dropping ? drop : <div className="sld8">{list}{detail}</div>}</div>;
     }

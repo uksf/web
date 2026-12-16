@@ -43,15 +43,22 @@ function OperationForm({ campaignId, operation }: { campaignId: string; operatio
     const cascade = missionQuery.isPending || missionQuery.isError || intelQuery.isPending || intelQuery.isError
         ? 'Missions and intel could not be counted. This also deletes all mission WARNOs and descendant intel pages.'
         : `This deletes ${plural(missions.length, 'mission')} with their WARNOs, and ${plural(intel.length, 'intel page')}, plus all mission intel pages`;
-    const dialog = deleting && operation ? <ConfirmDelete title={`Delete ${operation.title}?`} summary={cascade} names={ordered.map(dto => dto.mission.title)} action="Delete operation" pending={pending} onCancel={() => setDeleting(false)} onConfirm={confirmDelete} /> : undefined;
+    const dialog = deleting && operation ? <ConfirmDelete title={`Delete ${operation.title}?`} summary={cascade}
+        names={ordered.map(dto => dto.mission.title)} action="Delete operation" pending={pending}
+        onCancel={() => setDeleting(false)} onConfirm={confirmDelete} /> : undefined;
     return <Body flat dialog={dialog}>
         <Pickers place={{ campaignId, operationId: operation?.id }} operationLabel={operation ? undefined : 'New operation'} />
-        <EditForm title={operation ? 'Editing operation' : 'New operation'} cancel={back} submit={operation ? 'Save' : 'Create'} off={!title.trim()} pending={pending} onSubmit={submit} extra={operation ? <button type="button" className="b2 del" onClick={() => setDeleting(true)}><Icon name="delete_outline" />Delete operation</button> : undefined}>
+        <EditForm title={operation ? 'Editing operation' : 'New operation'} cancel={back} submit={operation ? 'Save' : 'Create'}
+            off={!title.trim()} pending={pending} onSubmit={submit}
+            extra={operation ? <button type="button" className="b2 del" onClick={() => setDeleting(true)}>
+            <Icon name="delete_outline" />Delete operation</button> : undefined}>
             {failed ? <div className="err" role="alert">{failed}</div> : null}
             <div className="ef g2"><Field label="Title" value={title} onChange={setTitle} /><SelectField label="Status" options={statusOptions} value={status} onChange={setStatus} /></div>
             <Brief title="Brief" label="Brief" value={brief} placeholder="Write the brief, or add it later" onChange={setBrief} />
             {operation ? <>
-                <Gallery title="Missions" items={ordered} render={dto => <MissionTile campaignId={campaignId} dto={dto} next={next} key={dto.mission.id} />} empty={<div className="pn mc emp eic"><Icon name="description" />No missions yet</div>} />
+                <Gallery title="Missions" items={ordered}
+                    render={dto => <MissionTile campaignId={campaignId} dto={dto} next={next} key={dto.mission.id} />}
+                    empty={<div className="pn mc emp eic"><Icon name="description" />No missions yet</div>} />
                 <Section title="Operation intel"><span className="f" /><Link className="lk2" to={`${back}/intel/new`}><Icon name="add" />Add intel</Link></Section>
                 <IntelList pages={intel} base={back} />
             </> : <div className="muted">Add missions after you create the operation</div>}
@@ -78,7 +85,9 @@ export function EditOperationPage() {
     const { campaignId = '', operationId = '' } = useParams();
     const can = useCan();
     const operation = useOperation(campaignId, operationId);
-    const status = queryState([operation], 'Operation failed to load', { title: 'Operation not found', detail: 'The operation may have been deleted, or the link is wrong', back: { label: 'Back to the campaign', to: campaignPath(campaignId) } });
+    const status = queryState([operation], 'Operation failed to load',
+        { title: 'Operation not found', detail: 'The operation may have been deleted, or the link is wrong',
+        back: { label: 'Back to the campaign', to: campaignPath(campaignId) } });
     if (status || !operation.data) return <OpsLayout tab="Campaigns" variant="c2" status={status} />;
     if (!can.command) return <OpsLayout tab="Campaigns" variant="c2"><Blocked campaignId={campaignId} operationId={operationId} title="Command only" detail="Only Command can edit operations" /></OpsLayout>;
     return <OpsLayout tab="Campaigns" variant="c2"><OperationForm campaignId={campaignId} operation={operation.data} key={operation.data.id} /></OpsLayout>;
