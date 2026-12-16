@@ -84,10 +84,13 @@ test('a failed sign-in does not revoke an already signed-out session', async () 
 test('login, refresh, permissions, impersonation and logout use Angular storage and requests', async () => {
     const { fetch, local, sessionStorage, auth } = setup();
     fetch.respond({ token: 'login-token' });
+    fetch.respond({ token: 'login-token' });
+    fetch.respond({ id: 'user-1', membershipState: 1 });
     await auth.login('a@example.com', 'secret', true);
     expect(fetch.calls[0]).toEqual({ url: 'https://api.example/auth/login', init: { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"email":"a@example.com","password":"secret"}' } });
     expect(local.getItem('access_token')).toBe('login-token');
     expect(sessionStorage.getItem('access_token')).toBe('login-token');
+    fetch.calls.splice(1, 2);
     const refreshed = token({ 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role': ['COMMAND', 'RECRUITER'], impersonator: 'admin' });
     fetch.respond({ token: refreshed });
     fetch.respond({ id: 'user-1', membershipState: 2 });
@@ -97,6 +100,8 @@ test('login, refresh, permissions, impersonation and logout use Angular storage 
     expect(local.getItem('access_token')).toBe(refreshed);
     expect(auth.getSnapshot()).toEqual({ account: { id: 'user-1', membershipState: 2 }, permissions: ['MEMBER', 'COMMAND', 'SERVERS', 'ACTIVITY', 'RECRUITER', 'DISCHARGES'], impersonated: true });
     fetch.respond({ token: 'other' });
+    fetch.respond({ token: 'other' });
+    fetch.respond({ id: 'user-2', membershipState: 2 });
     await auth.impersonate('user-2');
     expect(fetch.calls[3]).toEqual({ url: 'https://api.example/auth/impersonate?accountId=user-2', init: { method: 'GET', headers: { Authorization: `Bearer ${refreshed}` } } });
     expect(local.getItem('access_token')).toBe('other');
@@ -111,7 +116,7 @@ test('refresh restores persistent token and keeps it on network failure', async 
     fetch.responses.push(new Error('offline'));
     await auth.refresh();
     expect(fetch.calls).toEqual([{ url: 'https://api.example/auth/refresh', init: { method: 'GET', headers: { Authorization: 'Bearer persisted' } } }]);
-    expect(sessionStorage.getItem('access_token')).toBe('persisted');
+    expect(sessionStorage.getItem('access_token')).toBeNull();
     expect(local.getItem('access_token')).toBe('persisted');
     expect(auth.getSnapshot()).toEqual({ account: null, permissions: ['UNLOGGED'], impersonated: false });
 });
@@ -145,6 +150,8 @@ test('passkey assertion and login send exact WebAuthn response', async () => {
     expect([...new Uint8Array(received!.publicKey!.challenge as ArrayBuffer)]).toEqual([1, 2]);
     expect(assertion).toEqual({ flowId: 'flow', credential: { id: 'id', rawId: 'BA', type: 'public-key', response: { clientDataJSON: 'BQ', authenticatorData: 'Bg', signature: 'Bw', userHandle: null }, clientExtensionResults: {} } });
     fetch.respond({ token: 'passkey-token' });
+    fetch.respond({ token: 'passkey-token' });
+    fetch.respond({ id: 'user-1', membershipState: 1 });
     await auth.loginWithPasskey(assertion, false);
     expect(fetch.calls[1]).toEqual({ url: 'https://api.example/auth/passkey', init: { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(assertion) } });
     expect(sessionStorage.getItem('access_token')).toBe('passkey-token');

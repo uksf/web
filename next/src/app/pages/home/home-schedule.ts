@@ -6,7 +6,7 @@ import { apiKey } from '../../query';
 type Campaign = { id: string; name: string; status: number };
 type Operation = { id: string; title: string };
 export type MissionAo = { name: string; x: number; y: number; radius: number | null; terrain: string; worldSize: number | null; source: number; grid?: string | null };
-type Mission = { id: string; operationId: string; title: string; scheduledTime: string; missionName?: string; warno?: string; status: number; launchedAt?: string | null; launchedServerId?: string | null; ao?: MissionAo | null };
+type Mission = { id: string; operationId: string; title: string; scheduledTime: string; missionName?: string; launchedMission?: string | null; warno?: string; status: number; launchedAt?: string | null; launchedServerId?: string | null; ao?: MissionAo | null };
 type MissionDto = { mission: Mission; serverName?: string };
 
 export type ScheduledOp = {
@@ -21,6 +21,8 @@ export type ScheduledOp = {
     complete: boolean;
     ao: MissionAo | null;
     launchedServerId: string | null;
+    missionName?: string;
+    launchedMission?: string | null;
 };
 
 const campaignStatus = { past: 1 } as const;
@@ -44,6 +46,8 @@ function toOp(campaignId: string, operations: Operation[], dto: MissionDto): Sch
         warnoPath: `/operations/campaigns/${campaignId}/operations/${mission.operationId}/missions/${mission.id}/warno`,
         ao: mission.ao ?? null,
         launchedServerId: mission.launchedServerId ?? null,
+        missionName: mission.missionName,
+        launchedMission: mission.launchedMission ?? null,
         complete: mission.status !== missionStatus.scheduled
     };
 }
@@ -69,19 +73,30 @@ export function useSchedule() {
     });
 }
 
-export function isLive(op: ScheduledOp, runningServerId?: string | readonly string[] | null): boolean {
-    if (!op.launchedAt || op.complete) return false;
-    if (runningServerId === undefined) return true;
-    const ids = typeof runningServerId === 'string' ? [runningServerId] : runningServerId ?? [];
-    return !!op.launchedServerId && ids.includes(op.launchedServerId);
+export type RunningServers = readonly string[] | 'unknown';
+export type ServerMission = { id: string; mission: string | null; running: boolean };
+
+function withoutMap(launched: string): string {
+    const base = launched.replace(/\.pbo$/i, '');
+    const cut = base.lastIndexOf('.');
+    return cut < 0 ? base : base.slice(0, cut);
 }
 
-export function listedThisWeek(op: ScheduledOp, now: Date, runningServerId?: string | readonly string[] | null): boolean {
-    return op.complete || isLive(op, runningServerId) || op.start.getTime() >= now.getTime();
+export function isLive(op: ScheduledOp, running: RunningServers, servers: readonly ServerMission[] = []): boolean {
+    if (!op.launchedAt || op.complete || running === 'unknown' || !op.launchedServerId || !running.includes(op.launchedServerId)) return false;
+    const server = servers.find(item => item.id === op.launchedServerId);
+    const launched = op.launchedMission || op.missionName;
+    if (!server?.running || !server.mission || !launched) return false;
+    const stem = withoutMap(launched);
+    return stem !== '' && server.mission.toLowerCase() === stem.toLowerCase();
 }
 
-export function nextMainOp(ops: ScheduledOp[], now: Date, runningServerId?: string | readonly string[] | null): ScheduledOp | null {
-    return ops.find(op => isLive(op, runningServerId)) ?? ops.find(op => !op.complete && op.start.getTime() >= now.getTime()) ?? null;
+export function listedThisWeek(op: ScheduledOp, now: Date, running: RunningServers, servers: readonly ServerMission[] = []): boolean {
+    return op.complete || isLive(op, running, servers) || op.start.getTime() >= now.getTime();
+}
+
+export function nextMainOp(ops: ScheduledOp[], now: Date, running: RunningServers, servers: readonly ServerMission[] = []): ScheduledOp | null {
+    return ops.find(op => isLive(op, running, servers)) ?? ops.find(op => !op.complete && op.start.getTime() >= now.getTime()) ?? null;
 }
 
 export function weekDays(now: Date): Date[] {

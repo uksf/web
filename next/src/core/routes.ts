@@ -40,8 +40,16 @@ export function routeRedirect(url: string, permissions: readonly Permission[], s
     return null;
 }
 
+const localOrigin = 'https://app.invalid';
+
+export function localPath(value: string): string | null {
+    if (!value.startsWith('/') || !URL.canParse(value, localOrigin)) return null;
+    const url = new URL(value, localOrigin);
+    return url.origin === localOrigin ? url.pathname + url.search + url.hash : null;
+}
+
 export function takeRedirect(storage: Storage): string | null {
     const value = storage.getItem('auth_redirect_url');
     storage.removeItem('auth_redirect_url');
-    return value;
+    return value ? localPath(value) : null;
 }

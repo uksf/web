@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth, useAuthState } from '../../core/auth-context';
+import { isAbort } from '../../core/auth';
 import { claims } from '../../core/session';
 import { useCore } from '../core-context';
 import { useApiQuery } from '../query';
@@ -45,12 +46,21 @@ export function ProfileMenu() {
         document.addEventListener('keydown', onKey);
         return () => { document.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); };
     }, [open]);
+    const turn = useRef(new AbortController());
+    useEffect(() => () => turn.current.abort(), []);
     if (!account) return null;
     const me = account as Named & typeof account;
     const name = me.displayName ?? '';
     const stop = () => {
         setOpen(false);
-        auth.stopImpersonating().then(() => { client.clear(); navigate('/home'); }, (error: { error?: string }) => messages.show(error?.error || 'Stopping the view failed'));
+        const signal = turn.current.signal;
+        auth.stopImpersonating(signal).then(() => {
+            client.clear();
+            navigate('/home');
+        }, (error: { error?: string; name?: string }) => {
+            if (isAbort(error) || signal.aborted) return;
+            messages.show(error?.error || 'Stopping the view failed');
+        });
     };
     return <div className="app-profile" ref={ref}>
         <button type="button" className={impersonated ? 'av qimp' : 'av'} aria-label="Profile menu" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>{initials(me)}</button>

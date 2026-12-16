@@ -5,7 +5,12 @@ import type { MissionAo } from './home-schedule';
 import { zonedTime } from '../../time';
 import { applicationStates, type Application } from './home-data';
 
-const zones = [['Greenwich Mean Time', 'GMT', 'Europe/London'], ['Central European Time', 'CET', 'Europe/Berlin'], ['US Eastern Standard Time', 'EST', 'America/New_York']] as const;
+const zones = [['en-GB', 'Europe/London'], ['en-GB', 'Europe/Berlin'], ['en-US', 'America/New_York']] as const;
+
+function zoneName(now: Date, locale: string, timeZone: string, style: 'short' | 'long'): string {
+    const parts = new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: style }).formatToParts(now);
+    return parts.find(part => part.type === 'timeZoneName')?.value ?? timeZone;
+}
 
 export function useNow(): Date {
     const [now, setNow] = useState(() => new Date());
@@ -16,11 +21,32 @@ export function useNow(): Date {
     return now;
 }
 
-export function HeroFrame({ phone, guest, children, corner, ao, tone = 'main' }: { phone: boolean; guest?: boolean; children: React.ReactNode; corner?: React.ReactNode; ao?: MissionAo | null; tone?: SandTone }) {
+const mono = 'JetBrains Mono,monospace';
+
+function AoMarker({ marker, tone }: { marker: MissionAo; tone: SandTone }) {
+    const colour = toneColours[tone];
+    return <svg className="app-ao" viewBox="0 0 880 764" preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Objective ${marker.name}${marker.grid ? `, grid ${marker.grid}` : ''}`}>
+        <circle cx="440" cy="382" r="24" fill="none" stroke={colour} strokeOpacity="0.45" />
+        <circle cx="440" cy="382" r="10" fill="none" stroke={colour} strokeWidth="2.5" />
+        <circle cx="440" cy="382" r="3" fill={colour} />
+        <rect x="470" y="362" width="180" height="40" rx="4" fill="#0b0a08" fillOpacity="0.8" />
+        <text x="480" y="379" fill={colour} fontFamily={mono} fontSize="13" fontWeight="700">{marker.name}</text>
+        {marker.grid ? <text x="480" y="395" fill="#f5f0e6" fontFamily={mono} fontSize="12">GR {marker.grid}</text> : null}
+    </svg>;
+}
+
+type HeroFrameProps = { phone: boolean; guest?: boolean; children: React.ReactNode; corner?: React.ReactNode; ao?: MissionAo | null; tone?: SandTone };
+
+export function HeroFrame({ phone, guest, children, corner, ao, tone = 'main' }: HeroFrameProps) {
     const marker = ao && ao.source !== 4 ? ao : null;
-    return <section className={`hero pn${guest ? ' guest' : ''}`} data-testid="hero">{guest || marker ? <Sand name={phone ? (guest ? 'phone-guest' : 'phone') : 'home'} tone={guest ? undefined : tone} className="app-hero-sand" /> : <NoAoHeroSand phone={phone} tone={tone} className="app-hero-sand" />}
-        {marker ? <svg className="app-ao" viewBox="0 0 880 764" preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Objective ${marker.name}${marker.grid ? `, grid ${marker.grid}` : ''}`}><circle cx="440" cy="382" r="24" fill="none" stroke={toneColours[tone]} strokeOpacity="0.45" /><circle cx="440" cy="382" r="10" fill="none" stroke={toneColours[tone]} strokeWidth="2.5" /><circle cx="440" cy="382" r="3" fill={toneColours[tone]} /><rect x="470" y="362" width="180" height="40" rx="4" fill="#0b0a08" fillOpacity="0.8" /><text x="480" y="379" fill={toneColours[tone]} fontFamily="JetBrains Mono,monospace" fontSize="13" fontWeight="700">{marker.name}</text>{marker.grid ? <text x="480" y="395" fill="#f5f0e6" fontFamily="JetBrains Mono,monospace" fontSize="12">GR {marker.grid}</text> : null}</svg> : null}
-        <div className="scrim" /><div className="tx">{children}</div>{corner}</section>;
+    const sand = guest || marker
+        ? <Sand name={phone ? (guest ? 'phone-guest' : 'phone') : 'home'} tone={guest ? undefined : tone} className="app-hero-sand" />
+        : <NoAoHeroSand phone={phone} tone={tone} className="app-hero-sand" />;
+    return <section className={`hero pn${guest ? ' guest' : ''}`} data-testid="hero">
+        {sand}
+        {marker ? <AoMarker marker={marker} tone={tone} /> : null}
+        <div className="scrim" /><div className="tx">{children}</div>{corner}
+    </section>;
 }
 
 export function MemberHero({ phone, noOp = false }: { phone: boolean; noOp?: boolean }) {
@@ -28,7 +54,9 @@ export function MemberHero({ phone, noOp = false }: { phone: boolean; noOp?: boo
     return <HeroFrame phone={phone}>
         <div className="k">{noOp ? 'No main op scheduled · Your local time' : 'Your local time'}</div>
         <h1><time dateTime={now.toISOString()}>{zonedTime(now, 'Local')}</time></h1>
-        <div className="meta app-zones">{zones.map(([name, short, zone]) => <span key={short} title={name}><b>{short}</b> · {zonedTime(now, zone, true)}</span>)}</div>
+        <div className="meta app-zones">{zones.map(([locale, zone]) => <span key={zone} title={zoneName(now, locale, zone, 'long')}>
+            <b>{zoneName(now, locale, zone, 'short')}</b> · {zonedTime(now, zone, true)}
+        </span>)}</div>
         {noOp ? <div className="cta"><Link className="btn q" to="/operations/campaigns">Past campaigns</Link></div> : null}
     </HeroFrame>;
 }
@@ -52,7 +80,11 @@ export function ApplicantHero({ phone, application }: { phone: boolean; applicat
     return <HeroFrame phone={phone}>
         <div className="k">Your application</div>
         <h1>{accepted ? 'Accepted' : rejected ? 'Not accepted' : 'Under review'}</h1>
-        <div className="steps"><span className="done"><i />{submitted}</span><span className={accepted || rejected ? 'done' : 'now'}><i />Recruiter review</span><span className={accepted ? 'done' : ''}><i />{rejected ? 'Rejected' : 'Accepted'}</span></div>
+        <div className="steps">
+            <span className="done"><i />{submitted}</span>
+            <span className={accepted || rejected ? 'done' : 'now'}><i />Recruiter review</span>
+            <span className={accepted ? 'done' : ''}><i />{rejected ? 'Rejected' : 'Accepted'}</span>
+        </div>
         {accepted || rejected ? null : <p className="pt">A recruiter will contact you on TeamSpeak or Discord. Install the modpack while you wait</p>}
         <div className="cta"><Link className="btn" to="/application">View application</Link><Link className="btn q" to="/modpack/guide">Modpack guide</Link></div>
     </HeroFrame>;

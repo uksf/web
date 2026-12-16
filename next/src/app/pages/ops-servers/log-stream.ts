@@ -27,13 +27,12 @@ export function useLogStream(serverId: string, source: string): LogStream {
         const subscribe = () => {
             setStream(fresh);
             const failed = () => { if (live) setStream(current => ({ ...current, failed: true })); };
-            void hub.connected.then(() => live ? hub.invoke('SubscribeToLog', serverId, source) : undefined).catch(failed);
+            void hub.invoke('SubscribeToLog', serverId, source).catch(failed);
         };
         resubscribe.current = subscribe;
         hub.on('ReceiveLogContent', content);
         hub.on('ReceiveLogAppend', append);
-        const stopReconnect = hub.onReconnect(subscribe);
-        subscribe();
+        const stopReconnect = hub.onConnection(subscribe);
         return () => {
             live = false;
             resubscribe.current = () => undefined;

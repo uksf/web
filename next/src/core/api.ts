@@ -20,36 +20,50 @@ export async function loadConfig(fetcher: typeof fetch = fetch): Promise<Runtime
     return { apiUrl: (devApiUrl || config.apiUrl).replace(/\/$/, '') };
 }
 
+export type RequestOptions = { handleForbidden?: boolean; bearer?: string; signal?: AbortSignal };
+
+function aborted(error: unknown): boolean {
+    return typeof error === 'object' && error !== null && (error as { name?: string }).name === 'AbortError';
+}
+
 export class ApiClient {
     constructor(
         readonly apiUrl: string,
         private readonly token: () => string | null,
         private readonly fetcher: typeof fetch = fetch,
         private readonly onUnauthorized: () => void = () => {},
-        private readonly onForbidden: () => void = () => {}
+        private readonly onForbidden: () => void = () => {},
+        private readonly epoch: () => number = () => 0,
+        private readonly visit: () => number = () => 0
     ) {}
 
-    async request<T>(method: string, path: string, body?: unknown, options?: { handleForbidden?: boolean; signal?: AbortSignal }): Promise<T> {
+    async request<T>(method: string, path: string, body?: unknown, options: RequestOptions = {}): Promise<T> {
         const headers: Record<string, string> = {};
-        const token = this.token();
+        const owned = options.bearer !== undefined;
+        const token = owned ? options.bearer : this.token();
+        const sent = token ?? '';
+        const stampedEpoch = this.epoch();
+        const stampedVisit = this.visit();
         if (token) headers.Authorization = `Bearer ${token}`;
         if (body !== undefined) headers['Content-Type'] = 'application/json';
         let response: Response;
         try {
             response = await this.fetcher(`${this.apiUrl}${path}`, {
-                method, headers, signal: options?.signal, ...(body === undefined ? {} : { body: JSON.stringify(body) })
+                method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }), ...(options.signal ? { signal: options.signal } : {})
             });
         } catch (error) {
-            if (options?.signal?.aborted || (error instanceof Error && error.name === 'AbortError')) throw error;
+            if (options.signal?.aborted || aborted(error)) throw error;
             throw this.error('Network error - unable to reach the server', 0);
         }
-        if (options?.signal?.aborted) throw options.signal.reason instanceof Error ? options.signal.reason : new DOMException('The operation was aborted', 'AbortError');
+        options.signal?.throwIfAborted();
         const text = await response.text();
+        options.signal?.throwIfAborted();
         let data: unknown;
         try { data = text ? JSON.parse(text) : undefined; } catch { data = text; }
         if (!response.ok) {
-            if (response.status === 401) this.onUnauthorized();
-            if (response.status === 403 && options?.handleForbidden !== false) this.onForbidden();
+            const sameEpoch = !owned && this.epoch() === stampedEpoch;
+            if (response.status === 401 && sameEpoch && sent !== '' && this.token() === sent) this.onUnauthorized();
+            if (response.status === 403 && sameEpoch && this.visit() === stampedVisit && options.handleForbidden !== false) this.onForbidden();
             if (data && typeof data === 'object' && 'statusCode' in data) throw data;
             throw this.error(response.statusText || 'Unknown error', response.status);
         }

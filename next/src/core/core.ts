@@ -7,27 +7,42 @@ export interface CoreEnvironment {
     local: Storage;
     session: Storage;
     currentUrl: () => string;
+    navigation?: () => string;
     navigate: (path: string) => void;
     forbidden: () => void;
     fetch: typeof fetch;
+    onPopState?: (bump: () => void) => void;
     connection?: (apiUrl: string, endpoint: string, token: () => string | null) => Connection;
 }
 
 export async function createCore(environment: CoreEnvironment) {
     const { apiUrl } = await loadConfig(environment.fetch);
     const session = new Session(environment.session, environment.local);
-    let auth: Auth;
-    let initializing = true;
     const connection = environment.connection ?? createConnection;
-    const api = new ApiClient(apiUrl, () => session.token, environment.fetch, () => {
+    const expired = () => {
         const url = environment.currentUrl();
         if (url && !url.startsWith('/login')) environment.local.setItem('auth_redirect_url', url);
-        if (!auth.getSnapshot().permissions.includes('UNLOGGED') || (initializing && session.hasToken)) {
-            auth.logout();
-            environment.navigate('/login');
+        environment.navigate('/login');
+    };
+    const unauthorized = () => {
+        if (!auth.getSnapshot().account) return;
+        auth.logout();
+        expired();
+    };
+    const key = () => (environment.navigation ?? environment.currentUrl)();
+    let visits = 0;
+    let seen = key();
+    const visit = () => {
+        const next = key();
+        if (next !== seen) {
+            seen = next;
+            visits++;
         }
-    }, environment.forbidden);
-    auth = new Auth(api, session);
+        return visits;
+    };
+    environment.onPopState?.(() => { visits++; seen = key(); });
+    const api = new ApiClient(apiUrl, () => session.token, environment.fetch, unauthorized, environment.forbidden, () => auth.epoch, visit);
+    const auth = new Auth(api, session, expired);
     let accountHub: Hub | undefined;
     let accountId: string | undefined;
     let updateTimer: ReturnType<typeof setTimeout> | undefined;
@@ -49,7 +64,6 @@ export async function createCore(environment: CoreEnvironment) {
         }
     });
     await auth.refresh();
-    initializing = false;
     return {
         api, auth, session,
         connectHub: (endpoint: string) => new Hub(connection(apiUrl, endpoint, () => session.token)),

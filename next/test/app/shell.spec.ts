@@ -36,7 +36,11 @@ test('guards redirect like the Angular guards', async ({ page }) => {
 });
 
 test('a guest is sent to sign in and returned to the page after signing in', async ({ page }) => {
-    await mockApi(page, { role: 'guest', extra: [http.get(`${apiUrl}/accounts`, () => HttpResponse.json({ id: 'member-1', membershipState: 2, displayName: 'SqnLdr.Hartley.J', firstname: 'James', lastname: 'Hartley' }))] });
+    const member = { id: 'member-1', membershipState: 2, displayName: 'SqnLdr.Hartley.J', firstname: 'James', lastname: 'Hartley' };
+    await mockApi(page, { role: 'guest', extra: [
+        http.get(`${apiUrl}/auth/refresh`, () => HttpResponse.json({ token: token('member') })),
+        http.get(`${apiUrl}/accounts`, () => HttpResponse.json(member))
+    ] });
     await page.goto('/profile');
     await expect(page).toHaveURL(/\/login$/);
     await page.getByLabel('Email Address').fill('james.hartley@example.com');

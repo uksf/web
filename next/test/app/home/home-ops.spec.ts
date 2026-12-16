@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { http, HttpResponse } from 'msw';
 import { apiUrl, mockApi } from '../mock-api';
-import { homeData, homeNow, ironWake1, ironWake2, liveIronWake2, liveNow, scheduleHandlers } from './home-fixtures';
+import { homeData, homeNow, ironWake1, ironWake2, liveIronWake2, liveNow, runningMain, scheduleHandlers } from './home-fixtures';
 
 async function open(page: Page, now: Date, extra = homeData()) {
     await page.clock.setFixedTime(now);
@@ -24,7 +24,7 @@ test('the hero shows the next main op from the campaign missions with a countdow
 });
 
 test('a launched mission shows the live banner and the live hero', async ({ page }) => {
-    await open(page, liveNow, scheduleHandlers([ironWake1, liveIronWake2]));
+    await open(page, liveNow, [runningMain(), ...scheduleHandlers([ironWake1, liveIronWake2])]);
     const banner = page.getByRole('region', { name: 'Live operation' });
     await expect(banner).toContainText('Iron Wake 2 is live');
     await expect(banner).toContainText('Started 19:30 · 8 on TeamSpeak');

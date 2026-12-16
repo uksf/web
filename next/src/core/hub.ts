@@ -23,13 +23,18 @@ export class Hub {
     private disposed = false;
     private timer: ReturnType<typeof setTimeout> | undefined;
     private reconnectHandlers = new Set<() => void>();
+    private connectionHandlers = new Set<() => void>();
+    private open = false;
     readonly connected: Promise<void>;
     private resolveConnected!: () => void;
 
     constructor(readonly connection: Connection) {
         this.connected = new Promise(resolve => { this.resolveConnected = resolve; });
-        connection.onreconnected(() => this.reconnected());
-        connection.onclose(() => { if (!this.disposed) this.schedule(true); });
+        connection.onreconnected(() => this.opened(true));
+        connection.onclose(() => {
+            this.open = false;
+            if (!this.disposed) this.schedule(true);
+        });
         this.schedule(false, 0);
     }
     private schedule(reconnect: boolean, delay = 5000): void {
@@ -38,17 +43,27 @@ export class Hub {
             if (this.disposed) return;
             this.connection.start().then(() => {
                 if (this.disposed) { void this.connection.stop(); return; }
-                if (reconnect) this.reconnected();
-                else this.resolveConnected();
-            }).catch(() => { if (!this.disposed) this.schedule(reconnect); });
+                this.resolveConnected();
+                this.opened(reconnect);
+            }).catch(() => { if (!this.disposed) this.schedule(true); });
         }, delay);
     }
-    private reconnected(): void { if (!this.disposed) for (const handler of this.reconnectHandlers) handler(); }
+    private opened(reconnect: boolean): void {
+        if (this.disposed) return;
+        this.open = true;
+        for (const handler of this.connectionHandlers) handler();
+        if (reconnect) for (const handler of this.reconnectHandlers) handler();
+    }
     on(event: string, callback: (...args: unknown[]) => void): void { this.connection.on(event, callback); }
     off(event: string, callback: (...args: unknown[]) => void): void { this.connection.off(event, callback); }
     onReconnect(callback: () => void): () => void {
         this.reconnectHandlers.add(callback);
         return () => this.reconnectHandlers.delete(callback);
+    }
+    onConnection(callback: () => void): () => void {
+        this.connectionHandlers.add(callback);
+        if (this.open) callback();
+        return () => this.connectionHandlers.delete(callback);
     }
     invoke(method: string, ...args: unknown[]): Promise<unknown> {
         return this.disposed ? Promise.reject(new Error('Connection is disconnected')) : this.connection.invoke(method, ...args);
@@ -58,6 +73,7 @@ export class Hub {
         this.disposed = true;
         if (this.timer !== undefined) clearTimeout(this.timer);
         this.reconnectHandlers.clear();
+        this.connectionHandlers.clear();
         await this.connection.stop();
     }
 }

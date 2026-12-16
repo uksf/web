@@ -1,5 +1,6 @@
-import { QueryClient, useMutation, useQuery, useQueryClient, type UseQueryOptions } from '@tanstack/react-query';
-import type { ApiError } from '../core/api';
+import { QueryClient, skipToken, useMutation, useQuery, useQueryClient, type UseQueryOptions } from '@tanstack/react-query';
+import type { ApiClient, ApiError } from '../core/api';
+import type { Auth } from '../core/auth';
 import { useCore } from './core-context';
 
 export function isApiError(error: unknown): error is ApiError {
@@ -19,22 +20,37 @@ export function createQueryClient(): QueryClient {
     });
 }
 
+export function evictOnIdentityChange(auth: Auth, client: QueryClient, onAccountChange: () => void): () => void {
+    const identity = () => {
+        const { account, permissions } = auth.getSnapshot();
+        return { id: account?.id, permissions: [...permissions].sort().join() };
+    };
+    let last = identity();
+    return auth.subscribe(() => {
+        const next = identity();
+        const accountChanged = next.id !== last.id;
+        if (accountChanged || next.permissions !== last.permissions) client.removeQueries();
+        if (accountChanged) onAccountChange();
+        last = next;
+    });
+}
+
 export const apiKey = (path: string) => ['api', path] as const;
 
 type QueryOptions<T> = Omit<UseQueryOptions<T, ApiError, T, readonly unknown[]>, 'queryKey' | 'queryFn'>;
 
+export function apiQueryOptions<T>(api: ApiClient, path: string | null, options: QueryOptions<T> = {}) {
+    return {
+        ...options,
+        queryKey: apiKey(path ?? ''),
+        queryFn: path ? ({ signal }) => api.request<T>('GET', path, undefined, { signal }) : skipToken,
+        enabled: !!path && (options.enabled ?? true)
+    } as UseQueryOptions<T, ApiError, T, readonly unknown[]>;
+}
+
 export function useApiQuery<T>(path: string | null, options: QueryOptions<T> = {}) {
     const { api } = useCore();
-    return useQuery<T, ApiError, T, readonly unknown[]>({
-        queryKey: apiKey(path ?? ''),
-        queryFn: async ({ signal }) => {
-            const data = await api.request<T>('GET', path!, undefined, { signal });
-            if (signal.aborted) throw signal.reason instanceof Error ? signal.reason : new DOMException('The operation was aborted', 'AbortError');
-            return data;
-        },
-        enabled: !!path && (options.enabled ?? true),
-        ...options
-    });
+    return useQuery<T, ApiError, T, readonly unknown[]>(apiQueryOptions(api, path, options));
 }
 
 export function useApiMutation<TBody, TResult = unknown>(method: string, path: string | ((body: TBody) => string)) {
