@@ -74,21 +74,32 @@ async function recoveredRoundTrip(page: Page, label: string, value: string, othe
     await expect(save).toBeEnabled();
 }
 
+function checkRequest(page: Page, target: string) {
+    return page.waitForRequest(request => {
+        const url = new URL(request.url());
+        return request.method() === 'GET' && url.pathname.endsWith('/gameservers/available') && url.searchParams.get('name') === target;
+    });
+}
+
 async function pendingRoundTrip(page: Page, label: string, value: string, other: string) {
     const gate = gateFor(value, true);
     const form = await editor(page, gate.handler);
     const input = form.getByLabel(label, { exact: true });
     const save = form.getByRole('button', { name: 'Save' });
+    const sent = checkRequest(page, value);
     await input.fill(value);
+    const old = await sent;
     await expect.poll(() => gate.hits(), { message: `${label} ${value} did not start its first check` }).toBe(1);
     await page.clock.pauseAt(fixedNow);
+    const cancelled = page.waitForEvent('requestfailed', { predicate: request => request === old, timeout: 5000 });
     await input.fill(other);
+    const failed = await cancelled.catch((error: unknown) => { throw new Error(`${label} ${value} old check was not aborted when ${other} replaced it: ${String(error)}`); });
+    expect(failed.failure()?.errorText, `${label} ${value} old check failed for a reason other than abort`).toContain('ABORTED');
     await input.fill(value);
     await expect(save).toBeDisabled();
     expect(gate.hits(), `${label} ${value} started another check before the debounce`).toBe(1);
     await page.clock.runFor(500);
     await expect.poll(() => gate.hits(), { message: `${label} ${value} joined the pending check instead of starting another` }).toBe(2);
-    gate.releaseHeld();
     await expect(field(form, label)).not.toContainText('Servers are unavailable');
     await expect(save).toBeDisabled();
     expect(gate.hits(), `${label} ${value} let the late 503 stand in for the new check`).toBe(2);
