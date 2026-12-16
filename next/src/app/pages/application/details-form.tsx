@@ -20,6 +20,11 @@ export function detailsFrom(account: ApplicantAccount): Details {
     };
 }
 
+function normalised(details: Details): Details {
+    const known = roleOptions.filter(option => details.rolePreferences.includes(option));
+    const legacy = details.rolePreferences.filter(option => !roleOptions.some(knownOption => knownOption === option));
+    return { ...details, rolePreferences: [...known, ...legacy] };
+}
 
 const counter = (value: string, max: number, from: number) => value.length > from ? `${value.length} / ${max}` : undefined;
 
@@ -38,30 +43,30 @@ export function DetailsForm({ initial, label, onSubmit, pending, requireChange =
         background: values.background ? '' : 'Some background info about yourself is required'
     };
     const shown = (key: keyof typeof errors) => touched[key] ? errors[key] : '';
-    const changed = JSON.stringify(values) !== JSON.stringify(initial);
+    const changed = JSON.stringify(normalised(values)) !== JSON.stringify(normalised(initial));
     const ready = !pending && !Object.values(errors).some(Boolean) && !!values.reference && (!requireChange || changed);
     const submit = (event: FormEvent) => {
         event.preventDefault();
         if (values.name || !ready) return;
-        const known = roleOptions.filter(option => values.rolePreferences.includes(option));
-        const legacy = values.rolePreferences.filter(option => !roleOptions.some(knownOption => knownOption === option));
-        onSubmit({ ...values, rolePreferences: [...known, ...legacy] });
+        onSubmit(normalised(values));
     };
     return <form className="stack details" onSubmit={submit} aria-label={ariaLabel} noValidate>
         <input type="text" className="app-honeypot" name="formName" tabIndex={-1} autoComplete="off" aria-hidden="true" value={values.name} onChange={event => setValues({ ...values, name: event.target.value })} />
-        <Panel title="Your experience">
-            <AreaField label="How much experience do you have playing Arma?" required maxLength={500} value={values.armaExperience} onChange={set('armaExperience')} hint={counter(values.armaExperience, 500, 200)} error={shown('armaExperience')} />
-            <AreaField label="Other units - have you ever been in an Arma unit? Which?" required maxLength={250} value={values.unitsExperience} onChange={set('unitsExperience')} hint={counter(values.unitsExperience, 250, 200)} error={shown('unitsExperience')} />
-            <Check label="Are you or have you ever been a member of the military?" checked={values.militaryExperience} onChange={set('militaryExperience')} />
-        </Panel>
-        <Panel title="About you">
-            <AreaField label="Personal background - tell us a little about yourself" required maxLength={500} value={values.background} onChange={set('background')} hint={counter(values.background, 500, 400)} error={shown('background')} />
-        </Panel>
-        <Panel title="Role preferences">
-            <p className="lead small">These options exist to give us an idea of what kind of role you are interested in. There is no guarantee you will be admitted to any of these programmes</p>
-            <Tiles label="Role preferences" labels={roleOptions} selected={values.rolePreferences} onChange={set('rolePreferences')} />
-        </Panel>
-        <Panel title="Finally"><ReferenceField value={values.reference} onChange={set('reference')} /></Panel>
+        <fieldset className="dset" disabled={pending}>
+            <Panel title="Your experience">
+                <AreaField label="How much experience do you have playing Arma?" required maxLength={500} value={values.armaExperience} onChange={set('armaExperience')} hint={counter(values.armaExperience, 500, 200)} error={shown('armaExperience')} />
+                <AreaField label="Other units - have you ever been in an Arma unit? Which?" required maxLength={250} value={values.unitsExperience} onChange={set('unitsExperience')} hint={counter(values.unitsExperience, 250, 200)} error={shown('unitsExperience')} />
+                <Check label="Are you or have you ever been a member of the military?" checked={values.militaryExperience} onChange={set('militaryExperience')} />
+            </Panel>
+            <Panel title="About you">
+                <AreaField label="Personal background - tell us a little about yourself" required maxLength={500} value={values.background} onChange={set('background')} hint={counter(values.background, 500, 400)} error={shown('background')} />
+            </Panel>
+            <Panel title="Role preferences">
+                <p className="lead small">These options exist to give us an idea of what kind of role you are interested in. There is no guarantee you will be admitted to any of these programmes</p>
+                <Tiles label="Role preferences" labels={roleOptions} selected={values.rolePreferences} onChange={set('rolePreferences')} />
+            </Panel>
+            <Panel title="Finally"><ReferenceField value={values.reference} onChange={set('reference')} /></Panel>
+        </fieldset>
         <div className="nav2">{actions}<span className="sp" /><button type="submit" className={ready ? 'btn' : 'btn off'} disabled={!ready}>{label}</button></div>
     </form>;
 }
