@@ -156,23 +156,59 @@ test('losing a permission clears cached data and switching account drops hub con
     expect(hubs.acquire('all').hub.connection).toBe(connections[1]);
 });
 
-test('a refresh of the old bearer cannot replace an impersonation that commits', async () => {
+test('a refresh queued while an impersonation is held runs with the new bearer after it commits', async () => {
     const { held, auth, session } = setup(admin, true);
     await signedIn(held, auth, admin, 'admin-1');
+    const first = auth.refresh();
+    await held.next('/auth/refresh', admin);
+    const queued = auth.refresh();
     const switched = auth.impersonate('user-2');
-    const background = auth.refresh();
+    await expect(first).resolves.toBeUndefined();
     await held.reply('/auth/impersonate?accountId=user-2', { token: viewed }, 200, admin);
     await held.reply('/auth/refresh', { token: viewed }, 200, viewed);
     await held.reply('/accounts', { id: 'user-2', membershipState: 2 }, 200, viewed);
     await switched;
-    await held.reply('/auth/refresh', { token: viewed }, 200, viewed);
-    await held.reply('/accounts', { id: 'user-2', membershipState: 2 }, 200, viewed);
-    await background;
-    expect(session.token).toBe(viewed);
+    await held.reply('/auth/refresh', { token: viewed2 }, 200, viewed);
+    await held.reply('/accounts', { id: 'user-2', membershipState: 2 }, 200, viewed2);
+    await expect(queued).resolves.toBeUndefined();
+    expect(held.pending.map(entry => entry.url)).toEqual([]);
+    expect(session.token).toBe(viewed2);
     expect(auth.getSnapshot()).toEqual({ account: { id: 'user-2', membershipState: 2 }, permissions: ['MEMBER'], impersonated: true });
-    const api = new ApiClient('https://api.example', () => session.token, held.fetch);
-    const probe = api.request('GET', '/next');
-    const sent = await held.next('/next', viewed);
-    sent.resolve(new Response('{}', { status: 200 }));
-    await probe;
+});
+
+test('a refresh queued while a stop is held runs with the admin bearer after the next stop commits', async () => {
+    const { held, auth, session } = setup(viewed, true);
+    await signedIn(held, auth, viewed, 'user-2');
+    const firstStop = auth.stopImpersonating();
+    await held.next('/auth/impersonate/stop', viewed);
+    const queued = auth.refresh();
+    const secondStop = auth.stopImpersonating();
+    await expect(firstStop).rejects.toMatchObject({ name: 'AbortError' });
+    await held.reply('/auth/impersonate/stop', { token: admin }, 200, viewed);
+    await held.reply('/auth/refresh', { token: admin }, 200, admin);
+    await held.reply('/accounts', { id: 'admin-1', membershipState: 2 }, 200, admin);
+    await secondStop;
+    await held.reply('/auth/refresh', { token: admin2 }, 200, admin);
+    await held.reply('/accounts', { id: 'admin-1', membershipState: 2 }, 200, admin2);
+    await expect(queued).resolves.toBeUndefined();
+    expect(held.pending.map(entry => entry.url)).toEqual([]);
+    expect(session.token).toBe(admin2);
+    expect(auth.getSnapshot()).toMatchObject({ account: { id: 'admin-1', membershipState: 2 }, impersonated: false });
+});
+
+test('logging out while an impersonation is held behind a queued refresh cancels the impersonation', async () => {
+    const { held, auth, session } = setup(admin, true);
+    await signedIn(held, auth, admin, 'admin-1');
+    void auth.refresh();
+    await held.next('/auth/refresh', admin);
+    const queued = auth.refresh();
+    const switched = auth.impersonate('user-2');
+    const obtain = await held.next('/auth/impersonate?accountId=user-2', admin);
+    auth.logout();
+    await expect(switched).rejects.toMatchObject({ name: 'AbortError' });
+    obtain.resolve(new Response(JSON.stringify({ token: viewed })));
+    await expect(queued).resolves.toBeUndefined();
+    expect(held.pending.map(entry => entry.url)).toEqual([]);
+    expect(session.token).toBeNull();
+    expect(auth.getSnapshot()).toEqual({ account: null, permissions: ['UNLOGGED'], impersonated: false });
 });

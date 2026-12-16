@@ -50,8 +50,8 @@ test('members, who cannot read server state, see an early launch as upcoming', a
 });
 
 test('a live label requires a matching mission stem, not a running server id', async ({ page }) => {
-    const other = { ...mainServer, status: { ...mainServer.status, mission: 'other_mission.Altis' } };
-    const matching = { ...mainServer, status: { ...mainServer.status, mission: 'kr_iron_wake_2.Altis.pbo' } };
+    const other = { ...mainServer, status: { ...mainServer.status, mission: 'other_mission' } };
+    const matching = { ...mainServer, status: { ...mainServer.status, mission: 'kr_iron_wake_2' } };
     const openLive = async (servers: typeof mainServer[] | 'hold') => {
         await page.unrouteAll({ behavior: 'ignoreErrors' });
         await page.clock.setFixedTime(liveNow);
@@ -83,3 +83,17 @@ test('a live label requires a matching mission stem, not a running server id', a
     await expect(page.getByTestId('hero').locator('.k').first()).not.toHaveText(/Live now/);
     release();
 });
+
+const reported = [
+    { name: 'a dotted mission name', launched: 'kr_iron_wake_v1.2.Altis', server: 'kr_iron_wake_v1.2' },
+    { name: 'a mission name the server reports in another case', launched: 'kr_iron_wake_2.Altis', server: 'KR_Iron_Wake_2' }
+];
+for (const { name, launched, server } of reported) {
+    test(`${name} is live when the server reports it without the map`, async ({ page }) => {
+        const running = { ...mainServer, status: { ...mainServer.status, mission: server } };
+        await page.clock.setFixedTime(liveNow);
+        await mockApi(page, { role: 'admin', extra: [http.get(`${apiUrl}/gameservers`, () => HttpResponse.json({ servers: [running] })), ...scheduleHandlers([{ ...liveIronWake2, missionName: launched }])] });
+        await page.goto('/home');
+        await expect(page.getByRole('region', { name: 'Live operation' })).toContainText('Iron Wake 2 is live');
+    });
+}
