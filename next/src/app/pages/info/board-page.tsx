@@ -9,7 +9,7 @@ import type { ApiError } from '../../../core/api';
 import { usePhone } from '../../shell/use-phone';
 import { PageFailed, PageLoading, PageNotFound } from '../../states';
 import { BoardDialog } from './board-dialog';
-import { appendDone, findCard, mergeBoardUpdate, moveCard, type CardDrop } from './board-model';
+import { appendDone, findCard, moveCard, type CardDrop } from './board-model';
 import { CardDialog } from './card-dialog';
 import { boardPath, doneColumn, useRefetch, type Board, type BoardCard } from './info-api';
 import { Columns, PhoneColumns } from './kanban';
@@ -48,10 +48,7 @@ export function BoardPage() {
         ReceiveCardCreated: reload,
         ReceiveCardUpdated: reload,
         ReceiveCardDeleted: reload,
-        ReceiveBoardUpdated: update => {
-            const board = query.data;
-            if (board && typeof update === 'object' && update) setData<Board>(path, current => mergeBoardUpdate(current ?? board, update));
-        }
+        ReceiveBoardUpdated: reload
     }, reload);
     const drop = (target: CardDrop) => {
         const board = query.data;

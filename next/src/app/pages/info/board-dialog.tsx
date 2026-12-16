@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useCore } from '../../core-context';
 import { useApiMutation, useApiQuery } from '../../query';
 import { ChipPicker, Checkbox } from './chip-picker';
@@ -27,10 +27,16 @@ export function BoardDialog({ boardId, onClose, onSaved }: { boardId: string | n
     const units = useUnits();
     const members = useMembers();
     const [values, setValues] = useState(blank);
+    const initialized = useRef<string | null>(null);
     const [open, setOpen] = useState(true);
     const create = useApiMutation<BoardRequest>('POST', '/boards');
     const update = useApiMutation<BoardRequest & { labels: string[] }>('PUT', () => boardPath(boardId ?? ''));
-    useEffect(() => { if (board.data) setValues(fromBoard(board.data)); }, [board.data]);
+    useEffect(() => {
+        if (board.data && board.data.id === boardId && initialized.current !== boardId) {
+            initialized.current = boardId;
+            setValues(fromBoard(board.data));
+        }
+    }, [board.data, boardId]);
     const change = (next: Partial<Values>) => setValues({ ...values, ...next });
     const ready = !!values.name.trim() && (boardId ? changed(values, board.data) : true);
     const busy = create.isPending || update.isPending;

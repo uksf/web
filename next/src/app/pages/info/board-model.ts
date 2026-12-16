@@ -36,12 +36,3 @@ export function findCard(board: Board, cardId: string | null) {
     return null;
 }
 
-export function mergeBoardUpdate(board: Board, update: Partial<Board>): Board {
-    return {
-        ...board,
-        ...(update.name ? { name: update.name } : {}),
-        ...(update.labels ? { labels: update.labels } : {}),
-        ...(update.members ? { members: update.members } : {}),
-        ...(update.permissions ? { permissions: update.permissions } : {})
-    };
-}
