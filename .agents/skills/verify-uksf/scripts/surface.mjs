@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { webRoutes } from "./surface-lib.mjs";
+import { nextRoutes, webRoutes } from "./surface-lib.mjs";
 import { dotnetEnv } from "./verify-lib.mjs";
 
-const usage = "usage: surface.mjs [--web <dir, default: this checkout>] [--api-repo <dir>] [--api-ref <ref>]\nPrints every web route, API endpoint, SignalR hub, and game event type, one id per line, sorted.";
+const usage = "usage: surface.mjs [--web <dir, default: this checkout>] [--api-repo <dir>] [--api-ref <ref>]\nPrints every web route, next/ React route, API endpoint, SignalR hub, and game event type, one id per line, sorted.";
 const args = process.argv.slice(2);
 const refuse = (message) => {
   console.error(`refusing: ${message}\n${usage}`);
@@ -67,9 +67,16 @@ function apiIds(sources) {
   return ids;
 }
 
+function nextIds() {
+  if (!existsSync(join(web, "next"))) return [];
+  const appDir = join(web, "next/src/app");
+  const sectionFiles = readdirSync(join(appDir, "pages")).map((name) => join(appDir, "pages", name, "routes.tsx")).filter((file) => existsSync(file)).sort();
+  return [...nextRoutes(ts, appDir, read, sectionFiles)];
+}
+
 let web_;
 try {
-  web_ = [...webRoutes(ts, join(web, "src/app"), read)];
+  web_ = [...webRoutes(ts, join(web, "src/app"), read), ...nextIds()];
 } catch (error) {
   refuse(error.message);
 }
