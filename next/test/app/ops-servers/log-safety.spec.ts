@@ -68,6 +68,40 @@ test('the search counter follows the matching rows when a filter narrows them', 
     await expect(page.getByTestId('log-lines').locator('.cur')).toContainText('alpha fault');
 });
 
+test('a phone log line keeps a keyboard copy link without a number column', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    const { hubs } = await openServers(page, 'admin', {}, '/operations/servers?log=server-main');
+    await feed(page, () => hubs.send('servers', 'ReceiveLogContent', 'server-main', 'Server', lines, 0, true), 'alpha three');
+    const row = page.getByTestId('log-lines').locator('div').filter({ hasText: 'alpha three' });
+    expect(await row.evaluate(element => getComputedStyle(element).gridTemplateColumns)).not.toMatch(/52px/);
+    const action = page.getByRole('button', { name: 'Line 2 actions' });
+    await action.focus();
+    await expect(action).toBeFocused();
+    const shown = await action.evaluate(element => {
+        const style = getComputedStyle(element);
+        const box = element.getBoundingClientRect();
+        return style.display !== 'none' && style.visibility !== 'hidden' && box.width > 0 && box.height > 0;
+    });
+    expect(shown).toBe(true);
+    await page.keyboard.press('Space');
+    await page.getByRole('button', { name: 'Copy link' }).focus();
+    await page.keyboard.press('Space');
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/line=2$/);
+});
+
+test('stop sits at the far right of the log heading', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openServers(page, 'admin', {}, '/operations/servers?log=server-main');
+    const crumb = page.getByTestId('server-log').locator('.crumb');
+    const stop = crumb.getByRole('button', { name: 'Stop' });
+    const crumbBox = await crumb.boundingBox();
+    const stopBox = await stop.boundingBox();
+    expect(crumbBox).toBeTruthy();
+    expect(stopBox).toBeTruthy();
+    expect(stopBox!.x + stopBox!.width).toBeGreaterThan(crumbBox!.x + crumbBox!.width - 24);
+});
+
 test('the phone Times control shows and hides timestamps', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     const { hubs } = await openServers(page, 'admin', {}, '/operations/servers?log=server-main');

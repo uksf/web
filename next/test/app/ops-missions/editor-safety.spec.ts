@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { apiUrl, mockApi } from '../mock-api';
 import { opsData, opsHandlers, type Sent } from './handlers';
 
@@ -39,6 +39,39 @@ for (const [path, endpoint, action] of [
         await expect(page.getByRole('dialog')).not.toContainText('0 missions');
     });
 }
+
+const iw3 = `${iron}/missions/m-iw3`;
+
+test('mission delete says the intel count is unknown when the request fails', async ({ page }) => {
+    await mockApi(page, { role: 'admin', extra: [
+        http.get(`${apiUrl}/intelpages`, () => HttpResponse.json({ error: 'Unavailable' }, { status: 500 })),
+        ...opsHandlers(opsData())
+    ] });
+    await page.goto(iw3);
+    await page.getByRole('button', { name: 'Delete mission' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('could not be counted');
+    await expect(dialog).not.toContainText('0 intel');
+});
+
+test('mission delete says the intel count is unknown while the request is loading', async ({ page }) => {
+    await mockApi(page, { role: 'admin', extra: [
+        http.get(`${apiUrl}/intelpages`, async () => { await delay(8000); return HttpResponse.json([]); }),
+        ...opsHandlers(opsData())
+    ] });
+    await page.goto(iw3);
+    await page.getByRole('button', { name: 'Delete mission' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('could not be counted');
+    await expect(dialog).not.toContainText('0 intel');
+});
+
+test('phone operations tabs keep a left scroll affordance', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await mockApi(page, { role: 'admin', extra: opsHandlers(opsData()) });
+    await page.goto('/operations/missions');
+    await expect(page.getByRole('navigation', { name: 'Operations' }).locator('.tfd.l')).toBeAttached();
+});
 
 test('a past campaign cannot be deleted', async ({ page }) => {
     await mockApi(page, { role: 'admin', extra: opsHandlers(opsData()) });

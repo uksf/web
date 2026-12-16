@@ -20,6 +20,15 @@ test('a launched auto-launch mission no longer promises to launch by itself', as
     await expect(tile.locator('[title^="Launches by itself"]')).toHaveCount(0);
 });
 
+test('a launched next mission does not promise to launch on the campaign card', async ({ page }) => {
+    await page.clock.setFixedTime(now);
+    await mockApi(page, { role: 'admin', notifications: [], extra: opsHandlers(opsData({ missions: launched })) });
+    await page.goto('/operations/campaigns/c-kestrel');
+    const card = page.getByTestId('next-mission');
+    await expect(card).toContainText('Iron Wake 3');
+    await expect(card.getByText(/Launches by itself/)).toHaveCount(0);
+});
+
 for (const width of [375, 1200]) {
     test(`an auto-launch mission launches now after confirmation at ${width}px`, async ({ page }) => {
         const sent: Sent[] = [];
