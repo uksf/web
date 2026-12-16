@@ -67,7 +67,7 @@ export function CommentThread({ id, hint, placeholder }: { id: string; hint: str
             </div>)}
         </div>
         {canPost.data ? <form className="rvi" onSubmit={send}>
-            <textarea className="ta" aria-label="Message" placeholder={placeholder} maxLength={1000} value={text} onChange={event => setText(event.target.value)} onKeyDown={enter} />
+            <textarea className="ta" aria-label="Message" placeholder={placeholder} maxLength={1000} disabled={post.isPending} value={text} onChange={event => setText(event.target.value)} onKeyDown={enter} />
             {text.length > 900 ? <small className="rvn">{`${text.length} / 1000`}</small> : null}
             <button type="submit" className="gb" disabled={!text.trim() || post.isPending}>Send</button>
         </form> : null}

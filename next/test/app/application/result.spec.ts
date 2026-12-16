@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { http, HttpResponse } from 'msw';
 import { apiUrl } from '../mock-api';
-import { account, called, ok, openApplication } from './fixtures';
+import { account, apiError, called, ok, openApplication } from './fixtures';
 
 test('a submitted applicant sees the next steps and the latest chat, and sends a message', async ({ page }) => {
     const { calls, hubs } = await openApplication(page, 'submitted');
@@ -24,6 +24,23 @@ test('a submitted applicant sees the next steps and the latest chat, and sends a
     await expect(chat.locator('.m').last()).toContainText('Live reply');
     hubs.send('commentThread', 'DeleteComment', 'live-1');
     await expect(chat.getByText('Live reply')).toHaveCount(0);
+});
+
+test('a failed message keeps the draft and reports the error', async ({ page }) => {
+    let release = () => {};
+    const held = new Promise<void>(resolve => { release = resolve; });
+    await openApplication(page, 'submitted', [http.put(`${apiUrl}/commentthread/thread-1`, async () => {
+        await held;
+        return apiError('Message was rejected');
+    })]);
+    const message = page.getByRole('region', { name: 'Application chat' }).getByLabel('Message');
+    await message.fill('Keep my draft');
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expect(message).toBeDisabled();
+    release();
+    await expect(page.getByRole('dialog')).toContainText('Message was rejected');
+    await expect(message).toHaveValue('Keep my draft');
+    await expect(message).toBeEnabled();
 });
 
 test('an applicant deletes their own message', async ({ page }) => {
