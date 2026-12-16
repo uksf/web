@@ -21,7 +21,12 @@ function DocumentRow({ document, folder, level, selected, actions }: { document:
     const href = selected ? '/information/docs' : `/information/docs?folder=${folder.id}&document=${document.id}`;
     return <div className={`td${selected ? ' on' : ''}${menu ? ' act' : ''}`} style={depth(level)}>
         <Link to={href} aria-current={selected ? 'page' : undefined}><i className="mi" aria-hidden="true">description</i><span>{document.name}</span></Link>
-        {document.canWrite ? <span className="ta"><span className="mw"><button type="button" className="ib sm" aria-label={`Options for ${document.name}`} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}><i className="mi">more_horiz</i></button>{menu ? <MenuItems label={`Options for ${document.name}`} onClose={() => setMenu(false)} items={[{ icon: 'mode_edit', label: 'Edit document', onClick: () => actions.editDocument(document, folder) }, { icon: 'highlight_off', label: 'Delete document', danger: true, onClick: () => actions.deleteDocument(document, folder) }]} /> : null}</span></span> : null}
+                {document.canWrite ? <span className="ta"><span className="mw">
+            <button type="button" className="ib sm" aria-label={`Options for ${document.name}`} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}><i className="mi">more_horiz</i>
+            </button>{menu ? <MenuItems label={`Options for ${document.name}`} onClose={() => setMenu(false)} items={[{ icon: 'mode_edit', label: 'Edit document',
+                onClick: () => actions.editDocument(document, folder) }, { icon: 'highlight_off', label: 'Delete document', danger: true, onClick: () => actions.deleteDocument(document,
+                folder) }]} /> : null}</span>
+            </span> : null}
     </div>;
 }
 
@@ -33,8 +38,16 @@ function FolderRow({ folder, level, ...props }: TreeProps & { folder: FolderMeta
     const open = expanded.has(folder.id) && !empty;
     return <>
         <div className={`tf${menu ? ' act' : ''}`} style={depth(level)}>
-            <button type="button" className="tt" aria-expanded={empty ? undefined : open} disabled={empty} onClick={() => onToggle(folder.id)}><i aria-hidden="true" className={`mi${empty ? ' blank' : ''}`}>{open ? 'expand_more' : 'chevron_right'}</i><i className="mi" aria-hidden="true">folder</i><span>{folder.name}</span></button>
-            {folder.canWrite ? <span className="ta"><button type="button" className="ib sm" aria-label={`Create new document in ${folder.name}`} title="Create new document" onClick={() => actions.addDocument(folder)}><i className="mi">add</i></button><span className="mw"><button type="button" className="ib sm" aria-label={`Options for ${folder.name}`} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}><i className="mi">more_horiz</i></button>{menu ? <MenuItems label={`Options for ${folder.name}`} onClose={() => setMenu(false)} items={[{ icon: 'add', label: 'Add folder', onClick: () => actions.addFolder(folder) }, { icon: 'mode_edit', label: 'Edit folder', onClick: () => actions.editFolder(folder) }, { icon: 'highlight_off', label: 'Delete folder', danger: true, onClick: () => actions.deleteFolder(folder) }]} /> : null}</span></span> : null}
+                        <button type="button" className="tt" aria-expanded={empty ? undefined : open} disabled={empty} onClick={() => onToggle(folder.id)}>
+                <i aria-hidden="true" className={`mi${empty ? ' blank' : ''}`}>{open ? 'expand_more' : 'chevron_right'}</i><i className="mi" aria-hidden="true">folder</i><span>{folder.name}</span></button>
+                        {folder.canWrite ? <span className="ta">
+                <button type="button" className="ib sm" aria-label={`Create new document in ${folder.name}`} title="Create new document" onClick={() => actions.addDocument(folder)}><i className="mi">add</i></button>
+                <span className="mw"><button type="button" className="ib sm" aria-label={`Options for ${folder.name}`} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+                <i className="mi">more_horiz</i>
+                </button>{menu ? <MenuItems label={`Options for ${folder.name}`} onClose={() => setMenu(false)} items={[{ icon: 'add', label: 'Add folder',
+                    onClick: () => actions.addFolder(folder) }, { icon: 'mode_edit', label: 'Edit folder', onClick: () => actions.editFolder(folder) },
+                    { icon: 'highlight_off', label: 'Delete folder', danger: true, onClick: () => actions.deleteFolder(folder) }]} /> : null}</span>
+                </span> : null}
         </div>
         {open ? <>
             {children.map(child => <FolderRow key={child.id} {...props} folder={child} level={level + 1} />)}
@@ -45,7 +58,8 @@ function FolderRow({ folder, level, ...props }: TreeProps & { folder: FolderMeta
 
 export function DocTree(props: TreeProps & { className?: string }) {
     const roots = props.folders.filter(folder => folder.parent === rootFolder);
-    return <nav className={`trb list-rows${props.className ? ` ${props.className}` : ''}`} aria-label="Docs">{roots.length === 0 ? <span className="emp3">No folders yet</span> : roots.map(folder => <FolderRow key={folder.id} {...props} folder={folder} level={0} />)}</nav>;
+        return <nav className={`trb list-rows${props.className ? ` ${props.className}` : ''}`} aria-label="Docs">{roots.length === 0 ? <span className="emp3">No folders yet</span> : roots.map(folder => <FolderRow key={folder.id}
+            {...props} folder={folder} level={0} />)}</nav>;
 }
 
 export function ancestors(folders: FolderMetadata[], folderId: string | null): string[] {

@@ -20,19 +20,25 @@ export function useLogs<T>(path: string, chipKey?: { url: string; api: string; a
     const size = (pageSizes as readonly string[]).includes(params.get('size') ?? '') ? params.get('size') as PageSize : '25';
     const chips = chipKey ? (params.get(chipKey.url) ?? '').split(',').filter(Boolean) : [];
     const [typed, setTyped] = useState(filter);
-    const update = (changes: Record<string, string | null>) => setParams(current => {
+    const update = (changes: Record<string, string | null>, replace = true) => setParams(current => {
         const next = new URLSearchParams(current);
         for (const [key, value] of Object.entries(changes)) {
             if (value) next.set(key, value); else next.delete(key);
         }
         return next;
-    }, { replace: true });
+    }, { replace });
+    useEffect(() => { setTyped(filter); }, [filter]);
     useEffect(() => {
         const cleaned = typed.trim().toLowerCase();
         if (cleaned === filter) return;
-        const timer = setTimeout(() => update({ filter: cleaned || null, page: null }), 150);
+        const timer = setTimeout(() => {
+            const current = new URLSearchParams(window.location.search);
+            if (cleaned) current.set('filter', cleaned); else current.delete('filter');
+            current.delete('page');
+            setParams(current, { replace: false });
+        }, 150);
         return () => clearTimeout(timer);
-    }, [typed]);
+    }, [typed, filter]);
     const query = new URLSearchParams({ page: String(page + 1), pageSize: size, sortDirection: '1', sortField: 'timestamp', filter });
     if (chipKey && chips.length > 0 && chips.length < chipKey.all) query.set(chipKey.api, chips.join(','));
     const result = useApiQuery<Paged<T>>(`${path}?${query}`, { placeholderData: previous => previous });

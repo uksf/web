@@ -13,6 +13,15 @@ import './section.css';
 
 type Deleting = { title: string; body: string; path: string } | null;
 
+function selectionDeleted(path: string, folder: string | null, documentId: string | null, folders: FolderMetadata[]) {
+    if (!folder || !documentId) return false;
+    if (path === documentPath(folder, documentId)) return true;
+    const prefix = `${foldersPath}/`;
+    const id = path.startsWith(prefix) ? path.slice(prefix.length) : '';
+    if (!id || id.includes('/')) return false;
+    return ancestors(folders, folder).includes(id);
+}
+
 function crumbOf(folders: FolderMetadata[], metadata: DocumentMetadata) {
     const names = new Map(folders.map(folder => [folder.id, folder.name]));
     return [...ancestors(folders, metadata.folder).reverse().map(id => names.get(id) ?? ''), metadata.name].join(' / ');
@@ -53,22 +62,25 @@ export function DocsPage() {
         addFolder: target => setDialog({ kind: 'folder', parent: target.id, inherited: target.parent === rootFolder ? target.permissions : target.inheritedPermissions }),
         editFolder: target => setDialog({ kind: 'folder', parent: target.parent, id: target.id, name: target.name, owner: target.owner, permissions: target.permissions, inherited: target.inheritedPermissions }),
         deleteFolder: target => setDeleting({ title: 'Delete folder', body: `Are you sure you want to delete '${target.name}' and all its folders and documents?`, path: `${foldersPath}/${target.id}` }),
-        editDocument: (target, parent) => setDialog({ kind: 'document', folder: parent.id, folderName: parent.name, id: target.id, name: target.name, owner: target.owner, permissions: target.permissions, inherited: target.inheritedPermissions }),
+                editDocument: (target, parent) => setDialog({ kind: 'document', folder: parent.id, folderName: parent.name, id: target.id, name: target.name, owner: target.owner, permissions: target.permissions,
+            inherited: target.inheritedPermissions }),
         deleteDocument: (target, parent) => setDeleting({ title: 'Delete document', body: `Are you sure you want to delete '${target.name}'`, path: documentPath(parent.id, target.id) })
     };
     const saved = () => {
-        if (dialog && !dialog.id) expand(dialog.kind === 'folder' ? dialog.parent : dialog.folder);
+        const edited = dialog;
+        if (edited && !edited.id) expand(edited.kind === 'folder' ? edited.parent : edited.folder);
         setDialog(null);
     };
     const remove = (target: NonNullable<Deleting>) => {
         setDeleting(null);
         api.request('DELETE', target.path)
-            .then(() => { if (folder && documentId && target.path.startsWith(`${foldersPath}/${folder}`)) setParams({}); })
+            .then(() => { if (selectionDeleted(target.path, folder, documentId, all)) setParams({}); })
             .catch((error: { error?: string }) => messages.show(error.error ?? 'The delete did not complete'))
             .finally(reload);
     };
     const toggle = (id: string) => setExpanded(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
-    const tree = folders.isPending ? <PageLoading label="Loading docs" /> : folders.isError ? <PageFailed title="Docs did not load" onRetry={reload} /> : <DocTree folders={all} selected={{ folder, document: documentId }} expanded={expanded} onToggle={toggle} actions={actions} className={phone ? 'ptree' : undefined} />;
+        const tree = folders.isPending ? <PageLoading label="Loading docs" /> : folders.isError ? <PageFailed title="Docs did not load" onRetry={reload} /> : <DocTree folders={all} selected={{ folder,
+        document: documentId }} expanded={expanded} onToggle={toggle} actions={actions} className={phone ? 'ptree' : undefined} />;
     const createRoot = () => setDialog({ kind: 'folder', parent: rootFolder });
     const view = metadata.data ? <DocView key={metadata.data.id} metadata={metadata.data} crumb={crumbOf(all, metadata.data)} toc={treeHidden && !phone} /> : null;
     const overlays = <>
@@ -80,14 +92,18 @@ export function DocsPage() {
         const showTree = !metadata.data || picking;
         return <div className="info info-docs-phone" data-testid="docs">
             {showTree ? <><div className="ph"><h1>Docs</h1><span className="f" /><button type="button" className="ib" aria-label="Create new folder" onClick={createRoot}><i className="mi">create_new_folder</i></button></div>{tree}</>
-                : <><button type="button" className="pn dpk" onClick={() => setPicking(true)}><i className="mi">menu_book</i><div><span className="k2">Docs</span><b>{metadata.data ? crumbOf(all, metadata.data) : ''}</b></div><i className="mi">unfold_more</i></button>{view}</>}
+                                : <><button type="button" className="pn dpk" onClick={() => setPicking(true)}><i className="mi">menu_book</i><div><span className="k2">Docs</span>
+                    <b>{metadata.data ? crumbOf(all, metadata.data) : ''}</b></div><i className="mi">unfold_more</i></button>{view}</>}
             {overlays}
         </div>;
     }
     return <div className="info info-docs" data-testid="docs">
         {treeHidden ? <button type="button" className="gb ob" onClick={() => setTreeHidden(false)}><i className="mi">menu_book</i>Docs</button>
-            : <aside className="tr"><div className="trh"><span className="k2">Docs</span><span className="f" /><button type="button" className="ib" aria-label="Create new folder" title="Create new folder" onClick={createRoot}><i className="mi">create_new_folder</i></button><button type="button" className="ib" aria-label="Hide docs" title="Hide docs" onClick={() => setTreeHidden(true)}><i className="mi">first_page</i></button></div>{tree}</aside>}
-        <div className="rd">{view ?? (metadata.isPending && folder && documentId ? <PageLoading label="Loading document" /> : <div className="rc"><div className="emp" data-state="empty"><i className="mi">menu_book</i><b>Select a document from the left</b></div></div>)}</div>
+                        : <aside className="tr"><div className="trh"><span className="k2">Docs</span><span className="f" />
+                <button type="button" className="ib" aria-label="Create new folder" title="Create new folder" onClick={createRoot}><i className="mi">create_new_folder</i></button>
+                <button type="button" className="ib" aria-label="Hide docs" title="Hide docs" onClick={() => setTreeHidden(true)}><i className="mi">first_page</i></button></div>{tree}</aside>}
+                <div className="rd">{view ?? (metadata.isPending && folder && documentId ? <PageLoading label="Loading document" /> : <div className="rc"><div className="emp" data-state="empty">
+            <i className="mi">menu_book</i><b>Select a document from the left</b></div></div>)}</div>
         {overlays}
     </div>;
 }

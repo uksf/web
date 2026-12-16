@@ -1,4 +1,4 @@
-import type { Board, BoardCard } from './info-api';
+import { doneColumn, type Board, type BoardCard } from './info-api';
 
 export type CardDrop = { cardId: string; from: number; to: number; index: number };
 
@@ -27,6 +27,11 @@ export function appendDone(board: Board, key: number, more: BoardCard[]): Board 
     return { ...board, columns: board.columns.map(column => column.key === key ? { ...column, cards: [...column.cards, ...more.filter(card => !column.cards.some(existing => existing.id === card.id))] } : column) };
 }
 
+export function withExtraDone(board: Board, extra: BoardCard[]): Board {
+    const present = new Set(board.columns.flatMap(column => column.cards.map(card => card.id)));
+    return appendDone(board, doneColumn, extra.filter(card => !present.has(card.id)));
+}
+
 export function findCard(board: Board, cardId: string | null) {
     if (!cardId) return null;
     for (const column of board.columns) {
@@ -34,14 +39,4 @@ export function findCard(board: Board, cardId: string | null) {
         if (card) return { card, column };
     }
     return null;
-}
-
-export function mergeBoardUpdate(board: Board, update: Partial<Board>): Board {
-    return {
-        ...board,
-        ...(update.name ? { name: update.name } : {}),
-        ...(update.labels ? { labels: update.labels } : {}),
-        ...(update.members ? { members: update.members } : {}),
-        ...(update.permissions ? { permissions: update.permissions } : {})
-    };
 }

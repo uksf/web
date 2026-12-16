@@ -77,6 +77,24 @@ test('Discord event chips send the API event names', async ({ page }) => {
     await expect(page.locator('.lr:not(.lh)').first()).toContainText('JOINEDredwing1229566668370055772Joined (No connected account)');
 });
 
+test('The filter box follows browser Back, and a chip during typing is kept', async ({ page }) => {
+    const { recorder } = await adminApi(page, recorder => [route(recorder, 'get', '/logging/discord', request => paged(discordRows, 311))]);
+    await page.goto('/admin/discord');
+    const box = page.getByRole('textbox', { name: 'Filter' });
+    await box.fill('alpha');
+    await expect(page).toHaveURL(/filter=alpha/);
+    await box.fill('beta');
+    await expect(page).toHaveURL(/filter=beta/);
+    await page.goBack();
+    await expect(page).toHaveURL(/filter=alpha/);
+    await expect(box).toHaveValue('alpha');
+    await box.fill('delta');
+    await page.getByRole('button', { name: 'Joined' }).click();
+    await expect(page).toHaveURL(/events=Joined/);
+    await expect(page).toHaveURL(/filter=delta/);
+    await expect.poll(() => recorder.last('GET', '/logging/discord')?.query).toMatchObject({ filter: 'delta', eventTypes: 'Joined' });
+});
+
 test('a log that fails to load shows the failed state and retries', async ({ page }) => {
     let fail = true;
     await adminApi(page, recorder => [route(recorder, 'get', '/logging/audit', () => fail ? apiError('Database unavailable', 500) : paged(auditRows))]);

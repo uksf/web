@@ -143,3 +143,28 @@ test('logged out visitor is sent to login', async ({ page }) => {
     await page.goto('/information/boards/unit-tasks');
     await expect(page).toHaveURL(/\/login/);
 });
+
+test('board settings event refetches the server board', async ({ page }) => {
+    const state = infoState();
+    const { hubs } = await mockInfo(page, 'member', state);
+    await page.goto('/information/boards/unit-tasks');
+    await expect(page.getByRole('heading', { name: 'Unit Tasks' })).toBeVisible();
+    await expect.poll(() => hubs.connected('board')).toBe(true);
+    state.board.name = 'Renamed board';
+    hubs.send('board', 'ReceiveBoardUpdated', { boardId: 'unit-tasks' });
+    await expect(page.getByRole('heading', { name: 'Renamed board' })).toBeVisible();
+});
+
+test('card updates do not erase unsaved board settings', async ({ page }) => {
+    const state = infoState();
+    const { hubs, sent } = await mockInfo(page, 'admin', state);
+    await page.goto('/information/boards/unit-tasks');
+    await page.getByRole('button', { name: 'Board settings' }).click();
+    await page.getByLabel('Board name').fill('My unsaved name');
+    await expect.poll(() => hubs.connected('board')).toBe(true);
+    const before = sent.filter(call => call.path === '/boards/unit-tasks' && call.method === 'GET').length;
+    state.board.columns[0].cards[0].title = 'Updated card';
+    hubs.send('board', 'ReceiveCardUpdated', { boardId: 'unit-tasks' });
+    await expect.poll(() => sent.filter(call => call.path === '/boards/unit-tasks' && call.method === 'GET').length).toBeGreaterThan(before);
+    await expect(page.getByLabel('Board name')).toHaveValue('My unsaved name');
+});

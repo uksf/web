@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import { useHub } from '../../hubs';
 import { useApiQuery, useSetApiData } from '../../query';
-import type { Build, BuildStep, BuildSummary } from './types';
+import { type Build, type BuildStep, type BuildSummary } from './types';
 
 export type BuildsKind = 'dev' | 'rc';
 export type RcGroup = { version: string; builds: BuildSummary[] };
+export type CreatedBuild = { id: string } | null;
 
 const listPath: Record<BuildsKind, string> = { dev: '/modpack/builds', rc: '/modpack/rcs' };
 const listEvent: Record<BuildsKind, string> = { dev: 'ReceiveBuild', rc: 'ReceiveReleaseCandidateBuild' };
@@ -21,7 +22,7 @@ export function groupRcs(builds: BuildSummary[]): RcGroup[] {
     return versions.map(version => ({ version, builds: builds.filter(build => build.version === version).sort(byNumber) }));
 }
 
-export function useBuildList(kind: BuildsKind, onIncoming: (build: BuildSummary) => void) {
+export function useBuildList(kind: BuildsKind) {
     const path = listPath[kind];
     const query = useApiQuery<BuildSummary[]>(path, { staleTime: 0 });
     const setData = useSetApiData();
@@ -29,7 +30,6 @@ export function useBuildList(kind: BuildsKind, onIncoming: (build: BuildSummary)
         [listEvent[kind]]: (...args: unknown[]) => {
             const build = args[0] as BuildSummary;
             setData<BuildSummary[]>(path, current => patchBuild(current, build));
-            onIncoming(build);
         }
     }, () => void query.refetch());
     return query;

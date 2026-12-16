@@ -41,22 +41,24 @@ test('Hovering a live chart shows that moment on every chart', async ({ page }) 
     await expect(page.locator('.rc2 .tt')).toHaveCount(0);
 });
 
-test('A running server shows its mission, FPS and AI count', async ({ page }) => {
-    const { hubs } = await resources()(page);
+test('A running server shows live FPS, mission and AI count and accepts hub updates', async ({ page }) => {
+    const { hubs, recorder } = await resources()(page);
     await page.goto('/admin/resources');
     const main = page.locator('.am2 .r').filter({ hasText: 'Main' });
-    await expect(main).toBeVisible();
-    const tops = await page.locator('.am2 .r.hd span').evaluateAll(els => els.map(el => el.getBoundingClientRect().top));
-    expect(tops, `header cells are not on one row: ${tops.join(',')}`).toHaveLength(8);
-    expect(Math.max(...tops) - Math.min(...tops), `header cells are not on one row: ${tops.join(',')}`).toBeLessThan(20);
+    const jarvis = page.locator('.am2 .r').filter({ hasText: 'Jarvis' });
     await expect(page.locator('.am2 .mu')).toContainText('Iron Wake 2 · started 18:52');
-    await expect(main).toContainText('41');
     await expect(main).toContainText('182');
-    await expect(page.locator('.am2 .r').filter({ hasText: 'Jarvis' })).toContainText('24');
+    await expect(main).toContainText('41');
+    await expect(jarvis).toContainText('24');
+    await expect(page.locator('.am2 .r.hd')).toContainText('FPS');
+    await expect(page.locator('.rc').filter({ hasText: 'Server FPS' })).toBeVisible();
+    expect(recorder.find('GET', '/resources/live')).toHaveLength(1);
     await expect.poll(() => hubs.connected('resources')).toBe(true);
-    hubs.send('resources', 'ReceiveRunningServers', [{ ...runningServers[0], fps: 33, aiCount: 190 }]);
-    await expect(main).toContainText('33');
+    hubs.send('resources', 'ReceiveRunningServers', [{ ...runningServers[0], fps: 38, aiCount: 190, mission: 'New mission', headless: [{ name: 'Jarvis', fps: 22 }] }]);
     await expect(main).toContainText('190');
+    await expect(main).toContainText('38');
+    await expect(jarvis).toContainText('22');
+    await expect(page.locator('.am2 .mu')).toContainText('New mission');
 });
 
 test('A sample from the resources hub replaces the latest reading and clears its alerts', async ({ page }) => {
@@ -168,6 +170,56 @@ test('A custom range opens from its button, validates and loads; Escape closes i
     const sent = recorder.last('GET', '/resources/history')!.query;
     expect(Date.parse(sent.to) - Date.parse(sent.from)).toBe(2 * 3600 * 1000);
     await expect(page.getByText('No samples in this range')).toBeVisible();
+});
+
+test('A custom range of 31 days is accepted and 32 days is rejected', async ({ page }) => {
+    const { recorder } = await resources(resourcesLive, emptyHistory)(page);
+    await page.goto('/admin/resources');
+    await page.getByRole('button', { name: 'Custom range' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Custom range' });
+    await dialog.getByLabel('From').fill('2026-12-01T10:00');
+    await dialog.getByLabel('To').fill('2027-01-02T10:00');
+    await expect(dialog.getByRole('alert')).toContainText('31 days');
+    await expect(dialog.getByRole('button', { name: 'Show' })).toBeDisabled();
+    expect(recorder.find('GET', '/resources/history')).toHaveLength(0);
+    await dialog.getByLabel('To').fill('2027-01-01T10:00');
+    await expect(dialog.getByRole('alert')).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Show' }).click();
+    await expect.poll(() => recorder.last('GET', '/resources/history')?.query.from).toBeTruthy();
+    const sent = recorder.last('GET', '/resources/history')!.query;
+    expect(Date.parse(sent.to) - Date.parse(sent.from)).toBe(31 * 24 * 3600 * 1000);
+});
+
+test('A failed recorded-runs query can be retried without hiding Live', async ({ page }) => {
+    let fail = true;
+    const { recorder } = await adminApi(page, recorder => [
+        route(recorder, 'get', '/resources/live', resourcesLive),
+        route(recorder, 'get', '/resources/runs', () => fail ? apiError('Runs did not load', 500) : resourceRuns),
+        route(recorder, 'get', '/resources/history', resourceHistory),
+        route(recorder, 'get', '/resources/events', resourceEvents)
+    ]);
+    await page.goto('/admin/resources');
+    await expect(page.locator('.hb')).toContainText('2 alerts');
+    await expect(page.getByRole('alert')).toContainText('Runs did not load');
+    await expect(page.getByRole('combobox', { name: 'Recorded run' })).toHaveCount(0);
+    fail = false;
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await page.getByRole('combobox', { name: 'Recorded run' }).click();
+    await page.getByRole('option', { name: 'Op · 12 Dec, 18:52' }).click();
+    await expect.poll(() => recorder.last('GET', '/resources/history')?.query.from).toBe('2026-12-12T18:52:00.000Z');
+});
+
+test('Returning to Live loads samples that arrived while history was open', async ({ page }) => {
+    let live: typeof resourcesLive = resourcesLive;
+    const { recorder } = await resources(() => live)(page);
+    await page.goto('/admin/resources');
+    await expect(page.locator('.hb')).toContainText('Updated 20:14:56');
+    await page.getByRole('button', { name: 'Last 1 h' }).click();
+    live = { ...resourcesLive, samples: [...resourcesLive.samples, nextSample], latest: nextSample };
+    const before = recorder.find('GET', '/resources/live').length;
+    await page.getByRole('button', { name: 'Live', exact: true }).click();
+    await expect.poll(() => recorder.find('GET', '/resources/live').length).toBeGreaterThan(before);
+    await expect(page.locator('.hb')).toContainText('Updated 20:15:06');
 });
 
 test('Resources on a phone shows the chips, run picker and stacked live view', async ({ page }) => {

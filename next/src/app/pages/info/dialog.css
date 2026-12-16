@@ -12,7 +12,7 @@
 .info .cf label{font-size:12px;font-weight:600;color:var(--dust)}
 .info .dlg3 .inp2{height:40px;border-radius:6px;padding:0 12px;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dust);background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,240,210,.22);width:100%}
 .info .inp2 .v{color:var(--text)}
-.info .inp2 input{font:inherit;color:inherit;background:transparent;border:0;outline:0;padding:0;min-width:0;width:38px}
+.info .inp2 input{font:inherit;color:inherit;background:transparent;border:0;padding:0;min-width:0;width:38px}
 .info .inp2 input::placeholder{color:inherit;opacity:1}
 .info .dft2{display:flex;align-items:center;gap:10px;padding-top:14px;border-top:1px solid var(--hairline)}
 .info .dlg3 .gd{height:36px;padding:0 16px;border-radius:6px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#16120a;background:var(--gold)}

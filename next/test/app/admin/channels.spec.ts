@@ -77,6 +77,30 @@ test('Channels on a phone pick the channel from a menu', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
 
+test('Add channel on a phone keeps the channel menu and can be cancelled', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await adminApi(page, recorder => adminHandlers(recorder));
+    await page.goto('/admin/channels');
+    await expect(page.locator('.cph')).toContainText('Lobby');
+    await page.getByRole('button', { name: 'Add channel' }).click();
+    await expect(page.getByRole('heading', { name: 'Add channel' })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'Channel' })).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.locator('.cph')).toContainText('Lobby');
+    await expect(page.getByRole('heading', { name: 'Add channel' })).toHaveCount(0);
+});
+
+test('Channels on a phone keep Save inside the viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await adminApi(page, recorder => adminHandlers(recorder));
+    await page.goto('/admin/channels');
+    const save = page.getByRole('button', { name: 'Save', exact: true });
+    await expect(save).toBeVisible();
+    const box = await save.boundingBox();
+    expect(box, 'Save has no box').toBeTruthy();
+    expect(box!.x + box!.width, `Save ends at ${box!.x + box!.width}`).toBeLessThanOrEqual(320);
+});
+
 test('Channels that fail to load show the failed state', async ({ page }) => {
     await adminApi(page, recorder => [route(recorder, 'get', '/discord/channelContents', () => apiError('Server error', 500)), ...adminHandlers(recorder)]);
     await page.goto('/admin/channels');

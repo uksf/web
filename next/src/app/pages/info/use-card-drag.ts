@@ -11,8 +11,12 @@ function dropAt(x: number, y: number, cardId: string): { column: number; index: 
     const target = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-column]');
     if (!target) return null;
     const column = Number(target.dataset.column);
+    if (target.dataset.drop === 'end') {
+        const count = Number(target.dataset.count);
+        return { column, index: Number.isFinite(count) ? count : 0 };
+    }
     const cards = [...target.querySelectorAll<HTMLElement>('[data-card]')].filter(element => element.dataset.card !== cardId);
-    const index = target.dataset.drop === 'end' ? cards.length : cards.filter(element => {
+    const index = cards.filter(element => {
         const rect = element.getBoundingClientRect();
         return rect.top + rect.height / 2 < y;
     }).length;
