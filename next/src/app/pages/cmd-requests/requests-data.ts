@@ -23,7 +23,7 @@ export type CommandRequest = {
     reviews?: Record<string, number>;
 };
 
-export type RequestItem = { data: CommandRequest; displayReason: string; displayType: string; iconKey?: string; colorKey: string; canOverride: boolean; reviews: Review[] };
+export type RequestItem = { data: CommandRequest; displayReason: string | null; reasonHidden?: boolean; displayType: string; iconKey?: string; colorKey: string; canOverride: boolean; reviews: Review[] };
 
 export type RequestsResponse = { myRequests: RequestItem[]; otherRequests: RequestItem[] };
 
