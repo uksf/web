@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useHub } from '../../hubs';
-import { apiKey, useApiQuery } from '../../query';
+import { useApiQuery } from '../../query';
 
 export const reviewState = { approved: 0, rejected: 1, pending: 2 } as const;
 
@@ -75,7 +75,10 @@ export const reviewerName = (review: Review, accountId: string) => review.id ===
 export function useRequests() {
     const client = useQueryClient();
     const query = useApiQuery<RequestsResponse>(requestsPath);
-    const refresh = () => void client.invalidateQueries({ queryKey: apiKey(requestsPath) });
+    const refresh = () => void client.invalidateQueries({ predicate: query => {
+        const [family, path] = query.queryKey;
+        return family === 'api' && typeof path === 'string' && (path === requestsPath || path.startsWith(`${requestsPath}/history?`));
+    } });
     useHub('commandRequests', { ReceiveRequestUpdate: refresh }, refresh);
     return { query, refresh };
 }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { myRequests } from './fixtures';
+import { history, myRequests } from './fixtures';
 import { openRequests, type Sent } from './handlers';
 
 const card = (page: Page, name: string) => page.getByRole('article', { name });
@@ -21,6 +21,28 @@ test('approve sends the review and refreshes the list', async ({ page }) => {
     await expect(card(page, 'Promotion for Pte.Ellingham.O')).toHaveCount(0);
     expect(reviewCalls(sent)).toEqual([{ method: 'PATCH', path: '/commandrequests/r1', body: { reviewState: 0, overriden: false } }]);
     expect(calls.filter(call => call === 'GET /commandrequests').length).toBeGreaterThan(1);
+});
+
+test('a review refreshes the mounted recent history', async ({ page }) => {
+    const recent = [history[0]];
+    await openRequests(page, { history: recent });
+    const side = page.getByRole('region', { name: 'History' });
+    await expect(side).toContainText('Pte.Kowalski.J');
+    recent.unshift({ ...history[0], data: { ...history[0].data, id: 'r1', displayRecipient: 'Pte.Ellingham.O' } });
+    await card(page, 'Promotion for Pte.Ellingham.O').getByRole('button', { name: 'Approve' }).click();
+    await expect(card(page, 'Promotion for Pte.Ellingham.O')).toHaveCount(0);
+    await expect(side).toContainText('Pte.Ellingham.O');
+});
+
+test('a hub update refreshes the mounted recent history', async ({ page }) => {
+    const recent = [history[0]];
+    const { hubs } = await openRequests(page, { history: recent });
+    const side = page.getByRole('region', { name: 'History' });
+    await expect(side).toContainText('Pte.Kowalski.J');
+    await expect.poll(() => hubs.connected('commandRequests')).toBe(true);
+    recent.unshift({ ...history[0], data: { ...history[0].data, id: 'r1', displayRecipient: 'Pte.Ellingham.O' } });
+    hubs.send('commandRequests', 'ReceiveRequestUpdate');
+    await expect(side).toContainText('Pte.Ellingham.O');
 });
 
 test('reject sends a rejected review', async ({ page }) => {
