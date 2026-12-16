@@ -5,19 +5,30 @@ import { GameEnvironment, type Build, type BuildStep, type BuildSummary } from '
 
 export type BuildsKind = 'dev' | 'rc';
 export type RcGroup = { version: string; builds: BuildSummary[] };
-export type RequestedBuild = { kind: 'new'; reference: string } | { kind: 'rebuild'; number: number; environment: number; version: string };
+export type RequestedBuild = { kind: 'new'; reference: string } | { kind: 'rebuild'; number: number; environment: number; version: string; branch: string };
 
 const commitSha = /^[a-fA-F0-9]{40}$/;
+const branchName = (branch: string) => branch.replace(/^refs\/heads\//, '');
+
+export function rebuildRequest(selected: BuildSummary, builds: BuildSummary[]): RequestedBuild {
+    const latest = selected.environment === GameEnvironment.Dev
+        ? builds.filter(item => item.environment === GameEnvironment.Dev).sort((left, right) => right.buildNumber - left.buildNumber)[0]
+        : selected;
+    return { kind: 'rebuild', number: selected.buildNumber, environment: selected.environment, version: selected.version, branch: latest?.commit?.branch ?? '' };
+}
 
 export function matchesRequestedBuild(build: BuildSummary, requested: RequestedBuild): boolean {
+    if (build.isRebuild && requested.kind !== 'rebuild') return false;
     if (requested.kind === 'rebuild') {
         const message = requested.environment === GameEnvironment.Release ? `Re-deployment of release ${requested.version}` : `Rebuild of #${requested.number}`;
-        return build.isRebuild && build.environment === requested.environment && build.version === requested.version && build.commit?.message === message;
+        const versionOk = requested.environment === GameEnvironment.Dev || build.version === requested.version;
+        const branchOk = branchName(build.commit?.branch ?? '') === branchName(requested.branch);
+        return build.isRebuild && build.environment === requested.environment && versionOk && branchOk && build.commit?.message === message;
     }
     const commit = build.commit;
-    if (!commit) return false;
+    if (!commit || build.isRebuild) return false;
     if (commitSha.test(requested.reference)) return commit.after.toLowerCase() === requested.reference.toLowerCase();
-    return commit.branch.replace(/^refs\/heads\//, '') === requested.reference;
+    return branchName(commit.branch) === requested.reference;
 }
 
 const listPath: Record<BuildsKind, string> = { dev: '/modpack/builds', rc: '/modpack/rcs' };

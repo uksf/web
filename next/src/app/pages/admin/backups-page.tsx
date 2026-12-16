@@ -5,6 +5,7 @@ import { useApiQuery } from '../../query';
 import { PageFailed, QueryView } from '../../states';
 import { AdminDialog, type Confirm } from './admin-dialog';
 import { AdminPage } from './admin-layout';
+import { childOf, covered, excludesPath, restoreBlock, samePath } from './backup-coverage';
 import { BackupTree, type TreeActions, type TreeNode } from './backup-tree';
 import { BackupEntries, type BackupEntry } from './backup-entries';
 import { longDate } from './format';
@@ -26,27 +27,6 @@ function Runs({ runs }: { runs: BackupRun[] }) {
     </div>)}</div>;
 }
 
-const windowsPath = (path: string) => path.includes('\\');
-const samePath = (left: string, right: string) => {
-    const win = windowsPath(left) || windowsPath(right);
-    const normalize = (path: string) => (win ? path.toLowerCase() : path).replace(win ? /\\+$/ : /\/+$/, '');
-    return normalize(left) === normalize(right);
-};
-const childOf = (parent: string, child: string) => {
-    const win = windowsPath(parent) || windowsPath(child);
-    const base = (win ? parent.toLowerCase() : parent).replace(win ? /\\+$/ : /\/+$/, '');
-    const next = win ? child.toLowerCase() : child;
-    return next.startsWith(`${base}${win ? '\\' : '/'}`);
-};
-const excludesPath = (entry: BackupEntry, rule: string, path: string) => {
-    if (!/[\\/]/.test(rule) && /[*?]/.test(rule)) {
-        const pattern = rule.split('').map(char => char === '*' ? '.*' : char === '?' ? '.' : char.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('');
-        const names = path.slice(entry.path.length).split(/[\\/]+/).filter(Boolean);
-        return names.some(name => new RegExp(`^${pattern}$`, 'i').test(name));
-    }
-    return samePath(rule, path) || childOf(rule, path);
-};
-const covered = (entry: BackupEntry, path: string) => entry.enabled && (samePath(entry.path, path) || entry.recursive && childOf(entry.path, path) && !entry.excludes.some(rule => excludesPath(entry, rule, path)));
 
 function Backups({ entries, refetch }: { entries: BackupEntry[]; refetch: () => void }) {
     const { api, messages } = useCore();
@@ -67,13 +47,15 @@ function Backups({ entries, refetch }: { entries: BackupEntry[]; refetch: () => 
     }) });
     const update = (entry: BackupEntry) => void save(api.request('PATCH', '/backups/entries', entry));
     const actions: TreeActions = {
-        mode: path => entries.some(entry => entry.enabled && samePath(entry.path, path)) ? 'selected' : entries.some(entry => covered(entry, path)) ? 'inside' : 'free',
+        mode: node => entries.some(entry => entry.enabled && samePath(entry.path, node.path)) ? 'selected' : entries.some(entry => covered(entry, node)) ? 'inside' : 'free',
         include: (node: TreeNode) => {
             const owner = entries.find(entry => samePath(entry.path, node.path) || entry.recursive && childOf(entry.path, node.path));
             if (!owner) {
                 void save(api.request('PUT', '/backups/entries', { path: node.path, entryType: node.isDirectory ? 0 : 1, recursive: true, includePatterns: [], excludes: [], enabled: true }));
                 return;
             }
+            const blocked = restoreBlock(owner, node);
+            if (blocked) { messages.show(blocked); return; }
             const removed = owner.excludes.filter(rule => excludesPath(owner, rule, node.path));
             if (!removed.length && owner.enabled) { messages.show(`The selection for ${owner.path} already owns this path`); return; }
             const restore = () => update({ ...owner, enabled: true, excludes: owner.excludes.filter(rule => !removed.includes(rule)) });

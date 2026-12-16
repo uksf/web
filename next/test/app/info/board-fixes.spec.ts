@@ -81,13 +81,46 @@ test('a pending Done page cannot leak into a different board', async ({ page }) 
     })]);
     await page.goto('/information/boards/unit-tasks');
     await column(page, 'Done').getByRole('button', { name: 'Load more' }).click();
-    await page.getByRole('link', { name: 'Back to boards' }).click();
-    await page.getByRole('link', { name: 'Website roadmap' }).click();
+    let reloaded = false;
+    page.on('load', () => { reloaded = true; });
+    await page.evaluate(() => {
+        const state = window.history.state;
+        window.history.pushState(state, '', '/information/boards/board-1');
+        window.dispatchEvent(new PopStateEvent('popstate', { state }));
+    });
     await expect(page.getByRole('heading', { name: 'Website roadmap' })).toBeVisible();
+    expect(reloaded).toBe(false);
     const response = page.waitForResponse(response => response.url().includes('/boards/unit-tasks/done'));
     release();
     await response;
     await expect(page.locator('[data-card="c21"]')).toHaveCount(0);
+});
+
+test('an unsaved older Done title survives a delayed refresh', async ({ page }) => {
+    const state = infoState();
+    const done = state.board.columns[4];
+    done.totalCards = 21;
+    const older = { ...done.cards[0], id: 'c21', title: 'Done card twenty one' };
+    state.moreDone = [older];
+    let calls = 0;
+    let release = () => undefined as void;
+    const { hubs } = await mockInfo(page, 'member', state, [http.get(`${apiUrl}/boards/unit-tasks/done`, async () => {
+        calls++;
+        if (calls > 1) await new Promise<void>(resolve => { release = resolve; });
+        return HttpResponse.json([older]);
+    })]);
+    await page.goto('/information/boards/unit-tasks?card=c21');
+    const title = page.getByRole('dialog', { name: 'Card details' }).getByLabel('Card title');
+    await expect(title).toHaveValue('Done card twenty one');
+    await title.fill('Unsaved draft title');
+    await expect(title).toHaveValue('Unsaved draft title');
+    await expect.poll(() => hubs.connected('board')).toBe(true);
+    hubs.send('board', 'ReceiveBoardUpdated', { boardId: 'unit-tasks' });
+    await expect.poll(() => calls).toBeGreaterThan(1);
+    await expect(title).toHaveValue('Unsaved draft title');
+    release();
+    await expect(title).toHaveValue('Unsaved draft title');
+    await expect(page.locator('[data-card="c21"]')).toContainText('Done card twenty one');
 });
 
 test('load more sends one request while pending and retries after failure', async ({ page }) => {

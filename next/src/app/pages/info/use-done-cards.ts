@@ -19,7 +19,8 @@ export function useDoneCards(board: Board | undefined, boardId: string, cardId: 
         queryKey: ['done-cards', boardId, revision, skip, take],
         queryFn: () => api.request('GET', `/boards/${boardId}/done?skip=${skip}&take=${take}`),
         enabled: needed && take > 0,
-        staleTime: Infinity
+        staleTime: Infinity,
+        placeholderData: (previous, query) => query?.queryKey[1] === boardId ? previous : undefined
     });
     const shown = board ? withExtraDone(board, needed ? pages.data ?? [] : []) : undefined;
     const opened = shown && cardId ? findCard(shown, cardId) : null;

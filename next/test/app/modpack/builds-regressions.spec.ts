@@ -123,6 +123,46 @@ test('a rebuild event before the response selects that rebuild', async ({ page }
     await expect(page).toHaveURL(/build=build-rebuild/);
 });
 
+test('a development rebuild of an older version is selected by number and branch', async ({ page }) => {
+    const gate = deferred();
+    const { hubs, data } = await mockModpack(page, 'admin', data => {
+        const older = data.devBuilds.find(build => build.id === 'build-963');
+        if (!older) return;
+        older.version = '5.23.0';
+        older.commit = { ...older.commit, branch: 'refs/heads/old-feature' };
+    }, [http.post(`${apiUrl}/modpack/builds/:id/rebuild`, async () => { await gate.done; return new HttpResponse(null, { status: 200 }); })]);
+    await page.goto('/modpack/builds-dev?build=build-963');
+    await expect.poll(() => hubs.connected('modpack')).toBe(true);
+    await page.getByRole('button', { name: 'Rebuild' }).click();
+    const latest = data.devBuilds[0];
+    hubs.send('modpack', 'ReceiveBuild', {
+        ...latest, id: 'build-rebuilt', buildNumber: 965, version: latest.version, isRebuild: true, running: true, finished: false, steps: [],
+        commit: { ...latest.commit, message: 'Rebuild of #963' }
+    });
+    await expect(page).toHaveURL(/build=build-rebuilt/);
+    gate.release();
+});
+
+test('a rebuild event does not satisfy a pending new build', async ({ page }) => {
+    const gate = deferred();
+    const { hubs, data } = await mockModpack(page, 'admin', () => undefined, [
+        http.post(`${apiUrl}/modpack/newbuild`, async () => { await gate.done; return new HttpResponse(null, { status: 200 }); })
+    ]);
+    await page.goto('/modpack/builds-dev');
+    await expect.poll(() => hubs.connected('modpack')).toBe(true);
+    await page.getByRole('button', { name: 'New build' }).click();
+    const dialog = page.getByRole('dialog', { name: 'New build' });
+    await dialog.getByRole('combobox', { name: 'Branch' }).click();
+    await page.getByRole('option', { name: 'feat/typhoon-damage' }).click();
+    await dialog.getByRole('button', { name: 'Run' }).click();
+    const commit = { ...data.devBuilds[0].commit, branch: 'feat/typhoon-damage', message: 'Rebuild of #960' };
+    hubs.send('modpack', 'ReceiveBuild', { ...data.devBuilds[0], id: 'build-rebuild', buildNumber: 965, isRebuild: true, commit, running: true, finished: false, steps: [] });
+    await expect(page).not.toHaveURL(/build=build-rebuild/);
+    hubs.send('modpack', 'ReceiveBuild', { ...data.devBuilds[0], id: 'build-requested', buildNumber: 966, isRebuild: false, commit: { ...commit, message: 'requested build' }, steps: [] });
+    await expect(page).toHaveURL(/build=build-requested/);
+    gate.release();
+});
+
 test('a release redeployment event selects the new release build', async ({ page }) => {
     const gate = deferred();
     const { hubs, data } = await mockModpack(page, 'admin', data => {

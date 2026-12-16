@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useHub } from '../../hubs';
 import { useApiQuery, useSetApiData } from '../../query';
 import { PageFailed, PageLoading } from '../../states';
 import type { Layout } from './admin-layout';
 import { momentTime, Plot, Spark } from './resource-plot';
 import {
-    alertLevel, alertTarget, appendLive, coreCount, degrees, figure, ghz, groupMission, hostCpuPercent, instanceAi, instanceFps,
-    liveCharts, mib, orderedArma, percent, pressure, rate, ruleName, runLabel, serverFor,
+    alertLevel, alertTarget, appendLive, coreCount, degrees, figure, fpsChart, fpsLines, ghz, groupMission, hostCpuPercent, instanceAi, instanceFps,
+    liveCharts, mib, orderedArma, percent, pressure, rate, ruleName, runLabel, serverFor, type FpsSnap,
     type ArmaSample, type ResourceSample, type ResourcesLive, type RunningServer
 } from './resource-model';
 import { UsageTables } from './resource-tables';
@@ -86,26 +86,23 @@ function Tiles({ samples, sample, phone }: { samples: ResourceSample[]; sample: 
 
 function Live({ live, layout }: { live: ResourcesLive; layout: Layout }) {
     const [point, setPoint] = useState<number>();
-    const [fps, setFps] = useState<Record<string, RunningServer[]>>({});
+    const [snaps, setSnaps] = useState<FpsSnap[]>([]);
+    const seen = useRef<RunningServer[] | undefined>(undefined);
     const sample = live.latest;
     useEffect(() => {
-        if (!sample || !live.servers) return;
+        if (!sample || !live.servers || seen.current === live.servers) return;
+        seen.current = live.servers;
         const at = sample.at;
-        const times = new Set(live.samples.map(item => item.at));
-        setFps(current => ({ ...Object.fromEntries(Object.entries(current).filter(([key]) => times.has(key))), [at]: live.servers! }));
-    }, [sample?.at, live.servers]);
+        const servers = live.servers;
+        setSnaps(current => [...current.filter(item => item.at !== at), { at, servers }]);
+    }, [live.servers, sample, seen]);
     if (!live.supported) return <div className="mu" style={{ padding: '24px 0' }}>Resource monitoring runs only on the Linux host</div>;
     if (!sample) return <div className="mu" style={{ padding: '24px 0' }}>Waiting for the first sample…</div>;
     const phone = layout === 'phone';
     const times = live.samples.map(item => Date.parse(item.at));
     const charts = liveCharts(live.samples);
-    const fpsLabels = new Set(Object.values(fps).flatMap(servers => servers.flatMap(server => [server.name, ...server.headless.map(client => client.name)])));
-    const fpsLines = [...fpsLabels].map(label => ({ label, values: live.samples.map(item => {
-        const servers = fps[item.at] ?? [];
-        const server = servers.find(entry => entry.name === label);
-        return server ? server.fps : servers.flatMap(entry => entry.headless).find(client => client.name === label)?.fps ?? null;
-    }) }));
-    if (fpsLines.length) charts.splice(1, 0, { title: 'Server FPS', unit: '', max: 60, lines: fpsLines });
+    const fps = fpsLines(live.samples, snaps);
+    if (fps.length) charts.splice(1, 0, fpsChart(fps));
     const alerts = sample.alerts;
     const pills = alerts.map(alert => <span className={`pl ${alert.level}`} key={alert.rule + alert.target}>{`${ruleName(alert.rule)} · ${alertTarget(sample, alert)}${alert.detail ? ` · ${alert.detail}` : ''}`}</span>);
     return <>

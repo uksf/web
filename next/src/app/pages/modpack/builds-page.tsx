@@ -6,7 +6,7 @@ import { QueryView } from '../../states';
 import { BuildDetail, type BuildControls } from './build-detail';
 import { BuildLog } from './build-log';
 import { DevList, Empty, PhoneDevList, PhoneRcList, Picker, RcList } from './build-lists';
-import { groupRcs, matchesRequestedBuild, useBranches, useBuild, useBuildList, type BuildsKind, type RcGroup, type RequestedBuild } from './builds-data';
+import { groupRcs, matchesRequestedBuild, rebuildRequest, useBranches, useBuild, useBuildList, type BuildsKind, type RcGroup, type RequestedBuild } from './builds-data';
 import { useCall } from './call';
 import { Back, ModpackFrame, useAccess, useTablet } from './frame';
 import { NewBuildDialog } from './new-build-dialog';
@@ -124,7 +124,7 @@ function BuildsPage({ kind }: { kind: BuildsKind }) {
             if (!selected || rebuildLock.current) return;
             rebuildLock.current = true;
             setRebuilding(true);
-            expectBuild({ kind: 'rebuild', number: selected.buildNumber, environment: selected.environment, version: selected.version });
+            expectBuild(rebuildRequest(selected, builds));
             void call.mutateAsync({ method: 'POST', path: `/modpack/builds/${selected.id}/rebuild` })
                 .catch(error => { expected.current = null; showError(error); })
                 .finally(() => { rebuildLock.current = false; setRebuilding(false); });

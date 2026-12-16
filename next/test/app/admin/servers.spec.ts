@@ -86,6 +86,28 @@ test('Update waits for fresh safety checks after navigating back', async ({ page
     await expect(page.getByRole('button', { name: 'Update' })).toBeEnabled();
 });
 
+test('a paused refresh with cached idle data does not enable Update', async ({ page }) => {
+    await adminApi(page, recorder => [
+        route(recorder, 'get', '/gameservers', infrastructure.stopped),
+        ...adminHandlers(recorder)
+    ]);
+    await page.goto('/admin/servers');
+    await expect(page.getByRole('button', { name: 'Update' })).toBeEnabled();
+    await page.evaluate(() => {
+        Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
+        window.dispatchEvent(new Event('offline'));
+    });
+    await page.getByRole('link', { name: 'Backups' }).click();
+    await page.getByRole('link', { name: 'Arma server' }).click();
+    await expect(page.locator('.sth')).toContainText('Update needed');
+    await expect(page.getByRole('button', { name: 'Update' })).toBeDisabled();
+    await page.evaluate(() => {
+        Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true });
+        window.dispatchEvent(new Event('online'));
+    });
+    await expect(page.getByRole('button', { name: 'Update' })).toBeEnabled();
+});
+
 test('A failed game-server list does not offer Update', async ({ page }) => {
     await adminApi(page, recorder => [
         route(recorder, 'get', '/gameservers', () => apiError('Servers unavailable', 500)),

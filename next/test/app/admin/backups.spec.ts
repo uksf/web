@@ -222,3 +222,31 @@ test('A partial removal refreshes and names the path that failed', async ({ page
     await expect(selection(page).locator('h3')).toHaveText('Backed up (1)');
     await expect(selection(page)).toContainText('C:\\Server\\Arma\\Profiles');
 });
+
+test('a txt include pattern does not offer Leave out for a restored log', async ({ page }) => {
+    const entry = { id: 'u0', path: '/srv/data', entryType: 0, recursive: true, enabled: true, includePatterns: ['*.txt'], excludes: ['/srv/data/error.log'] };
+    let list = [entry];
+    const file = (path: string, name: string) => ({ name, path, isDirectory: false, hasChildren: false });
+    const folder = (path: string, name: string, hasChildren = false) => ({ name, path, isDirectory: true, hasChildren });
+    const paths: Record<string, ReturnType<typeof file>[]> = {
+        '': [folder('/srv', 'srv', true)],
+        '/srv': [folder('/srv/data', 'data', true)],
+        '/srv/data': [file('/srv/data/error.log', 'error.log'), file('/srv/data/notes.txt', 'notes.txt')]
+    };
+    const { recorder } = await adminApi(page, recorder => [
+        route(recorder, 'get', '/backups/entries', () => list),
+        route(recorder, 'patch', '/backups/entries', async request => { list = [await request.json()]; return {}; }),
+        route(recorder, 'get', '/backups/tree', request => paths[new URL(request.url).searchParams.get('path') ?? ''] ?? []),
+        ...adminHandlers(recorder, { runs: [] })
+    ]);
+    await page.goto('/admin/backups');
+    await tree(page).getByRole('button', { name: 'Expand srv' }).click();
+    await tree(page).getByRole('button', { name: 'Expand data' }).click();
+    await expect(tree(page).getByRole('button', { name: 'Leave out /srv/data/notes.txt' })).toBeVisible();
+    await expect(tree(page).getByRole('button', { name: 'Leave out /srv/data/error.log' })).toHaveCount(0);
+    await tree(page).getByRole('button', { name: 'Back up /srv/data/error.log' }).click();
+    await expect(page.getByRole('dialog')).toContainText('cannot be restored');
+    await expect(page.getByRole('dialog')).toContainText('*.txt');
+    expect(recorder.find('PATCH', '/backups/entries')).toHaveLength(0);
+    await expect(tree(page).getByRole('button', { name: 'Leave out /srv/data/error.log' })).toHaveCount(0);
+});

@@ -14,9 +14,9 @@ export type ResourceEvent = { id: string; rule: string; target: string; label: s
 export type HistorySeries = { label: string; unit: string; avg: (number | null)[]; min: (number | null)[]; max: (number | null)[] };
 export type ResourceHistory = { times: number[]; series: Record<string, HistorySeries>; downsampled: boolean };
 
-export type ChartLine = { label: string; values: (number | null)[] };
+export type ChartLine = { id?: string; label: string; values: (number | null)[] };
 export type ChartBand = { from: number; to: number; level: 'amber' | 'red' };
-export type ChartData = { title: string; info?: string; unit: string; max: number | null; lines: ChartLine[]; bands?: ChartBand[] };
+export type ChartData = { title: string; note?: string; info?: string; unit: string; max: number | null; lines: ChartLine[]; bands?: ChartBand[] };
 
 export const serverLoadNote = 'Main game thread busy time, as a % of one core. Near 100% the server falls behind and players see lag.';
 export const liveWindowMs = 15 * 60 * 1000;
@@ -79,14 +79,25 @@ export function appendLive(samples: ResourceSample[], sample: ResourceSample): R
 const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const same = (left: string, right: string) => left.toLowerCase() === right.toLowerCase();
 
+const managedServerId = (series: string) => /^gs:([^:]+)(?::hc\d+)?$/.exec(series)?.[1];
+
 export function serverFor(arma: ArmaSample, servers: RunningServer[]): RunningServer | undefined {
-    const prefixed = servers.find(server => arma.series === `gs:${server.id}` || arma.series.startsWith(`gs:${server.id}:`));
-    return prefixed ?? servers.find(server => same(server.name, arma.label) || server.headless.some(client => same(client.name, arma.label)));
+    if (!arma.managed) return undefined;
+    const id = managedServerId(arma.series);
+    return id ? servers.find(server => server.id === id) : undefined;
 }
 
+const headlessSlot = (series: string) => {
+    const match = /:hc(\d+)$/.exec(series);
+    return match ? Number(match[1]) - 1 : -1;
+};
+
 export function instanceFps(arma: ArmaSample, server?: RunningServer): number | null {
-    if (!server) return null;
-    return arma.role === 'hc' ? server.headless.find(client => same(client.name, arma.label))?.fps ?? null : server.fps;
+    if (!server || !arma.managed) return null;
+    if (arma.role !== 'hc') return server.fps;
+    const index = headlessSlot(arma.series);
+    const byIndex = index >= 0 ? server.headless[index] : undefined;
+    return (byIndex ?? server.headless.find(client => same(client.name, arma.label)))?.fps ?? null;
 }
 
 export function instanceAi(arma: ArmaSample, server?: RunningServer): number | null {
@@ -117,15 +128,36 @@ const round1 = (value: number) => Math.round(value * 10) / 10;
 export function liveCharts(samples: ResourceSample[]): ChartData[] {
     const series = new Map<string, string>();
     for (const sample of samples) for (const arma of sample.arma) series.set(arma.series, arma.label);
-    const arma = (pick: (instance: ArmaSample) => number | null) => [...series].map(([key, label]) => ({ label, values: samples.map(sample => { const found = sample.arma.find(item => item.series === key); return found ? pick(found) : null; }) }));
+    const arma = (pick: (instance: ArmaSample) => number | null) => [...series].map(([id, label]) => ({ id, label, values: samples.map(sample => { const found = sample.arma.find(item => item.series === id); return found ? pick(found) : null; }) }));
     const nets = (pick: (net: NetSample) => number | null) => samples.map(sample => round1(sample.host.nets.reduce((total, net) => total + (pick(net) ?? 0), 0) / 1024));
     const charts: ChartData[] = [
         { title: 'Arma server load', info: serverLoadNote, unit: '%', max: 100, lines: arma(instance => instance.mainThread) },
         { title: 'Players', unit: '', max: null, lines: arma(instance => instance.players).filter(line => line.values.some(value => value !== null)) },
         { title: 'Arma CPU (cores)', unit: '', max: null, lines: arma(instance => instance.cpu === null ? null : instance.cpu / 100) },
-        { title: 'Host CPU', unit: '%', max: 100, lines: [{ label: 'Host CPU', values: samples.map(sample => hostCpuPercent(sample.host)) }] },
-        { title: 'Memory used (GiB)', unit: '', max: null, lines: [{ label: 'Memory', values: samples.map(sample => round1((sample.host.memTotalMiB - sample.host.memAvailableMiB) / 1024)) }, { label: 'Swap', values: samples.map(sample => round1(sample.host.swapUsedMiB / 1024)) }] },
-        { title: 'Network (MiB/s)', unit: '', max: null, lines: [{ label: 'Out', values: nets(net => net.txKiBs) }, { label: 'In', values: nets(net => net.rxKiBs) }] }
+        { title: 'Host CPU', unit: '%', max: 100, lines: [{ id: 'host-cpu', label: 'Host CPU', values: samples.map(sample => hostCpuPercent(sample.host)) }] },
+        { title: 'Memory used (GiB)', unit: '', max: null, lines: [{ id: 'memory', label: 'Memory', values: samples.map(sample => round1((sample.host.memTotalMiB - sample.host.memAvailableMiB) / 1024)) }, { id: 'swap', label: 'Swap', values: samples.map(sample => round1(sample.host.swapUsedMiB / 1024)) }] },
+        { title: 'Network (MiB/s)', unit: '', max: null, lines: [{ id: 'net-out', label: 'Out', values: nets(net => net.txKiBs) }, { id: 'net-in', label: 'In', values: nets(net => net.rxKiBs) }] }
     ];
     return charts.filter(chart => chart.lines.length > 0);
 }
+
+export type FpsSnap = { at: string; servers: RunningServer[] };
+
+const fpsValue = (id: string, servers?: RunningServer[]) => {
+    const match = /^gs:([^:]+)(?::hc(\d+))?$/.exec(id);
+    if (!match || !servers) return null;
+    const server = servers.find(item => item.id === match[1]);
+    if (!server) return null;
+    return match[2] ? server.headless[Number(match[2]) - 1]?.fps ?? null : server.fps;
+};
+
+export function fpsLines(samples: { at: string }[], snaps: FpsSnap[]): ChartLine[] {
+    const labels = new Map<string, string>();
+    for (const snap of snaps) for (const server of snap.servers) {
+        labels.set(`gs:${server.id}`, server.name);
+        server.headless.forEach((client, index) => labels.set(`gs:${server.id}:hc${index + 1}`, client.name));
+    }
+    return [...labels].map(([id, label]) => ({ id, label, values: samples.map(sample => fpsValue(id, snaps.find(snap => snap.at === sample.at)?.servers)) }));
+}
+
+export const fpsChart = (lines: ChartLine[]): ChartData => ({ title: 'Server FPS', note: 'Live since this page opened', unit: '', max: null, lines });
