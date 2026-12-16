@@ -62,7 +62,12 @@ function NpcsView({ groups, layout, refetch }: { groups: VoiceGroup[]; layout: O
         navigate(voiceLink(voice.voiceId), { replace: true });
     };
     const upload = <UploadVoice takenIds={groups.map(item => item.voiceId)} phone={phone} onDone={uploaded} />;
-    const dialog = deleting ? <ConfirmDialog confirm={{ icon: 'delete_outline', title: deleting.title, lead: deleting.lead, detail: deleting.detail, action: deleting.action, actionIcon: 'delete_outline' }} onCancel={() => setDeleting(null)} onConfirm={() => { const voice = deleting.voice; setDeleting(null); void actions.remove(voice); if (!voice.moodOf) navigate('?', { replace: true }); }} /> : null;
+    const confirmDelete = (voice: NpcVoice) => {
+        setDeleting(null);
+        void actions.remove(voice).then(removed => { if (removed && !voice.moodOf) navigate('?', { replace: true }); });
+    };
+    const confirm = deleting ? { icon: 'delete_outline', title: deleting.title, lead: deleting.lead, detail: deleting.detail, action: deleting.action, actionIcon: 'delete_outline' } : null;
+    const dialog = deleting && confirm ? <ConfirmDialog confirm={confirm} onCancel={() => setDeleting(null)} onConfirm={() => confirmDelete(deleting.voice)} /> : null;
     const banner = actions.failure ? <GenerationError message={actions.failure.message} onRetry={actions.failure.retry} onClose={actions.clearFailure} /> : null;
     if (phone) {
         const body = uploading ? upload : group ? <VoiceDetail group={group} actions={voiceActions(group)} phone /> : <div className="ph4"><Filter value={filter} count={rows.length} phone onChange={setFilter} /><Hint />{banner}<div className="pl4" data-testid="voice-list">{rows.map(row => <Link to={voiceLink(row.voiceId)} key={row.voiceId}><b>{groupName(row)}</b><small>{row.voiceId}</small><MoodSummary group={row} /></Link>)}</div>{groups.length ? null : <div className="emp10"><i className="mi">record_voice_over</i><b>There are no voices yet</b><span>Upload a voice sample to add the first one</span></div>}</div>;
