@@ -136,7 +136,7 @@ for (const change of switches) {
         const owner = local.getItem('access_owner') ?? '';
         const refresh = sibling.auth.refresh();
         const old = await held.next('/auth/refresh', from);
-        local.plant = () => { first.session.advance(change.committed, { token: from, persistent: true, owner }); };
+        local.plant = () => { first.session.advance(change.committed, { token: from, persistent: true, owner, revision: '' }); };
         old.resolve(new Response(JSON.stringify({ token: change.stale })));
         await held.reply('/accounts', { id: change.staleId, membershipState: 2 }, 200, change.stale);
         await refresh;

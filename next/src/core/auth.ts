@@ -97,7 +97,7 @@ export class Auth {
             const created = await this.api.request<TokenResponse>('POST', '/accounts/create', body, { signal: turn });
             if (turn.aborted) throw abortError();
             try {
-                await this.load(turn, { token: created.token, persistent: true, owner: '' }, true);
+                await this.load(turn, { token: created.token, persistent: true, owner: '', revision: '' }, true);
             } catch (error) {
                 if (turn.aborted || isAbort(error)) throw abortError();
                 throw { error: recovery, statusCode: statusOf(error) ?? 0 };
@@ -174,10 +174,10 @@ export class Auth {
     }
 
     private async sign(signal: AbortSignal, obtain: () => Promise<TokenResponse>, persistent: boolean, claim: boolean): Promise<void> {
-        const owner = this.session.token ? (this.session.stored()?.owner ?? '') : '';
+        const current = this.session.token ? this.session.stored() : null;
         const { token } = await obtain();
         if (signal.aborted) throw abortError();
-        await this.load(signal, { token, persistent, owner }, claim, !claim);
+        await this.load(signal, { token, persistent, owner: current?.owner ?? '', revision: current?.revision ?? '' }, claim, !claim);
     }
 
     private async load(signal: AbortSignal, candidate: StoredToken, claim: boolean, advance = false): Promise<void> {
@@ -189,30 +189,33 @@ export class Auth {
         if (signal.aborted) throw abortError();
         if (this.life !== life) return;
         if (!claim && this.epochValue !== started) return;
-        await this.finish(token, candidate, claim, account, advance, life, started);
+        await this.finish(token, candidate, claim, account, advance, life, started, signal);
     }
 
-    private async finish(token: string, candidate: StoredToken, claim: boolean, account: Account, advance: boolean, life: number, started: number): Promise<void> {
-        let wrote = false;
-        await holdSession(() => {
-            if (this.life !== life) return;
-            if (!claim && this.epochValue !== started) return;
-            if (claim) this.session.claim(token, candidate.persistent);
-            else if (advance) this.session.advance(token, candidate);
-            else this.session.keep(token, candidate);
-            wrote = true;
-        });
-        if (!wrote || this.life !== life) return;
-        if (!claim && this.epochValue !== started) return;
-        this.epochValue++;
-        this.publish({ account, permissions: permissionsFor(account.membershipState, token), impersonated: !!claims(token).impersonator });
+    private async finish(token: string, candidate: StoredToken, claim: boolean, account: Account, advance: boolean, life: number, started: number, signal: AbortSignal): Promise<void> {
+        let committed = false;
+        try {
+            await holdSession(signal, () => {
+                if (signal.aborted || this.life !== life) return;
+                if (!claim && this.epochValue !== started) return;
+                if (claim) this.session.claim(token, candidate.persistent);
+                else if (advance) this.session.advance(token, candidate);
+                else this.session.keep(token, candidate);
+                this.epochValue++;
+                this.publish({ account, permissions: permissionsFor(account.membershipState, token), impersonated: !!claims(token).impersonator });
+                committed = true;
+            });
+        } catch (error) {
+            if (!committed) throw error;
+        }
+        if (committed) return;
+        if (signal.aborted) throw abortError();
     }
 
     private refreshFailed(signal: AbortSignal, stored: StoredToken, started: number, error: unknown): void {
         if (signal.aborted || isAbort(error) || this.epochValue !== started) return;
         if (statusOf(error) !== 401) return;
         if (this.session.token && this.session.token !== stored.token) return;
-        if (stored.persistent) this.session.releaseOwned(stored.owner);
         this.logout();
         this.expired();
     }
