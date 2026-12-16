@@ -26,6 +26,30 @@ test('a delayed initial Resources snapshot retains the live sample and its FPS',
     await expect(chart.locator('.tt')).toContainText('Main 37');
 });
 
+for (const timing of ['before', 'after']) test(`build log keeps a step received ${timing} the initial response`, async ({ page }) => {
+    const gate = Promise.withResolvers<void>();
+    const build = devBuilds()[0];
+    let waiting = false;
+    const { hubs } = await mockModpack(page, 'admin', () => undefined, [
+        http.get(`${apiUrl}/modpack/builds/${build.id}`, async () => {
+            waiting = true;
+            await gate.promise;
+            return HttpResponse.json(build);
+        })
+    ]);
+    await page.goto(`/modpack/builds-dev?build=${build.id}&log=true`);
+    await expect.poll(() => waiting && hubs.negotiated.filter(name => name === 'modpack').length >= 2).toBe(true);
+    const log = page.getByRole('log', { name: 'Build UKSF output' });
+    if (timing === 'after') {
+        gate.resolve();
+        await expect(log).toContainText('INFO Built uksf_ui.pbo');
+    }
+    const step = build.steps[6];
+    hubs.send('modpack', 'ReceiveBuildStep', { ...step, logs: [...step.logs, { text: 'INFO Packaging complete', colour: 'inherit' }] });
+    gate.resolve();
+    await expect(log).toContainText('INFO Packaging complete');
+});
+
 test('a reconnect list keeps the requested rebuild and restores missed builds', async ({ page }) => {
     const gate = Promise.withResolvers<void>();
     let reconnect = false;
