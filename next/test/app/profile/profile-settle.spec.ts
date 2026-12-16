@@ -16,6 +16,17 @@ async function backTo(page: Page, path: string) {
     await expect(page).toHaveURL(new RegExp(`${path}$`));
 }
 
+async function openSection(page: Page, section: string, tab: string) {
+    await page.getByRole('link', { name: section, exact: true }).first().click();
+    const root = section === 'Command' ? '/command' : '/personnel';
+    await page.locator(`a[href="${root}/${tab.toLowerCase()}"]`).first().click();
+}
+
+async function leave(page: Page) {
+    await page.getByRole('link', { name: 'Home', exact: true }).first().click();
+    await expect(page).toHaveURL(/\/home$/);
+}
+
 test('a name change still updates Profile after the dialog closes', async ({ page }) => {
     const lock = held();
     let self = { ...hartley, id: 'self' };
@@ -73,9 +84,8 @@ test('an LOA created after leaving Personnel still appears on Profile', async ({
         http.post(`${apiUrl}/commandrequests/create/loa`, async () => { await lock.gate; reason = 'Family wedding'; return new HttpResponse(null, { status: 200 }); })
     ] });
     await page.goto('/profile');
-    const leave = page.getByRole('region', { name: 'Leave' });
-    await expect(leave).toContainText('Not on leave');
-    await page.goto('/personnel/loas');
+    await expect(page.getByRole('region', { name: 'Leave' })).toContainText('Not on leave');
+    await openSection(page, 'Personnel', 'LOAs');
     await page.getByRole('button', { name: 'New LOA' }).click();
     const dialog = page.getByRole('dialog', { name: 'New LOA' });
     await dialog.getByLabel('Reason').fill('Family wedding');
@@ -84,10 +94,11 @@ test('an LOA created after leaving Personnel still appears on Profile', async ({
     const started = page.waitForRequest(request => request.method() === 'POST' && request.url().includes('/commandrequests/create/loa'));
     await dialog.getByRole('button', { name: 'Submit' }).click();
     await started;
-    await page.goto('/home');
+    await page.keyboard.press('Escape');
+    await leave(page);
     lock.release();
     await backTo(page, '/profile');
-    await expect(leave).toContainText('Family wedding');
+    await expect(page.getByRole('region', { name: 'Leave' })).toContainText('Family wedding');
 });
 
 test('an approved LOA still updates Profile after leaving Command Requests', async ({ page }) => {
@@ -105,15 +116,14 @@ test('an approved LOA still updates Profile after leaving Command Requests', asy
         ...requestHandlers([], { mine: [request], other: [] })
     ] });
     await page.goto('/profile/member-2');
-    const leave = page.getByRole('region', { name: 'Leave' });
-    await expect(leave).toContainText('Not on leave');
-    await page.goto('/command/requests');
+    await expect(page.getByRole('region', { name: 'Leave' })).toContainText('Not on leave');
+    await openSection(page, 'Command', 'Requests');
     const started = page.waitForRequest(requestItem => requestItem.method() === 'PATCH' && requestItem.url().includes('/commandrequests/loa-1'));
     await page.getByRole('button', { name: 'Approve' }).click();
     await started;
-    await page.goto('/home');
+    await leave(page);
     lock.release();
-    await page.goto('/profile/member-2');
+    await backTo(page, '/profile/member-2');
     await expect(page.getByRole('region', { name: 'Leave' })).toContainText('Weekend away');
 });
 
@@ -131,18 +141,17 @@ test('a unit callsign saved after leaving Units still updates Profile', async ({
         ...commandHandlers(state, [])
     ] });
     await page.goto('/profile/member-2');
-    const posting = page.getByRole('region', { name: 'Current posting' });
-    await expect(posting).toContainText('Kestrel');
-    await page.goto('/command/units');
+    await expect(page.getByRole('region', { name: 'Current posting' })).toContainText('Kestrel');
+    await openSection(page, 'Command', 'Units');
     await page.getByRole('button', { name: 'Air Troop', exact: true }).click();
     const form = page.getByRole('form', { name: 'Edit Air Troop' });
     await form.getByLabel('Callsign').fill('HAWK');
     const started = page.waitForRequest(request => request.method() === 'PUT' && request.url().includes('/units/'));
     await form.getByRole('button', { name: 'Save' }).click();
     await started;
-    await page.goto('/home');
+    await leave(page);
     lock.release();
-    await page.goto('/profile/member-2');
+    await backTo(page, '/profile/member-2');
     await expect(page.getByRole('region', { name: 'Current posting' })).toContainText('HAWK');
 });
 
@@ -157,7 +166,10 @@ test('connecting Steam refreshes deployments after the callback leaves', async (
     await page.goto('/profile');
     await expect(page.getByRole('region', { name: 'Deployments' })).toContainText('No deployments recorded');
     const started = page.waitForRequest(request => request.method() === 'POST' && request.url().includes('/steamcode/'));
-    await page.goto('/profile?steamid=76561198000000099&validation=code');
+    await page.evaluate(() => {
+        window.history.pushState({}, '', '/profile?steamid=76561198000000099&validation=code');
+        window.dispatchEvent(new PopStateEvent('popstate'));
+    });
     await started;
     lock.release();
     await expect(page.getByRole('region', { name: 'Deployments' })).toContainText('4');
@@ -179,14 +191,14 @@ test('a reinstatement still updates Profile after leaving Discharges', async ({ 
     ] });
     await page.goto('/profile/member-3');
     await expect(page.getByTestId('profile-band')).toContainText('Discharged');
-    await page.goto('/personnel/discharges');
+    await openSection(page, 'Personnel', 'Discharges');
     await page.getByRole('button', { name: /Sam Whitlock/ }).click();
     const started = page.waitForRequest(request => request.method() === 'GET' && request.url().includes('/discharges/reinstate/'));
     await page.getByRole('button', { name: 'Reinstate', exact: true }).click();
     await started;
-    await page.goto('/home');
+    await backTo(page, '/profile/member-3');
+    await expect(page.getByTestId('profile-band')).toContainText('Discharged');
     lock.release();
-    await page.goto('/profile/member-3');
     await expect(page.getByTestId('profile-band')).toContainText('Corporal');
     await expect(page.getByTestId('profile-band')).not.toContainText('Discharged');
 });
@@ -205,15 +217,15 @@ test('a training rename still updates Profile after leaving the catalogue', asyn
     ] });
     await page.goto('/profile/member-2');
     await expect(page.getByRole('region', { name: 'Training and qualifications' })).toContainText('Medical 1');
-    await page.goto('/command/training');
+    await openSection(page, 'Command', 'Training');
     await page.getByRole('button', { name: 'Edit Medical 1', exact: true }).click();
     const form = page.getByRole('form', { name: 'Edit Medical 1' });
     await form.getByLabel('Training', { exact: true }).fill('Combat Medic');
     const started = page.waitForRequest(request => request.method() === 'PATCH' && request.url().endsWith('/trainings'));
     await form.getByRole('button', { name: 'Save' }).click();
     await started;
-    await page.goto('/home');
+    await leave(page);
     lock.release();
-    await page.goto('/profile/member-2');
+    await backTo(page, '/profile/member-2');
     await expect(page.getByRole('region', { name: 'Training and qualifications' })).toContainText('Combat Medic');
 });
