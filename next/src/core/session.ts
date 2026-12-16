@@ -7,9 +7,14 @@ export class Session {
     get hasToken(): boolean { return !!this.token || !!this.local.getItem(TOKEN); }
     get persistent(): boolean { return !!this.local.getItem(TOKEN); }
     set(token: string): void { this.session.setItem(TOKEN, token); }
+    store(token: string, persistent: boolean): void {
+        this.set(token);
+        if (persistent) this.local.setItem(TOKEN, token);
+        else this.local.removeItem(TOKEN);
+    }
     restore(): void {
         const token = this.local.getItem(TOKEN);
-        if (token) this.set(token);
+        if (token && !this.token) this.set(token);
     }
     persist(): void {
         const token = this.token;

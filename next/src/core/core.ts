@@ -26,7 +26,7 @@ export async function createCore(environment: CoreEnvironment) {
             auth.logout();
             environment.navigate('/login');
         }
-    }, environment.forbidden);
+    }, environment.forbidden, () => environment.currentUrl().split(/[?#]/, 1)[0]);
     auth = new Auth(api, session);
     let accountHub: Hub | undefined;
     let accountId: string | undefined;

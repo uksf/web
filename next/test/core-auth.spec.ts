@@ -97,6 +97,8 @@ test('login, refresh, permissions, impersonation and logout use Angular storage 
     expect(local.getItem('access_token')).toBe(refreshed);
     expect(auth.getSnapshot()).toEqual({ account: { id: 'user-1', membershipState: 2 }, permissions: ['MEMBER', 'COMMAND', 'SERVERS', 'ACTIVITY', 'RECRUITER', 'DISCHARGES'], impersonated: true });
     fetch.respond({ token: 'other' });
+    fetch.respond({ token: 'other' });
+    fetch.respond({ id: 'user-2', membershipState: 2 });
     await auth.impersonate('user-2');
     expect(fetch.calls[3]).toEqual({ url: 'https://api.example/auth/impersonate?accountId=user-2', init: { method: 'GET', headers: { Authorization: `Bearer ${refreshed}` } } });
     expect(local.getItem('access_token')).toBe('other');
