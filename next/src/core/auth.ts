@@ -105,7 +105,7 @@ export class Auth {
         });
     }
 
-    logout(): void {
+    logout(forgotten?: StoredToken): void {
         this.active?.abort();
         this.life++;
         this.later = null;
@@ -113,7 +113,7 @@ export class Auth {
         this.refreshing = null;
         this.ended = true;
         this.epochValue++;
-        this.session.clear();
+        this.session.clear(forgotten);
         this.publish(signedOut);
     }
 
@@ -194,19 +194,20 @@ export class Auth {
 
     private async finish(token: string, candidate: StoredToken, claim: boolean, account: Account, advance: boolean, life: number, started: number, signal: AbortSignal): Promise<void> {
         let committed = false;
+        const run = () => {
+            if (committed || signal.aborted || this.life !== life) return;
+            if (!claim && this.epochValue !== started) return;
+            const established = claim ? this.session.claim(token, candidate.persistent) : advance ? this.session.advance(token, candidate) : this.session.keep(token, candidate);
+            if (!established) return;
+            this.epochValue++;
+            this.publish({ account, permissions: permissionsFor(account.membershipState, token), impersonated: !!claims(token).impersonator });
+            committed = true;
+        };
         try {
-            await holdSession(signal, () => {
-                if (signal.aborted || this.life !== life) return;
-                if (!claim && this.epochValue !== started) return;
-                if (claim) this.session.claim(token, candidate.persistent);
-                else if (advance) this.session.advance(token, candidate);
-                else this.session.keep(token, candidate);
-                this.epochValue++;
-                this.publish({ account, permissions: permissionsFor(account.membershipState, token), impersonated: !!claims(token).impersonator });
-                committed = true;
-            });
+            await holdSession(signal, run);
         } catch (error) {
-            if (!committed) throw error;
+            if (!committed && !candidate.persistent && !signal.aborted && !isAbort(error)) run();
+            else if (!committed) throw error;
         }
         if (committed) return;
         if (signal.aborted) throw abortError();
@@ -216,7 +217,7 @@ export class Auth {
         if (signal.aborted || isAbort(error) || this.epochValue !== started) return;
         if (statusOf(error) !== 401) return;
         if (this.session.token && this.session.token !== stored.token) return;
-        this.logout();
+        this.logout(stored);
         this.expired();
     }
 

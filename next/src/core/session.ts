@@ -23,7 +23,7 @@ export class Session {
 
     adopt(): void {
         const own = this.token;
-        const shared = this.authoritative();
+        const shared = this.visible();
         if (!own || this.session.getItem(PERSISTENT) !== null || !shared || own !== shared.token) return;
         this.session.setItem(PERSISTENT, 'true');
         this.session.setItem(OWNER, shared.owner);
@@ -32,7 +32,7 @@ export class Session {
 
     stored(): StoredToken | null {
         this.adopt();
-        const shared = this.authoritative();
+        const shared = this.visible();
         const own = this.token;
         if (own && shared && own === shared.token && this.session.getItem(OWNER) === shared.owner) this.session.setItem(REVISION, shared.revision);
         if (own) return { token: own, persistent: this.persistent, owner: this.session.getItem(OWNER) ?? '', revision: this.session.getItem(REVISION) ?? '' };
@@ -40,27 +40,30 @@ export class Session {
         return { token: shared.token, persistent: true, owner: shared.owner, revision: shared.revision };
     }
 
-    claim(token: string, persistent: boolean): void {
+    claim(token: string, persistent: boolean): boolean {
         const owner = crypto.randomUUID();
         const revision = crypto.randomUUID();
         this.write(token, persistent, owner, revision);
         if (persistent) this.commit(null, { token, owner, revision });
+        return true;
     }
 
-    keep(token: string, candidate: StoredToken): void {
-        this.replace(token, candidate, candidate.owner);
+    keep(token: string, candidate: StoredToken): boolean {
+        return this.replace(token, candidate, candidate.owner);
     }
 
-    advance(token: string, candidate: StoredToken): void {
+    advance(token: string, candidate: StoredToken): boolean {
         const seen = this.authoritative();
-        this.replace(token, candidate, this.continues(seen, candidate) ? crypto.randomUUID() : candidate.owner);
+        const owner = this.continues(seen, candidate) && !this.revoked(seen) ? crypto.randomUUID() : candidate.owner;
+        return this.replace(token, candidate, owner);
     }
 
-    clear(): void {
-        const token = this.token ?? '';
-        const persistent = this.persistent;
-        const owner = this.session.getItem(OWNER) ?? '';
-        const revision = this.session.getItem(REVISION) ?? '';
+    clear(forgotten?: StoredToken): void {
+        const token = forgotten?.token || this.token || '';
+        const persistent = forgotten ? forgotten.persistent : this.persistent;
+        const owner = forgotten?.owner || this.session.getItem(OWNER) || '';
+        const revision = forgotten?.revision || this.session.getItem(REVISION) || '';
+        if (persistent && owner && token) this.markRevoked(token, owner, revision);
         this.session.removeItem(TOKEN);
         this.session.removeItem(PERSISTENT);
         this.session.removeItem(OWNER);
@@ -73,15 +76,27 @@ export class Session {
 
     set(token: string): void { this.session.setItem(TOKEN, token); }
 
-    private replace(token: string, candidate: StoredToken, owner: string): void {
+    private replace(token: string, candidate: StoredToken, owner: string): boolean {
         const seen = this.authoritative();
+        const establishing = !this.owns(candidate);
+        if (!this.continues(seen, candidate) || this.revoked(seen)) {
+            if (establishing) return false;
+            this.write(token, candidate.persistent, candidate.owner, candidate.revision);
+            return true;
+        }
         const revision = crypto.randomUUID();
         const next = { token, owner, revision };
-        if (!this.continues(seen, candidate) || !this.commit(seen?.revision ?? '', next)) {
+        if (!this.commit(seen.revision, next)) {
+            if (establishing) return false;
             this.write(token, candidate.persistent, candidate.owner, candidate.revision);
-            return;
+            return true;
         }
         this.write(token, true, owner, revision);
+        return true;
+    }
+
+    private owns(candidate: StoredToken): boolean {
+        return !!this.token && (this.session.getItem(OWNER) ?? '') === candidate.owner;
     }
 
     private continues(seen: Shared | null, candidate: StoredToken): seen is Shared {
@@ -100,6 +115,24 @@ export class Session {
 
     private authoritative(): Shared | null {
         return this.recorded() ?? this.mirrored();
+    }
+
+    private visible(): Shared | null {
+        const recorded = this.recorded();
+        if (recorded && !this.revoked(recorded)) return recorded;
+        const mirror = this.mirrored();
+        if (mirror && !this.revoked(mirror)) return mirror;
+        return null;
+    }
+
+    private markRevoked(token: string, owner: string, revision: string): void {
+        this.local.setItem(`access_revoked:${owner}:${revision}`, token);
+        this.local.setItem(`access_revoked_mirror:${owner}:${token}`, revision);
+    }
+
+    private revoked(shared: Shared): boolean {
+        if (this.local.getItem(`access_revoked:${shared.owner}:${shared.revision}`) === shared.token) return true;
+        return shared.revision.startsWith('legacy:') && this.local.getItem(`access_revoked_mirror:${shared.owner}:${shared.token}`) !== null;
     }
 
     private mirrored(): Shared | null {
