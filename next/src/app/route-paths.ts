@@ -33,9 +33,13 @@ export const pages: [string, Section][] = [
     ['/recruitment', 'Recruitment'], ['/recruitment/:id', 'Recruitment'],
     ['/information', 'Information'], ['/information/about', 'Information'], ['/information/boards', 'Information'], ['/information/boards/:boardId', 'Information'], ['/information/docs', 'Information'],
     ['/units/orbat', 'Units'], ['/units/auxiliary', 'Units'], ['/units/secondary', 'Units'], ['/units/:id', 'Units'],
-    ...['requests', 'members', 'units', 'ranks', 'roles', 'training'].map(path => [`/command/${path}`, 'Command'] as [string, Section]),
+    ...['requests', 'requests/history', 'members', 'units', 'ranks', 'roles', 'training'].map(path => [`/command/${path}`, 'Command'] as [string, Section]),
     ...['servers', 'missions', 'npcs', 'campaigns', 'campaigns/new', 'aar'].map(path => [`/operations/${path}`, 'Operations'] as [string, Section]),
-    ...[campaign, `${campaign}/edit`, ...intel(campaign), `${campaign}/operations/new`, operation, `${operation}/edit`, ...intel(operation), mission, ...intel(mission), `${mission}/warno`].map(path => [path, 'Operations'] as [string, Section]),
+    ...[
+        campaign, `${campaign}/edit`, ...intel(campaign), `${campaign}/operations/new`,
+        operation, `${operation}/edit`, ...intel(operation), `${operation}/missions/new`,
+        mission, `${mission}/edit`, ...intel(mission), `${mission}/warno`
+    ].map(path => [path, 'Operations'] as [string, Section]),
     ['/personnel/loas', 'Personnel'], ['/personnel/discharges', 'Personnel'], ['/personnel/discharges/:filter', 'Personnel'], ['/personnel/roster', 'Personnel'],
     ...['guide', 'releases', 'builds-dev', 'builds-rc', 'workshop'].map(path => [`/modpack/${path}`, 'Modpack'] as [string, Section])
 ];

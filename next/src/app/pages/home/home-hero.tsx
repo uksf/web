@@ -5,7 +5,12 @@ import type { MissionAo } from './home-schedule';
 import { zonedTime } from '../../time';
 import { applicationStates, type Application } from './home-data';
 
-const zones = [['Greenwich Mean Time', 'GMT', 'Europe/London'], ['Central European Time', 'CET', 'Europe/Berlin'], ['US Eastern Standard Time', 'EST', 'America/New_York']] as const;
+const zones = [['en-GB', 'Europe/London'], ['en-GB', 'Europe/Berlin'], ['en-US', 'America/New_York']] as const;
+
+function zoneName(now: Date, locale: string, timeZone: string, style: 'short' | 'long'): string {
+    const parts = new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: style }).formatToParts(now);
+    return parts.find(part => part.type === 'timeZoneName')?.value ?? timeZone;
+}
 
 export function useNow(): Date {
     const [now, setNow] = useState(() => new Date());
@@ -28,7 +33,9 @@ export function MemberHero({ phone, noOp = false }: { phone: boolean; noOp?: boo
     return <HeroFrame phone={phone}>
         <div className="k">{noOp ? 'No main op scheduled · Your local time' : 'Your local time'}</div>
         <h1><time dateTime={now.toISOString()}>{zonedTime(now, 'Local')}</time></h1>
-        <div className="meta app-zones">{zones.map(([name, short, zone]) => <span key={short} title={name}><b>{short}</b> · {zonedTime(now, zone, true)}</span>)}</div>
+        <div className="meta app-zones">{zones.map(([locale, zone]) => <span key={zone} title={zoneName(now, locale, zone, 'long')}>
+            <b>{zoneName(now, locale, zone, 'short')}</b> · {zonedTime(now, zone, true)}
+        </span>)}</div>
         {noOp ? <div className="cta"><Link className="btn q" to="/operations/campaigns">Past campaigns</Link></div> : null}
     </HeroFrame>;
 }
