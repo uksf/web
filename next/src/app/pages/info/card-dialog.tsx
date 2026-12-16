@@ -79,7 +79,11 @@ export function CardDialog({ board, card, column, phone, onClose, onChanged }: {
     useEffect(() => { ensure(); }, [threadId, board.id, card.id]);
     const change = (next: Partial<Values>) => setValues({ ...values, ...next });
     const ready = !!values.title.trim() && changed(values, card) && !busy;
-    const fail = (error: { error?: string }) => { setBusy(false); messages.show(error.error ?? 'The change was not saved'); };
+    const fail = (error: { error?: string; statusCode?: number }) => {
+        setBusy(false);
+        if (error.statusCode === 404) { messages.show('This card was deleted'); onChanged(); return; }
+        messages.show(error.error ?? 'The change was not saved');
+    };
     const save = () => {
         if (!ready) return;
         setBusy(true);

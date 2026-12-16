@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
@@ -11,7 +11,7 @@ import { PageFailed, PageLoading, PageNotFound } from '../../states';
 import { BoardDialog } from './board-dialog';
 import { moveCard, type CardDrop } from './board-model';
 import { CardDialog } from './card-dialog';
-import { boardPath, useRefetch, type Board, type BoardCard } from './info-api';
+import { boardPath, useRefetch, type Board, type BoardCard, type BoardColumn } from './info-api';
 import { Columns, PhoneColumns } from './kanban';
 import { useDoneCards } from './use-done-cards';
 import './section.css';
@@ -44,7 +44,13 @@ export function BoardPage() {
     const refetch = useRefetch();
     const [settings, setSettings] = useState(false);
     const cardId = params.get('card');
-    const doneCards = useDoneCards(query.data, boardId, cardId, query.dataUpdatedAt);
+    const [held, setHeld] = useState<{ boardId: string; card: BoardCard; column: BoardColumn } | null>(null);
+    const holding = !!held && held.boardId === boardId && held.card.id === cardId;
+    const doneCards = useDoneCards(query.data, boardId, holding ? null : cardId, query.dataUpdatedAt);
+    const found = doneCards.opened;
+    useEffect(() => {
+        if (!holding) setHeld(found ? { boardId, ...found } : null);
+    }, [holding, found, boardId]);
     const reload = () => void refetch(path);
     useHub(`board?boardId=${boardId}`, {
         ReceiveCardMoved: reload,
@@ -63,7 +69,10 @@ export function BoardPage() {
         void api.request('PUT', `/boards/${boardId}/cards/${target.cardId}/move`, { targetColumn: target.to, targetIndex: target.index }).catch(reload);
     };
     const openCard = (card: BoardCard) => setParams(previous => { const next = new URLSearchParams(previous); next.set('card', card.id); return next; });
-    const closeCard = () => setParams(previous => { const next = new URLSearchParams(previous); next.delete('card'); return next; });
+    const closeCard = () => {
+        setHeld(null);
+        setParams(previous => { const next = new URLSearchParams(previous); next.delete('card'); return next; });
+    };
 
     if (query.isPending) return <div className="info info-board"><PageLoading label="Loading board" /></div>;
     if (query.isError) {
@@ -74,7 +83,7 @@ export function BoardPage() {
             to: '/information/boards' }} /> : <PageFailed title="Board did not load" onRetry={reload} />}</div>;
     }
     const board = doneCards.shown ?? query.data;
-    const opened = doneCards.opened;
+    const opened = holding ? held : found;
     const cardProps = { onOpen: openCard, onDrop: drop, onMore: doneCards.requestMore, more: doneCards.more };
     return <div className="info info-board" data-testid="board">
         <div className="ph kbh"><Link to="/information/boards" className="ib" aria-label="Back to boards"><i className="mi">arrow_back</i></Link>{phone ? <h1>{board.name}</h1> : <div><h1>{board.name}</h1></div>}<span className="f" />
