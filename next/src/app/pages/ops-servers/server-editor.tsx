@@ -50,7 +50,8 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
     const changed = !server || settingsChanged(draft, baseline, server) || modsChanged;
     const valid = !canSettings || (!Object.keys(missing).length && ![nameCheck, portCheck].some(check => check.pending || check.taken || check.fault));
     const set = <K extends keyof ServerDraft>(key: K, value: ServerDraft[K]) => {
-        if (key === 'password' || key === 'adminPassword') editedSecrets.current[key] = true;
+        if (key === 'password') editedSecrets.current.password = true;
+        if (key === 'adminPassword') editedSecrets.current.adminPassword = true;
         setDraft({ ...draft, [key]: value });
         setTouched(true);
     };
