@@ -11,11 +11,6 @@ type Cell = { member: string; training: string };
 
 const heldPath = (members: string[]) => members.length ? `/accounts/training?${new URLSearchParams(members.map(id => ['ids', id]))}` : null;
 
-function useHeld(members: string[]): Record<string, string[]> {
-    const held = useApiQuery<{ id: string; trainings: string[] }[]>(heldPath(members));
-    return Object.fromEntries((held.data ?? []).map(account => [account.id, account.trainings]));
-}
-
 function Grid({ members, trainings, labels, fixed, chosen, onToggle, remove }: { members: string[]; trainings: string[]; labels: Record<string, string>; fixed: (cell: Cell) => boolean; chosen: (cell: Cell) => boolean; onToggle: (cell: Cell) => void; remove: boolean }) {
     const key = (event: KeyboardEvent<HTMLSpanElement>, cell: Cell) => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); onToggle(cell); } };
     return <div className="grd" role="group" aria-label="Training records" style={{ '--cols': trainings.length } as CSSProperties}>
@@ -49,7 +44,10 @@ export function TrainingForm({ memberIds, onDone, footer, phone }: { memberIds: 
     const [excluded, setExcluded] = useState<string[]>([]);
     const memberOptions = useMembers();
     const trainingOptions = (useApiQuery<Training[]>('/trainings').data ?? []).map(training => ({ value: training.id, label: training.name }));
-    const held = useHeld(members);
+    const heldQuery = useApiQuery<{ id: string; trainings: string[] }[]>(heldPath(members.length <= 200 ? members : []));
+    const held = Object.fromEntries((heldQuery.data ?? []).map(account => [account.id, account.trainings]));
+    const complete = members.every(member => Object.hasOwn(held, member));
+    const ready = members.length > 0 && members.length <= 200 && heldQuery.isSuccess && !heldQuery.isFetching && complete;
     const client = useQueryClient();
     const { pending, send } = useSend(() => {
         const path = heldPath(members);
@@ -65,7 +63,7 @@ export function TrainingForm({ memberIds, onDone, footer, phone }: { memberIds: 
     const formId = 'cmdreq-form-training';
     const submit = async (event: FormEvent) => {
         event.preventDefault();
-        if (!cells.length || pending) return;
+        if (!ready || !cells.length || pending) return;
         const batch = calls(cells, remove);
         const failed = await send(batch);
         if (!failed.length) return;
@@ -78,8 +76,11 @@ export function TrainingForm({ memberIds, onDone, footer, phone }: { memberIds: 
             <ChipPicker label="Members" placeholder="Add member" options={memberOptions} value={members} onChange={setMembers} />
             <ChipPicker label="Training" placeholder="Add training" options={trainingOptions} value={trainings} onChange={setTrainings} />
             <div className="seg3" role="radiogroup" aria-label="Action">{[false, true].map(value => <button type="button" role="radio" aria-checked={remove === value} key={String(value)} className={remove === value ? 'on' : undefined} onClick={() => setRemove(value)}>{value ? 'Remove' : 'Add'}</button>)}</div>
-            {grid ? <Grid members={members} trainings={trainings} labels={labels} fixed={fixed} chosen={chosen} onToggle={toggle} remove={remove} /> : null}
+            {members.length > 200 ? <p role="alert">Select at most 200 members for a training update.</p> : null}
+            {members.length > 0 && members.length <= 200 && heldQuery.isFetching ? <p role="status">Loading held training</p> : null}
+            {members.length > 0 && members.length <= 200 && (heldQuery.isError || (heldQuery.isSuccess && !complete)) ? <div role="alert">Held training did not load: {heldQuery.isError ? heldQuery.error.error || 'Request failed' : 'Response omitted selected members'}. <button type="button" className="gb" onClick={() => void heldQuery.refetch()}>Retry held training</button></div> : null}
+            {grid && ready ? <Grid members={members} trainings={trainings} labels={labels} fixed={fixed} chosen={chosen} onToggle={toggle} remove={remove} /> : null}
         </form>
-        {footer({ formId, disabled: !cells.length || pending, pending, label: `${remove ? 'Remove' : 'Add'} ${cells.length} training record${cells.length === 1 ? '' : 's'}`, danger: false })}
+        {footer({ formId, disabled: !ready || !cells.length || pending, pending, label: `${remove ? 'Remove' : 'Add'} ${cells.length} training record${cells.length === 1 ? '' : 's'}`, danger: false })}
     </>;
 }
