@@ -38,15 +38,17 @@ export function DocView({ metadata, crumb, toc }: { metadata: DocumentMetadata; 
     const content = useApiQuery<DocumentContent>(path, { staleTime: 0 });
     const setData = useSetApiData();
     const [editing, setEditing] = useState(false);
+    const [original, setOriginal] = useState<DocumentContent | null>(null);
     const [saving, setSaving] = useState(false);
     const draft = useRef<string | null>(null);
     const save = () => {
-        if (saving || !content.data) return;
+        if (saving || !original) return;
         setSaving(true);
-        const text = draft.current ?? content.data.text;
-        api.request<DocumentContent>('PUT', path, { newText: text, lastKnownUpdated: content.data.lastUpdated }, { handleForbidden: false })
+        const text = draft.current ?? original.text;
+        api.request<DocumentContent>('PUT', path, { newText: text, lastKnownUpdated: original.lastUpdated }, { handleForbidden: false })
             .then(saved => {
                 draft.current = null;
+                setOriginal(null);
                 setEditing(false);
                 setData<DocumentContent>(path, () => saved);
             })
@@ -61,10 +63,10 @@ export function DocView({ metadata, crumb, toc }: { metadata: DocumentMetadata; 
             <div className="dm"><span className="crumb">{crumb}</span><span className="f" /><span className="upd">{editing ? 'Editing' : saving ? 'Saving' : `Updated ${timeAgo(updated)}`}</span>
                 {metadata.canWrite && content.data ? editing
                     ? <button type="button" className="gd" disabled={saving} onClick={save}>Save</button>
-                    : <button type="button" className="gb" disabled={saving} onClick={() => { draft.current = null; setEditing(true); }}><i className="mi">edit</i>Edit</button> : null}
+                    : <button type="button" className="gb" disabled={saving} onClick={() => { draft.current = null; setOriginal(content.data); setEditing(true); }}><i className="mi">edit</i>Edit</button> : null}
             </div>
             <h1>{metadata.name}</h1>
-            {content.isPending ? <span className="emp3" role="status">Loading document</span> : content.isError ? <span className="emp3">The document did not load</span> : <DocEditor text={content.data.text} editing={editing} saving={saving} onChange={text => { draft.current = text; }} />}
+            {content.isPending ? <span className="emp3" role="status">Loading document</span> : content.isError ? <span className="emp3">The document did not load</span> : <DocEditor text={editing && original ? original.text : content.data.text} editing={editing} saving={saving} onChange={text => { draft.current = text; }} />}
         </article></div>
         {toc && !editing && content.data ? <Contents text={content.data.text} /> : null}
     </>;
