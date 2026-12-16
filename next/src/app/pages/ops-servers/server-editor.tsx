@@ -16,6 +16,7 @@ export const environmentResetMessage = 'Server environment was changed. Selected
 export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDelete }: EditorProps) {
     const { api, messages } = useCore();
     const [draft, setDraft] = useState<ServerDraft>(() => server ? draftOf(server) : blankDraft);
+    const [baseline, setBaseline] = useState<ServerDraft>(() => server ? draftOf(server) : blankDraft);
     const [loads, setLoads] = useState<Record<string, ModLoad>>(() => server ? loadsOf(server) : {});
     const [touched, setTouched] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -31,7 +32,9 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
         let live = true;
         api.request<GameServer>('GET', `/gameservers/${encodeURIComponent(server.id)}`).then(loaded => {
             if (!live) return;
-            setDraft(current => current.password || current.adminPassword ? current : { ...current, password: loaded.password ?? '', adminPassword: loaded.adminPassword ?? '' });
+            const secrets = { password: loaded.password ?? '', adminPassword: loaded.adminPassword ?? '' };
+            setBaseline(current => ({ ...current, ...secrets }));
+            setDraft(current => current.password || current.adminPassword ? current : { ...current, ...secrets });
         }).catch(() => undefined);
         return () => { live = false; };
     }, [admin, api, server]);
@@ -39,8 +42,8 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
     const canSettings = admin;
     const envChanged = !!server && draft.environment !== server.environment;
     const modsChanged = !!server && JSON.stringify(loads) !== JSON.stringify(loadsOf(server));
-    const changed = !server || settingsChanged(draft, server) || modsChanged;
-    const valid = !Object.keys(missing).length && !nameCheck.taken && !nameCheck.fault && !portCheck.taken && !portCheck.fault;
+    const changed = !server || settingsChanged(draft, baseline, server) || modsChanged;
+    const valid = !Object.keys(missing).length && !nameCheck.pending && !nameCheck.taken && !nameCheck.fault && !portCheck.pending && !portCheck.taken && !portCheck.fault;
     const set = <K extends keyof ServerDraft>(key: K, value: ServerDraft[K]) => { setDraft({ ...draft, [key]: value }); setTouched(true); };
     const save = async () => {
         setSaving(true);
@@ -52,7 +55,7 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
                 return;
             }
             const updated = { ...server, ...settingsBody(draft, server) };
-            const reset = canSettings && settingsChanged(draft, server) ? await edit.mutateAsync(updated) : false;
+            const reset = canSettings && settingsChanged(draft, baseline, server) ? await edit.mutateAsync(updated) : false;
             if (reset) messages.show(environmentResetMessage);
             else if (canEditMods && modsChanged && available.data) await setMods.mutateAsync(modsBody(updated, available.data, loads));
             onDone(server.id);
