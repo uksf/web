@@ -14,7 +14,7 @@ const heldPath = (members: string[]) => members.length ? `/accounts/training?${n
 
 function Grid({ members, trainings, labels, fixed, chosen, onToggle, remove }: { members: string[]; trainings: string[]; labels: Record<string, string>; fixed: (cell: Cell) => boolean; chosen: (cell: Cell) => boolean; onToggle: (cell: Cell) => void; remove: boolean }) {
     const key = (event: KeyboardEvent<HTMLSpanElement>, cell: Cell) => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); onToggle(cell); } };
-    return <div className="grd" role="group" aria-label="Training records" style={{ '--cols': trainings.length } as CSSProperties}>
+    return <div className="grd-scroll" tabIndex={0} role="region" aria-label="Scroll training records"><div className="grd" role="group" aria-label="Training records" style={{ '--cols': trainings.length } as CSSProperties}>
         <span className="gh">Member</span>{trainings.map(training => <span className="gh c" key={training}>{labels[training]}</span>)}
         {members.map(member => <Fragment key={member}><span>{labels[member]}</span>{trainings.map(training => {
             const cell = { member, training };
@@ -22,7 +22,7 @@ function Grid({ members, trainings, labels, fixed, chosen, onToggle, remove }: {
             const on = chosen(cell);
             return <span className="c" key={training}><span className={`cbx${on ? ' on' : ''}`} role="checkbox" aria-label={`${labels[member]}: ${labels[training]}`} aria-checked={on} tabIndex={0} onClick={() => onToggle(cell)} onKeyDown={event => key(event, cell)}>{on ? <i className="mi" aria-hidden="true">check</i> : null}</span></span>;
         })}</Fragment>)}
-    </div>;
+    </div></div>;
 }
 
 function calls(cells: Cell[], remove: boolean): Call[] {
