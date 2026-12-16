@@ -92,6 +92,9 @@ test('the created build stays selected when its event arrives before the respons
     await page.getByRole('option', { name: 'feat/typhoon-damage' }).click();
     await dialog.getByRole('button', { name: 'Run' }).click();
     const commit = { ...data.devBuilds[0].commit, branch: 'feat/typhoon-damage', message: 'requested build' };
+    hubs.send('modpack', 'ReceiveBuild', { ...data.devBuilds[1], commit, steps: [] });
+    await expect(page.getByRole('navigation', { name: 'Dev builds' })).toContainText('requested build');
+    await expect(page).not.toHaveURL(/build=build-963/);
     hubs.send('modpack', 'ReceiveBuild', { ...data.devBuilds[0], id: 'build-requested', buildNumber: 967, commit, steps: [] });
     hubs.send('modpack', 'ReceiveBuild', { ...data.devBuilds[0], id: 'build-other', buildNumber: 968, commit: { ...commit, branch: 'main', message: 'unrelated' }, steps: [] });
     await expect(page).toHaveURL(/build=build-requested/);
@@ -118,6 +121,35 @@ test('a rebuild event before the response selects that rebuild', async ({ page }
     await expect(page).toHaveURL(/build=build-rebuild/);
     gate.release();
     await expect(page).toHaveURL(/build=build-rebuild/);
+});
+
+test('a release redeployment event selects the new release build', async ({ page }) => {
+    const gate = deferred();
+    const { hubs, data } = await mockModpack(page, 'admin', data => {
+        data.rcBuilds = [data.rcBuilds[2]];
+    }, [http.post(`${apiUrl}/modpack/builds/:id/rebuild`, async () => { await gate.done; return new HttpResponse(null, { status: 200 }); })]);
+    const release = data.rcBuilds[0];
+    await page.goto(`/modpack/builds-rc?version=${release.version}&build=${release.id}`);
+    await expect.poll(() => hubs.connected('modpack')).toBe(true);
+    await page.getByRole('button', { name: 'Rebuild' }).click();
+    hubs.send('modpack', 'ReceiveReleaseCandidateBuild', { ...release, id: 'redeployed', isRebuild: true, running: true, finished: false,
+        commit: { ...release.commit, message: `Re-deployment of release ${release.version}` } });
+    await expect(page).toHaveURL(/build=redeployed/);
+    gate.release();
+});
+
+test('a rebuild unlocks after a different build is cancelled', async ({ page }) => {
+    const gate = deferred();
+    await mockModpack(page, 'admin', () => undefined, [
+        http.post(`${apiUrl}/modpack/builds/:id/rebuild`, async () => { await gate.done; return new HttpResponse(null, { status: 200 }); })
+    ]);
+    await page.goto('/modpack/builds-dev?build=build-963');
+    await page.getByRole('button', { name: 'Rebuild' }).click();
+    await page.getByRole('link', { name: /964/ }).click();
+    await page.getByRole('button', { name: 'Cancel build' }).click();
+    gate.release();
+    await page.getByRole('link', { name: /963/ }).click();
+    await expect(page.getByRole('button', { name: 'Rebuild' })).toBeEnabled();
 });
 
 test('the tablet RC picker lists builds from every version', async ({ page }) => {

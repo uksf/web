@@ -1,16 +1,19 @@
 import { useEffect } from 'react';
 import { useHub } from '../../hubs';
 import { useApiQuery, useSetApiData } from '../../query';
-import type { Build, BuildStep, BuildSummary } from './types';
+import { GameEnvironment, type Build, type BuildStep, type BuildSummary } from './types';
 
 export type BuildsKind = 'dev' | 'rc';
 export type RcGroup = { version: string; builds: BuildSummary[] };
-export type RequestedBuild = { kind: 'new'; reference: string } | { kind: 'rebuild'; number: number };
+export type RequestedBuild = { kind: 'new'; reference: string } | { kind: 'rebuild'; number: number; environment: number; version: string };
 
 const commitSha = /^[a-fA-F0-9]{40}$/;
 
 export function matchesRequestedBuild(build: BuildSummary, requested: RequestedBuild): boolean {
-    if (requested.kind === 'rebuild') return build.isRebuild && build.commit?.message === `Rebuild of #${requested.number}`;
+    if (requested.kind === 'rebuild') {
+        const message = requested.environment === GameEnvironment.Release ? `Re-deployment of release ${requested.version}` : `Rebuild of #${requested.number}`;
+        return build.isRebuild && build.environment === requested.environment && build.version === requested.version && build.commit?.message === message;
+    }
     const commit = build.commit;
     if (!commit) return false;
     if (commitSha.test(requested.reference)) return commit.after.toLowerCase() === requested.reference.toLowerCase();

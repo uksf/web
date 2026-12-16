@@ -48,7 +48,8 @@ function BuildsPage({ kind }: { kind: BuildsKind }) {
     const [cancelling, setCancelling] = useState(false);
     const [rebuilding, setRebuilding] = useState(false);
     const rebuildLock = useRef(false);
-    const expected = useRef<RequestedBuild | null>(null);
+    const expected = useRef<{ request: RequestedBuild; known: Set<string> } | null>(null);
+    const expiry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const call = useCall();
     const branches = useBranches(admin && kind === 'dev');
     const choose = (build: BuildSummary) =>
@@ -64,12 +65,20 @@ function BuildsPage({ kind }: { kind: BuildsKind }) {
         );
     const query = useBuildList(kind, (build) => {
         const wanted = expected.current;
-        if (!wanted || !matchesRequestedBuild(build, wanted)) return;
+        if (!wanted || wanted.known.has(build.id) || !matchesRequestedBuild(build, wanted.request)) return;
         expected.current = null;
+        clearTimeout(expiry.current);
         setCancelling(false);
         choose(build);
     });
     const builds = query.data ?? [];
+    const expectBuild = (request: RequestedBuild) => {
+        clearTimeout(expiry.current);
+        const pending = { request, known: new Set(builds.map(item => item.id)) };
+        expected.current = pending;
+        expiry.current = setTimeout(() => { if (expected.current === pending) expected.current = null; }, 120000);
+    };
+    useEffect(() => () => clearTimeout(expiry.current), []);
     const { groups, group, build: selected } = selection(kind, builds, search, !phone);
     const detail = useBuild(selected);
     const build = detail.build;
@@ -115,24 +124,14 @@ function BuildsPage({ kind }: { kind: BuildsKind }) {
             if (!selected || rebuildLock.current) return;
             rebuildLock.current = true;
             setRebuilding(true);
-            expected.current = { kind: 'rebuild', number: selected.buildNumber };
-            call.mutate(
-                { method: 'POST', path: `/modpack/builds/${selected.id}/rebuild` },
-                {
-                    onError: (error) => {
-                        expected.current = null;
-                        showError(error);
-                    },
-                    onSettled: () => {
-                        rebuildLock.current = false;
-                        setRebuilding(false);
-                    }
-                }
-            );
+            expectBuild({ kind: 'rebuild', number: selected.buildNumber, environment: selected.environment, version: selected.version });
+            void call.mutateAsync({ method: 'POST', path: `/modpack/builds/${selected.id}/rebuild` })
+                .catch(error => { expected.current = null; showError(error); })
+                .finally(() => { rebuildLock.current = false; setRebuilding(false); });
         }
     };
     const run = (body: NewBuild) => {
-        expected.current = { kind: 'new', reference: body.reference };
+        expectBuild({ kind: 'new', reference: body.reference });
         call.mutate(
             { method: 'POST', path: '/modpack/newbuild', body },
             {
