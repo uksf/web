@@ -25,7 +25,7 @@ async function open(page: Page, after: string[] | null) {
     });
     await page.goto('/home');
     const card = page.getByTestId('action-needed');
-    await expect(card.getByRole('link')).toHaveText(['Review 2 command requests', 'Review 1 application']);
+    await expect(card.locator('a.nd b')).toHaveText(['Review 2 command requests', 'Review 1 application']);
     return { ...mocked, card, revoke: () => { revoked = true; } };
 }
 
@@ -49,7 +49,7 @@ for (const { lost, kept, path, row, remaining } of [
         revoke();
         await accountUpdate(page, hubs, calls);
         await expect(card.getByRole('link', { name: row })).toHaveCount(0);
-        await expect(card.getByRole('link')).toHaveText(remaining);
+        await expect(card.locator('a.nd b')).toHaveText(remaining);
         await page.waitForTimeout(300);
         expect(count(calls, path)).toBe(before);
         await expect(page.getByText(forbiddenMessage)).toHaveCount(0);
@@ -64,5 +64,5 @@ test('a refresh that keeps the same permissions keeps cached data and hub connec
     await accountUpdate(page, hubs, calls);
     await page.waitForTimeout(300);
     expect([count(calls, requestsPath), hubs.negotiated.length]).toEqual([requests, negotiated]);
-    await expect(card.getByRole('link')).toHaveText(['Review 2 command requests', 'Review 1 application']);
+    await expect(card.locator('a.nd b')).toHaveText(['Review 2 command requests', 'Review 1 application']);
 });

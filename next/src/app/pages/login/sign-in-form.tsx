@@ -13,6 +13,8 @@ export function message(error: unknown, fallback: string): string {
 
 type Failure = { error?: string; statusCode?: number };
 
+const clientError = (failure: Failure) => (failure?.statusCode ?? 0) >= 400 && (failure?.statusCode ?? 0) < 500;
+
 export function SignInForm({ onReset }: { onReset: () => void }) {
     const auth = useAuth();
     const { api } = useCore();
@@ -75,7 +77,7 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
             return finish();
         }, (failure: Failure) => {
             fail(message(failure, 'Sign-in failed'));
-            setPasswordRejected(true);
+            setPasswordRejected(clientError(failure));
             void offerAutofill();
         });
     };
