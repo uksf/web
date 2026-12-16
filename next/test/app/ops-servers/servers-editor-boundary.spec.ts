@@ -93,7 +93,7 @@ function attemptSignal(page: Page, target: string, status: number) {
     });
 }
 
-async function lateForbidden(page: Page, label: string, first: string, next: string) {
+async function lateForbidden(page: Page, label: string, first: string, next: string, status = 403) {
     let firstHits = 0;
     let nextHits = 0;
     let releaseFirst: (status: number) => void = () => {};
@@ -137,15 +137,16 @@ async function lateForbidden(page: Page, label: string, first: string, next: str
     await input.fill(first);
     await expect.poll(() => firstHits, { message: `${label} ${first} did not start its held check` }).toBe(1);
     await page.clock.pauseAt(new Date('2026-12-12T20:00:00Z'));
-    const settled = attemptSignal(page, first, 403);
+    const settled = attemptSignal(page, first, status);
     await input.fill(next);
-    releaseFirst(403);
+    releaseFirst(status);
     const signal = await settled;
     if (signal === 'response') {
         const left = await page.waitForURL(url => !String(url).includes('edit=1'), { timeout: 2000 }).then(() => true, () => false);
-        expect(left, `${label} ${first} late 403 closed the editor (${signal})`).toBe(false);
+        expect(left, `${label} ${first} late ${status} closed the editor (${signal})`).toBe(false);
     }
     await expect(page).toHaveURL(/edit=1/);
+    await expect(page).not.toHaveURL(/\/login/);
     await expect(form).toBeVisible();
     await expect(page.getByText(forbidden)).toHaveCount(0);
     await expect(save).toBeDisabled();
@@ -154,7 +155,7 @@ async function lateForbidden(page: Page, label: string, first: string, next: str
     await expect(save).toBeDisabled();
     releaseNext();
     await expect(save).toBeEnabled();
-    expect(signal, `${label} ${first} late 403 was not delivered or cancelled`).toMatch(/response|cancelled/);
+    expect(signal, `${label} ${first} late ${status} was not delivered or cancelled`).toMatch(/response|cancelled/);
 }
 
 test('a superseded name check returning 403 leaves the editor open', async ({ page }) => {
@@ -163,6 +164,14 @@ test('a superseded name check returning 403 leaves the editor open', async ({ pa
 
 test('a superseded API port check returning 403 leaves the editor open', async ({ page }) => {
     await lateForbidden(page, 'API port', '7100', '7200');
+});
+
+test('a superseded name check returning 401 leaves the editor open', async ({ page }) => {
+    await lateForbidden(page, 'Name', 'Outpost', 'Relay', 401);
+});
+
+test('a superseded API port check returning 401 leaves the editor open', async ({ page }) => {
+    await lateForbidden(page, 'API port', '7100', '7200', 401);
 });
 
 test('07100 is rejected when another server already uses canonical port 7100', async ({ page }) => {
