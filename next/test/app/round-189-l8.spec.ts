@@ -114,7 +114,7 @@ test('phone tab indicators keep the base elements and computed styles', async ({
     await expect(page.locator('.admin.phone .p1tabs .tfd')).toHaveCount(2);
     const admin = await read();
     await openServers(page);
-    await expect(page.locator('.ops-phone .p1tabs .tfd')).toHaveCount(1);
+    await expect(page.locator('.ops-phone .p1tabs .tfd')).toHaveCount(2);
     const servers = await read();
     await mockModpack(page, 'member');
     await page.goto('/modpack/guide');
@@ -126,9 +126,7 @@ test('phone tab indicators keep the base elements and computed styles', async ({
         'tfd l|flex|sticky|56px|auto|-6px|0px|-56px|linear-gradient(270deg, rgba(18, 16, 13, 0), rgb(18, 16, 13) 55%)|1|1|none|flex-start|rgb(201, 191, 171)|none|flex|32px|32px',
         'tfd|flex|sticky|56px|-6px|auto|-56px|0px|linear-gradient(90deg, rgba(18, 16, 13, 0), rgb(18, 16, 13) 55%)|1|1|none|flex-end|rgb(201, 191, 171)|none|flex|32px|32px'
     ]);
-    expect(servers.map(sign), `servers phone styles ${servers.map(sign).join('; ')}`).toEqual([
-        'tfd|flex|sticky|56px|-6px|auto|-56px|0px|linear-gradient(90deg, rgba(18, 16, 13, 0), rgb(18, 16, 13) 55%)|1|1|none|flex-end|rgb(201, 191, 171)|phone-tfd-r|flex|32px|32px'
-    ]);
+    expect(servers.map(sign), `servers phone styles ${servers.map(sign).join('; ')}`).toEqual(modpack.map(sign));
     expect(modpack.map(sign), `modpack phone styles ${modpack.map(sign).join('; ')}`).toEqual([
         'tfd l|flex|sticky|56px|auto|-6px|0px|-56px|linear-gradient(270deg, rgba(18, 16, 13, 0), rgb(18, 16, 13) 55%)|1|1|none|flex-start|rgb(201, 191, 171)|phone-tfd-l|flex|32px|32px',
         'tfd|flex|sticky|56px|-6px|auto|-56px|0px|linear-gradient(90deg, rgba(18, 16, 13, 0), rgb(18, 16, 13) 55%)|1|1|none|flex-end|rgb(201, 191, 171)|phone-tfd-r|flex|32px|32px'
