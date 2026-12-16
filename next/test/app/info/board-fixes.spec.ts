@@ -111,7 +111,7 @@ test('dropping on a phone column tab appends after that column cards', async ({ 
         { ...review.cards[0], id: 'c12', title: 'Second review card' },
         { ...review.cards[0], id: 'c13', title: 'Third review card' }
     );
-    review.totalCards = 3;
+    review.totalCards = 50;
     const { sent } = await mockInfo(page, 'member', state);
     await page.goto('/information/boards/unit-tasks');
     const card = page.locator('[data-card="c1"]');
@@ -128,7 +128,7 @@ test('dropping on a phone column tab appends after that column cards', async ({ 
     await page.mouse.move(tab.x + tab.width / 2, tab.y + tab.height / 2, { steps: 12 });
     await expect(reviewTab).toHaveClass(/over/);
     await page.mouse.up();
-    await expect.poll(() => sent.find(call => call.path === '/boards/unit-tasks/cards/c1/move')?.body).toEqual({ targetColumn: 3, targetIndex: 3 });
+    await expect.poll(() => sent.find(call => call.path === '/boards/unit-tasks/cards/c1/move')?.body).toEqual({ targetColumn: 3, targetIndex: 50 });
 });
 
 test('a formatted description renders the advertised markdown', async ({ page }) => {
@@ -136,11 +136,20 @@ test('a formatted description renders the advertised markdown', async ({ page })
     await page.goto('/information/boards/unit-tasks?card=c4');
     const dialog = page.getByRole('dialog', { name: 'Card details' });
     await dialog.locator('#card-description').click();
-    await dialog.locator('#card-description').fill('**Night** insertion\n- Cover the flank\n<script>alert(1)</script>');
+    await dialog.locator('#card-description').fill('# Heading\n**Night** insertion with `code`\n- Cover the flank\n[Safe](https://example.com) [Bad](javascript:alert) [Data](data:text/html,hello)\n<script>alert(1)</script>');
     await dialog.getByLabel('Card title').click();
     await expect(dialog.locator('#card-description b')).toHaveText('Night');
     await expect(dialog.locator('#card-description li')).toHaveText('Cover the flank');
     await expect(dialog.locator('#card-description script')).toHaveCount(0);
+    await expect(dialog.locator('#card-description h4')).toHaveText('Heading');
+    await expect(dialog.locator('#card-description code')).toHaveText('code');
+    const safe = dialog.getByRole('link', { name: 'Safe' });
+    await expect(safe).toHaveAttribute('rel', /noreferrer/);
+    await expect(dialog.getByRole('link', { name: 'Bad' })).toHaveCount(0);
+    await expect(dialog.getByRole('link', { name: 'Data' })).toHaveCount(0);
+    await safe.focus();
+    await safe.press('Enter');
+    await expect(dialog.locator('textarea#card-description')).toHaveCount(0);
     await expect(dialog.getByText('Markdown supported. Click to edit')).toBeVisible();
     await dialog.getByRole('button', { name: 'Save' }).click();
     await page.locator('[data-card="c4"]').click();

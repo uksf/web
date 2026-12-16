@@ -56,7 +56,7 @@ export function PhoneColumns({ board, ...props }: CardProps & { board: Board }) 
     const column = board.columns.find(item => item.key === selected) ?? board.columns[0];
     return <>
         <div className="stb" role="tablist" aria-label="Columns">{board.columns.map(item => {
-            const count = item.cards.filter(card => card.id !== dragging?.card.id).length;
+            const count = item.totalCards - (dragging?.from === item.key ? 1 : 0);
             const over = dragging?.over === item.key ? ' over' : '';
                         return <button type="button" role="tab" aria-selected={item.key === selected} key={item.key} className={`${item.key === selected ? 'on' : ''}${over}`}
                             style={colour(item.key)} data-column={item.key} data-drop="end" data-count={count} onClick={() => setSelected(item.key)}>
