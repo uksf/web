@@ -33,12 +33,13 @@ export function ConfirmDialog({ confirm, pending = false, onCancel, onConfirm }:
     </>;
 }
 
-export function KillAllDialog({ count, message, onCancel, onKill }: { count: number; message: string; onCancel: () => void; onKill: () => void }) {
+export function KillAllDialog({ count, message, targets, onCancel, onKill }: { count: number; message: string; targets: { processId: number; startedAt: string }[]; onCancel: () => void; onKill: () => void }) {
     const title = useId();
     useEscape(onCancel);
     return <><div className="ovl" data-testid="scrim" onClick={onCancel} /><DialogLayer>
         <div className="ovl c154" onClick={event => { if (event.target === event.currentTarget) onCancel(); }}><div className="dlc" role="alertdialog" aria-modal="true" aria-labelledby={title}>
             <span className="ic red"><i className="mi">dangerous</i></span><h3 id={title}>{`Kill all ${count} Arma instances?`}</h3><p>{message}</p>
+            <ul className="rpt">{targets.map(item => <li key={`${item.processId}:${item.startedAt}`}>{`Process ${item.processId}`}</li>)}</ul>
             <div className="dlf row"><button type="button" className="bt s" onClick={onCancel}>Cancel</button>
                 <button type="button" className="bt rf" onClick={onKill} autoFocus>{`Kill ${count} instances`}</button></div>
         </div></div>

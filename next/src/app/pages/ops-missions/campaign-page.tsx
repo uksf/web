@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { Facts, Icon, Pill, Section } from '../../../ops-missions-bits';
 import { CampaignStatus, MissionStatus, campaignPath, missionPath, operationPath, useCampaign, useCampaignMissions, useCan, useIntel, useOperations, type Campaign, type MissionDto, type Operation } from './data';
-import { campaignDates, campaignMaps, campaignStatus, clock, mapLabel, mapOfFile, missionSpan, nextMission, operationStatus, playedSummary, plural, untilText, weekday, when } from './format';
+import { autoLaunchPending, campaignDates, campaignMaps, campaignStatus, clock, mapLabel, mapOfFile, missionSpan, nextMission, operationStatus, playedSummary, plural, untilText, weekday, when } from './format';
 import { OpsLayout } from './ops-layout';
 import { Body, Gallery, IntelList, LinkButton, StateCard } from './parts';
 import { Pickers, AllCampaignsBar } from './pickers';
@@ -30,7 +30,7 @@ function NextMission({ campaign, operations, next }: { campaign: Campaign; opera
     const facts: [string, string][] = [['event', `${when(next.mission.scheduledTime)} · ${untilText(next.mission.scheduledTime)}`]];
     const map = mapLabel(mapOfFile(next.mission.missionName));
     if (map) facts.push(['map', map]);
-    if (next.mission.autoLaunch) facts.push(['schedule', `Launches by itself at ${clock(new Date(next.mission.scheduledTime))}`]);
+    if (autoLaunchPending(next.mission)) facts.push(['schedule', `Launches by itself at ${clock(new Date(next.mission.scheduledTime))}`]);
     return <div className="pn nxl" data-testid="next-mission">
         <span><span className="k2">{`Next mission · ${campaign.name} › ${operation?.title ?? ''}`}</span><b className="t">{next.mission.title}</b><Facts items={facts} /></span>
         <span className="ac"><LinkButton kind="b2" icon="description" label="Read the WARNO" to={`${path}/warno`} /><LinkButton kind="b1" icon="arrow_forward" label="Open mission" to={path} /></span>

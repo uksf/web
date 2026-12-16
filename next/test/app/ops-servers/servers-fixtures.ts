@@ -70,6 +70,7 @@ export function serversHandlers(options: ServersMock, calls: Call[]): RequestHan
         ...(options.extra ?? []),
         http.get(`${apiUrl}/gameservers`, () => options.failList ? HttpResponse.json({ error: 'Database unavailable', statusCode: 500 }, { status: 500 }) : HttpResponse.json({ servers: list, instanceCount: list.filter(item => item.status.running).length, missions })),
         http.get(`${apiUrl}/displayName/:id`, ({ params }) => HttpResponse.json(String(params.id))),
+        http.get(`${apiUrl}/gameservers/killall`, () => HttpResponse.json([{ processId: 4101, startedAt: fixedNow.toISOString(), bootId: 'boot-a', startTicks: 8101 }])),
         http.get(`${apiUrl}/gameservers/disabled`, () => HttpResponse.json(!!options.disabled)),
         http.get(`${apiUrl}/gameservers/:id/mods`, () => HttpResponse.json(availableMods)),
         http.post(`${apiUrl}/gameservers/:id/launch`, async ({ request }) => { const body = await bodyOf(request.clone()); await record(request); return options.launch ? options.launch(body) : HttpResponse.json([]); }),

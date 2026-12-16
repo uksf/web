@@ -36,7 +36,7 @@ export function useVoices() {
 
 export const groupsOf = (loaded: Loaded): VoiceGroup[] => groupVoices(loaded.voices, loaded.jobs);
 
-export function useSamplePlayer() {
+export function useSamplePlayer(activeId: string | null) {
     const transfer = useTransfer();
     const { messages } = useCore();
     const [playing, setPlaying] = useState<string | null>(null);
@@ -49,7 +49,7 @@ export function useSamplePlayer() {
         audio.current = null;
         setPlaying(null);
     };
-    useEffect(() => stop, []);
+    useEffect(() => stop, [activeId]);
     const toggle = (voice: NpcVoice) => {
         if (playing === voice.id) { stop(); return; }
         stop();

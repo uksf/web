@@ -54,10 +54,14 @@ function MissionDetail({ place, dto, next }: { place: Required<Place>; dto: Miss
     const { mission } = dto;
     const can = useCan();
     const navigate = useNavigate();
-    const intel = useIntel(place).data ?? [];
+    const intelQuery = useIntel(place);
+    const intel = intelQuery.data ?? [];
     const { send, pending } = useSend();
     const [deleting, setDeleting] = useState(false);
     const [failed, setFailed] = useState('');
+    const intelSummary = intelQuery.isPending || intelQuery.isError
+        ? 'Intel pages could not be counted. This also deletes the WARNO and its intel pages.'
+        : `This deletes the WARNO and ${plural(intel.length, 'intel page')}`;
     const state = missionStatus(dto, next);
     const base = missionPath(campaignId, operationId, mission.id);
     const played = mission.status === MissionStatus.Complete;
@@ -65,8 +69,7 @@ function MissionDetail({ place, dto, next }: { place: Required<Place>; dto: Miss
     const confirmDelete = () => send('DELETE',
         `/campaigns/${campaignId}/operations/${operationId}/missions/${mission.id}`).then(() => navigate(operationPath(campaignId, operationId)),
         error => { setDeleting(false); setFailed(errorText(error, 'Delete failed')); });
-    const dialog = deleting ? <ConfirmDelete title={`Delete ${mission.title}?`}
-        summary={`This deletes the WARNO and ${plural(intel.length, 'intel page')}`}
+    const dialog = deleting ? <ConfirmDelete title={`Delete ${mission.title}?`} summary={intelSummary}
         action="Delete mission" pending={pending} onCancel={() => setDeleting(false)} onConfirm={confirmDelete} /> : undefined;
     const aar = played && mission.sessionId ? <LinkButton kind="b1" icon="article" label="Open the AAR" to={`/operations/aar?session=${encodeURIComponent(mission.sessionId)}`} /> : null;
     return <Body dialog={dialog}>

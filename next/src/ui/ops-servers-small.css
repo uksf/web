@@ -36,7 +36,8 @@
 .ops-servers .plg .lgb { height: 560px; flex: 0 0 auto; grid-template-columns: 1fr 10px; }
 .ops-servers .plg .lgl { font-size: 11px; line-height: 18px; }
 .ops-servers .plg .lgl div { grid-template-columns: 1fr; padding-left: 8px; }
-.ops-servers .plg .lgl div i { display: none; }
+.ops-servers .plg .lgl div i { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.ops-servers .plg .lgl div i:focus-within { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; }
 .ops-servers .plg .lgl div.tapm { display: flex; gap: 6px; font-family: Archivo, sans-serif; font-size: 11.5px; color: var(--dust); background: rgba(254, 196, 0, 0.22); padding-top: 4px; }
 .ops-servers .plg .lgl div.tapm button { color: var(--gold); text-decoration: none; font-weight: 600; }
 .ops-servers .pm4 { border-radius: 8px; background: rgb(28, 26, 22); box-shadow: var(--hairline) 0px 0px 0px 1px inset; }

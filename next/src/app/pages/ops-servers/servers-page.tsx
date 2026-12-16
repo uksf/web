@@ -30,11 +30,12 @@ function ServersView({ data, disabled, layout, refetch, update }: { data: GameSe
     const navigate = useNavigate();
     const { permissions } = useAuthState();
     const admin = permissions.includes('ADMIN');
+    const superadmin = permissions.includes('SUPERADMIN');
     const canEditMods = permissions.includes('SR5');
     const locked = disabled && !admin;
     const now = useNow();
     const phone = layout === 'phone';
-    const actions = useServerActions(data.servers, update, refetch, () => navigate('?'));
+    const actions = useServerActions(data.servers, update, refetch, () => navigate('?'), locked);
     const [missions, setMissions] = useState<Record<string, string>>({});
     const [dropping, setDropping] = useState(false);
     const picker = useRef<HTMLInputElement>(null);
@@ -58,10 +59,9 @@ function ServersView({ data, disabled, layout, refetch, update }: { data: GameSe
     const done = (id?: string) => { refetch(); navigate(id ? `?server=${encodeURIComponent(id)}` : '?'); };
     const editor = (server?: GameServer) => <ServerEditor key={server?.id ?? 'new'} server={server} admin={admin} canEditMods={canEditMods} phone={phone}
         onDone={done} onDelete={() => server && actions.setDialog({ kind: 'delete', server })} />;
-    const toolbar = <ServerToolbar admin={admin} disabled={disabled} instanceCount={data.instanceCount} uploading={actions.uploading} vertical={phone}
-        onToggle={() => void actions.toggleControl(disabled)} onKillAll={() => actions.setDialog({ kind: 'killAll' })}
-        onUpload={() => picker.current?.click()} />;
-    const dialogs = <ServerDialogs dialog={actions.dialog} servers={servers} instanceCount={data.instanceCount} onCancel={() => actions.setDialog(null)} onConfirm={actions.confirm} />;
+    const toolbar = <ServerToolbar admin={admin} canKillAll={superadmin} disabled={disabled} instanceCount={data.instanceCount} uploading={actions.uploading} vertical={phone}
+        onToggle={() => void actions.toggleControl(disabled)} onKillAll={() => void actions.prepareKillAll()} onUpload={() => picker.current?.click()} />;
+    const dialogs = <ServerDialogs dialog={actions.dialog} servers={servers} onCancel={() => actions.setDialog(null)} onConfirm={actions.confirm} />;
     const input = <input ref={picker} type="file" accept=".pbo" multiple className="ops-vh" tabIndex={-1} aria-label="Mission files"
         onChange={event => { const files = Array.from(event.target.files ?? []); event.target.value = ''; void actions.upload(files); }} />;
     const stop = (server: GameServer) => isLive(server) && !isStopping(server)

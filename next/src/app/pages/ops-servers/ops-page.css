@@ -31,6 +31,7 @@
 .ops-page .sl8 .hdl { cursor: grab; }
 .ops-page .sl8 a.dragover { box-shadow: inset 0 2px 0 var(--gold); }
 .ops-page .fe4 { font-size: 12.5px; color: rgb(239, 138, 128); }
+.ops-page .crumb .f { flex: 1 1 auto; }
 .ops-page .lgp { display: flex; flex-direction: column; height: auto; min-height: 0; max-height: none; }
 .ops-page .lg { flex: 1 1 auto; min-height: 0; }
 .ops-page .lgb { flex: none; height: calc(100dvh - 340px); min-height: 280px; max-height: calc(100dvh - 260px); }

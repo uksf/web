@@ -21,8 +21,12 @@ function useTabs(): [string, string][] {
     return [...tabs, ['Missions', '/operations/missions'], ...(can.superadmin ? [['NPCs', '/operations/npcs'] as [string, string]] : []), ['Servers', '/operations/servers']];
 }
 
-function Tabs({ active }: { active: OpsTab }) {
-    return <nav className="p1tabs" aria-label="Operations">{useTabs().map(([name, to]) => <Link to={to} className={name === active ? 'on' : ''} aria-current={name === active ? 'page' : undefined} key={name}>{name}</Link>)}</nav>;
+function Tabs({ active, phone }: { active: OpsTab; phone: boolean }) {
+    const left = phone ? <span className="tfd l" aria-hidden="true"><i className="mi">chevron_left</i></span> : null;
+    const right = phone ? <span className="tfd" aria-hidden="true"><i className="mi">chevron_right</i></span> : null;
+    return <nav className="p1tabs" aria-label="Operations">
+        {left}{useTabs().map(([name, to]) => <Link to={to} className={name === active ? 'on' : ''} aria-current={name === active ? 'page' : undefined} key={name}>{name}</Link>)}{right}
+    </nav>;
 }
 
 type OpsLayoutProps = {
@@ -36,7 +40,7 @@ export function OpsLayout({ tab, family = 'opc', variant, phoneVariant, children
         <div id="ops-root" className={root} style={fluid} data-testid="ops">
             <div className="pg">
                 <div className="ph"><div><h1>Operations</h1></div></div>
-                <Tabs active={tab} />
+                <Tabs active={tab} phone={phone} />
                 {children}
             </div>
         </div>

@@ -50,8 +50,6 @@ function NpcsView({ groups, layout, refetch }: { groups: VoiceGroup[]; layout: O
     const navigate = useNavigate();
     const { account, permissions } = useAuthState();
     const admin = permissions.includes('ADMIN');
-    const player = useSamplePlayer();
-    const actions = useVoiceActions(refetch);
     const [filter, setFilter] = useState('');
     const [deleting, setDeleting] = useState<Deleting | null>(null);
     const phone = layout === 'phone';
@@ -59,6 +57,8 @@ function NpcsView({ groups, layout, refetch }: { groups: VoiceGroup[]; layout: O
     const uploading = params.get('upload') === '1';
     const chosen = rows.find(group => group.voiceId === params.get('voice'));
     const group = uploading ? undefined : chosen ?? (phone ? undefined : rows[0]);
+    const player = useSamplePlayer(group?.voiceId ?? null);
+    const actions = useVoiceActions(refetch);
     const manage = (target: VoiceGroup) => admin || (!!account && (target.base ?? target.moods.find(mood => mood.variant)?.variant)?.ownerId === account.id);
     const voiceActions = (target: VoiceGroup): VoiceActions => ({
         canManage: manage(target), busy: actions.busy.includes(target.voiceId), playing: player.playing, onPlay: player.toggle,
