@@ -37,7 +37,10 @@ function RequestResetForm({ onDone, onBack }: { onDone: (email: string) => void;
     </form>;
 }
 
-const invalidLinkDialog = (onNewLink: () => void): Confirmation => ({ title: 'That reset link is not valid', body: 'Reset links work once and for 30 minutes', icon: 'link_off', tone: 'red', cancelLabel: 'Close', confirmLabel: 'Send a new link', onConfirm: onNewLink });
+const invalidLinkDialog = (onNewLink: () => void): Confirmation => ({
+    title: 'That reset link is not valid', body: 'Reset links work once and for 30 minutes', icon: 'link_off', tone: 'red',
+    cancelLabel: 'Close', confirmLabel: 'Send a new link', onConfirm: onNewLink
+});
 
 function SetPasswordForm({ code, onNewLink }: { code: string; onNewLink: () => void }) {
     const auth = useAuth();
