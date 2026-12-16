@@ -44,7 +44,7 @@ export function BoardPage() {
     const refetch = useRefetch();
     const [settings, setSettings] = useState(false);
     const cardId = params.get('card');
-    const doneCards = useDoneCards(query.data, boardId, cardId);
+    const doneCards = useDoneCards(query.data, boardId, cardId, query.dataUpdatedAt);
     const reload = () => void refetch(path);
     useHub(`board?boardId=${boardId}`, {
         ReceiveCardMoved: reload,

@@ -39,6 +39,55 @@ test('load more then a refresh keeps the older card dialog', async ({ page }) =>
     await expect(dialog.getByLabel('Card title')).toHaveValue('Done card twenty one');
 });
 
+test('editing and deleting an older Done card refreshes its loaded page', async ({ page }) => {
+    const state = infoState();
+    const done = state.board.columns[4];
+    done.totalCards = done.cards.length + 1;
+    state.moreDone = [{ ...done.cards[0], id: 'c21', title: 'Older card' }];
+    await mockInfo(page, 'member', state, [
+        http.put(`${apiUrl}/boards/unit-tasks/cards/c21`, async ({ request }) => {
+            const body = await request.json() as { title: string };
+            state.moreDone[0] = { ...state.moreDone[0], title: body.title };
+            return new HttpResponse(null, { status: 200 });
+        }),
+        http.delete(`${apiUrl}/boards/unit-tasks/cards/c21`, () => {
+            state.moreDone = [];
+            done.totalCards--;
+            return new HttpResponse(null, { status: 200 });
+        })
+    ]);
+    await page.goto('/information/boards/unit-tasks');
+    await column(page, 'Done').getByRole('button', { name: 'Load more' }).click();
+    await page.locator('[data-card="c21"]').click();
+    const dialog = page.getByRole('dialog', { name: 'Card details' });
+    await dialog.getByLabel('Card title').fill('Updated older card');
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(page.locator('[data-card="c21"]')).toContainText('Updated older card');
+    await page.locator('[data-card="c21"]').click();
+    await page.getByRole('dialog', { name: 'Card details' }).getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('dialog', { name: 'Delete card' }).getByRole('button', { name: 'Delete' }).click();
+    await expect(page.locator('[data-card="c21"]')).toHaveCount(0);
+});
+
+test('a pending Done page cannot leak into a different board', async ({ page }) => {
+    const state = infoState();
+    const done = state.board.columns[4];
+    done.totalCards = done.cards.length + 1;
+    let release = () => undefined as void;
+    const held = new Promise<void>(resolve => { release = resolve; });
+    await mockInfo(page, 'member', state, [http.get(`${apiUrl}/boards/unit-tasks/done`, async () => {
+        await held;
+        return HttpResponse.json([{ ...done.cards[0], id: 'c21', title: 'Other board only' }]);
+    })]);
+    await page.goto('/information/boards/unit-tasks');
+    await column(page, 'Done').getByRole('button', { name: 'Load more' }).click();
+    await page.getByRole('link', { name: 'Back to boards' }).click();
+    await page.getByRole('link', { name: 'Website roadmap' }).click();
+    await expect(page.getByRole('heading', { name: 'Website roadmap' })).toBeVisible();
+    release();
+    await expect(page.locator('[data-card="c21"]')).toHaveCount(0);
+});
+
 test('load more sends one request while pending and retries after failure', async ({ page }) => {
     const state = infoState();
     state.board.columns[4].totalCards = 6;
