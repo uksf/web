@@ -20,7 +20,7 @@ export async function loadConfig(fetcher: typeof fetch = fetch): Promise<Runtime
     return { apiUrl: (devApiUrl || config.apiUrl).replace(/\/$/, '') };
 }
 
-export type RequestOptions = { handleForbidden?: boolean; bearer?: string; signal?: AbortSignal };
+export type RequestOptions = { handleForbidden?: boolean; bearer?: string; signal?: AbortSignal; credentials?: RequestCredentials };
 
 function aborted(error: unknown): boolean {
     return typeof error === 'object' && error !== null && (error as { name?: string }).name === 'AbortError';
@@ -49,7 +49,7 @@ export class ApiClient {
         let response: Response;
         try {
             response = await this.fetcher(`${this.apiUrl}${path}`, {
-                method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }), ...(options.signal ? { signal: options.signal } : {})
+                method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }), ...(options.signal ? { signal: options.signal } : {}), ...(options.credentials ? { credentials: options.credentials } : {})
             });
         } catch (error) {
             if (options.signal?.aborted || aborted(error)) throw error;

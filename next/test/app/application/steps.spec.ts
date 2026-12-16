@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { http } from 'msw';
 import { apiUrl } from '../mock-api';
+import { expectSteamStartAcceptsBindingCookie, recordFetches } from '../fetch-credentials';
 import { account, apiError, called, ok, openApplication } from './fixtures';
 
 const code = 'abcdefghijklmnopqrstuvwx';
@@ -109,6 +110,7 @@ test('a failed TeamSpeak code shows why', async ({ page }) => {
 });
 
 test('Connect Steam asks first, then sends the browser to the API with this origin', async ({ page }) => {
+    await recordFetches(page);
     await openApplication(page, 'steam');
     await page.getByRole('button', { name: 'Connect Steam' }).click();
     await expect(page.getByRole('dialog')).toContainText('steamcommunity.com');
@@ -119,9 +121,46 @@ test('Connect Steam asks first, then sends the browser to the API with this orig
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.getByRole('button', { name: 'Connect Steam' }).click();
     const origin = new URL(page.url()).origin;
-    await page.route(`${apiUrl}/steamconnection/**`, route => route.fulfill({ status: 200, contentType: 'text/html', body: 'steam' }));
+    let startBody: unknown;
+    await page.route(`${apiUrl}/steamconnection/start`, async route => {
+        expect(route.request().method()).toBe('POST');
+        startBody = route.request().postDataJSON();
+        await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            headers: { 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true' },
+            body: JSON.stringify({ url: `${apiUrl}/steamconnection/challenge/token-1` })
+        });
+    });
+    await page.route(`${apiUrl}/steamconnection/challenge/token-1`, route => route.fulfill({ status: 200, contentType: 'text/html', body: 'steam' }));
     await page.getByRole('button', { name: 'Continue' }).click();
-    await expect(page).toHaveURL(`${apiUrl}/steamconnection/application?returnOrigin=${encodeURIComponent(origin)}`);
+    await expect.poll(() => startBody).toEqual({ returnOrigin: origin, application: true });
+    await expectSteamStartAcceptsBindingCookie(page, apiUrl);
+    await expect(page).toHaveURL(`${apiUrl}/steamconnection/challenge/token-1`);
+});
+
+test('a failed Steam start stays on the application and shows why', async ({ page }) => {
+    await openApplication(page, 'steam');
+    await page.getByRole('button', { name: 'Connect Steam' }).click();
+    const origin = new URL(page.url()).origin;
+    await page.route(`${apiUrl}/steamconnection/start`, route => route.fulfill({
+        status: 400,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true' },
+        body: JSON.stringify({ error: 'Return origin is not allowed', statusCode: 400, detailCode: 0, validation: { reports: [] } })
+    }));
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByRole('dialog')).toContainText('Return origin is not allowed');
+    await expect(page).toHaveURL(/\/application$/);
+});
+
+test('Connect Discord still leaves for the application discord URL', async ({ page }) => {
+    await openApplication(page, 'discord');
+    await page.getByRole('button', { name: 'Connect Discord' }).click();
+    const origin = new URL(page.url()).origin;
+    await page.route(`${apiUrl}/discordconnection/**`, route => route.fulfill({ status: 200, contentType: 'text/html', body: 'discord' }));
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page).toHaveURL(`${apiUrl}/discordconnection/application?returnOrigin=${encodeURIComponent(origin)}`);
 });
 
 test('returning from Steam validates the code and shows the result', async ({ page }) => {

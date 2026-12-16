@@ -5,7 +5,9 @@ import { UrlService } from './url.service';
 import { ConnectTeamspeakModalComponent } from '@app/features/profile/modals/connect-teamspeak-modal/connect-teamspeak-modal.component';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ConfirmationModalComponent } from '@app/shared/modals/confirmation-modal/confirmation-modal.component';
+import { MessageModalComponent } from '@app/shared/modals/message-modal/message-modal.component';
 import { SessionService } from './authentication/session.service';
+import { startSteamConnection } from './steam-connection';
 import { Account, MembershipState } from '@app/shared/models/account';
 
 @Injectable()
@@ -106,7 +108,9 @@ export class AccountService {
     }
 
     connectSteam() {
-        window.location.href = this.urls.apiUrl + '/steamconnection';
+        startSteamConnection(this.httpClient, this.urls.apiUrl, false, (message) => {
+            this.dialog.open(MessageModalComponent, { data: { message } });
+        });
     }
 
     connectDiscord() {

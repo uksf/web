@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../core/auth-context';
 import { LoadingState } from '../../../ui/states';
 import { useCore } from '../../core-context';
+import { startSteamConnection } from '../../steam-connection';
 import { discordInviteUrl, failure, nextPlatform, type ApplicantAccount, type Platform } from './application-data';
 import type { Confirmation } from './application-dialog';
 import { Help, StepHead } from './application-parts';
@@ -54,12 +55,18 @@ function ConnectPlatform({ platform, onConnect }: { platform: 'steam' | 'discord
 }
 
 export function CommunicationsStep({ account, pending, setConfirmation }: { account: ApplicantAccount; pending: boolean; setConfirmation: (value: Confirmation) => void }) {
-    const { api } = useCore();
+    const { api, messages } = useCore();
     const auth = useAuth();
     const platform = nextPlatform(account);
     const connect = (target: 'steam' | 'discord') => setConfirmation({
         title: `Connect ${target === 'steam' ? 'Steam' : 'Discord'}`, body: connectText[target], confirmLabel: 'Continue', icon: target === 'steam' ? 'sports_esports' : 'forum',
-        onConfirm: () => window.location.assign(`${api.apiUrl}/${target}connection/application?returnOrigin=${encodeURIComponent(window.location.origin)}`)
+        onConfirm: () => {
+            if (target === 'discord') {
+                window.location.assign(`${api.apiUrl}/discordconnection/application?returnOrigin=${encodeURIComponent(window.location.origin)}`);
+                return;
+            }
+            startSteamConnection(api, true, message => messages.show(message));
+        }
     });
     const head = pending || !platform ? { step: 'Step 4 of 5', next: 'Next: Steam', bar: '70%', title: 'Communications' } : heads[platform];
     return <div className="fc">
