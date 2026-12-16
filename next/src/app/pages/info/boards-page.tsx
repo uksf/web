@@ -12,7 +12,10 @@ import './section.css';
 function BoardTile({ board, admin, onSettings, onDelete }: { board: BoardListItem; admin: boolean; onSettings: () => void; onDelete: () => void }) {
     const [menu, setMenu] = useState(false);
     return <div className={`pn bb${menu ? ' mo' : ''}`} style={{ '--bc': board.color } as CSSProperties} data-testid="board-tile">
-        <div className="bt2"><i className="mi">view_kanban</i>{admin ? <span className="mw"><button type="button" className="ib" aria-label={`Options for ${board.name}`} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}><i className="mi">more_vert</i></button>{menu ? <MenuItems label={`Options for ${board.name}`} onClose={() => setMenu(false)} items={[{ icon: 'settings', label: 'Settings', onClick: onSettings }, { icon: 'delete', label: 'Delete', danger: true, onClick: onDelete }]} /> : null}</span> : null}</div>
+                <div className="bt2"><i className="mi">view_kanban</i>{admin ? <span className="mw">
+            <button type="button" className="ib" aria-label={`Options for ${board.name}`} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}><i className="mi">more_vert</i>
+            </button>{menu ? <MenuItems label={`Options for ${board.name}`} onClose={() => setMenu(false)} items={[{ icon: 'settings', label: 'Settings', onClick: onSettings }, { icon: 'delete', label: 'Delete',
+            danger: true, onClick: onDelete }]} /> : null}</span> : null}</div>
         <Link to={`/information/boards/${board.id}`} className="bn"><b>{board.name}</b></Link>
         <span><i className="mi">group</i>{`${board.memberCount} members`}</span>
     </div>;
@@ -32,7 +35,8 @@ export function BoardsPage() {
         remove.mutate(board.id, { onSuccess: () => void refetch(boardsPath), onError: error => messages.show(error.error) });
     };
     return <div className="info info-boards" data-testid="boards">
-        <div className="ph"><div><h1>Boards</h1><div className="sub">Task boards you can see. Open one to add or move cards</div></div><span className="f" />{admin ? <button type="button" className="gd" onClick={() => setDialog({ mode: 'create' })}><i className="mi">add</i>Create board</button> : null}</div>
+                <div className="ph"><div><h1>Boards</h1><div className="sub">Task boards you can see. Open one to add or move cards</div></div>
+            <span className="f" />{admin ? <button type="button" className="gd" onClick={() => setDialog({ mode: 'create' })}><i className="mi">add</i>Create board</button> : null}</div>
         <QueryView query={query} failed="Boards did not load">{boards => boards.length === 0
             ? <div className="pn emp" data-state="empty"><i className="mi">view_kanban</i><b>No boards available</b></div>
             : <div className="bgr">{boards.map(board => <BoardTile key={board.id} board={board} admin={admin} onSettings={() => setDialog({ mode: 'edit', id: board.id })} onDelete={() => setDeleting(board)} />)}</div>}</QueryView>

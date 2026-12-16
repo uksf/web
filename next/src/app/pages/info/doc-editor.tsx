@@ -25,7 +25,8 @@ async function mount(host: HTMLDivElement, toolbar: HTMLDivElement | null, text:
     Quill.register({ [`modules/${TableUp.moduleName}`]: TableUp }, true);
     const table = { full: true, fullSwitch: false };
     const editor: InstanceType<typeof Quill> = new Quill(host, toolbar
-        ? { modules: { toolbar: { container: toolbar, handlers: { table: () => (editor.getModule(TableUp.moduleName) as InstanceType<typeof TableUp>).insertTable(3, 3, 'user') } }, [TableUp.moduleName]: { ...table, modules: [{ module: TableSelection }, { module: TableMenuContextmenu }] } } }
+                ? { modules: { toolbar: { container: toolbar, handlers: { table: () => (editor.getModule(TableUp.moduleName) as InstanceType<typeof TableUp>).insertTable(3, 3, 'user') } },
+            [TableUp.moduleName]: { ...table, modules: [{ module: TableSelection }, { module: TableMenuContextmenu }] } } }
         : { readOnly: true, modules: { toolbar: false, [TableUp.moduleName]: table } });
     editor.setContents(parseDocument(text).ops);
     editor.on('text-change', () => onChange(JSON.stringify(editor.getContents())));
@@ -51,7 +52,10 @@ export function DocEditor({ text, editing, saving, onChange }: { text: string; e
     }, [editing, text]);
     useEffect(() => { instance.current?.enable(editing && !saving); }, [editing, saving]);
     return <>
-        {editing ? <div className="rich-text-toolbar" ref={toolbar} inert={saving}>{toolbarGroups.map((group, index) => <span key={index}>{group.map(([format, icon]) => { const [name, setting] = format.split(':'); return <button key={format} type="button" className={`ql-${name}`} value={setting} aria-label={icon}><i className="mi">{icon}</i></button>; })}</span>)}</div> : null}
+                {editing ? <div className="rich-text-toolbar" ref={toolbar} inert={saving}>{toolbarGroups.map((group, index) => <span key={index}>{group.map(([format,
+                    icon]) => { const [name, setting] = format.split(':'); return <button key={format} type="button" className={`ql-${name}`} value={setting}
+                    aria-label={icon}>
+            <i className="mi">{icon}</i></button>; })}</span>)}</div> : null}
         <div className={`rich-text-editor${editing ? '' : ' ro'}`} ref={host} data-testid="document-content" />
     </>;
 }

@@ -10,12 +10,14 @@ test('an older done card opens from the url and stays open after refresh', async
     const done = state.board.columns[4];
     done.totalCards = 21;
     state.moreDone = [{ ...done.cards[0], id: 'c21', title: 'Done card twenty one' }];
-    const { hubs } = await mockInfo(page, 'member', state);
+    const { hubs, sent } = await mockInfo(page, 'member', state);
     await page.goto('/information/boards/unit-tasks?card=c21');
     const dialog = page.getByRole('dialog', { name: 'Card details' });
     await expect(dialog.getByLabel('Card title')).toHaveValue('Done card twenty one');
     await expect.poll(() => hubs.connected('board')).toBe(true);
+    const before = sent.filter(call => call.method === 'GET' && call.path === '/boards/unit-tasks').length;
     hubs.send('board', 'ReceiveBoardUpdated', { boardId: 'unit-tasks' });
+    await expect.poll(() => sent.filter(call => call.method === 'GET' && call.path === '/boards/unit-tasks').length).toBeGreaterThan(before);
     await expect(dialog.getByLabel('Card title')).toHaveValue('Done card twenty one');
 });
 
@@ -24,14 +26,16 @@ test('load more then a refresh keeps the older card dialog', async ({ page }) =>
     const done = state.board.columns[4];
     done.totalCards = 21;
     state.moreDone = [{ ...done.cards[0], id: 'c21', title: 'Done card twenty one' }];
-    const { hubs } = await mockInfo(page, 'member', state);
+    const { hubs, sent } = await mockInfo(page, 'member', state);
     await page.goto('/information/boards/unit-tasks');
     await column(page, 'Done').getByRole('button', { name: 'Load more' }).click();
     await column(page, 'Done').locator('[data-card="c21"]').click();
     const dialog = page.getByRole('dialog', { name: 'Card details' });
     await expect(dialog.getByLabel('Card title')).toHaveValue('Done card twenty one');
     await expect.poll(() => hubs.connected('board')).toBe(true);
+    const before = sent.filter(call => call.method === 'GET' && call.path === '/boards/unit-tasks').length;
     hubs.send('board', 'ReceiveBoardUpdated', { boardId: 'unit-tasks' });
+    await expect.poll(() => sent.filter(call => call.method === 'GET' && call.path === '/boards/unit-tasks').length).toBeGreaterThan(before);
     await expect(dialog.getByLabel('Card title')).toHaveValue('Done card twenty one');
 });
 
@@ -110,15 +114,21 @@ test('dropping on a phone column tab appends after that column cards', async ({ 
     review.totalCards = 3;
     const { sent } = await mockInfo(page, 'member', state);
     await page.goto('/information/boards/unit-tasks');
-    const from = await page.locator('[data-card="c1"]').boundingBox();
-    const tab = await page.getByRole('tab', { name: /Review/ }).boundingBox();
-    if (!from || !tab) throw new Error('phone drag layout missing');
-    await page.mouse.move(from.x + 20, from.y + 10);
+    const card = page.locator('[data-card="c1"]');
+    const reviewTab = page.getByRole('tab', { name: /Review/ });
+    await expect(card).toBeVisible();
+    const from = await card.boundingBox();
+    if (!from) throw new Error('phone drag layout missing');
+    await reviewTab.scrollIntoViewIfNeeded();
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
     await page.mouse.down();
-    await page.mouse.move(from.x + 50, from.y + 28, { steps: 4 });
-    await page.mouse.move(tab.x + tab.width / 2, tab.y + tab.height / 2, { steps: 8 });
+    await page.mouse.move(from.x + from.width / 2 + 40, from.y + from.height / 2, { steps: 6 });
+    const tab = await reviewTab.boundingBox();
+    if (!tab) throw new Error('review tab missing');
+    await page.mouse.move(tab.x + tab.width / 2, tab.y + tab.height / 2, { steps: 12 });
+    await expect(reviewTab).toHaveClass(/over/);
     await page.mouse.up();
-    expect(sent.find(call => call.path === '/boards/unit-tasks/cards/c1/move')?.body).toEqual({ targetColumn: 3, targetIndex: 3 });
+    await expect.poll(() => sent.find(call => call.path === '/boards/unit-tasks/cards/c1/move')?.body).toEqual({ targetColumn: 3, targetIndex: 3 });
 });
 
 test('a formatted description renders the advertised markdown', async ({ page }) => {

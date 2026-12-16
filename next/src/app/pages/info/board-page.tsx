@@ -9,10 +9,11 @@ import type { ApiError } from '../../../core/api';
 import { usePhone } from '../../shell/use-phone';
 import { PageFailed, PageLoading, PageNotFound } from '../../states';
 import { BoardDialog } from './board-dialog';
-import { appendDone, findCard, moveCard, type CardDrop } from './board-model';
+import { moveCard, type CardDrop } from './board-model';
 import { CardDialog } from './card-dialog';
-import { boardPath, doneColumn, useRefetch, type Board, type BoardCard } from './info-api';
+import { boardPath, useRefetch, type Board, type BoardCard } from './info-api';
 import { Columns, PhoneColumns } from './kanban';
+import { useDoneCards } from './use-done-cards';
 import './section.css';
 
 function NewCard({ boardId, onCreated }: { boardId: string; onCreated: () => void }) {
@@ -42,6 +43,8 @@ export function BoardPage() {
     const setData = useSetApiData();
     const refetch = useRefetch();
     const [settings, setSettings] = useState(false);
+    const cardId = params.get('card');
+    const doneCards = useDoneCards(query.data, boardId, cardId);
     const reload = () => void refetch(path);
     useHub(`board?boardId=${boardId}`, {
         ReceiveCardMoved: reload,
@@ -59,24 +62,20 @@ export function BoardPage() {
         setData<Board>(path, current => current ? moveCard(current, target) : board);
         void api.request('PUT', `/boards/${boardId}/cards/${target.cardId}/move`, { targetColumn: target.to, targetIndex: target.index }).catch(reload);
     };
-    const more = () => {
-        const done = query.data?.columns.find(column => column.key === doneColumn);
-        const board = query.data;
-        if (!done || !board) return;
-        void api.request<BoardCard[]>('GET', `/boards/${boardId}/done?skip=${done.cards.length}&take=20`).then(cards => setData<Board>(path, current => appendDone(current ?? board, doneColumn, cards)));
-    };
     const openCard = (card: BoardCard) => setParams(previous => { const next = new URLSearchParams(previous); next.set('card', card.id); return next; });
     const closeCard = () => setParams(previous => { const next = new URLSearchParams(previous); next.delete('card'); return next; });
 
     if (query.isPending) return <div className="info info-board"><PageLoading label="Loading board" /></div>;
     if (query.isError) {
         const status = query.error?.statusCode;
-        if (status === 403) return <div className="info info-board"><section className="emp board-denied" role="alert"><i className="mi">lock</i><b>You don't have access to this board</b><Link className="gb" to="/information/boards"><i className="mi">arrow_back</i>Back to Boards</Link></section></div>;
-        return <div className="info info-board">{status === 404 ? <PageNotFound title="Board not found" detail="This board does not exist or was deleted" back={{ label: 'Back to Boards', to: '/information/boards' }} /> : <PageFailed title="Board did not load" onRetry={reload} />}</div>;
+                if (status === 403) return <div className="info info-board"><section className="emp board-denied" role="alert"><i className="mi">lock</i><b>You don't have access to this board</b>
+            <Link className="gb" to="/information/boards"><i className="mi">arrow_back</i>Back to Boards</Link></section></div>;
+                return <div className="info info-board">{status === 404 ? <PageNotFound title="Board not found" detail="This board does not exist or was deleted" back={{ label: 'Back to Boards',
+            to: '/information/boards' }} /> : <PageFailed title="Board did not load" onRetry={reload} />}</div>;
     }
-    const board = query.data;
-    const opened = findCard(board, params.get('card'));
-    const cardProps = { onOpen: openCard, onDrop: drop, onMore: more };
+    const board = doneCards.shown ?? query.data;
+    const opened = doneCards.opened;
+    const cardProps = { onOpen: openCard, onDrop: drop, onMore: doneCards.requestMore, more: doneCards.more };
     return <div className="info info-board" data-testid="board">
         <div className="ph kbh"><Link to="/information/boards" className="ib" aria-label="Back to boards"><i className="mi">arrow_back</i></Link>{phone ? <h1>{board.name}</h1> : <div><h1>{board.name}</h1></div>}<span className="f" />
             {phone ? null : <NewCard boardId={boardId} onCreated={reload} />}

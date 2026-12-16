@@ -10,7 +10,7 @@ const landmark = {
     '/information/boards': (page: import('@playwright/test').Page) => page.getByRole('heading', { name: 'Boards' }),
     '/information/boards/unit-tasks': (page: import('@playwright/test').Page) => page.getByRole('heading', { name: 'Unit Tasks' }),
     '/information/boards/unit-tasks?card=c4': (page: import('@playwright/test').Page) => page.getByRole('dialog', { name: 'Card details' }),
-    '/information/docs': (page: import('@playwright/test').Page) => page.getByText('Select a document from the left'),
+    '/information/docs': (page: import('@playwright/test').Page) => page.getByRole('navigation', { name: 'Docs' }),
     '/information/docs?folder=f-medical&document=d-sop': (page: import('@playwright/test').Page) => page.getByRole('heading', { name: 'Casualty care SOP' })
 };
 
@@ -66,6 +66,9 @@ async function swipe(page: import('@playwright/test').Page, x: number, y: number
     await client.detach();
 }
 
+test.describe('phone column tabs', () => {
+test.use({ hasTouch: true, viewport: { width: 320, height: 700 } });
+
 test('phone column tabs scroll by touch to the last column', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await mockInfo(page, 'member');
@@ -81,6 +84,7 @@ test('phone column tabs scroll by touch to the last column', async ({ page }) =>
     await done.click();
     await expect(done).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tabpanel', { name: 'Done' })).toBeVisible();
+});
 });
 
 async function indicator(locator: import('@playwright/test').Locator) {

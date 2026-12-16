@@ -24,14 +24,22 @@ export function useComments(threadId: string | null) {
     return { path, thread, canPost: canPost.data === true };
 }
 
-export function Comments({ threadId, comments }: { threadId: string | null; comments: ReturnType<typeof useComments> }) {
+function CommentFailure({ onRetry }: { onRetry: () => void }) {
+    return <div className="cms" role="alert"><span className="emp3">Comments did not load</span><button type="button" onClick={onRetry}>Retry</button></div>;
+}
+
+export function Comments({ threadId, comments, failed, onRetry }: { threadId: string | null; comments: ReturnType<typeof useComments>; failed?: boolean; onRetry?: () => void }) {
     const { api, messages } = useCore();
     const { account } = useAuthState();
     const setData = useSetApiData();
     const [text, setText] = useState('');
     const [busy, setBusy] = useState(false);
-    if (!threadId) return <span className="emp3">Loading comments</span>;
-    const list = comments.thread.data?.comments ?? [];
+    if (!threadId) {
+        if (failed && onRetry) return <CommentFailure onRetry={onRetry} />;
+        return <span className="emp3">Loading comments</span>;
+    }
+    if (comments.thread.isError && !comments.thread.isFetching) return <CommentFailure onRetry={() => void comments.thread.refetch()} />;
+    const list = comments.thread.data?.comments;
     const post = () => {
         if (!text.trim() || busy) return;
         setBusy(true);
@@ -46,7 +54,13 @@ export function Comments({ threadId, comments }: { threadId: string | null; comm
             .catch((error: { error?: string }) => messages.show(error.error ?? 'Comment was not deleted'));
     };
     return <>
-        <div className="cms">{comments.thread.isPending ? <span className="emp3">Loading comments</span> : list.length === 0 ? <span className="emp3">No comments yet</span> : list.map(comment => <div className="cm" key={comment.id}><span className="avs">{initials(author(comment.displayName))}</span><div><div className="cmh"><b>{author(comment.displayName)}</b><span title={new Date(comment.timestamp).toLocaleString()}>{timeAgo(comment.timestamp)}</span></div><p>{comment.content}</p></div>{comment.author === account?.id ? <button type="button" className="ib sm" aria-label="Delete comment" title="Delete comment" onClick={() => remove(comment)}><i className="mi">delete</i></button> : null}</div>)}</div>
-        {comments.canPost ? <input className="inp2 cin" aria-label="Write a comment" placeholder="Write a comment" maxLength={1000} value={text} disabled={busy} onChange={event => setText(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); post(); } }} /> : null}
+                <div className="cms">{!list ? <span className="emp3">Loading comments</span> : list.length === 0 ? <span className="emp3">No comments yet</span> : list.map(comment => <div className="cm" key={comment.id}>
+            <span className="avs">{initials(author(comment.displayName))}</span><div><div className="cmh"><b>{author(comment.displayName)}</b>
+            <span title={new Date(comment.timestamp).toLocaleString()}>{timeAgo(comment.timestamp)}</span></div><p>{comment.content}</p>
+            </div>{comment.author === account?.id ? <button type="button" className="ib sm" aria-label="Delete comment" title="Delete comment" onClick={() => remove(comment)}><i className="mi">delete</i>
+            </button> : null}</div>)}</div>
+                {comments.canPost ? <input className="inp2 cin" aria-label="Write a comment" placeholder="Write a comment" maxLength={1000} value={text}
+                    disabled={busy} onChange={event => setText(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); post(); }
+                    }} /> : null}
     </>;
 }

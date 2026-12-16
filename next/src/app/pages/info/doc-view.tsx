@@ -29,7 +29,8 @@ function Contents({ text }: { text: string }) {
         setActive(index);
         document.querySelectorAll('[data-testid="document-content"] :is(h1,h2,h3,h4,h5,h6)')[index]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
-    return <nav className="toc" aria-label="On this page"><b>On this page</b>{list.map((heading, index) => <button type="button" key={`${index}${heading}`} className={index === active ? 'on' : ''} onClick={() => jump(index)}>{heading}</button>)}</nav>;
+        return <nav className="toc" aria-label="On this page">
+        <b>On this page</b>{list.map((heading, index) => <button type="button" key={`${index}${heading}`} className={index === active ? 'on' : ''} onClick={() => jump(index)}>{heading}</button>)}</nav>;
 }
 
 export function DocView({ metadata, crumb, toc }: { metadata: DocumentMetadata; crumb: string; toc: boolean }) {
@@ -66,7 +67,10 @@ export function DocView({ metadata, crumb, toc }: { metadata: DocumentMetadata; 
                     : <button type="button" className="gb" disabled={saving} onClick={() => { draft.current = null; setOriginal(content.data); setEditing(true); }}><i className="mi">edit</i>Edit</button> : null}
             </div>
             <h1>{metadata.name}</h1>
-            {content.isPending ? <span className="emp3" role="status">Loading document</span> : content.isError ? <span className="emp3">The document did not load</span> : <DocEditor text={editing && original ? original.text : content.data.text} editing={editing} saving={saving} onChange={text => { draft.current = text; }} />}
+            {content.isPending ? <span className="emp3" role="status">Loading document</span>
+                : content.isError ? <span className="emp3">The document did not load</span>
+                : <DocEditor text={editing && original ? original.text : content.data.text}
+                            editing={editing} saving={saving} onChange={text => { draft.current = text; }} />}
         </article></div>
         {toc && !editing && content.data ? <Contents text={content.data.text} /> : null}
     </>;
