@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { Hub, retryPolicy } from '../src/core/hub';
 import { permissionsFor } from '../src/core/permissions';
 import { routeRedirect, takeRedirect } from '../src/core/routes';
+import { everyPath, pages, samplePath, workingPaths } from '../src/app/route-paths';
 import { FakeConnection, MemoryStorage } from './core-double';
 
 test('route rules preserve login redirects and permission fallbacks', () => {
@@ -96,4 +97,16 @@ test('a stored return path is used only when it is a path on this site', () => {
     expect(stored('/\\evil.example')).toBeNull();
     expect(stored('javascript:alert(1)')).toBeNull();
     expect(storage.getItem('auth_redirect_url')).toBeNull();
+});
+
+test('the audit inventory has a sample path for every registered page and no unregistered page', async ({ page }) => {
+    await page.goto('/__states');
+    const registered = await page.evaluate(async () => {
+        const source = '/src/app/section-routes.ts';
+        const { sectionRoutes } = await import(source) as { sectionRoutes: [string, unknown][] };
+        return sectionRoutes.map(([path]) => path);
+    });
+    const inventory = everyPath();
+    expect(registered.filter(path => !inventory.includes(samplePath(path)))).toEqual([]);
+    expect([...workingPaths, ...pages.map(([path]) => path)].filter(path => !registered.includes(path))).toEqual([]);
 });
