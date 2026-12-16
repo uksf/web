@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useCore } from '../../core-context';
 import { useSetApiData } from '../../query';
 import { useCall } from './call';
 import { Markdown } from './markdown';
@@ -27,6 +28,7 @@ function DraftActions({ release, editing, preview, busy, onEdit, onPreview, onDi
 
 export function ReleaseDetail({ release, admin, exportData }: { release: Release; admin: boolean; exportData?: GameDataExport }) {
     const navigate = useNavigate();
+    const { messages } = useCore();
     const setData = useSetApiData();
     const call = useCall<Release>();
     const [editing, setEditing] = useState(false);
@@ -37,12 +39,18 @@ export function ReleaseDetail({ release, admin, exportData }: { release: Release
     const path = `/modpack/releases/${encodeURIComponent(release.version)}`;
     const save = () => {
         const changelog = fromEditable(text);
-        setEditing(false);
-        setPreview(false);
-        call.mutate({ method: 'PATCH', path, body: { ...release, changelog } }, { onSuccess: patch });
+        call.mutate({ method: 'PATCH', path, body: { ...release, changelog } }, {
+            onSuccess: updated => { patch(updated); setEditing(false); setPreview(false); },
+            onError: error => messages.show(error.error)
+        });
     };
-    const regenerate = () => call.mutate({ method: 'PUT', path: `${path}/changelog`, body: {} }, { onSuccess: patch });
-    const publish = () => call.mutate({ method: 'PUT', path, body: {} }, { onSuccess: () => navigate(`/modpack/builds-rc?version=${encodeURIComponent(release.version)}&log=true`) });
+    const regenerate = () => call.mutate({ method: 'PUT', path: `${path}/changelog`, body: {} }, {
+        onSuccess: patch, onError: error => messages.show(error.error)
+    });
+    const publish = () => call.mutate({ method: 'PUT', path, body: {} }, {
+        onSuccess: () => navigate(`/modpack/builds-rc?version=${encodeURIComponent(release.version)}&log=true`),
+        onError: error => messages.show(error.error)
+    });
     const shown = editing && preview ? fromEditable(text) : release.changelog;
     return <section className="pn mrd" aria-label={`Release ${release.version}`}>
         <div className="mrh">
@@ -51,6 +59,6 @@ export function ReleaseDetail({ release, admin, exportData }: { release: Release
             {admin && release.isDraft ? <DraftActions release={release} editing={editing} preview={preview} busy={call.isPending} onEdit={() => { setText(toEditable(release.changelog)); setEditing(true); }} onPreview={setPreview} onDiscard={() => { setEditing(false); setPreview(false); setText(''); }} onSave={save} onRegenerate={regenerate} onRelease={publish} /> : null}
             {admin && !release.isDraft && exportData ? <ExportMenu release={release} data={exportData} /> : null}
         </div>
-        {editing && !preview ? <><textarea className="mta" aria-label="Changelog" placeholder="Changelog" maxLength={5000} value={text} onChange={event => setText(event.target.value)} /><div className="mcount">{`${text.length.toLocaleString('en-GB')} / 5,000`}</div></> : <Markdown text={shown} />}
+        {editing && !preview ? <><textarea className="mta" aria-label="Changelog" placeholder="Changelog" maxLength={5000} disabled={call.isPending} value={text} onChange={event => setText(event.target.value)} /><div className="mcount">{`${text.length.toLocaleString('en-GB')} / 5,000`}</div></> : <Markdown text={shown} />}
     </section>;
 }
