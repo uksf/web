@@ -27,6 +27,7 @@ test('phone shows and dismisses upload validation reports', async ({ page }) => 
     await page.getByRole('button', { name: 'Upload' }).click();
     await (await chooser).setFiles({ name: 'kr_warn_1.Chernarus.pbo', mimeType: 'application/octet-stream', buffer: Buffer.from('a') });
     await expect(page.getByText('Missing respawn marker')).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'kr_warn_1.Chernarus.pbo' })).toHaveCSS('display', 'flex');
     await page.getByRole('button', { name: 'Dismiss the report for kr_warn_1.Chernarus.pbo' }).click();
     await expect(page.getByText('Missing respawn marker')).toHaveCount(0);
 });
