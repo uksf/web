@@ -58,6 +58,10 @@ export class GameServersService {
         });
     }
 
+    getServer(id: string): Observable<{ password?: string; adminPassword?: string }> {
+        return this.httpClient.get<{ password?: string; adminPassword?: string }>(`${this.urls.apiUrl}/gameservers/${id}`);
+    }
+
     editServer(server: unknown): Observable<boolean> {
         return this.httpClient.patch<boolean>(`${this.urls.apiUrl}/gameservers`, server, {
             headers: new HttpHeaders({ 'Content-Type': 'application/json' })

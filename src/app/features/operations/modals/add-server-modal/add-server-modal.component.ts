@@ -2,7 +2,7 @@ import { Component, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/
 import { AbstractControl, FormBuilder, FormControl, ValidationErrors, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { getValidationError } from '@app/shared/services/form-helper.service';
 import { Observable, of, Subject, timer } from 'rxjs';
-import { first, map, switchMap, takeUntil } from 'rxjs/operators';
+import { catchError, first, map, switchMap, takeUntil } from 'rxjs/operators';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { GameServersService } from '../../services/game-servers.service';
 import { IDropdownElement } from '@app/shared/components/elements/dropdown-base/dropdown-base.component';
@@ -55,7 +55,8 @@ export class AddServerModalComponent implements OnDestroy {
     validationMessages = {
         name: [
             { type: 'required', message: 'Name is required' },
-            { type: 'serverTaken', message: 'That name is already in use' }
+            { type: 'serverTaken', message: 'That name is already in use' },
+            { type: 'unavailable', message: () => this.nameFault }
         ],
         apiPort: [
             { type: 'required', message: 'Api Port is required' },
@@ -71,6 +72,7 @@ export class AddServerModalComponent implements OnDestroy {
         serverOption: [{ type: 'required', message: 'Server option is required' }]
     };
     edit = false;
+    nameFault = 'That name is not available';
     changes = new Set<string>();
     server;
     submitting = false;
@@ -88,11 +90,23 @@ export class AddServerModalComponent implements OnDestroy {
                 numberHeadlessClients: this.server.numberHeadlessClients,
                 profileName: this.server.profileName,
                 hostName: this.server.hostName,
-                password: this.server.password,
-                adminPassword: this.server.adminPassword
+                password: '',
+                adminPassword: ''
             });
             this.form.controls.environment.setValue(this.environmentElements.find((e) => e.value === String(this.server.environment)));
             this.form.controls.serverOption.setValue(this.serverOptionElements.find((e) => e.value === String(this.server.serverOption)));
+            this.gameServersService
+                .getServer(this.server.id)
+                .pipe(first(), takeUntil(this.destroy$))
+                .subscribe({
+                    next: (loaded) => {
+                        if (this.form.controls.password.dirty || this.form.controls.adminPassword.dirty) return;
+                        this.server.password = loaded.password ?? '';
+                        this.server.adminPassword = loaded.adminPassword ?? '';
+                        this.form.patchValue({ password: this.server.password, adminPassword: this.server.adminPassword });
+                    },
+                    error: () => undefined
+                });
             Object.keys(this.form.controls).forEach((key) => {
                 this.form
                     .get(key)
@@ -167,7 +181,14 @@ export class AddServerModalComponent implements OnDestroy {
                     return of(null);
                 }
                 const body = this.edit ? this.server : {};
-                return this.gameServersService.checkServerExists(control.value, body).pipe(map((response) => (response ? { serverTaken: true } : null)));
+                return this.gameServersService.checkServerExists(control.value, body).pipe(
+                    map((response) => (response ? { serverTaken: true } : null)),
+                    catchError((error) => {
+                        if (error?.status !== 400) return of(null);
+                        this.nameFault = error.error?.error || 'That name is not available';
+                        return of({ unavailable: true });
+                    })
+                );
             })
         );
     }

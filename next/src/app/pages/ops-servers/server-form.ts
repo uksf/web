@@ -10,7 +10,7 @@ export const headlessCounts = [1, 2, 3] as const;
 export const blankDraft: ServerDraft = { name: '', hostName: '', port: '', apiPort: '', numberHeadlessClients: 1, profileName: '', password: '', adminPassword: '', environment: 0, runAlone: false };
 
 export function draftOf(server: GameServer): ServerDraft {
-    return { name: server.name, hostName: server.hostName ?? '', port: String(server.port ?? ''), apiPort: String(server.apiPort ?? ''), numberHeadlessClients: server.numberHeadlessClients, profileName: server.profileName ?? '', password: server.password ?? '', adminPassword: server.adminPassword ?? '', environment: server.environment, runAlone: server.serverOption === serverOption.runAlone };
+    return { name: server.name, hostName: server.hostName ?? '', port: String(server.port ?? ''), apiPort: String(server.apiPort ?? ''), numberHeadlessClients: server.numberHeadlessClients, profileName: server.profileName ?? '', password: '', adminPassword: '', environment: server.environment, runAlone: server.serverOption === serverOption.runAlone };
 }
 
 export function loadsOf(server: GameServer): Record<string, ModLoad> {
@@ -30,11 +30,11 @@ export function modsBody(server: GameServer, mods: ServerMod[], loads: Record<st
 
 const required: [keyof ServerDraft, string][] = [['name', 'Name is required'], ['hostName', 'Server display name is required'], ['port', 'Port is required'], ['apiPort', 'API port is required'], ['profileName', 'Profile name is required'], ['password', 'Server password is required'], ['adminPassword', 'Admin password is required']];
 
-export function missingFields(draft: ServerDraft): Partial<Record<keyof ServerDraft, string>> {
-    return Object.fromEntries(required.filter(([key]) => !String(draft[key]).trim()).map(([key, message]) => [key, message]));
+export function missingFields(draft: ServerDraft, settings = true): Partial<Record<keyof ServerDraft, string>> {
+    return Object.fromEntries(required.filter(([key]) => (settings || (key !== 'password' && key !== 'adminPassword')) && !String(draft[key]).trim()).map(([key, message]) => [key, message]));
 }
 
-export function useTaken(value: string, original: string | undefined, server: GameServer | undefined): boolean {
+export function useTaken(value: string, original: string | undefined, server: GameServer | undefined): { taken: boolean; fault: string } {
     const [path, setPath] = useState<string | null>(null);
     useEffect(() => {
         const name = value.trim();
@@ -48,7 +48,8 @@ export function useTaken(value: string, original: string | undefined, server: Ga
         return () => window.clearTimeout(timer);
     }, [value, original, server?.id]);
     const check = useApiQuery<boolean>(path);
-    return path !== null && check.data === true;
+    const fault = path !== null && check.isError && check.error.statusCode === 400 ? check.error.error : '';
+    return { taken: path !== null && check.data === true, fault };
 }
 
 export function useAvailableMods(server: GameServer | undefined) {
