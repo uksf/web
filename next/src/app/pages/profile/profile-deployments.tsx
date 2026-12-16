@@ -31,7 +31,7 @@ function Attendance({ weeks }: { weeks: AttendanceWeek[] }) {
         const date = new Date(day).toISOString().slice(0, 10);
         items.push({ date, nights: counts.get(date) ?? 0 });
     }
-    return <><div className="sbh">Attendance</div><div className="deployment-weeks">{items.map(item => <span key={item.date} className={`n${Math.min(item.nights, 3)}`} title={`${item.date}: ${item.nights} nights`} aria-label={`${item.date}: ${item.nights} nights`} />)}</div><div className="deployment-legend">{['None', '1', '2', '3 or more nights a week'].map((label, index) => <span key={label}><i className={`n${index}`} />{label}</span>)}</div></>;
+    return <><div className="sbh">Attendance</div><div className="deployment-weeks">{items.map(item => <span key={item.date} className={`n${Math.min(item.nights, 3)}`} title={`${item.date}: ${item.nights} nights`} aria-label={`${item.date}: ${item.nights} nights`} />)}</div><div className="deployment-dates"><span>{longDate(`${dates[0]}T12:00:00Z`)}</span>{dates.length > 1 ? <span>{longDate(`${dates[dates.length - 1]}T12:00:00Z`)}</span> : null}</div><div className="deployment-legend">{['None', '1', '2', '3 or more nights a week'].map((label, index) => <span key={label}><i className={`n${index}`} />{label}</span>)}</div></>;
 }
 
 export function DeploymentsCard({ accountId, mine }: { accountId: string; mine: boolean }) {
