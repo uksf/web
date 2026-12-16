@@ -64,11 +64,27 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
             setSaving(false);
         }
     };
-    const error = (key: keyof ServerDraft, taken = false, fault = '') => fault ? <small className="fe4">{fault}</small> : taken ? <small className="fe4">{key === 'name' ? 'That name is already in use' : 'That API port is already in use'}</small> : touched && missing[key] ? <small className="fe4">{missing[key]}</small> : null;
-    const field = (label: string, key: TextKey, wide = '', taken = false, fault = '') => <div className={`sfx ${wide}`}><label htmlFor={`ops-server-${key}`}>{label}</label><input className="sin" id={`ops-server-${key}`} inputMode={key.endsWith('ort') ? 'numeric' : undefined} value={draft[key]} disabled={!canSettings} onChange={event => set(key, key.endsWith('ort') ? event.target.value.replace(/\D/g, '') : event.target.value)} />{error(key, taken, fault)}</div>;
+    const error = (key: keyof ServerDraft) => {
+        const check = key === 'name' ? nameCheck : key === 'apiPort' ? portCheck : undefined;
+        const duplicate = key === 'name' ? 'That name is already in use' : 'That API port is already in use';
+        const message = check?.fault || (check?.taken ? duplicate : touched && missing[key]);
+        return message ? <small className="fe4">{message}</small> : null;
+    };
+    const field = (label: string, key: TextKey, wide = '') => {
+        const numeric = key === 'port' || key === 'apiPort';
+        return <div className={`sfx ${wide}`}>
+            <label htmlFor={`ops-server-${key}`}>{label}</label>
+            <input className="sin" id={`ops-server-${key}`} inputMode={numeric ? 'numeric' : undefined} value={draft[key]} disabled={!canSettings}
+                onChange={event => set(key, numeric ? event.target.value.replace(/\D/g, '') : event.target.value)} />
+            {error(key)}
+        </div>;
+    };
     const settings = <div className="sfg">
-        {field('Name', 'name', '', nameCheck.taken, nameCheck.fault)}{field('Display name in the server browser', 'hostName', 'w2')}{field('Port', 'port')}{field('API port', 'apiPort', '', portCheck.taken, portCheck.fault)}
-        <div className="sfx"><label>Headless clients</label><div className="segrow"><Segments label="Headless clients" options={headlessCounts} value={draft.numberHeadlessClients} disabled={!canSettings} onChange={value => set('numberHeadlessClients', value)} /></div></div>
+        {field('Name', 'name')}{field('Display name in the server browser', 'hostName', 'w2')}
+        {field('Port', 'port')}{field('API port', 'apiPort')}
+        <div className="sfx"><label>Headless clients</label><div className="segrow">
+            <Segments label="Headless clients" options={headlessCounts} value={draft.numberHeadlessClients} disabled={!canSettings} onChange={value => set('numberHeadlessClients', value)} />
+        </div></div>
         {field('Profile name', 'profileName')}
         {admin ? <><div className="sfx"><label htmlFor="ops-server-password">Server password</label>
             <Secret id="ops-server-password" label="Server password" value={draft.password} disabled={!canSettings} onChange={value => set('password', value)} />{error('password')}</div>
