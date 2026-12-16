@@ -48,5 +48,5 @@ test('failed recruitment panels offer independent retries', async ({ page }) => 
     }
     await expect(page.getByTestId('statistics')).toContainText('Viewed the info page');
     await expect(page.getByTestId('activity')).toBeVisible();
-    await expect(page.getByRole('combobox', { name: 'Filter by SR1' })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'SR1' })).toBeVisible();
 });
