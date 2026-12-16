@@ -43,8 +43,10 @@ export function DocDialog({ target, onClose, onSaved }: { target: DocTarget; onC
         <div className="dbd">
             {target.kind === 'document' ? <div className="dsub">{`In ${target.folderName}`}</div> : null}
             <div className="row3">
-                <div className="cf"><label htmlFor="doc-name">{target.kind === 'folder' ? 'Folder name' : 'Document name'}</label><div className="inp2"><input id="doc-name" className={name ? 'v' : ''} placeholder="Name" required value={name} onChange={event => setName(event.target.value)} /><span className="f" /></div></div>
-                <div className="cf"><label>Owner</label><Select label="Owner" options={memberOptions} value={owner} onChange={setOwner} className="inp2"><span className={ownerName ? 'v' : ''}>{ownerName ?? 'Select owner'}</span><span className="f" /><i className="mi">expand_more</i></Select></div>
+                                <div className="cf"><label htmlFor="doc-name">{target.kind === 'folder' ? 'Folder name' : 'Document name'}</label><div className="inp2">
+                    <input id="doc-name" className={name ? 'v' : ''} placeholder="Name" required value={name} onChange={event => setName(event.target.value)} /><span className="f" /></div></div>
+                                <div className="cf"><label>Owner</label><Select label="Owner" options={memberOptions} value={owner} onChange={setOwner} className="inp2">
+                    <span className={ownerName ? 'v' : ''}>{ownerName ?? 'Select owner'}</span><span className="f" /><i className="mi">expand_more</i></Select></div>
             </div>
             <PermissionPanel title="Viewers" value={viewers} initial={target.permissions?.viewers} inherited={target.inherited?.viewers} options={options} open={target.kind === 'folder' && !viewers.inherit} onChange={setViewers} />
             <PermissionPanel title="Collaborators" value={collaborators} initial={target.permissions?.collaborators} inherited={target.inherited?.collaborators} options={options} open={false} onChange={setCollaborators} />
