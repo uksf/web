@@ -9,5 +9,5 @@
 :is(.command-org, .command-requests) .grd .cbx.on .mi { font-size:16px; color:var(--on-gold); }
 .command-requests .seg3 { display:inline-flex; align-self:flex-start; border-radius:6px; box-shadow:var(--shadow-ring); overflow:hidden; }
 .command-requests .seg3 button { appearance:none; padding:0 16px; height:34px; line-height:34px; font-family:var(--font); font-size:13.5px; font-weight:600; color:var(--dust); border:0; background:transparent; text-align:start; }
-.command-requests .seg3 button.on { background:rgba(254,196,0,.12); color:var(--gold); }
+.command-requests .seg3 button.on { background:rgba(254,196,0,.16); color:var(--gold); }
 .command-requests button.ib { appearance:none; border:0; padding:0; background:transparent; color:var(--text); font:inherit; }
