@@ -57,3 +57,18 @@ test('a future mission launched early on a stopped server is shown as upcoming, 
     await expect(page.getByTestId('countdown')).not.toContainText('Live');
     await expect(page.getByRole('region', { name: 'Live operation' })).toHaveCount(0);
 });
+
+const seasons = [
+    { at: '2026-07-04T12:00:00Z', labels: ['BST · 13:00', 'CEST · 14:00', 'EDT · 08:00'], title: 'British Summer Time' },
+    { at: '2026-11-04T12:00:00Z', labels: ['GMT · 12:00', 'CET · 13:00', 'EST · 07:00'], title: 'Greenwich Mean Time' }
+];
+for (const { at, labels, title } of seasons) {
+    test(`the clocks name the zone in force on ${at.slice(0, 10)}`, async ({ page }) => {
+        await page.clock.setFixedTime(new Date(at));
+        await mockApi(page, { role: 'member' });
+        await page.goto('/home');
+        const zones = page.locator('.app-zones > span');
+        await expect(zones).toHaveText(labels);
+        await expect(zones.first()).toHaveAttribute('title', title);
+    });
+}
