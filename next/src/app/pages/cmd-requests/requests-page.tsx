@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuthState } from '../../../core/auth-context';
 import { useCore } from '../../core-context';
-import { isApiError, settleAccountWrite, writeRefreshesAuth } from '../../query';
+import { apiKey, isApiError, settleAccountWrite, writeRefreshesAuth } from '../../query';
 import { usePhone } from '../../shell/use-phone';
 import { QueryView } from '../../states';
 import { HistoryRows, HistorySide } from './history-list';
@@ -25,7 +25,10 @@ function useDecide() {
             const accountId = auth.getSnapshot().account?.id;
             if (writeRefreshesAuth('PATCH', path, accountId, request.data.recipient)) await auth.refresh();
         },
-        onError: (error: unknown) => messages.show(isApiError(error) && error.error ? error.error : 'The review failed')
+        onError: (error: unknown) => {
+            messages.show(isApiError(error) && error.error ? error.error : 'The review failed');
+            void client.invalidateQueries({ queryKey: apiKey('/commandrequests') });
+        }
     });
     const decide: Decide = (request, state, overridden) => { mutation.mutate({ request, state, overridden }); };
     return { busy: mutation.isPending, decide };
