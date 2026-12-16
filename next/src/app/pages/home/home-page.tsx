@@ -5,7 +5,7 @@ import { useActionCounts, useFunding } from './home-actions';
 import { discordUrl, onlineCount, teamspeakGroups, teamspeakUrl, useDiscordOnline, useInstagram, useTeamspeakOnline, type Application, type OnlineAccounts } from './home-data';
 import { ApplicantHero, GuestHero, HeroFrame, MemberHero } from './home-hero';
 import { LiveBanner, OpHero } from './home-op-hero';
-import { nextMainOp, useSchedule, type MissionAo, type ScheduledOp } from './home-schedule';
+import { isLive, nextMainOp, useSchedule, type MissionAo, type ScheduledOp } from './home-schedule';
 import { ActionNeeded, Funding, Week } from './home-side';
 import './home.css';
 
@@ -35,6 +35,23 @@ function Gallery() {
 
 type LiveServer = { id: string; name: string; status: { running: boolean; startedAt: string | null; mission: string | null; map: string | null; ao: MissionAo | null } };
 
+function standaloneOp(server: LiveServer | undefined): ScheduledOp | null {
+    if (!server?.status.startedAt) return null;
+    const started = new Date(server.status.startedAt);
+    return {
+        title: server.status.mission!, operation: '', start: started, launchedAt: started, map: server.status.map ?? '', server: server.name,
+        hasWarno: false, warnoPath: '', complete: false, ao: server.status.ao ?? null, launchedServerId: server.id
+    };
+}
+
+function chooseOp(scheduled: ScheduledOp | null, live: boolean, servers: LiveServer[]): ScheduledOp | null {
+    if (scheduled && live) {
+        const matched = servers.find(server => server.id === scheduled.launchedServerId);
+        return { ...scheduled, ao: matched?.status.ao ?? scheduled.ao };
+    }
+    return standaloneOp(servers[0]) ?? (scheduled ? { ...scheduled, launchedAt: null } : null);
+}
+
 function MemberHome({ phone }: { phone: boolean }) {
     const { account, permissions } = useAuthState();
     const schedule = useSchedule();
@@ -47,10 +64,7 @@ function MemberHome({ phone }: { phone: boolean }) {
     const liveServers = (servers.data?.servers ?? []).filter(server => server.status.running && server.status.startedAt && server.status.mission);
     const runningIds = servers.isSuccess ? liveServers.map(server => server.id) : undefined;
     const scheduled = schedule.data ? nextMainOp(schedule.data, now, runningIds) : null;
-    const matched = scheduled?.launchedServerId ? liveServers.find(server => server.id === scheduled.launchedServerId) : undefined;
-    const fallback = liveServers[0];
-    const standalone: ScheduledOp | null = fallback?.status.startedAt ? { title: fallback.status.mission!, operation: '', start: new Date(fallback.status.startedAt), launchedAt: new Date(fallback.status.startedAt), map: fallback.status.map ?? '', server: fallback.name, hasWarno: false, warnoPath: '', complete: false, ao: fallback.status.ao ?? null, launchedServerId: fallback.id } : null;
-    const op = scheduled?.launchedAt ? { ...scheduled, ao: matched?.status.ao ?? scheduled.ao } : standalone ?? scheduled;
+    const op = chooseOp(scheduled, !!scheduled && isLive(scheduled, runningIds), liveServers);
     const hero = schedule.isPending ? <HeroFrame phone={phone}><div className="k">Next main op</div><h1><span className="skl app-hero-skl" /></h1></HeroFrame>
         : op ? <OpHero op={op} phone={phone} /> : <MemberHero phone={phone} noOp={schedule.isSuccess} />;
     const live = op?.launchedAt ? <LiveBanner title={op.title} launchedAt={op.launchedAt} online={online.data ? onlineCount(online.data) : null} /> : null;

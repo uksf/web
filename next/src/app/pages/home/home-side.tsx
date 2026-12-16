@@ -4,6 +4,24 @@ import { formatDay, formatTime, formatWeekday, listedThisWeek, sameDay, weekDays
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
+function ActionRow({ icon, text, to }: { icon: string; text: string; to: string }) {
+    return <Link className="nd" to={to}>
+        <span className="tdi" aria-hidden="true">{icon}</span>
+        <b>{text}</b>
+        <span className="tdi ch" aria-hidden="true">chevron_right</span>
+    </Link>;
+}
+
+function ActionsUnavailable({ retry }: { retry: () => void }) {
+    return <div className="td">
+        <span className="tdi" aria-hidden="true">error_outline</span>
+        <span className="tdt"><b>Some actions could not be checked</b></span>
+        <button type="button" className="btn q sm" onClick={retry}>Retry</button>
+    </div>;
+}
+
+const allClear = <div className="td ok"><span className="tdi" aria-hidden="true">task_alt</span><span className="tdt"><b>No action needed</b></span></div>;
+
 export function ActionNeeded({ counts }: { counts: ActionCounts }) {
     if (counts.loading) return <section className="pn tdc" data-testid="action-needed"><h2>Action needed</h2><div className="td"><span className="skl" /></div></section>;
     const rows = [
@@ -12,8 +30,8 @@ export function ActionNeeded({ counts }: { counts: ActionCounts }) {
     ].filter(row => row !== null);
     return <section className="pn tdc" data-testid="action-needed">
         <h2>Action needed{rows.length ? <span className="n">{rows.length}</span> : null}</h2>
-        {rows.length ? rows.map(row => <Link className="nd" key={row.to} to={row.to}><span className="tdi" aria-hidden="true">{row.icon}</span><b>{row.text}</b><span className="tdi ch" aria-hidden="true">chevron_right</span></Link>)
-            : <div className="td ok"><span className="tdi" aria-hidden="true">task_alt</span><span className="tdt"><b>No action needed</b></span></div>}
+        {rows.map(row => <ActionRow key={row.to} {...row} />)}
+        {counts.failed ? <ActionsUnavailable retry={counts.retry} /> : rows.length ? null : allClear}
     </section>;
 }
 
