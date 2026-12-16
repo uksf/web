@@ -119,9 +119,16 @@ test('Connect Steam asks first, then sends the browser to the API with this orig
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.getByRole('button', { name: 'Connect Steam' }).click();
     const origin = new URL(page.url()).origin;
-    await page.route(`${apiUrl}/steamconnection/**`, route => route.fulfill({ status: 200, contentType: 'text/html', body: 'steam' }));
+    let startBody: unknown;
+    await page.route(`${apiUrl}/steamconnection/start`, async route => {
+        expect(route.request().method()).toBe('POST');
+        startBody = route.request().postDataJSON();
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ url: `${apiUrl}/steamconnection/challenge/token-1` }) });
+    });
+    await page.route(`${apiUrl}/steamconnection/challenge/token-1`, route => route.fulfill({ status: 200, contentType: 'text/html', body: 'steam' }));
     await page.getByRole('button', { name: 'Continue' }).click();
-    await expect(page).toHaveURL(`${apiUrl}/steamconnection/application?returnOrigin=${encodeURIComponent(origin)}`);
+    await expect.poll(() => startBody).toEqual({ returnOrigin: origin, application: true });
+    await expect(page).toHaveURL(`${apiUrl}/steamconnection/challenge/token-1`);
 });
 
 test('returning from Steam validates the code and shows the result', async ({ page }) => {

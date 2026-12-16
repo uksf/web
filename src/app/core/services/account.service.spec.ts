@@ -121,4 +121,21 @@ describe('AccountService', () => {
             expect(service.account).toBeUndefined();
         });
     });
+
+    describe('connectSteam', () => {
+        it('starts steam with a signed-in post of this origin, not a get', () => {
+            const assign = vi.fn();
+            vi.stubGlobal('window', { location: { origin: 'http://127.0.0.1:4391', href: 'http://127.0.0.1:4391/home', assign } });
+            mockHttpClient.post = vi.fn(() => of({ url: 'http://localhost:5500/steamconnection/challenge/token-1' }));
+
+            service.connectSteam();
+
+            expect(mockHttpClient.post).toHaveBeenCalledWith('http://localhost:5500/steamconnection/start', {
+                returnOrigin: 'http://127.0.0.1:4391',
+                application: false
+            });
+            expect(assign).toHaveBeenCalledWith('http://localhost:5500/steamconnection/challenge/token-1');
+            expect(window.location.href).not.toBe('http://localhost:5500/steamconnection');
+        });
+    });
 });
