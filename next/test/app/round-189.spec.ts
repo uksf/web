@@ -24,7 +24,7 @@ test('desktop title and tabs share one row, and a list row uses the shared inset
     expect(place.size, `title size ${place.size}`).toBe('24px');
     expect(place.sameRow, 'title and tabs are not on one row').toBe(true);
     expect(place.tabsAfterTitle, 'tabs do not follow the title').toBe(true);
-    const row = page.locator('.list-rows .lr').first();
+    const row = page.locator('.list-rows button.lr').first();
     await expect(row).toBeVisible();
     const shape = await row.evaluate(element => {
         const style = getComputedStyle(element);

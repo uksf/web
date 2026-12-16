@@ -2,14 +2,15 @@
 
 .list-rows > a,
 .list-rows.gl > button,
-.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr:not(.th)) {
+.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr):not(.lh):not(.th) {
     border-radius: 6px !important;
-    cursor: pointer !important;
     border-left: 0 !important;
     box-shadow: none !important;
     margin-bottom: 2px;
     border-top: 1px solid rgba(255, 240, 210, 0.08);
 }
+
+.list-rows :is(a, button) { cursor: pointer !important; }
 
 .list-rows > a:first-child,
 .list-rows > :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr:not(.th)):first-child {
