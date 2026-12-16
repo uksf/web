@@ -3,6 +3,9 @@ import { Hub, retryPolicy } from '../src/core/hub';
 import { permissionsFor } from '../src/core/permissions';
 import { routeRedirect, takeRedirect } from '../src/core/routes';
 import { everyPath, pages, samplePath, workingPaths } from '../src/app/route-paths';
+import { QueryClient, QueryObserver } from '@tanstack/react-query';
+import { apiQueryOptions } from '../src/app/query';
+import type { ApiClient } from '../src/core/api';
 import { FakeConnection, MemoryStorage } from './core-double';
 
 test('route rules preserve login redirects and permission fallbacks', () => {
@@ -109,4 +112,21 @@ test('the audit inventory has a sample path for every registered page and no unr
     const inventory = everyPath();
     expect(registered.filter(path => !inventory.includes(samplePath(path)))).toEqual([]);
     expect([...workingPaths, ...pages.map(([path]) => path)].filter(path => !registered.includes(path))).toEqual([]);
+});
+
+test('an API query without a path never requests, even when refetched or enabled by its caller', async () => {
+    const requested: string[] = [];
+    const api = { request: async (_method: string, path: string) => { requested.push(String(path)); return []; } } as unknown as ApiClient;
+    const client = new QueryClient();
+    for (const options of [{}, { enabled: true }]) {
+        const observer = new QueryObserver(client, apiQueryOptions(api, null, options));
+        const stop = observer.subscribe(() => {});
+        await observer.refetch();
+        stop();
+    }
+    const observer = new QueryObserver(client, apiQueryOptions(api, '/things'));
+    const stop = observer.subscribe(() => {});
+    await observer.refetch();
+    stop();
+    expect(requested).toEqual(['/things']);
 });
