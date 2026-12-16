@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { ApiError } from '../../../core/api';
+import { useCore } from '../../core-context';
 import { useHub } from '../../hubs';
-import { useApiQuery, useSetApiData } from '../../query';
+import { apiKey, useSetApiData } from '../../query';
 import { PageFailed, PageLoading } from '../../states';
 import type { Layout } from './admin-layout';
 import { momentTime, Plot, Spark } from './resource-plot';
 import {
-    alertLevel, alertTarget, appendLive, coreCount, degrees, figure, fpsChart, fpsLines, ghz, groupMission, hostCpuPercent, instanceAi, instanceFps,
-    liveCharts, mib, orderedArma, percent, pressure, rate, ruleName, runLabel, serverFor, type FpsSnap,
+    alertLevel, alertTarget, appendLive, coreCount, degrees, figure, ghz, groupMission, hostCpuPercent, instanceAi, instanceFps,
+    liveCharts, mib, orderedArma, percent, pressure, pruneSnaps, rate, ruleName, runLabel, serverFor, type FpsSnap,
     type ArmaSample, type ResourceSample, type ResourcesLive, type RunningServer
 } from './resource-model';
 import { UsageTables } from './resource-tables';
@@ -50,7 +53,7 @@ function Servers({ sample, layout, servers }: { sample: ResourceSample; layout: 
                         <span className="f" /><span>{percent(arma.mainThread)}</span></div>
                     <span className="mt"><span className={bar(arma.series)} style={{ width: `${Math.min(100, arma.mainThread ?? 0)}%` }} /></span>
                     <div className="psk"><span>FPS <b>{figure(fps)}</b></span><span>AI <b>{figure(ai)}</b></span>
-                        <span>CPU <b>{coreCount(arma.cpu)}</b></span><span>Memory <b>{mib(arma.rssMiB)}</b></span></div>
+                        <span>CPU <b>{coreCount(arma.cpu)}</b></span><span><b>{mib(arma.rssMiB)}</b></span></div>
                 </div>;
             })}
         </div>;
@@ -84,25 +87,14 @@ function Tiles({ samples, sample, phone }: { samples: ResourceSample[]; sample: 
     return <div className="ht">{tiles.map(tile => <div className="pn" key={tile.label}><span className="lb">{tile.label}<span className="f" /></span><span className="v">{`${tile.value} `}<small>{tile.note}</small></span><Spark values={tile.spark} color={tile.color} />{tile.lines.map(([name, value]) => <span className="ln" key={name}>{name}<b>{value}</b></span>)}</div>)}</div>;
 }
 
-function Live({ live, layout }: { live: ResourcesLive; layout: Layout }) {
+function Live({ live, layout, snaps }: { live: ResourcesLive; layout: Layout; snaps: FpsSnap[] }) {
     const [point, setPoint] = useState<number>();
-    const [snaps, setSnaps] = useState<FpsSnap[]>([]);
-    const seen = useRef<RunningServer[] | undefined>(undefined);
     const sample = live.latest;
-    useEffect(() => {
-        if (!sample || !live.servers || seen.current === live.servers) return;
-        seen.current = live.servers;
-        const at = sample.at;
-        const servers = live.servers;
-        setSnaps(current => [...current.filter(item => item.at !== at), { at, servers }]);
-    }, [live.servers, sample, seen]);
     if (!live.supported) return <div className="mu" style={{ padding: '24px 0' }}>Resource monitoring runs only on the Linux host</div>;
     if (!sample) return <div className="mu" style={{ padding: '24px 0' }}>Waiting for the first sample…</div>;
     const phone = layout === 'phone';
     const times = live.samples.map(item => Date.parse(item.at));
-    const charts = liveCharts(live.samples);
-    const fps = fpsLines(live.samples, snaps);
-    if (fps.length) charts.splice(1, 0, fpsChart(fps));
+    const charts = liveCharts(live.samples, snaps, phone);
     const alerts = sample.alerts;
     const pills = alerts.map(alert => <span className={`pl ${alert.level}`} key={alert.rule + alert.target}>{`${ruleName(alert.rule)} · ${alertTarget(sample, alert)}${alert.detail ? ` · ${alert.detail}` : ''}`}</span>);
     return <>
@@ -119,13 +111,26 @@ function Live({ live, layout }: { live: ResourcesLive; layout: Layout }) {
 }
 
 export function LiveView({ layout }: { layout: Layout }) {
-    const query = useApiQuery<ResourcesLive>('/resources/live', { staleTime: 0 });
+    const { api } = useCore();
+    const client = useQueryClient();
     const setData = useSetApiData();
+    const [snaps, setSnaps] = useState<FpsSnap[]>([]);
+    const record = (at: string | undefined, servers: RunningServer[] | undefined) => {
+        if (at && servers) setSnaps(current => [...pruneSnaps(current, at), { at, servers }]);
+    };
+    const query = useQuery<ResourcesLive, ApiError>({
+        queryKey: apiKey('/resources/live'),
+        queryFn: () => api.request<ResourcesLive>('GET', '/resources/live').then(data => { record(data.latest?.at, data.servers); return data; }),
+        staleTime: 0
+    });
     useHub('resources', {
         ReceiveResourceSample: sample => setData<ResourcesLive | undefined>('/resources/live', current => current && { ...current, samples: appendLive(current.samples, sample as ResourceSample), latest: sample as ResourceSample }),
-        ReceiveRunningServers: next => setData<ResourcesLive | undefined>('/resources/live', current => current && { ...current, servers: next as RunningServer[] })
+        ReceiveRunningServers: next => {
+            record(client.getQueryData<ResourcesLive>(apiKey('/resources/live'))?.latest?.at, next as RunningServer[]);
+            setData<ResourcesLive | undefined>('/resources/live', current => current && { ...current, servers: next as RunningServer[] });
+        }
     }, () => void query.refetch());
     if (query.isPending) return <PageLoading />;
     if (query.isError) return <PageFailed title="Resources did not load" detail={query.error?.error} onRetry={() => void query.refetch()} />;
-    return <Live live={query.data} layout={layout} />;
+    return <Live live={query.data} layout={layout} snaps={snaps} />;
 }

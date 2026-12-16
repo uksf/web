@@ -42,12 +42,15 @@ export function excludesPath(entry: BackupEntry, rule: string, path: string) {
     return samePath(rule, path) || childOf(rule, path);
 }
 
-export function covered(entry: BackupEntry, node: TreeNode) {
-    if (!entry.enabled) return false;
+export function reaches(entry: BackupEntry, node: TreeNode) {
     if (samePath(entry.path, node.path)) return true;
-    const nested = childOf(entry.path, node.path);
-    if (!nested) return false;
-    if (!entry.recursive && !(directChild(entry.path, node.path) && !node.isDirectory)) return false;
+    if (!childOf(entry.path, node.path)) return false;
+    return entry.recursive || (directChild(entry.path, node.path) && !node.isDirectory);
+}
+
+export function covered(entry: BackupEntry, node: TreeNode) {
+    if (!entry.enabled || !reaches(entry, node)) return false;
+    if (samePath(entry.path, node.path)) return true;
     if (entry.excludes.some(rule => excludesPath(entry, rule, node.path))) return false;
     return node.isDirectory || included(entry, node.path);
 }

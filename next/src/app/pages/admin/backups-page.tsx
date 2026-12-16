@@ -5,7 +5,7 @@ import { useApiQuery } from '../../query';
 import { PageFailed, QueryView } from '../../states';
 import { AdminDialog, type Confirm } from './admin-dialog';
 import { AdminPage } from './admin-layout';
-import { childOf, covered, excludesPath, restoreBlock, samePath } from './backup-coverage';
+import { childOf, covered, excludesPath, reaches, restoreBlock, samePath } from './backup-coverage';
 import { BackupTree, type TreeActions, type TreeNode } from './backup-tree';
 import { BackupEntries, type BackupEntry } from './backup-entries';
 import { longDate } from './format';
@@ -49,7 +49,7 @@ function Backups({ entries, refetch }: { entries: BackupEntry[]; refetch: () => 
     const actions: TreeActions = {
         mode: node => entries.some(entry => entry.enabled && samePath(entry.path, node.path)) ? 'selected' : entries.some(entry => covered(entry, node)) ? 'inside' : 'free',
         include: (node: TreeNode) => {
-            const owner = entries.find(entry => samePath(entry.path, node.path) || entry.recursive && childOf(entry.path, node.path));
+            const owner = entries.find(entry => reaches(entry, node));
             if (!owner) {
                 void save(api.request('PUT', '/backups/entries', { path: node.path, entryType: node.isDirectory ? 0 : 1, recursive: true, includePatterns: [], excludes: [], enabled: true }));
                 return;
@@ -67,7 +67,7 @@ function Backups({ entries, refetch }: { entries: BackupEntry[]; refetch: () => 
             } else restore();
         },
         exclude: (node: TreeNode) => {
-            const parent = entries.find(entry => entry.enabled && entry.recursive && childOf(entry.path, node.path) && !entry.excludes.some(rule => excludesPath(entry, rule, node.path)));
+            const parent = entries.find(entry => !samePath(entry.path, node.path) && covered(entry, node));
             if (parent) update({ ...parent, excludes: [...parent.excludes, node.path] });
         },
         deselect: (node: TreeNode) => {
