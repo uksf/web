@@ -2,22 +2,31 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCore } from '../../core-context';
+import { startSteamConnection } from '../../steam-connection';
 import { isApiError, settleAccountWrite, writeRefreshesAuth } from '../../query';
 import { ConfirmProfileDialog } from './profile-dialog';
 
 export const discordInvite = 'https://discord.uk-sf.co.uk';
 
 const redirects = {
-    Steam: { icon: 'sports_esports', site: 'steamcommunity.com', path: '/steamconnection', extra: '' },
+    Steam: { icon: 'sports_esports', site: 'steamcommunity.com', extra: '' },
     Discord: { icon: 'forum', site: 'discord.com', path: '/discordconnection', extra: ' We will automatically add you to our Discord server' }
 } as const;
 
 export type RedirectService = keyof typeof redirects;
 
 export function ConnectRedirectDialog({ service, onClose }: { service: RedirectService; onClose: () => void }) {
-    const { api } = useCore();
+    const { api, messages } = useCore();
     const target = redirects[service];
-    return <ConfirmProfileDialog icon={target.icon} title={`Connect ${service}`} confirmLabel="Continue" onClose={onClose} onConfirm={() => window.location.assign(`${api.apiUrl}${target.path}`)}
+    const confirm = () => {
+        if (service === 'Steam') {
+            onClose();
+            startSteamConnection(api, false, message => messages.show(message));
+            return;
+        }
+        window.location.assign(`${api.apiUrl}${redirects.Discord.path}`);
+    };
+    return <ConfirmProfileDialog icon={target.icon} title={`Connect ${service}`} confirmLabel="Continue" onClose={onClose} onConfirm={confirm}
         body={<>{"By pressing 'Continue' you will be redirected to "}<b>{target.site}</b>{` where you will be asked to log in. We can only see your ${service} User ID. We can read no more information about your account than this.${target.extra}`}</>} />;
 }
 

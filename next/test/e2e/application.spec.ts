@@ -36,17 +36,24 @@ async function mailCode(since: number, subject: RegExp): Promise<string> {
 
 async function expectUnverifiedSteamReturnRejected(page: Page) {
     const apiUrl = process.env.E2E_API_URL!;
+    const returnOrigin = new URL(page.url()).origin;
+    let challengeUrl = '';
     let steamLocation = '';
-    await page.route(`${apiUrl}/steamconnection/application?**`, async route => {
+    const started = page.waitForRequest(request => request.method() === 'POST' && request.url() === `${apiUrl}/steamconnection/start`);
+    await page.route(`${apiUrl}/steamconnection/challenge/**`, async route => {
+        challengeUrl = route.request().url();
         const response = await route.fetch({ maxRedirects: 0 });
         steamLocation = response.headers()['location'] ?? '';
-        await route.fulfill({ status: 200, contentType: 'text/html', headers: { 'set-cookie': response.headers()['set-cookie'] ?? '' }, body: 'steam' });
+        await route.fulfill({ status: 200, contentType: 'text/html', body: 'steam' });
     });
     await page.getByRole('button', { name: 'Connect Steam' }).click();
     await page.getByRole('button', { name: 'Continue' }).click();
+    const start = await started;
+    expect(start.postDataJSON(), 'steam start body').toEqual({ returnOrigin, application: true });
+    expect(start.headers()['authorization'] ?? '', 'steam start must send the signed-in bearer').toMatch(/^Bearer /);
     await expect.poll(() => steamLocation).toMatch(/^https:\/\/steamcommunity\.com\/openid\/login/);
-    const transaction = (await page.context().cookies(apiUrl)).find(cookie => cookie.name.startsWith('connect-'))?.value;
-    expect(transaction).toBeTruthy();
+    const transaction = new URL(challengeUrl).pathname.split('/').filter(Boolean).pop();
+    expect(transaction, 'challenge token from the real start').toBeTruthy();
     await page.goto(`${apiUrl}/steamconnection/success/application/${transaction}?id=${steamId}`);
     await expect(page).toHaveURL(/^http:\/\/localhost:\d+\/application$/);
     expect(new URL(page.url()).origin).toBe(new URL(test.info().project.use.baseURL!).origin);
