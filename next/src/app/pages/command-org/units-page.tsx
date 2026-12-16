@@ -1,9 +1,9 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
-import { useApiMutation, useApiQuery } from '../../query';
+import { settleAccountWrite, useApiMutation, useApiQuery } from '../../query';
 import { usePhone } from '../../shell/use-phone';
 import { PageFailed, PageLoading, QueryView } from '../../states';
 import { CommandFrame } from './command-frame';
@@ -25,10 +25,15 @@ export function UnitsPage() {
 
 function useUnitMove() {
     const { api } = useCore();
+    const client = useQueryClient();
     return useMutation<unknown, ApiError, UnitMove>({
-        mutationFn: move => move.sameParent
-            ? api.request('PATCH', `/units/${move.unitId}/order`, { index: move.index })
-            : api.request('PATCH', `/units/${move.unitId}/parent`, { index: move.index, parentId: move.parentId })
+        mutationFn: async move => {
+            const path = move.sameParent ? `/units/${move.unitId}/order` : `/units/${move.unitId}/parent`;
+            const body = move.sameParent ? { index: move.index } : { index: move.index, parentId: move.parentId };
+            const result = await api.request('PATCH', path, body);
+            await settleAccountWrite(client, 'PATCH', path);
+            return result;
+        }
     });
 }
 
@@ -64,7 +69,7 @@ function Units({ tree, units, refetch }: { tree: UnitTree; units: Unit[]; refetc
         return next;
     }, { replace: true });
     const close = () => update({ unit: null });
-    const done = () => { close(); refetch(); };
+    const done = close;
     const submit = (draft: UnitDraft) => {
         if (creating) { create.mutate(draft, { onSuccess: done, onError: showError }); return; }
         if (!detail.data) return;
@@ -74,7 +79,7 @@ function Units({ tree, units, refetch }: { tree: UnitTree; units: Unit[]; refetc
         edit.mutate(unit, { onSuccess: done, onError: showError });
     };
     const select = (unit: FlatUnit) => update({ unit: unit.node.id });
-    const onMove = (next: UnitMove) => move.mutate(next, { onSuccess: refetch, onError: error => { showError(error); refetch(); } });
+    const onMove = (next: UnitMove) => move.mutate(next, { onError: error => { showError(error); refetch(); } });
     const newDraft: UnitDraft = { name: '', shortname: '', parent: parentOptions(units, tabs.indexOf(tab))[0]?.value ?? '', branch: tabs.indexOf(tab), teamspeakGroup: '', discordRoleId: '', callsign: '', icon: '', preferShortname: false };
     const path = flat.find(unit => unit.node.id === selectedId)?.path ?? [];
     const editor = () => {

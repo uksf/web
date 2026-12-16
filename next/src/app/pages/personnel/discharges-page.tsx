@@ -1,10 +1,10 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
 import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
-import { useApiMutation, useApiQuery, useSetApiData } from '../../query';
+import { settleAccountWrite, useApiMutation, useApiQuery, useSetApiData } from '../../query';
 import { usePhone } from '../../shell/use-phone';
 import { QueryView } from '../../states';
 import { DischargeHistory, DischargeRow, type DischargeCollection } from './discharge-rows';
@@ -25,11 +25,19 @@ function useDebounced(value: string, delay: number) {
 
 function useDischargeActions() {
     const { api, messages } = useCore();
+    const client = useQueryClient();
     const setData = useSetApiData();
     const [pending, setPending] = useState<string[]>([]);
     const [requesting, setRequesting] = useState<DischargeCollection | null>(null);
     const hold = (id: string, on: boolean) => setPending(current => on ? [...current, id] : current.filter(item => item !== id));
-    const reinstate = useMutation<DischargeCollection[], ApiError, DischargeCollection>({ mutationFn: person => api.request('GET', `/discharges/reinstate/${person.id}`) });
+    const reinstate = useMutation<DischargeCollection[], ApiError, DischargeCollection>({
+        mutationFn: async person => {
+            const path = `/discharges/reinstate/${person.id}`;
+            const result = await api.request<DischargeCollection[]>('GET', path);
+            await settleAccountWrite(client, 'GET', path, { accountId: person.accountId });
+            return result;
+        }
+    });
     const create = useApiMutation<{ recipient: string; reason: string }>('POST', '/commandrequests/create/reinstate');
     const exists = useApiMutation<ReturnType<typeof existsBody>, boolean>('POST', '/commandrequests/exists');
     return {
@@ -39,7 +47,7 @@ function useDischargeActions() {
         reinstate: (person: DischargeCollection) => {
             hold(person.id, true);
             reinstate.mutate(person, {
-                onSuccess: response => { hold(person.id, false); setData<DischargeCollection[]>('/discharges', () => response); },
+                onSuccess: () => hold(person.id, false),
                 onError: () => { hold(person.id, false); messages.show(`Failed to reinstate ${person.name} as a member`); }
             });
         },

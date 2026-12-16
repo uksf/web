@@ -59,7 +59,6 @@ export function DocsPage() {
     const saved = () => {
         if (dialog && !dialog.id) expand(dialog.kind === 'folder' ? dialog.parent : dialog.folder);
         setDialog(null);
-        reload();
     };
     const remove = (target: NonNullable<Deleting>) => {
         setDeleting(null);

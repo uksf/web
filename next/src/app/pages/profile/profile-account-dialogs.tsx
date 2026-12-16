@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { ApiError } from '../../../core/api';
 import { useAuth } from '../../../core/auth-context';
-import { useApiMutation, useApiQuery } from '../../query';
+import { useCore } from '../../core-context';
+import { settleAccountWrite, useApiMutation, useApiQuery } from '../../query';
 import { CancelButton, DialogButtons, ProfileDialog } from './profile-dialog';
 import { characterBlock, newDisplayName, type ProfileAccount, type Rank } from './profile-data';
 
-export function NameDialog({ account, onChanged, onClose }: { account: ProfileAccount; onChanged: () => void; onClose: () => void }) {
+export function NameDialog({ account, onClose }: { account: ProfileAccount; onClose: () => void }) {
     const ranks = useApiQuery<Rank[]>('/ranks');
     const change = useApiMutation<{ firstName: string; lastName: string }>('PUT', '/accounts/name');
     const original = { firstName: account.firstname ?? '', lastName: account.lastname ?? '' };
@@ -19,7 +21,7 @@ export function NameDialog({ account, onChanged, onClose }: { account: ProfileAc
     const field = (key: 'firstName' | 'lastName', id: string, label: string) => <div className="fld"><label htmlFor={id}>{label}</label><input id={id} className="inp" required value={name[key]} onChange={event => setName(current => ({ ...current, [key]: event.target.value.replace(characterBlock, '') }))} /></div>;
     const submit = () => {
         if (!valid || !changed || change.isPending) return;
-        change.mutate(name, { onSuccess: () => { onChanged(); setDone(true); } });
+        change.mutate(name, { onSuccess: () => setDone(true) });
     };
     if (done) {
         return <ProfileDialog icon="badge" title="Name changed" onClose={onClose}>
@@ -40,22 +42,22 @@ const passwordFields: [PasswordKey, string][] = [['password', 'New password'], [
 
 export function PasswordDialog({ onClose }: { onClose: () => void }) {
     const auth = useAuth();
+    const { api } = useCore();
     const client = useQueryClient();
     const navigate = useNavigate();
-    const change = useApiMutation<{ password: string }>('PUT', '/accounts/password');
+    const change = useMutation<unknown, ApiError, string>({
+        mutationFn: async (password: string) => {
+            await api.request('PUT', '/accounts/password', { password });
+            auth.logout();
+            await settleAccountWrite(client, 'PUT', '/accounts/password');
+        }
+    });
     const [values, setValues] = useState({ password: '', confirmation: '' });
     const [visible, setVisible] = useState<PasswordKey[]>([]);
     const matches = !!values.password && values.password === values.confirmation;
     const submit = () => {
         if (!matches || change.isPending) return;
-        change.mutate({ password: values.password }, {
-            onSuccess: () => {
-                onClose();
-                navigate('/login');
-                auth.logout();
-                client.clear();
-            }
-        });
+        change.mutate(values.password, { onSuccess: () => { onClose(); navigate('/login'); } });
     };
     return <ProfileDialog icon="lock" title="Change password" onClose={onClose} onSubmit={submit}>
         {passwordFields.map(([key, label]) => <div className="fld" key={key}>

@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuthState } from '../../../core/auth-context';
 import { useCore } from '../../core-context';
-import { isApiError } from '../../query';
+import { isApiError, settleAccountWrite, writeRefreshesAuth } from '../../query';
 import { usePhone } from '../../shell/use-phone';
 import { QueryView } from '../../states';
 import { HistoryRows, HistorySide } from './history-list';
@@ -13,16 +14,21 @@ import { HistorySheet, RequestSheet } from './request-sheet';
 import { useRequests, type HistoryItem, type RequestItem } from './requests-data';
 import './cmd-requests.css';
 
-function useDecide(refresh: () => void) {
-    const { api, messages } = useCore();
-    const [busy, setBusy] = useState(false);
-    const decide: Decide = (request, state, overridden) => {
-        setBusy(true);
-        api.request('PATCH', `/commandrequests/${request.data.id}`, { reviewState: state, overriden: overridden })
-            .catch((error: unknown) => messages.show(isApiError(error) && error.error ? error.error : 'The review failed'))
-            .finally(() => { setBusy(false); refresh(); });
-    };
-    return { busy, decide };
+function useDecide() {
+    const { api, auth, messages } = useCore();
+    const client = useQueryClient();
+    const mutation = useMutation({
+        mutationFn: async ({ request, state, overridden }: { request: RequestItem; state: number; overridden: boolean }) => {
+            const path = `/commandrequests/${request.data.id}`;
+            await api.request('PATCH', path, { reviewState: state, overriden: overridden });
+            await settleAccountWrite(client, 'PATCH', path, { recipient: request.data.recipient, kind: request.data.type });
+            const accountId = auth.getSnapshot().account?.id;
+            if (writeRefreshesAuth('PATCH', path, accountId, request.data.recipient)) await auth.refresh();
+        },
+        onError: (error: unknown) => messages.show(isApiError(error) && error.error ? error.error : 'The review failed')
+    });
+    const decide: Decide = (request, state, overridden) => { mutation.mutate({ request, state, overridden }); };
+    return { busy: mutation.isPending, decide };
 }
 
 function Section({ title, count, empty, children }: { title: string; count: number; empty: string; children: React.ReactNode }) {
@@ -34,7 +40,7 @@ export function RequestsPage() {
     const { account } = useAuthState();
     const accountId = account?.id ?? '';
     const { query, refresh } = useRequests();
-    const { busy, decide } = useDecide(refresh);
+    const { busy, decide } = useDecide();
     const [creating, setCreating] = useState(false);
     const [open, setOpen] = useState<string | null>(null);
     const [history, setHistory] = useState<HistoryItem | null>(null);

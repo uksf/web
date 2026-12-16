@@ -56,7 +56,7 @@ export function ConnectionsCard({ account, onConnect }: { account: ProfileAccoun
 const settingLabels: [keyof AccountSettings, string][] = [['notificationsEmail', 'Email notifications'], ['notificationsTeamspeak', 'TeamSpeak notifications'], ['sr1Enabled', 'Taking applications']];
 const defaults: AccountSettings = { notificationsEmail: true, notificationsTeamspeak: true, sr1Enabled: true };
 
-export function SettingsCard({ account, viewer, onSaved }: { account: ProfileAccount; viewer: Viewer; onSaved: () => void }) {
+export function SettingsCard({ account, viewer }: { account: ProfileAccount; viewer: Viewer }) {
     const save = useApiMutation<AccountSettings>('PUT', `/accounts/${encodeURIComponent(account.id)}/updatesetting`);
     const [local, setLocal] = useState<AccountSettings | null>(null);
     const settings = local ?? account.settings ?? defaults;
@@ -64,7 +64,7 @@ export function SettingsCard({ account, viewer, onSaved }: { account: ProfileAcc
         if (save.isPending) return;
         const next = { ...settings, [key]: !settings[key] };
         setLocal(next);
-        save.mutate(next, { onSettled: () => { setLocal(null); onSaved(); } });
+        save.mutate(next, { onSettled: () => setLocal(null) });
     };
     const shown = settingLabels.filter(([key]) => key !== 'sr1Enabled' || can(viewer, 'RECRUITER'));
     return <section className="pn" aria-labelledby="settings-title">

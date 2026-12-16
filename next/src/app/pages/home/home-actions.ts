@@ -1,5 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useCore } from '../../core-context';
 import { useHub } from '../../hubs';
-import { useApiQuery } from '../../query';
+import { settleAccountWrite, useApiQuery } from '../../query';
 
 type Review = { id: string; state: number };
 type CommandRequests = { myRequests: { reviews: Review[] }[] };
@@ -11,9 +13,12 @@ export type FundingMonth = { raisedPence: number; targetPence: number; percentag
 const pendingReview = 2;
 
 export function useActionCounts(accountId: string, command: boolean, recruiter: boolean): ActionCounts {
+    const client = useQueryClient();
+    const { auth } = useCore();
     const requests = useApiQuery<CommandRequests>(command ? '/commandrequests' : null, { staleTime: 0 });
     const applications = useApiQuery<ActiveApplication[]>(recruiter ? '/recruitment/applications/active' : null, { staleTime: 0 });
-    useHub(command ? 'commandRequests' : null, { ReceiveRequestUpdate: () => void requests.refetch() }, () => void requests.refetch());
+    const refresh = () => { void settleAccountWrite(client, 'HUB', '/commandrequests').then(() => auth.refresh()); };
+    useHub(command ? 'commandRequests' : null, { ReceiveRequestUpdate: refresh }, refresh);
     return {
         loading: (command && requests.isPending) || (recruiter && applications.isPending),
         requests: (requests.data?.myRequests ?? []).filter(request => request.reviews.some(review => review.id === accountId && review.state === pendingReview)).length,

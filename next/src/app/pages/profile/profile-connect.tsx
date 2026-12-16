@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { useCore } from '../../core-context';
-import { isApiError } from '../../query';
+import { isApiError, settleAccountWrite, writeRefreshesAuth } from '../../query';
 import { ConfirmProfileDialog } from './profile-dialog';
 
 export const discordInvite = 'https://discord.uk-sf.co.uk';
@@ -21,7 +22,8 @@ export function ConnectRedirectDialog({ service, onClose }: { service: RedirectS
 }
 
 export function useConnectionCallback(onDone: () => void) {
-    const { api, messages } = useCore();
+    const { api, auth, messages } = useCore();
+    const client = useQueryClient();
     const [params] = useSearchParams();
     const navigate = useNavigate();
     const [joinPrompt, setJoinPrompt] = useState(false);
@@ -44,8 +46,13 @@ export function useConnectionCallback(onDone: () => void) {
         const id = steamId ?? discordId ?? '';
         if (id === 'fail') return finish(`${service} failed to connect`);
         const path = steamId ? `/steamcode/${encodeURIComponent(id)}` : `/discordcode/${encodeURIComponent(id)}`;
-        api.request('POST', path, { code }).then(() => finish(steamId ? 'Steam successfully connected' : added ? 'Discord successfully connected' : null), failed);
-    }, [steamId, discordId, code, added, api, messages, navigate, onDone]);
+        const accountId = auth.getSnapshot().account?.id;
+        api.request('POST', path, { code }).then(async () => {
+            await settleAccountWrite(client, 'POST', path, { accountId });
+            if (writeRefreshesAuth('POST', path, accountId)) await auth.refresh();
+            finish(steamId ? 'Steam successfully connected' : added ? 'Discord successfully connected' : null);
+        }, failed);
+    }, [steamId, discordId, code, added, api, auth, client, messages, navigate, onDone]);
     if (!joinPrompt) return null;
     return <ConfirmProfileDialog icon="forum" title="Discord successfully connected" body="We were unable to add you to our Discord server. Please join by pressing 'Join Discord'" confirmLabel="Join Discord" onClose={() => setJoinPrompt(false)} onConfirm={() => { setJoinPrompt(false); window.open(discordInvite, '_blank', 'noopener'); }} />;
 }

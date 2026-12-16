@@ -52,7 +52,7 @@ export function CommentThread({ id, hint, placeholder }: { id: string; hint: str
     const send = (event?: FormEvent) => {
         event?.preventDefault();
         if (!text.trim() || post.isPending) return;
-        post.mutate({ content: text }, { onSuccess: () => { setText(''); void refresh(); }, onError: error => messages.show(error.error || 'Your message was not sent') });
+        post.mutate({ content: text }, { onSuccess: () => setText(''), onError: error => messages.show(error.error || 'Your message was not sent') });
     };
     const enter = (event: KeyboardEvent<HTMLTextAreaElement>) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); } };
     const comments = [...(thread.data?.comments ?? [])].sort((a, b) => a.timestamp.localeCompare(b.timestamp));

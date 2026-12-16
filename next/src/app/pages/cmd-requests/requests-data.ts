@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useCore } from '../../core-context';
 import { useHub } from '../../hubs';
-import { apiKey, useApiQuery } from '../../query';
+import { settleAccountWrite, useApiQuery } from '../../query';
 
 export const reviewState = { approved: 0, rejected: 1, pending: 2 } as const;
 
@@ -74,8 +75,11 @@ export const reviewerName = (review: Review, accountId: string) => review.id ===
 
 export function useRequests() {
     const client = useQueryClient();
+    const { auth } = useCore();
     const query = useApiQuery<RequestsResponse>(requestsPath);
-    const refresh = () => void client.invalidateQueries({ queryKey: apiKey(requestsPath) });
+    const refresh = () => {
+        void settleAccountWrite(client, 'HUB', requestsPath).then(() => auth.refresh());
+    };
     useHub('commandRequests', { ReceiveRequestUpdate: refresh }, refresh);
     return { query, refresh };
 }

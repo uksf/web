@@ -5,7 +5,7 @@ import { useCore } from '../../core-context';
 import { useApiMutation } from '../../query';
 import { QueryView } from '../../states';
 import { BoardDialog } from './board-dialog';
-import { boardsPath, useBoards, useRefetch, type BoardListItem } from './info-api';
+import { useBoards, type BoardListItem } from './info-api';
 import { Confirm, MenuItems } from './overlay';
 import './section.css';
 
@@ -23,20 +23,19 @@ export function BoardsPage() {
     const { permissions } = useAuthState();
     const { messages } = useCore();
     const admin = permissions.includes('ADMIN');
-    const refetch = useRefetch();
     const [dialog, setDialog] = useState<{ mode: 'create' } | { mode: 'edit'; id: string } | null>(null);
     const [deleting, setDeleting] = useState<BoardListItem | null>(null);
     const remove = useApiMutation<string>('DELETE', id => `/boards/${id}`);
     const confirmDelete = (board: BoardListItem) => {
         setDeleting(null);
-        remove.mutate(board.id, { onSuccess: () => void refetch(boardsPath), onError: error => messages.show(error.error) });
+        remove.mutate(board.id, { onError: error => messages.show(error.error) });
     };
     return <div className="info info-boards" data-testid="boards">
         <div className="ph"><div><h1>Boards</h1><div className="sub">Task boards you can see. Open one to add or move cards</div></div><span className="f" />{admin ? <button type="button" className="gd" onClick={() => setDialog({ mode: 'create' })}><i className="mi">add</i>Create board</button> : null}</div>
         <QueryView query={query} failed="Boards did not load">{boards => boards.length === 0
             ? <div className="pn emp" data-state="empty"><i className="mi">view_kanban</i><b>No boards available</b></div>
             : <div className="bgr">{boards.map(board => <BoardTile key={board.id} board={board} admin={admin} onSettings={() => setDialog({ mode: 'edit', id: board.id })} onDelete={() => setDeleting(board)} />)}</div>}</QueryView>
-        {dialog ? <BoardDialog boardId={dialog.mode === 'edit' ? dialog.id : null} onClose={() => setDialog(null)} onSaved={() => { setDialog(null); void refetch(boardsPath); }} /> : null}
+        {dialog ? <BoardDialog boardId={dialog.mode === 'edit' ? dialog.id : null} onClose={() => setDialog(null)} onSaved={() => setDialog(null)} /> : null}
         {deleting ? <Confirm title="Delete board" body={`Are you sure you want to delete "${deleting.name}"?`} confirm="Delete" onCancel={() => setDeleting(null)} onConfirm={() => confirmDelete(deleting)} /> : null}
     </div>;
 }

@@ -38,7 +38,7 @@ function Field({ label, value, onChange, error }: { label: string; value: string
     return <div className="cf"><label htmlFor={id}>{label}</label><div className={error ? 'inp2 er' : 'inp2'}><input id={id} className={value ? 'val' : 'ph'} placeholder={label} value={value} onChange={event => onChange(event.target.value)} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} /></div>{error ? <span className="er3" id={`${id}-error`}>{error}</span> : null}</div>;
 }
 
-function AddForm({ onAdded }: { onAdded: () => void }) {
+function AddForm() {
     const [key, setKey] = useState('');
     const [item, setItem] = useState('');
     const check = useKeyTaken(key.trim());
@@ -46,7 +46,7 @@ function AddForm({ onAdded }: { onAdded: () => void }) {
     const ready = !!key.trim() && !!item && !check.taken && !check.blocked && !add.isPending;
     const submit = () => {
         if (!ready) return;
-        add.mutate({ key: key.trim(), item }, { onSuccess: () => { setKey(''); setItem(''); onAdded(); } });
+        add.mutate({ key: key.trim(), item }, { onSuccess: () => { setKey(''); setItem(''); } });
     };
     return <form className="vf vs" onSubmit={event => { event.preventDefault(); submit(); }}><Field label="Key" value={key} onChange={setKey} error={check.taken ? 'That key is already in use' : undefined} /><Field label="Item" value={item} onChange={setItem} error={add.error?.error} /><button type="submit" className="gb" disabled={!ready}>Add variable</button></form>;
 }
@@ -82,7 +82,7 @@ function Variables({ variables, refetch }: { variables: VariableItem[]; refetch:
     const askDelete = (variable: VariableItem) => setConfirm({ title: `Delete ${variable.key}`, body: `Are you sure you want to delete '${variable.key}'? This action could break functionality`, action: 'Delete', icon: 'delete', onConfirm: () => remove.mutate(variable.key, { onSuccess: saved }) });
     return <>
         <div className="vfind"><div className="inp2"><i className="mi">search</i><input className={find ? 'val' : 'ph'} placeholder="Find a key or value" aria-label="Find a key or value" value={find} onChange={event => setFind(event.target.value)} /></div></div>
-        <AddForm onAdded={refetch} />
+        <AddForm />
         <div className="v2">{layout === 'desk'
             ? <div className="pn gl" style={{ padding: '6px 0' }}>{groups.map(name => <button type="button" className={name === group && !needle ? 'on' : ''} aria-pressed={name === group && !needle} key={name} onClick={() => { setFind(''); setPicked(name); }}>{name}</button>)}</div>
             : groups.length ? <div className="pk8"><Select className="sel" value={group} options={groups} onChange={name => { setFind(''); setPicked(name); }} label="Group"><span className="lb">Group</span><b>{group}</b><span className="f" /><small>{`${variables.filter(variable => groupOf(variable.key) === group).length} variables`}</small><i className="mi">expand_more</i></Select></div> : null}

@@ -16,7 +16,7 @@ export function clientLabel(client: TeamspeakClient, identities: number[]): stri
     return identities.includes(client.clientDbId) ? `${client.clientName} (Already connected to this account)` : client.clientName;
 }
 
-export function TeamspeakDialog({ accountId, identities, onConnected, onClose }: { accountId: string; identities: number[]; onConnected: () => void; onClose: () => void }) {
+export function TeamspeakDialog({ accountId, identities, onClose }: { accountId: string; identities: number[]; onClose: () => void }) {
     const clients = useApiQuery<TeamspeakClient[]>(onlinePath, { staleTime: 0 });
     const setData = useSetApiData();
     useHub('teamspeakClients', { ReceiveClients: next => setData<TeamspeakClient[]>(onlinePath, () => next as TeamspeakClient[]) }, () => void clients.refetch());
@@ -42,7 +42,7 @@ export function TeamspeakDialog({ accountId, identities, onConnected, onClose }:
         const trimmed = value.trim();
         if (trimmed.length !== 24 || connect.isPending) return;
         timer.current = setTimeout(() => connect.mutate({ code: trimmed }, {
-            onSuccess: () => { onConnected(); setStep('success'); },
+            onSuccess: () => setStep('success'),
             onError: failure => { setError(failure.error); setCode(''); setStep('failure'); }
         }), 100);
     };

@@ -34,19 +34,19 @@ function Profile({ account, viewer, refresh }: { account: ProfileAccount; viewer
     const mine = viewer.mine;
     const privateRecord = member && (mine || viewer.permissions.includes('COMMAND'));
     const service = serving ? <>{member ? <><CurrentPosting account={account} now={now} /><RankCard account={account} detailed={detailed} now={now} />{privateRecord ? <><TrainingCard accountId={account.id} /><DeploymentsCard accountId={account.id} mine={mine} /></> : null}</> : null}<ServiceHistory account={account} detailed={detailed} /></> : null;
-    const personal = mine ? <><ConnectionsCard account={account} onConnect={setDialog} />{serving && settings ? <SettingsCard account={account} viewer={viewer} onSaved={refresh} /> : null}<SignInCard onChangePassword={() => setDialog('password')} /></> : null;
+    const personal = mine ? <><ConnectionsCard account={account} onConnect={setDialog} />{serving && settings ? <SettingsCard account={account} viewer={viewer} /> : null}<SignInCard onChangePassword={() => setDialog('password')} /></> : null;
     const details = <DetailsCard account={account} viewer={viewer} onChangeName={() => setDialog('name')} />;
     const leave = member && viewer.permissions.includes('MEMBER') ? <LeaveCard account={account} viewer={viewer} /> : null;
-    const adminSettings = !mine && settings && serving ? <SettingsCard account={account} viewer={viewer} onSaved={refresh} /> : null;
+    const adminSettings = !mine && settings && serving ? <SettingsCard account={account} viewer={viewer} /> : null;
     const main = serving ? service : personal;
     const side = <>{details}{leave}{serving ? personal : null}{adminSettings}</>;
     return <div className={phone ? 'app-prof phone' : 'app-prof'} data-testid="profile">
         <ProfileBand account={account} phone={phone} discharges={discharges.data?.find(item => item.accountId === account.id)} />
         {phone ? <div className="col">{side}{main}</div> : <div className="cols"><div className="col">{main}</div><div className="col">{side}</div></div>}
-        {dialog === 'name' ? <NameDialog account={account} onChanged={refresh} onClose={close} /> : null}
+        {dialog === 'name' ? <NameDialog account={account} onClose={close} /> : null}
         {dialog === 'password' ? <PasswordDialog onClose={close} /> : null}
         {dialog === 'Steam' || dialog === 'Discord' ? <ConnectRedirectDialog service={dialog} onClose={close} /> : null}
-        {dialog === 'TeamSpeak' ? <TeamspeakDialog accountId={account.id} identities={account.teamspeakIdentities ?? []} onConnected={refresh} onClose={close} /> : null}
+        {dialog === 'TeamSpeak' ? <TeamspeakDialog accountId={account.id} identities={account.teamspeakIdentities ?? []} onClose={close} /> : null}
     </div>;
 }
 

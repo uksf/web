@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useQueryClient } from '@tanstack/react-query';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
 import { useCore } from '../../core-context';
-import { apiKey, useApiMutation, useApiQuery } from '../../query';
+import { useApiMutation, useApiQuery } from '../../query';
 import { usePhone } from '../../shell/use-phone';
 import { PageNotFound, QueryView } from '../../states';
 import { type Confirm, ConfirmDialog, DecisionButtons, RecruiterSelect } from './application-actions';
@@ -19,16 +18,14 @@ const stateChip: Record<ApplicationStateValue, [string, string]> = { [Applicatio
 type Actions = { busy: boolean; lead: boolean; onState: (state: ApplicationStateValue) => void; onAssign: (id: string) => void; onConfirm: (confirm: Confirm) => void };
 
 function useActions(id: string) {
-    const client = useQueryClient();
     const { messages } = useCore();
-    const reload = () => Promise.all([client.invalidateQueries({ queryKey: apiKey(paths.application(id)) }), client.invalidateQueries({ queryKey: apiKey(paths.active) }), client.invalidateQueries({ predicate: query => String(query.queryKey[1]).startsWith('/commentthread/canpost/') })]);
     const state = useApiMutation<{ updatedState: ApplicationStateValue }>('POST', paths.application(id));
     const assign = useApiMutation<{ newRecruiter: string }>('POST', `${paths.application(id)}/recruiter`);
     const failed = (error: { error?: string }) => messages.show(error.error || 'The change was not saved');
     return {
         busy: state.isPending || assign.isPending,
-        onState: (updatedState: ApplicationStateValue) => state.mutate({ updatedState }, { onSuccess: () => void reload(), onError: failed }),
-        onAssign: (newRecruiter: string) => assign.mutate({ newRecruiter }, { onSuccess: () => void reload(), onError: failed })
+        onState: (updatedState: ApplicationStateValue) => state.mutate({ updatedState }, { onError: failed }),
+        onAssign: (newRecruiter: string) => assign.mutate({ newRecruiter }, { onError: failed })
     };
 }
 

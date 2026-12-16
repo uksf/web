@@ -15,14 +15,14 @@ import { boardPath, doneColumn, useRefetch, type Board, type BoardCard } from '.
 import { Columns, PhoneColumns } from './kanban';
 import './section.css';
 
-function NewCard({ boardId, onCreated }: { boardId: string; onCreated: () => void }) {
+function NewCard({ boardId }: { boardId: string }) {
     const { messages } = useCore();
     const [title, setTitle] = useState('');
     const create = useApiMutation<{ title: string }, BoardCard>('POST', `/boards/${boardId}/cards`);
     const ready = !!title.trim() && !create.isPending;
     const add = () => {
         if (!ready) return;
-        create.mutate({ title: title.trim() }, { onSuccess: () => { setTitle(''); onCreated(); }, onError: error => messages.show(error.error) });
+        create.mutate({ title: title.trim() }, { onSuccess: () => setTitle(''), onError: error => messages.show(error.error) });
     };
     return <>
         <input size={1} className="inp2 nc" placeholder="New card title" aria-label="New card title" value={title} onChange={event => setTitle(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') add(); }} />
@@ -82,12 +82,12 @@ export function BoardPage() {
     const cardProps = { onOpen: openCard, onDrop: drop, onMore: more };
     return <div className="info info-board" data-testid="board">
         <div className="ph kbh"><Link to="/information/boards" className="ib" aria-label="Back to boards"><i className="mi">arrow_back</i></Link>{phone ? <h1>{board.name}</h1> : <div><h1>{board.name}</h1></div>}<span className="f" />
-            {phone ? null : <NewCard boardId={boardId} onCreated={reload} />}
+            {phone ? null : <NewCard boardId={boardId} />}
             {admin ? <button type="button" className="ib" aria-label="Board settings" title="Board settings" onClick={() => setSettings(true)}><i className="mi">settings</i></button> : null}
         </div>
-        {phone ? <div className="row2 pnc"><NewCard boardId={boardId} onCreated={reload} /></div> : null}
+        {phone ? <div className="row2 pnc"><NewCard boardId={boardId} /></div> : null}
         {phone ? <PhoneColumns board={board} {...cardProps} /> : <Columns board={board} {...cardProps} />}
         {opened ? <CardDialog key={opened.card.id} board={board} card={opened.card} column={opened.column} phone={phone} onClose={closeCard} onChanged={() => { closeCard(); reload(); }} /> : null}
-        {settings ? <BoardDialog boardId={boardId} onClose={() => setSettings(false)} onSaved={() => { setSettings(false); reload(); }} /> : null}
+        {settings ? <BoardDialog boardId={boardId} onClose={() => setSettings(false)} onSaved={() => setSettings(false)} /> : null}
     </div>;
 }
