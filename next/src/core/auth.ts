@@ -1,6 +1,6 @@
 import { ApiClient } from './api';
 import { permissionsFor, type Permission } from './permissions';
-import { claims, Session, type StoredToken } from './session';
+import { claims, holdSession, Session, type StoredToken } from './session';
 
 export interface Account { id: string; membershipState: number; [key: string]: unknown }
 export interface AuthState { account: Account | null; permissions: Permission[]; impersonated: boolean }
@@ -34,9 +34,11 @@ export class Auth {
     private active: AbortController | null = null;
     private refreshing: { promise: Promise<void> } | null = null;
     private later: Promise<void> | null = null;
+    private laterLife = -1;
     private userDepth = 0;
     private epochValue = 0;
-    private trail = 0;
+    private life = 0;
+    private ended = false;
 
     constructor(readonly api: ApiClient, readonly session: Session, private readonly expired: () => void = () => {}) {}
 
@@ -48,13 +50,22 @@ export class Auth {
     };
 
     refresh(): Promise<void> {
-        if (this.refreshing || this.userDepth > 0) return this.later ??= this.after(this.refreshing?.promise ?? this.chain);
+        if (this.refreshing || this.userDepth > 0) {
+            if (this.later && this.laterLife === this.life) return this.later;
+            const life = this.life;
+            this.laterLife = life;
+            return this.later = this.after(life, this.refreshing?.promise ?? this.chain);
+        }
         return this.startRefresh();
     }
 
-    private after(settled: Promise<void>): Promise<void> {
-        const trail = this.trail;
-        return settled.then(() => this.follow(trail), () => this.follow(trail));
+    private after(life: number, settled: Promise<void>): Promise<void> {
+        return settled.then(() => this.follow(life), () => this.follow(life));
+    }
+
+    private bearer(): StoredToken | null {
+        if (this.ended && !this.session.token) return null;
+        return this.session.stored();
     }
 
     login(email: string, password: string, stayLogged: boolean, signal?: AbortSignal): Promise<void> {
@@ -96,7 +107,11 @@ export class Auth {
 
     logout(): void {
         this.active?.abort();
-        this.trail++;
+        this.life++;
+        this.later = null;
+        this.laterLife = -1;
+        this.refreshing = null;
+        this.ended = true;
         this.epochValue++;
         this.session.clear();
         this.publish(signedOut);
@@ -133,7 +148,7 @@ export class Auth {
     }
 
     private startRefresh(preempt = true): Promise<void> {
-        if (!this.session.stored()) return Promise.resolve();
+        if (!this.bearer()) return Promise.resolve();
         const task = this.enqueue(undefined, signal => this.reload(signal), preempt).catch(error => { if (!isAbort(error)) throw error; });
         const entry = { promise: task };
         this.refreshing = entry;
@@ -142,23 +157,24 @@ export class Auth {
     }
 
     private reload(signal: AbortSignal): Promise<void> {
-        const stored = this.session.stored();
+        const stored = this.bearer();
         if (!stored) return Promise.resolve();
         const started = this.epochValue;
         return this.load(signal, stored, false).catch(error => this.refreshFailed(signal, stored, started, error));
     }
 
-    private follow(trail: number): Promise<void> {
-        if (trail !== this.trail) return Promise.resolve();
-        if (this.userDepth > 0) return this.after(this.chain);
+    private follow(life: number): Promise<void> {
+        if (life !== this.life) return Promise.resolve();
+        if (this.userDepth > 0) return this.after(life, this.chain);
         this.later = null;
+        this.laterLife = -1;
         this.refreshing = null;
-        if (!this.session.stored()) return Promise.resolve();
+        if (!this.bearer()) return Promise.resolve();
         return this.startRefresh(false);
     }
 
     private async sign(signal: AbortSignal, obtain: () => Promise<TokenResponse>, persistent: boolean, claim: boolean): Promise<void> {
-        const owner = this.session.stored()?.owner ?? '';
+        const owner = this.session.token ? (this.session.stored()?.owner ?? '') : '';
         const { token } = await obtain();
         if (signal.aborted) throw abortError();
         await this.load(signal, { token, persistent, owner }, claim, !claim);
@@ -166,18 +182,28 @@ export class Auth {
 
     private async load(signal: AbortSignal, candidate: StoredToken, claim: boolean, advance = false): Promise<void> {
         const started = this.epochValue;
+        const life = this.life;
         const { token } = await this.api.request<TokenResponse>('GET', '/auth/refresh', undefined, { bearer: candidate.token, signal });
         if (signal.aborted) throw abortError();
         const account = await this.api.request<Account>('GET', '/accounts', undefined, { bearer: token, signal });
         if (signal.aborted) throw abortError();
+        if (this.life !== life) return;
         if (!claim && this.epochValue !== started) return;
-        this.finish(token, candidate, claim, account, advance);
+        await this.finish(token, candidate, claim, account, advance, life, started);
     }
 
-    private finish(token: string, candidate: StoredToken, claim: boolean, account: Account, advance = false): void {
-        if (claim) this.session.claim(token, candidate.persistent);
-        else if (advance) this.session.advance(token, candidate);
-        else this.session.keep(token, candidate);
+    private async finish(token: string, candidate: StoredToken, claim: boolean, account: Account, advance: boolean, life: number, started: number): Promise<void> {
+        let wrote = false;
+        await holdSession(() => {
+            if (this.life !== life) return;
+            if (!claim && this.epochValue !== started) return;
+            if (claim) this.session.claim(token, candidate.persistent);
+            else if (advance) this.session.advance(token, candidate);
+            else this.session.keep(token, candidate);
+            wrote = true;
+        });
+        if (!wrote || this.life !== life) return;
+        if (!claim && this.epochValue !== started) return;
         this.epochValue++;
         this.publish({ account, permissions: permissionsFor(account.membershipState, token), impersonated: !!claims(token).impersonator });
     }
