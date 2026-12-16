@@ -1,4 +1,5 @@
-import { useApiMutation } from '../../query';
+import { useQueryClient } from '@tanstack/react-query';
+import { apiKey, useApiMutation } from '../../query';
 import { Flag } from './flag';
 import type { RequestKind } from '../cmd-requests/request-kinds';
 import { memberName, type Member } from './types';
@@ -8,11 +9,18 @@ type Qualifications = Member['qualifications'];
 const qualifications: [keyof Qualifications, string, string][] = [['medic', 'Medic', 'Assigned as a medic in game'], ['engineer', 'Engineer', 'Assigned as an engineer in game']];
 
 export function useQualifications(member: Member, onSaved: (next: Qualifications) => void, onError: (error: unknown) => void) {
-    const save = useApiMutation<Qualifications>('PUT', `/accounts/${member.id}/qualifications`);
+    const client = useQueryClient();
+    const save = useApiMutation<Qualifications>('PUT', `/accounts/${encodeURIComponent(member.id)}/qualifications`);
     const toggle = (key: keyof Qualifications) => {
         const next = { ...member.qualifications, [key]: !member.qualifications[key] };
         onSaved(next);
-        save.mutate(next, { onError: error => { onSaved(member.qualifications); onError(error); } });
+        save.mutate(next, {
+            onSuccess: () => {
+                void client.invalidateQueries({ queryKey: apiKey(`/accounts/${encodeURIComponent(member.id)}/qualifications`) });
+                void client.invalidateQueries({ queryKey: apiKey(`/accounts/training?${new URLSearchParams([['ids', member.id]])}`) });
+            },
+            onError: error => { onSaved(member.qualifications); onError(error); }
+        });
     };
     return { toggle, pending: save.isPending };
 }

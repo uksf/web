@@ -123,3 +123,39 @@ for (const [label, role, path, privateRecord] of shots) {
         });
     }
 }
+
+test('two years of attendance fit the phone with correct endpoints', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await setup(page, 'member', [http.get(`${apiUrl}/accounts/:id/deployments`, () => HttpResponse.json({ ...deployment, attendance: [{ week: '2024-10-28', nights: 1 }, { week: '2026-10-26', nights: 2 }] }))]);
+    await page.goto('/profile');
+    const chart = page.locator('.deployment-weeks');
+    await expect(chart.locator('span')).toHaveCount(105);
+    const boxes = await chart.evaluate(el => ({ chart: el.getBoundingClientRect().right, last: el.lastElementChild!.getBoundingClientRect().right }));
+    expect(boxes.last).toBeLessThanOrEqual(boxes.chart + 0.1);
+    await expect(chart.locator('span').last()).toHaveAttribute('title', '2026-10-26: 2 nights');
+    await expect(page.locator('.deployment-dates')).toContainText('28 Oct 2024');
+    await expect(page.locator('.deployment-dates')).toContainText('26 Oct 2026');
+});
+
+test('field privacy uses a decorative lock icon', async ({ page }) => {
+    await setup(page, 'member');
+    await page.goto('/profile');
+    const lock = page.locator('.sbh .mi', { hasText: 'lock' });
+    await expect(lock).toHaveAttribute('aria-hidden', 'true');
+    await expect(lock).toHaveCSS('text-transform', 'none');
+    await expect(lock).toHaveCSS('letter-spacing', 'normal');
+    await expect(page.locator('.sbh', { hasText: 'In the field' })).toContainText('Only you and command see this');
+});
+
+test('phone deployment figures use the compact shared grid', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await setup(page, 'member');
+    await page.goto('/profile');
+    const figures = page.locator('.deployment-figures').first();
+    await expect(figures.locator('b').first()).toHaveCSS('font-size', '16px');
+    await expect(figures.locator('span').first()).toHaveCSS('font-size', '11px');
+    await expect(figures).toHaveCSS('gap', '0px');
+    const date = figures.locator('div', { hasText: 'Last deployed' }).locator('b');
+    const dimensions = await date.evaluate(el => ({ height: el.getBoundingClientRect().height, line: parseFloat(getComputedStyle(el).lineHeight) }));
+    expect(dimensions.height).toBeLessThanOrEqual(dimensions.line + 1);
+});

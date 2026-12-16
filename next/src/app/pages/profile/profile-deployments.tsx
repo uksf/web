@@ -50,7 +50,7 @@ export function DeploymentsCard({ accountId, mine }: { accountId: string; mine: 
                             { label: 'Most played', value: data.mostPlayedMap || null }
                         ]} />
                         <Attendance weeks={data.attendance ?? []} />
-                        <div className="sbh">In the field <i className="mi">lock</i><em>{mine ? 'Only you and command see this' : 'Only they and command see this'}</em></div>
+                        <div className="sbh">In the field <i className="mi lk" aria-hidden="true">lock</i><em>{mine ? 'Only you and command see this' : 'Only they and command see this'}</em></div>
                         <Figures small values={[
                             { label: 'Accuracy', value: field.accuracyPercent == null ? null : `${field.accuracyPercent}%` },
                             { label: 'On foot', value: `${Number((field.onFootMetres / 1000).toFixed(1))} km` },

@@ -57,13 +57,14 @@ export function ProfilePage() {
     const auth = useAuth();
     const { permissions, account: currentAccount } = useAuthState();
     const query = useApiQuery<ProfileAccount>(id ? `/accounts/${encodeURIComponent(id)}` : '/accounts', { staleTime: 0 });
+    const mine = !id || id === currentAccount?.id;
     const refresh = useCallback(() => {
         void query.refetch();
-        if (!id) void auth.refresh();
-    }, [query, id, auth]);
+        if (mine) void auth.refresh();
+    }, [query, mine, auth]);
     const prompt = useConnectionCallback(refresh);
     return <>
-        <QueryView query={query} failed="The profile did not load" notFound={notFound}>{account => <Profile account={account} viewer={{ mine: !id || id === currentAccount?.id, permissions }} refresh={refresh} />}</QueryView>
+        <QueryView query={query} failed="The profile did not load" notFound={notFound}>{account => <Profile account={account} viewer={{ mine, permissions }} refresh={refresh} />}</QueryView>
         {prompt}
     </>;
 }
