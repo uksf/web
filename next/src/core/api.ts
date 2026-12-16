@@ -29,7 +29,7 @@ export class ApiClient {
         private readonly onForbidden: () => void = () => {}
     ) {}
 
-    async request<T>(method: string, path: string, body?: unknown, options?: { handleForbidden?: boolean }): Promise<T> {
+    async request<T>(method: string, path: string, body?: unknown, options?: { handleForbidden?: boolean; signal?: AbortSignal }): Promise<T> {
         const headers: Record<string, string> = {};
         const token = this.token();
         if (token) headers.Authorization = `Bearer ${token}`;
@@ -37,11 +37,13 @@ export class ApiClient {
         let response: Response;
         try {
             response = await this.fetcher(`${this.apiUrl}${path}`, {
-                method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) })
+                method, headers, signal: options?.signal, ...(body === undefined ? {} : { body: JSON.stringify(body) })
             });
-        } catch {
+        } catch (error) {
+            if (options?.signal?.aborted || (error instanceof Error && error.name === 'AbortError')) throw error;
             throw this.error('Network error - unable to reach the server', 0);
         }
+        if (options?.signal?.aborted) throw options.signal.reason instanceof Error ? options.signal.reason : new DOMException('The operation was aborted', 'AbortError');
         const text = await response.text();
         let data: unknown;
         try { data = text ? JSON.parse(text) : undefined; } catch { data = text; }

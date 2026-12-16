@@ -78,10 +78,13 @@ test('a successful training update refreshes that profile when another member fa
         await dialog.getByRole('combobox', { name: label }).fill(value);
         await page.getByRole('option', { name: value }).click();
     }
+    await dialog.getByRole('heading', { name: 'New request' }).click();
     await dialog.locator('button[type=submit]').click();
-    await expect(page.getByRole('dialog', { name: 'Training was updated by someone else' })).toBeVisible();
-    await page.getByRole('dialog', { name: 'Training was updated by someone else' }).getByRole('button', { name: 'Close' }).click();
-    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    const error = page.getByRole('dialog', { name: 'Training was updated by someone else' });
+    await expect(error).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(error).toHaveCount(0);
+    if (await dialog.count()) await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(dialog).toHaveCount(0);
     expect(patches.filter(body => body.accountIds.includes('dunmore'))).toHaveLength(1);
     await backTo(page, '/profile/ellingham');
@@ -116,11 +119,14 @@ test('a late profile read cannot replace the value saved after leaving', async (
     await page.getByRole('link', { name: 'Command', exact: true }).first().click();
     await page.getByRole('link', { name: 'Members', exact: true }).first().click();
     await page.getByRole('textbox', { name: 'Search members' }).fill('Kowalski');
+    await expect(page.getByTestId('member-detail')).toContainText('Kowalski');
     const medic = page.getByTestId('member-detail').getByRole('switch', { name: 'Medic' });
     await expect(medic).toHaveAttribute('aria-checked', 'false');
     training = ['m2'];
+    const saved = page.waitForResponse(response => response.request().method() === 'PUT' && response.url().includes('/qualifications'));
     await medic.click();
-    await expect(medic).toBeEnabled();
+    await saved;
+    await expect(medic).toHaveAttribute('aria-checked', 'true');
     await expect.poll(() => member.qualifications.medic).toBe(true);
     releaseOld();
     await page.waitForResponse(response => response.url().includes(`/accounts/${member.id}/qualifications`) && response.request().method() === 'GET', { timeout: 2000 }).catch(() => undefined);

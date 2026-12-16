@@ -1,6 +1,5 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { Fragment, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { invalidateTraining, useApiQuery } from '../../query';
+import { useApiQuery } from '../../query';
 import { ChipPicker } from './chip-picker';
 import type { FooterState } from './request-form';
 import { useMembers } from './request-kinds';
@@ -50,11 +49,7 @@ export function TrainingForm({ memberIds, onDone, footer, phone }: { memberIds: 
     const memberOptions = useMembers();
     const trainingOptions = (useApiQuery<Training[]>('/trainings').data ?? []).map(training => ({ value: training.id, label: training.name }));
     const held = useHeld(members);
-    const client = useQueryClient();
-    const { pending, send } = useSend(() => {
-        void invalidateTraining(client);
-        onDone();
-    });
+    const { pending, send } = useSend(onDone);
     const labels = Object.fromEntries([...memberOptions, ...trainingOptions].map(option => [option.value, option.label]));
     const cellKey = (cell: Cell) => `${cell.member}:${cell.training}`;
     const fixed = (cell: Cell) => (held[cell.member] ?? []).includes(cell.training) !== remove;
