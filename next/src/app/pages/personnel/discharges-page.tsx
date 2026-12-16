@@ -36,10 +36,10 @@ function useDischargeActions() {
         cancelRequest: () => { if (requesting) hold(requesting.id, false); setRequesting(null); },
         reinstate: (person: DischargeCollection) => {
             hold(person.id, true);
-            reinstate.mutate(person, {
-                onSuccess: response => { hold(person.id, false); setData<DischargeCollection[]>('/discharges', () => response); },
-                onError: () => { hold(person.id, false); messages.show(`Failed to reinstate ${person.name} as a member`); }
-            });
+            void reinstate.mutateAsync(person)
+                .then(response => setData<DischargeCollection[]>('/discharges', () => response))
+                .catch((error: ApiError) => messages.show(`Failed to reinstate ${person.name} as a member: ${error.error || 'The request failed'}`))
+                .finally(() => hold(person.id, false));
         },
         submitRequest: (reason: string) => {
             const person = requesting;
