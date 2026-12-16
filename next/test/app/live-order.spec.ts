@@ -76,6 +76,23 @@ test('a newer same-sample hub reading replaces the snapshot tail in the table an
     await expect(tip).toContainText('Jarvis 30');
 });
 
+test('a newer reading paired with a stale sample updates the table but not the current chart point', async ({ page }) => {
+    const live = { ...resourcesLive, serversRevision: 4, servers: [reading(41, 24, 182, 4)] };
+    const { hubs, gate } = await gatedLive(page, live);
+    gate.resolve();
+    await expect(fpsCell(page, 'Main')).toHaveText('41');
+    const staleAt = new Date(Date.parse(resourcesLive.latest.at) - 10000).toISOString();
+    hubs.send('resources', 'ReceiveResourceSample', { ...resourcesLive.latest, at: staleAt });
+    hubs.send('resources', 'ReceiveRunningServers', [reading(50, 33, 200, 9)], 9);
+    await expect(fpsCell(page, 'Main')).toHaveText('50');
+    await expect(fpsCell(page, 'Jarvis')).toHaveText('33');
+    const tip = await latestFps(page);
+    await expect(tip).toContainText('Main 41');
+    await expect(tip).toContainText('Jarvis 24');
+    await expect(tip).not.toContainText('Main 50');
+    await expect(tip).not.toContainText('Jarvis 33');
+});
+
 test('a newer unpaired server publication updates the table but not the current sample', async ({ page }) => {
     const live = { ...resourcesLive, serversRevision: 4, servers: [reading(41, 24, 182, 4)] };
     const { hubs, gate } = await gatedLive(page, live);
@@ -132,6 +149,16 @@ test('a shorter update with a different inline tail cannot drop the appended lin
     await expect(log).toContainText('appended after inline');
     await expect(log).toContainText('inline 2/10');
     await expect(log).not.toContainText('inline 1/10');
+});
+
+test('a newer shorter revision replaces the snapshot tail', async ({ page }) => {
+    const kept = devBuilds()[0].steps[6].logs;
+    const { build, step } = stepWith([...kept, line('appended after inline')], 6);
+    const { hubs, gate, log } = await gatedLog(page, build);
+    hubs.send('modpack', 'ReceiveBuildStep', { ...step, revision: 8, logs: kept });
+    gate.resolve();
+    await expect(log).not.toContainText('appended after inline');
+    await expect(log).toContainText(kept[kept.length - 1].text.trim());
 });
 
 test('a newer same-length inline update replaces the old tail', async ({ page }) => {

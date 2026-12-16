@@ -133,10 +133,10 @@ export function LiveView({ layout }: { layout: Layout }) {
             const revision = readingRevision(args);
             publish(current => {
                 if (!acceptServerReading(current.serversRevision, revision)) return current;
+                const known = current.serversRevision ?? 0;
                 const stale = at !== undefined && !!current.latest && Date.parse(current.latest.at) > Date.parse(at);
                 if (at && !stale) record(at, servers);
-                if (stale) return current;
-                const known = current.serversRevision ?? 0;
+                if (stale && revision <= known) return current;
                 return { ...current, servers, serversRevision: revision > known ? revision : known };
             });
         }

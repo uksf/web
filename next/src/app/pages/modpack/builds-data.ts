@@ -52,8 +52,10 @@ const staleStep = (current: BuildStep, step: BuildStep) => {
 
 export function replaceStep(steps: BuildStep[], step: BuildStep): BuildStep[] {
     const current = steps.find(item => item.index === step.index);
-    if (current && (staleStep(current, step) || (current.finished && !step.finished) || dropsLoggedLine(step, current))) return steps;
-    return current ? steps.map(item => item.index === step.index ? step : item) : [...steps, step];
+    if (!current) return [...steps, step];
+    if (staleStep(current, step)) return steps;
+    if ((step.revision ?? 0) <= 0 && ((current.finished && !step.finished) || dropsLoggedLine(step, current))) return steps;
+    return steps.map(item => item.index === step.index ? step : item);
 }
 
 export function useBuild(summary: BuildSummary | undefined) {

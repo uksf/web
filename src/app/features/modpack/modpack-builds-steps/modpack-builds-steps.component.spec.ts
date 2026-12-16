@@ -156,4 +156,31 @@ describe('ModpackBuildsStepsComponent', () => {
         expect(component.build.steps).toHaveLength(3);
         expect(component.build.steps[1].logs).toEqual([{ text: 'done' }]);
     });
+
+    function loadStep(logs: { text: string; colour: string }[], revision: number) {
+        component.summary = makeBuild('a', 10, true) as never;
+        component.ngOnInit();
+        const build = makeBuild('a', 10, true);
+        build.steps[1] = { ...build.steps[1], revision, logs };
+        buildData['a'].next(build);
+        return build.steps[1];
+    }
+
+    it('keeps 2/10 when an older same-length inline update arrives', () => {
+        const current = loadStep([{ text: 'inline 2/10', colour: 'inherit' }], 6);
+        hubs[0].handlers['ReceiveBuildStep']({ ...current, revision: 4, logs: [{ text: 'inline 1/10', colour: 'inherit' }] });
+        expect(component.build.steps[1].logs).toEqual([{ text: 'inline 2/10', colour: 'inherit' }]);
+    });
+
+    it('keeps an appended line when a shorter update has a different inline tail', () => {
+        const current = loadStep([{ text: 'inline 2/10', colour: 'inherit' }, { text: 'appended after inline', colour: 'inherit' }], 6);
+        hubs[0].handlers['ReceiveBuildStep']({ ...current, revision: 3, logs: [{ text: 'inline 1/10', colour: 'inherit' }] });
+        expect(component.build.steps[1].logs.map((item) => item.text)).toEqual(['inline 2/10', 'appended after inline']);
+    });
+
+    it('replaces the old tail when a newer same-length inline update arrives', () => {
+        const current = loadStep([{ text: 'inline 2/10', colour: 'inherit' }], 6);
+        hubs[0].handlers['ReceiveBuildStep']({ ...current, revision: 7, logs: [{ text: 'inline 3/10', colour: 'inherit' }] });
+        expect(component.build.steps[1].logs).toEqual([{ text: 'inline 3/10', colour: 'inherit' }]);
+    });
 });
