@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useHub } from '../../hubs';
 import { useLiveQuery } from '../../live-query';
 import { PageFailed, PageLoading } from '../../states';
@@ -115,18 +115,27 @@ export function LiveView({ layout }: { layout: Layout }) {
     const record = (at: string | undefined, servers: RunningServer[] | undefined) => {
         if (at && servers) setSnaps(current => [...pruneSnaps(current, at), { at, servers }]);
     };
+    const observed = useRef<string | undefined>(undefined);
     const { query, publish } = useLiveQuery<ResourcesLive>('/resources/live', data => record(data.latest?.at, data.servers));
     useHub('resources', {
-        ReceiveResourceSample: next => publish(current => {
+        ReceiveResourceSample: next => {
             const sample = next as ResourceSample;
-            if (current.latest && Date.parse(current.latest.at) > Date.parse(sample.at)) return current;
-            return { ...current, samples: appendLive(current.samples, sample), latest: sample };
-        }),
-        ReceiveRunningServers: next => publish(current => {
+            observed.current = sample.at;
+            publish(current => {
+                if (current.latest && Date.parse(current.latest.at) > Date.parse(sample.at)) return current;
+                return { ...current, samples: appendLive(current.samples, sample), latest: sample };
+            });
+        },
+        ReceiveRunningServers: next => {
+            const at = observed.current;
+            observed.current = undefined;
             const servers = next as RunningServer[];
-            record(current.latest?.at, servers);
-            return { ...current, servers };
-        })
+            publish(current => {
+                const stale = at !== undefined && !!current.latest && Date.parse(current.latest.at) > Date.parse(at);
+                record(at ?? current.latest?.at, servers);
+                return stale ? current : { ...current, servers };
+            });
+        }
     }, () => void query.refetch());
     if (query.isPending) return <PageLoading />;
     if (query.isError) return <PageFailed title="Resources did not load" detail={query.error?.error} onRetry={() => void query.refetch()} />;

@@ -12,8 +12,11 @@ const listPath: Record<BuildsKind, string> = { dev: '/modpack/builds', rc: '/mod
 const listEvent: Record<BuildsKind, string> = { dev: 'ReceiveBuild', rc: 'ReceiveReleaseCandidateBuild' };
 
 const byNumber = (a: BuildSummary, b: BuildSummary) => b.buildNumber - a.buildNumber;
+const phase = (build: BuildSummary) => build.finished ? 2 : build.running ? 1 : 0;
 
 export function patchBuild(builds: BuildSummary[] | undefined, build: BuildSummary): BuildSummary[] {
+    const current = builds?.find(item => item.id === build.id);
+    if (current && phase(build) < phase(current)) return builds ?? [];
     const list = (builds ?? []).filter(item => item.id !== build.id);
     return [build, ...list].sort(byNumber);
 }
@@ -35,8 +38,15 @@ export function useBuildList(kind: BuildsKind) {
     return query;
 }
 
+function dropsLoggedLine(next: BuildStep, current: BuildStep): boolean {
+    if (next.logs.length >= current.logs.length) return false;
+    return next.logs.every((line, index) => line.text === current.logs[index].text && line.colour === current.logs[index].colour);
+}
+
 export function replaceStep(steps: BuildStep[], step: BuildStep): BuildStep[] {
-    return steps.some(item => item.index === step.index) ? steps.map(item => item.index === step.index ? step : item) : [...steps, step];
+    const current = steps.find(item => item.index === step.index);
+    if (current && ((current.finished && !step.finished) || dropsLoggedLine(step, current))) return steps;
+    return current ? steps.map(item => item.index === step.index ? step : item) : [...steps, step];
 }
 
 export function useBuild(summary: BuildSummary | undefined) {
