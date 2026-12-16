@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectSteamStartAcceptsBindingCookie, recordFetchesNow } from '../app/fetch-credentials';
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -46,9 +47,11 @@ async function expectUnverifiedSteamReturnRejected(page: Page) {
         steamLocation = response.headers()['location'] ?? '';
         await route.fulfill({ status: 200, contentType: 'text/html', body: 'steam' });
     });
+    await recordFetchesNow(page);
     await page.getByRole('button', { name: 'Connect Steam' }).click();
     await page.getByRole('button', { name: 'Continue' }).click();
     const start = await started;
+    await expectSteamStartAcceptsBindingCookie(page, apiUrl, false);
     expect(start.postDataJSON(), 'steam start body').toEqual({ returnOrigin, application: true });
     expect(start.headers()['authorization'] ?? '', 'steam start must send the signed-in bearer').toMatch(/^Bearer /);
     await expect.poll(() => steamLocation).toMatch(/^https:\/\/steamcommunity\.com\/openid\/login/);

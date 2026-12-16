@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { http } from 'msw';
 import { apiUrl } from '../mock-api';
+import { expectSteamStartAcceptsBindingCookie, recordFetches } from '../fetch-credentials';
 import { account, apiError, called, ok, openApplication } from './fixtures';
 
 const code = 'abcdefghijklmnopqrstuvwx';
@@ -109,6 +110,7 @@ test('a failed TeamSpeak code shows why', async ({ page }) => {
 });
 
 test('Connect Steam asks first, then sends the browser to the API with this origin', async ({ page }) => {
+    await recordFetches(page);
     await openApplication(page, 'steam');
     await page.getByRole('button', { name: 'Connect Steam' }).click();
     await expect(page.getByRole('dialog')).toContainText('steamcommunity.com');
@@ -128,6 +130,7 @@ test('Connect Steam asks first, then sends the browser to the API with this orig
     await page.route(`${apiUrl}/steamconnection/challenge/token-1`, route => route.fulfill({ status: 200, contentType: 'text/html', body: 'steam' }));
     await page.getByRole('button', { name: 'Continue' }).click();
     await expect.poll(() => startBody).toEqual({ returnOrigin: origin, application: true });
+    await expectSteamStartAcceptsBindingCookie(page, apiUrl);
     await expect(page).toHaveURL(`${apiUrl}/steamconnection/challenge/token-1`);
 });
 

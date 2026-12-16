@@ -18,7 +18,7 @@ describe('startSteamConnection', () => {
         expect(http.post).toHaveBeenCalledWith('http://localhost:5500/steamconnection/start', {
             returnOrigin: 'http://127.0.0.1:4391',
             application: true
-        });
+        }, { withCredentials: true });
         expect(assign).toHaveBeenCalledWith('http://localhost:5500/steamconnection/challenge/app-1');
         expect(showError).not.toHaveBeenCalled();
     });
@@ -31,6 +31,10 @@ describe('startSteamConnection', () => {
 
         startSteamConnection(http as never, 'http://localhost:5500', false, showError);
 
+        expect(http.post).toHaveBeenCalledWith('http://localhost:5500/steamconnection/start', {
+            returnOrigin: 'http://127.0.0.1:4391',
+            application: false
+        }, { withCredentials: true });
         expect(assign).not.toHaveBeenCalled();
         expect(showError).toHaveBeenCalledWith('Return origin is not allowed');
     });

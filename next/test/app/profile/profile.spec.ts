@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { http, HttpResponse } from 'msw';
 import { apiUrl } from '../mock-api';
+import { expectSteamStartAcceptsBindingCookie, recordFetches } from '../fetch-credentials';
 import { applicant, called, futureLoas, mockProfile } from './profile-mock';
 
 test.beforeEach(async ({ page }) => {
@@ -109,6 +110,7 @@ test('removing a passkey deletes it and drops it from the list', async ({ page }
 });
 
 test('Connect Steam posts this origin and follows the returned challenge URL', async ({ page }) => {
+    await recordFetches(page);
     await mockProfile(page);
     await page.goto('/profile');
     await page.getByRole('button', { name: 'Reconnect Steam' }).click();
@@ -123,6 +125,7 @@ test('Connect Steam posts this origin and follows the returned challenge URL', a
     await page.route(`${apiUrl}/steamconnection/challenge/token-1`, route => route.fulfill({ status: 200, contentType: 'text/html', body: 'steam' }));
     await page.getByRole('button', { name: 'Continue' }).click();
     await expect.poll(() => startBody).toEqual({ returnOrigin: origin, application: false });
+    await expectSteamStartAcceptsBindingCookie(page, apiUrl);
     await expect(page).toHaveURL(`${apiUrl}/steamconnection/challenge/token-1`);
 });
 

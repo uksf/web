@@ -135,7 +135,7 @@ describe('AccountService', () => {
             expect(mockHttpClient.post).toHaveBeenCalledWith('http://localhost:5500/steamconnection/start', {
                 returnOrigin: 'http://127.0.0.1:4391',
                 application: false
-            });
+            }, { withCredentials: true });
             expect(assign).toHaveBeenCalledWith('http://localhost:5500/steamconnection/challenge/token-1');
             expect(window.location.href).not.toBe('http://localhost:5500/steamconnection');
         });
