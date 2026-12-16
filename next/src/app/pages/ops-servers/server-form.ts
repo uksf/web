@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApiQuery } from '../../query';
 import type { ModLoad } from './editor-fields';
 import { serverOption, type GameServer, type ServerMod } from './servers-model';
@@ -36,6 +36,9 @@ export function missingFields(draft: ServerDraft, settings = true): Partial<Reco
 
 export function useTaken(value: string, original: string | undefined, server: GameServer | undefined): { taken: boolean; fault: string; pending: boolean } {
     const [path, setPath] = useState<string | null>(null);
+    const [repeat, setRepeat] = useState(0);
+    const [ready, setReady] = useState(0);
+    const committed = useRef<string | null>(null);
     const name = value.trim();
     const params = new URLSearchParams({ name });
     if (server?.id) params.set('id', server.id);
@@ -43,16 +46,32 @@ export function useTaken(value: string, original: string | undefined, server: Ga
     useEffect(() => {
         const name = value.trim();
         if (!name || name === original) {
+            committed.current = null;
             setPath(null);
             return;
         }
         const params = new URLSearchParams({ name });
         if (server?.id) params.set('id', server.id);
-        const timer = window.setTimeout(() => setPath(`/gameservers/available?${params}`), 200);
+        const next = `/gameservers/available?${params}`;
+        const timer = window.setTimeout(() => {
+            const same = committed.current === next;
+            committed.current = next;
+            setPath(next);
+            setRepeat(current => same ? current + 1 : 0);
+        }, 200);
         return () => window.clearTimeout(timer);
     }, [value, original, server?.id]);
     const check = useApiQuery<boolean>(path, { staleTime: 0 });
-    const current = expected !== null && path === expected;
+    const refetch = useRef(check.refetch);
+    refetch.current = check.refetch;
+    useEffect(() => {
+        if (repeat === 0 || !path) return;
+        let live = true;
+        const current = repeat;
+        void refetch.current().finally(() => { if (live) setReady(current); });
+        return () => { live = false; };
+    }, [repeat, path]);
+    const current = expected !== null && path === expected && (repeat === 0 || ready === repeat);
     const fault = current && check.isError ? (check.error?.error || 'Could not check availability. Try again.') : '';
     return { taken: current && check.data === true, fault, pending: expected !== null && (!current || check.isPending || check.isFetching) };
 }
