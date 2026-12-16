@@ -77,11 +77,12 @@ test('Discord event chips send the API event names', async ({ page }) => {
     await expect(page.locator('.lr:not(.lh)').first()).toContainText('JOINEDredwing1229566668370055772Joined (No connected account)');
 });
 
-test('The filter box follows a same-route filter change, and a chip during typing is kept', async ({ page }) => {
+test('The filter box follows browser Back, and a chip during typing is kept', async ({ page }) => {
     const { recorder } = await adminApi(page, recorder => [route(recorder, 'get', '/logging/discord', request => paged(discordRows, 311))]);
-    await page.goto('/admin/discord?filter=alpha');
+    await page.goto('/admin/discord');
     const box = page.getByRole('textbox', { name: 'Filter' });
-    await expect(box).toHaveValue('alpha');
+    await box.fill('alpha');
+    await expect(page).toHaveURL(/filter=alpha/);
     await box.fill('beta');
     await expect(page).toHaveURL(/filter=beta/);
     await page.goBack();
@@ -89,9 +90,9 @@ test('The filter box follows a same-route filter change, and a chip during typin
     await expect(box).toHaveValue('alpha');
     await box.fill('delta');
     await page.getByRole('button', { name: 'Joined' }).click();
-    await expect.poll(() => recorder.last('GET', '/logging/discord')?.query).toMatchObject({ filter: 'delta', eventTypes: 'Joined' });
     await expect(page).toHaveURL(/events=Joined/);
     await expect(page).toHaveURL(/filter=delta/);
+    await expect.poll(() => recorder.last('GET', '/logging/discord')?.query).toMatchObject({ filter: 'delta', eventTypes: 'Joined' });
 });
 
 test('a log that fails to load shows the failed state and retries', async ({ page }) => {

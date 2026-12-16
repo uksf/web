@@ -5,7 +5,7 @@
 .admin.tablet .am2 .r .sub.in{padding-left:18px}
 .admin.tablet .am2 .r .sub b{font-size:12px;font-weight:500;color:#c9bfab}
 .admin.phone .pr{display:flex;flex-direction:column;gap:12px}
-.admin.phone .prb{display:flex;gap:6px;overflow:hidden;margin-right:-16px}
+.admin.phone .prb{display:flex;gap:6px;overflow-x:auto;margin-right:-16px}
 .admin.phone .prb button{flex:none;height:32px;padding:1px 13px 0;border-radius:16px;display:inline-flex;align-items:center;font-size:13px;font-weight:600;color:#c9bfab;box-shadow:inset 0 0 0 1px rgba(255,240,210,.22)}
 .admin.phone .prb button.on{background:rgba(254,196,0,.14);color:#fec400;box-shadow:inset 0 0 0 1px rgba(254,196,0,.5)}
 .admin.phone .prr{display:flex;gap:8px}

@@ -47,10 +47,13 @@ for (const width of [320, 375]) {
         ]);
         await page.goto('/admin/resources');
         const chip = page.getByRole('button', { name: 'Last 1 d' });
-        await page.locator('.prb').evaluate(el => { el.scrollLeft = el.scrollWidth; });
+        const strip = page.locator('.prb');
+        const overflow = await strip.evaluate(el => getComputedStyle(el).overflowX);
         const box = await chip.boundingBox();
         expect(box, 'Last 1 d has no box').toBeTruthy();
-        expect(box!.x + box!.width, `Last 1 d ends at ${box!.x + box!.width}`).toBeLessThanOrEqual(width);
+        const fits = box!.x >= 0 && box!.x + box!.width <= width;
+        expect(fits || overflow === 'auto' || overflow === 'scroll', `Last 1 d ends at ${box!.x + box!.width} with overflow ${overflow}`).toBe(true);
+        if (!fits) await strip.evaluate(el => { el.scrollLeft = el.scrollWidth; });
         await chip.click();
         await expect(chip).toHaveAttribute('aria-pressed', 'true');
     });

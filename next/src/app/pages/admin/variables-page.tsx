@@ -18,19 +18,21 @@ function savedItem(original: unknown, text: string): unknown {
     return JSON.parse(text);
 }
 
-function useKeyTaken(key: string) {
+function useKeyTaken(key: string, attempt: number) {
     const { api } = useCore();
-    const [taken, setTaken] = useState(false);
-    const [blocked, setBlocked] = useState(false);
+    const [state, setState] = useState<'idle' | 'checking' | 'free' | 'taken' | 'failed'>('idle');
+    const [reason, setReason] = useState('');
     useEffect(() => {
-        setTaken(false);
-        setBlocked(false);
-        if (!key) return;
+        if (!key) { setState('idle'); setReason(''); return; }
+        setState('checking');
+        setReason('');
         let live = true;
-        const timer = setTimeout(() => void api.request<VariableItem | null>('POST', `/variables/${encodeURIComponent(key)}`, {}).then(found => { if (live) setTaken(!!found); }, () => { if (live) setBlocked(true); }), 200);
+        const run = () => void api.request<VariableItem | null>('POST', `/variables/${encodeURIComponent(key)}`, {}).then(found => { if (live) setState(found ? 'taken' : 'free'); }, (error: { error?: string }) => { if (live) { setState('failed'); setReason(error?.error || 'The key check failed'); } });
+        if (attempt) { run(); return () => { live = false; }; }
+        const timer = setTimeout(run, 200);
         return () => { live = false; clearTimeout(timer); };
-    }, [key, api]);
-    return { taken, blocked };
+    }, [key, attempt, api]);
+    return { state, reason };
 }
 
 function Field({ label, value, onChange, error }: { label: string; value: string; onChange: (value: string) => void; error?: string }) {
@@ -41,14 +43,15 @@ function Field({ label, value, onChange, error }: { label: string; value: string
 function AddForm({ onAdded }: { onAdded: () => void }) {
     const [key, setKey] = useState('');
     const [item, setItem] = useState('');
-    const check = useKeyTaken(key.trim());
+    const [attempt, setAttempt] = useState(0);
+    const check = useKeyTaken(key.trim(), attempt);
     const add = useApiMutation<{ key: string; item: string }>('PUT', '/variables');
-    const ready = !!key.trim() && !!item && !check.taken && !check.blocked && !add.isPending;
+    const ready = !!key.trim() && !!item && check.state === 'free' && !add.isPending;
     const submit = () => {
         if (!ready) return;
         add.mutate({ key: key.trim(), item }, { onSuccess: () => { setKey(''); setItem(''); onAdded(); } });
     };
-    return <form className="vf vs" onSubmit={event => { event.preventDefault(); submit(); }}><Field label="Key" value={key} onChange={setKey} error={check.taken ? 'That key is already in use' : undefined} /><Field label="Item" value={item} onChange={setItem} error={add.error?.error} /><button type="submit" className="gb" disabled={!ready}>Add variable</button></form>;
+    return <form className="vf vs" onSubmit={event => { event.preventDefault(); submit(); }}><Field label="Key" value={key} onChange={setKey} error={check.state === 'taken' ? 'That key is already in use' : undefined} /><Field label="Item" value={item} onChange={setItem} error={add.error?.error} />{check.state === 'checking' ? <span role="status">Checking that key</span> : null}{check.state === 'failed' ? <p role="alert">{check.reason} <button type="button" onClick={() => setAttempt(value => value + 1)}>Retry</button></p> : null}<button type="submit" className="gb" disabled={!ready}>Add variable</button></form>;
 }
 
 function Row({ variable, onSaved, onDelete }: { variable: VariableItem; onSaved: (list: VariableItem[]) => void; onDelete: () => void }) {

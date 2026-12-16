@@ -28,14 +28,14 @@ const listNames = (names: string[]) => names.length > 1 ? `${names.slice(0, -1).
 
 export function ServersPage() {
     const { api, messages } = useCore();
-    const updating = useApiQuery<boolean>('/servers/infrastructure/isUpdating', { staleTime: 0 });
+    const updating = useApiQuery<boolean>('/servers/infrastructure/isUpdating', { staleTime: 0, refetchInterval: query => query.state.data ? 2000 : false });
     const latest = useApiQuery<Latest>('/servers/infrastructure/latest', { staleTime: 0 });
     const current = useApiQuery<Current>('/servers/infrastructure/current', { staleTime: 0 });
     const installed = useApiQuery<Installed>('/servers/infrastructure/installed', { staleTime: 0 });
-    const gameServers = useApiQuery<GameServers>('/gameservers');
+    const gameServers = useApiQuery<GameServers>('/gameservers', { staleTime: 0 });
     const forced = useShift();
     const [pending, setPending] = useState(false);
-    const queries = [latest, current, installed];
+    const queries = [latest, current, installed, updating, gameServers];
     const reload = () => { for (const query of [updating, ...queries, gameServers]) void query.refetch(); };
     if (queries.some(query => query.isPending)) return <AdminPage tab="Arma server"><PageLoading /></AdminPage>;
     const failed = queries.find(query => query.isError);

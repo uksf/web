@@ -21,3 +21,10 @@
 .admin.phone .p1tabs .tfd.l{right:auto;z-index:1;justify-content:flex-start;background:linear-gradient(270deg,rgba(18,16,13,0),var(--fade) 55%)}
 .admin.phone .p1tabs .tfd .mi{border-radius:0}
 .admin.phone .p1tabs .tfd:not(.l){z-index:1}
+.admin.phone .cl,.admin.phone .tg,.admin.phone .bc{display:flex;flex-direction:column;align-items:stretch;gap:12px;min-width:0}
+.admin.phone .pn,.admin.phone .cp,.admin.phone .st{min-width:0;max-width:100%}
+.admin.phone .crow .inp2,.admin.phone .btns{width:100%}
+.admin.phone .btns,.admin.phone .tl,.admin.phone .cph{flex-wrap:wrap}
+.admin.phone .tl .f,.admin.phone .cph b,.admin.phone .erow .mono{min-width:0;overflow-wrap:anywhere}
+.admin.phone .cmp{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.admin.phone .prb{overflow-x:auto;flex-wrap:nowrap}

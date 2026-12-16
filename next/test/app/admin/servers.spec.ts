@@ -54,11 +54,13 @@ test('A failed update shows the API error', async ({ page }) => {
 test('Update stays unavailable until the updating flag has loaded', async ({ page }) => {
     let release = () => undefined as void;
     const held = new Promise<void>(resolve => { release = resolve; });
-    await adminApi(page, recorder => [
+    const { recorder } = await adminApi(page, recorder => [
         route(recorder, 'get', '/servers/infrastructure/isUpdating', async () => { await held; return false; }),
         ...adminHandlers(recorder, { gameServers: infrastructure.stopped })
     ]);
     await page.goto('/admin/servers');
+    await expect.poll(() => recorder.find('GET', '/servers/infrastructure/latest').length).toBeGreaterThan(0);
+    await expect.poll(() => recorder.find('GET', '/gameservers').length).toBeGreaterThan(0);
     await expect(page.getByRole('button', { name: 'Update' })).toHaveCount(0);
     release();
     await expect(page.getByRole('button', { name: 'Update' })).toBeEnabled();

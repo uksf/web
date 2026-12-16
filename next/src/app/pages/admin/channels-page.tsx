@@ -56,12 +56,12 @@ function Editor({ channel, onSaved }: { channel: ChannelContent; onSaved: (saved
     </div>;
 }
 
-function AddChannel({ onAdded }: { onAdded: (added: ChannelContent) => void }) {
+function AddChannel({ onAdded, onCancel }: { onAdded: (added: ChannelContent) => void; onCancel: () => void }) {
     const [form, setForm] = useState<ChannelRequest>({ channelId: '', name: '', content: '' });
     const { api, pending, send } = useSend();
     const ready = !!form.channelId && !!form.name && !!form.content && !pending;
     const add = () => send(async () => onAdded(await api.request<ChannelContent>('POST', path, form)));
-    return <div className="pn cp"><div className="csec"><h4>Add channel</h4><div className="crow"><Input label="Channel ID" value={form.channelId} onChange={channelId => setForm({ ...form, channelId })} /><Input label="Name" value={form.name} onChange={name => setForm({ ...form, name })} /></div><textarea className={form.content ? 'ta' : 'ta ph3'} placeholder="Content" aria-label="Content" value={form.content} onChange={event => setForm({ ...form, content: event.target.value })} /><div className="btns"><button type="button" className="gd" disabled={!ready} onClick={() => void add()}>Add</button></div></div>{hint}</div>;
+    return <div className="pn cp"><div className="csec"><h4>Add channel</h4><div className="crow"><Input label="Channel ID" value={form.channelId} onChange={channelId => setForm({ ...form, channelId })} /><Input label="Name" value={form.name} onChange={name => setForm({ ...form, name })} /></div><textarea className={form.content ? 'ta' : 'ta ph3'} placeholder="Content" aria-label="Content" value={form.content} onChange={event => setForm({ ...form, content: event.target.value })} /><div className="btns"><button type="button" className="gd" disabled={!ready} onClick={() => void add()}>Add</button><button type="button" onClick={onCancel}>Cancel</button></div></div>{hint}</div>;
 }
 
 const status = (channel: ChannelContent) => channel.publishedAt ? `Published ${longDate(channel.publishedAt)}` : 'Not published';
@@ -69,16 +69,18 @@ const status = (channel: ChannelContent) => channel.publishedAt ? `Published ${l
 function Channels({ channels }: { channels: ChannelContent[] }) {
     const layout = useLayout();
     const setData = useSetApiData();
-    const [selected, setSelected] = useState<string>(channels[0]?.id ?? 'add');
+    const [selected, setSelected] = useState<string>(channels[0]?.id ?? '');
+    const [adding, setAdding] = useState(false);
     const current = channels.find(channel => channel.id === selected);
-    const view = current ? current.id : 'add';
+    const view = adding || !current ? 'add' : current.id;
     const saved = (item: ChannelContent) => setData<ChannelContent[]>(path, list => (list ?? []).map(channel => channel.id === item.id ? item : channel));
-    const added = (item: ChannelContent) => { setData<ChannelContent[]>(path, list => [...(list ?? []), item]); setSelected(item.id); };
+    const added = (item: ChannelContent) => { setData<ChannelContent[]>(path, list => [...(list ?? []), item]); setAdding(false); setSelected(item.id); };
+    const pick = (id: string) => { setAdding(false); setSelected(id); };
     const options = channels.map(channel => ({ value: channel.id, label: channel.name }));
     const list = layout === 'desk'
-        ? <div className="pn lt list-rows"><div className="add10"><button type="button" onClick={() => setSelected('add')}><i className="mi">add</i>Add channel</button></div>{channels.map(channel => <button type="button" className={channel.id === view ? 'cla on' : 'cla'} aria-pressed={channel.id === view} key={channel.id} onClick={() => setSelected(channel.id)}><b>{channel.name}</b><small><span className={channel.publishedAt ? 'dot' : 'dot n'} />{status(channel)}</small></button>)}{view === 'add' ? <button type="button" className="cadd on" aria-pressed="true"><i className="mi">add</i>Add channel</button> : null}</div>
-        : <div className="pk8">{current ? <Select className="sel" value={current.id} options={options} onChange={setSelected} label="Channel"><span className="lb">Channel</span><b>{current.name}</b><span className="f" /><small>{status(current)}</small><i className="mi">expand_more</i></Select> : null}<button type="button" className="add" onClick={() => setSelected('add')}><i className="mi">add</i>Add channel</button></div>;
-    return <div className="cl">{list}{current ? <Editor channel={current} onSaved={saved} key={current.id} /> : <AddChannel onAdded={added} />}</div>;
+        ? <div className="pn lt list-rows"><div className="add10"><button type="button" onClick={() => setAdding(true)}><i className="mi">add</i>Add channel</button></div>{channels.map(channel => <button type="button" className={channel.id === view ? 'cla on' : 'cla'} aria-pressed={channel.id === view} key={channel.id} onClick={() => pick(channel.id)}><b>{channel.name}</b><small><span className={channel.publishedAt ? 'dot' : 'dot n'} />{status(channel)}</small></button>)}{view === 'add' ? <button type="button" className="cadd on" aria-pressed="true"><i className="mi">add</i>Add channel</button> : null}</div>
+        : <div className="pk8">{current ? <Select className="sel" value={adding ? '' : current.id} options={options} onChange={pick} label="Channel"><span className="lb">Channel</span><b>{adding ? 'Choose a channel' : current.name}</b><span className="f" /><small>{adding ? '' : status(current)}</small><i className="mi">expand_more</i></Select> : null}<button type="button" className="add" onClick={() => setAdding(true)}><i className="mi">add</i>Add channel</button></div>;
+    return <div className="cl">{list}{adding || !current ? <AddChannel onAdded={added} onCancel={() => setAdding(false)} /> : <Editor channel={current} onSaved={saved} key={current.id} />}</div>;
 }
 
 export function ChannelsPage() {

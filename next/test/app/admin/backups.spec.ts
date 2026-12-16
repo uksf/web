@@ -138,8 +138,8 @@ test('Unix backup paths stay case-sensitive and only cover slash descendants', a
     ]);
     await page.goto('/admin/backups');
     await tree(page).getByRole('button', { name: 'Expand srv' }).click();
-    await expect(tree(page).getByRole('button', { name: 'Stop backing up /srv/data' })).toBeVisible();
-    await expect(tree(page).getByRole('button', { name: 'Back up /srv/Data' })).toBeVisible();
+    await expect(tree(page).getByRole('button', { name: 'Stop backing up /srv/data', exact: true })).toBeVisible();
+    await expect(tree(page).getByRole('button', { name: 'Back up /srv/Data', exact: true })).toBeVisible();
     await tree(page).getByRole('button', { name: 'Expand data' }).click();
     await expect(tree(page).getByRole('button', { name: 'Back up /srv/data/logs' })).toBeVisible();
     await expect(tree(page).getByRole('button', { name: 'Leave out /srv/data/keep' })).toBeVisible();
@@ -169,7 +169,7 @@ test('A failed runs query is not an empty backup list', async ({ page }) => {
 });
 
 test('A partial removal refreshes and names the path that failed', async ({ page }) => {
-    let list = entries;
+    let list = [{ id: 'b0', path: 'C:\\', entryType: 0, recursive: true, enabled: true, includePatterns: [], excludes: [] }, entries[1]];
     const { recorder } = await adminApi(page, recorder => [
         route(recorder, 'get', '/backups/entries', () => list),
         route(recorder, 'delete', '/backups/entries/:id', (_, params) => {

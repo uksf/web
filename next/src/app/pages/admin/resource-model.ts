@@ -1,3 +1,5 @@
+import type { GameServer } from '../ops-servers/servers-model';
+
 export type DiskSample = { mount: string; totalMiB: number | null; freeMiB: number | null; readKiBs: number | null; writeKiBs: number | null; temp: number | null };
 export type NetSample = { name: string; rxKiBs: number | null; txKiBs: number | null };
 export type HostSample = { cpus: number; cpu: number | null; cores: (number | null)[]; coreMhz?: (number | null)[]; memTotalMiB: number; memAvailableMiB: number; swapTotalMiB: number; swapUsedMiB: number; psiCpu: number | null; psiMemory: number | null; psiIo: number | null; tctl: number | null; disks: DiskSample[]; nets: NetSample[] };
@@ -6,9 +8,7 @@ export type ArmaSample = { series: string; label: string; run: string; managed: 
 export type ProcessSample = { pid: number; name: string; cpu: number | null; rssMiB: number; state: string; blocked: string | null; group: string };
 export type ActiveAlert = { rule: string; target: string; level: 'amber' | 'red'; detail: string };
 export type ResourceSample = { at: string; interval: number; host: HostSample; groups: GroupSample[]; arma: ArmaSample[]; processes: ProcessSample[]; collectorMs: number | null; alerts: ActiveAlert[] };
-export type HeadlessFps = { name: string; fps: number | null };
-export type RunningServer = { id: string; name: string; fps: number | null; aiCount: number; mission: string | null; startedAt: string | null; headless: HeadlessFps[] };
-export type ResourcesLive = { supported: boolean; storing: boolean; samples: ResourceSample[]; latest: ResourceSample | null; servers?: RunningServer[] };
+export type ResourcesLive = { supported: boolean; storing: boolean; samples: ResourceSample[]; latest: ResourceSample | null };
 export type ResourceRun = { id: string; kind: 'op' | 'untracked'; runKey: string; label: string; start: string; end: string | null; instances: string[] };
 export type ResourceEvent = { id: string; rule: string; target: string; label: string; level: 'amber' | 'red'; start: string; end: string | null; peak: number | null; detail: string; lastSeen: string };
 export type HistorySeries = { label: string; unit: string; avg: (number | null)[]; min: (number | null)[]; max: (number | null)[] };
@@ -79,27 +79,22 @@ export function appendLive(samples: ResourceSample[], sample: ResourceSample): R
 const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const same = (left: string, right: string) => left.toLowerCase() === right.toLowerCase();
 
-export function serverFor(arma: ArmaSample, servers: RunningServer[]): RunningServer | undefined {
+export function serverFor(arma: ArmaSample, servers: GameServer[]): GameServer | undefined {
     const prefixed = servers.find(server => arma.series === `gs:${server.id}` || arma.series.startsWith(`gs:${server.id}:`));
-    return prefixed ?? servers.find(server => same(server.name, arma.label) || server.headless.some(client => same(client.name, arma.label)));
+    return prefixed ?? servers.find(server => same(server.name, arma.label));
 }
 
-export function instanceFps(arma: ArmaSample, server?: RunningServer): number | null {
-    if (!server) return null;
-    return arma.role === 'hc' ? server.headless.find(client => same(client.name, arma.label))?.fps ?? null : server.fps;
+export function instanceAi(arma: ArmaSample, server?: GameServer): number | null {
+    return arma.role === 'server' && server?.status.running ? server.status.aiCount : null;
 }
 
-export function instanceAi(arma: ArmaSample, server?: RunningServer): number | null {
-    return arma.role === 'server' ? server?.aiCount ?? null : null;
+export function missionText(server: GameServer): string | null {
+    if (!server.status.mission) return null;
+    const at = server.status.startedAt ? Date.parse(server.status.startedAt) : Number.NaN;
+    return Number.isNaN(at) ? server.status.mission : `${server.status.mission} · started ${clock.format(at)}`;
 }
 
-export function missionText(server: RunningServer): string | null {
-    if (!server.mission) return null;
-    const at = server.startedAt ? Date.parse(server.startedAt) : Number.NaN;
-    return Number.isNaN(at) ? server.mission : `${server.mission} · started ${clock.format(at)}`;
-}
-
-export function groupMission(instances: ArmaSample[], servers: RunningServer[]): string | null {
+export function groupMission(instances: ArmaSample[], servers: GameServer[]): string | null {
     const seen = new Set<string>();
     const lines: string[] = [];
     for (const arma of instances) {

@@ -12,6 +12,7 @@ export type GameServerStatus = {
     stopPhase: number;
     killAllowedAt: string | null;
     startedAt: string | null;
+    aiCount: number;
 };
 
 export type ServerMod = { name: string; path: string; isDuplicate?: boolean; pathRelativeToServerExecutable?: string };
