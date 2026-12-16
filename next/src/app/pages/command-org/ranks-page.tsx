@@ -38,7 +38,7 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
     const order = useApiMutation<Rank[], Rank[]>('POST', '/ranks/order');
     const store = (next: Rank[]) => setData<Rank[]>('/ranks', () => next);
     const fail = (error: unknown) => { setBusy(false); showError(error); };
-    const saveOrder = (next: Rank[]) => { store(next); order.mutate(next, { onSuccess: store, onError: fail }); };
+    const saveOrder = (next: Rank[]) => order.mutate(next, { onSuccess: store, onError: fail });
     const reorder = useReorder(ranks, saveOrder, order.isPending);
     const count = (rank: Rank) => census.data?.data.filter(member => member.rankObject?.name === rank.name).length ?? 0;
     const most = Math.max(0, ...ranks.map(count));
