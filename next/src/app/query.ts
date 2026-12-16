@@ -1,5 +1,5 @@
-import { QueryClient, useMutation, useQuery, useQueryClient, type UseQueryOptions } from '@tanstack/react-query';
-import type { ApiError } from '../core/api';
+import { QueryClient, skipToken, useMutation, useQuery, useQueryClient, type UseQueryOptions } from '@tanstack/react-query';
+import type { ApiClient, ApiError } from '../core/api';
 import type { Auth } from '../core/auth';
 import { useCore } from './core-context';
 
@@ -40,14 +40,18 @@ export const apiKey = (path: string) => ['api', path] as const;
 
 type QueryOptions<T> = Omit<UseQueryOptions<T, ApiError, T, readonly unknown[]>, 'queryKey' | 'queryFn'>;
 
+export function apiQueryOptions<T>(api: ApiClient, path: string | null, options: QueryOptions<T> = {}) {
+    return {
+        ...options,
+        queryKey: apiKey(path ?? ''),
+        queryFn: path ? () => api.request<T>('GET', path) : skipToken,
+        enabled: !!path && (options.enabled ?? true)
+    } as UseQueryOptions<T, ApiError, T, readonly unknown[]>;
+}
+
 export function useApiQuery<T>(path: string | null, options: QueryOptions<T> = {}) {
     const { api } = useCore();
-    return useQuery<T, ApiError, T, readonly unknown[]>({
-        queryKey: apiKey(path ?? ''),
-        queryFn: () => api.request<T>('GET', path!),
-        enabled: !!path && (options.enabled ?? true),
-        ...options
-    });
+    return useQuery<T, ApiError, T, readonly unknown[]>(apiQueryOptions(api, path, options));
 }
 
 export function useApiMutation<TBody, TResult = unknown>(method: string, path: string | ((body: TBody) => string)) {
