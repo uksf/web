@@ -12,7 +12,6 @@ import { Pager, PersonnelFrame, SearchField } from './personnel-frame';
 import { ReinstateDialog } from './reinstate-dialog';
 
 const sizes = [10, 15, 30];
-const existsBody = (recipient: string) => ({ recipient, type: 'Reinstate Member', displayValue: 'Member', displayFrom: 'Discharged' });
 
 function useDebounced(value: string, delay: number) {
     const [settled, setSettled] = useState(value);
@@ -31,7 +30,6 @@ function useDischargeActions() {
     const hold = (id: string, on: boolean) => setPending(current => on ? [...current, id] : current.filter(item => item !== id));
     const reinstate = useMutation<DischargeCollection[], ApiError, DischargeCollection>({ mutationFn: person => api.request('GET', `/discharges/reinstate/${person.id}`) });
     const create = useApiMutation<{ recipient: string; reason: string }>('POST', '/commandrequests/create/reinstate');
-    const exists = useApiMutation<ReturnType<typeof existsBody>, boolean>('POST', '/commandrequests/exists');
     return {
         pending, requesting, busy: create.isPending,
         startRequest: (person: DischargeCollection) => { hold(person.id, true); setRequesting(person); },
@@ -50,7 +48,7 @@ function useDischargeActions() {
                 onSuccess: () => {
                     hold(person.id, false);
                     setRequesting(null);
-                    exists.mutate(existsBody(person.accountId), { onSuccess: found => setData<DischargeCollection[]>('/discharges', current => (current ?? []).map(item => item.id === person.id ? { ...item, requestExists: found } : item)) });
+                    setData<DischargeCollection[]>('/discharges', current => (current ?? []).map(item => item.id === person.id ? { ...item, requestExists: true } : item));
                 },
                 onError: () => { hold(person.id, false); setRequesting(null); messages.show(`Failed to create request to reinstate ${person.name} as a member`); }
             });

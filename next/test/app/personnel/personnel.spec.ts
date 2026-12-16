@@ -191,7 +191,8 @@ test.describe('discharges', () => {
         await dialog.getByRole('button', { name: 'Submit' }).click();
         await expect(page.getByText('Reinstate request created')).toBeVisible();
         const order = recorded.filter(call => call.path.startsWith('/commandrequests')).map(call => call.path);
-        expect(order).toEqual(['/commandrequests/create/reinstate', '/commandrequests/exists']);
+        expect(order).toEqual(['/commandrequests/create/reinstate']);
+        await expect(page).toHaveURL(/\/personnel\/discharges/);
         expect(recorded.find(call => call.path === '/commandrequests/create/reinstate')?.body).toEqual({ recipient: 'dacc-1', reason: 'Back from deployment' });
     });
 
