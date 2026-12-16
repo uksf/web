@@ -13,7 +13,7 @@ const emailDir = process.env.E2E_EMAIL_DIR;
 const credentialsFile = process.env.E2E_APPLICANT_FILE ?? join(process.env.USERPROFILE ?? process.env.HOME ?? '.', '.local/state/uksf-rebuild/e2e/application-applicant.json');
 const dbScript = join(dirname(fileURLToPath(import.meta.url)), 'application-db.cs');
 
-function db(command: 'seed-teamspeak' | 'seed-discord' | 'cleanup'): string {
+function db(command: 'seed-teamspeak' | 'seed-steam' | 'seed-discord' | 'cleanup'): string {
     return execFileSync('dotnet', ['run', '--disable-build-servers', dbScript, '--', settings!, command], { encoding: 'utf8', timeout: 180_000 });
 }
 
@@ -34,7 +34,7 @@ async function mailCode(since: number, subject: RegExp): Promise<string> {
     return code;
 }
 
-async function connectSteamThroughTheApi(page: Page) {
+async function expectUnverifiedSteamReturnRejected(page: Page) {
     const apiUrl = process.env.E2E_API_URL!;
     let steamLocation = '';
     await page.route(`${apiUrl}/steamconnection/application?**`, async route => {
@@ -50,7 +50,7 @@ async function connectSteamThroughTheApi(page: Page) {
     await page.goto(`${apiUrl}/steamconnection/success/application/${transaction}?id=${steamId}`);
     await expect(page).toHaveURL(/^http:\/\/localhost:\d+\/application$/);
     expect(new URL(page.url()).origin).toBe(new URL(test.info().project.use.baseURL!).origin);
-    await expect(page.getByRole('dialog')).toContainText('Steam successfully connected');
+    await expect(page.getByRole('dialog')).toContainText('Steam failed to connect');
     await page.getByRole('button', { name: 'Close' }).click();
 }
 
@@ -101,7 +101,11 @@ test('an applicant signs up, confirms the email, applies, chats, edits and reset
     db('seed-teamspeak');
     await page.reload();
     await expect(page.getByRole('button', { name: 'Connect Steam' }), 'Run the API with UKSF_FEATURE_OFF=USE_MEMORY_DATA_CACHE so it reads the seeded TeamSpeak identity').toBeVisible();
-    await connectSteamThroughTheApi(page);
+    await expectUnverifiedSteamReturnRejected(page);
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Connect Steam' })).toBeVisible();
+    db('seed-steam');
+    await page.reload();
     await expect(page.getByRole('heading', { name: 'Connect Discord' })).toBeVisible();
     db('seed-discord');
     await page.reload();
