@@ -55,6 +55,22 @@ test('a guest reads the information and creates an account with a password', asy
     expect(await page.evaluate(() => window.localStorage.getItem('access_token'))).toBeTruthy();
 });
 
+test('country catalogue failure offers a retry', async ({ page }) => {
+    let requests = 0;
+    await page.route('**/countries.json', async route => {
+        requests++;
+        if (requests === 1) await route.fulfill({ status: 503, body: 'Unavailable' });
+        else await route.continue();
+    });
+    await openApplication(page, null);
+    await toIdentity(page);
+    await expect(page.getByRole('alert')).toContainText('Countries could not be loaded');
+    await page.getByRole('button', { name: 'Retry countries' }).click();
+    await page.getByRole('combobox', { name: 'Nation of Residence' }).click();
+    await expect(page.getByRole('option', { name: 'United Kingdom' })).toBeVisible();
+    expect(requests).toBe(2);
+});
+
 test('identity shows the date of birth and email rules and the API error', async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(window, 'PublicKeyCredential', { value: undefined, configurable: true }));
     await openApplication(page, null, [http.post(`${apiUrl}/accounts/create`, () => apiError('An account with that email already exists'))]);
