@@ -1,16 +1,17 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import ts from 'typescript';
+import { stripTypeScriptTypes } from 'node:module';
 import { redirects, samplePath } from '../src/app/route-paths';
 
 const pagesDirectory = new URL('../src/app/pages/', import.meta.url);
-const anyImport = new Proxy({}, { get: (_, name) => name === '__esModule' ? true : String(name) });
+const anyImport = new Proxy({}, { get: (_, name) => String(name) });
 
 function sectionPaths(section: string): string[] {
-    const source = readFileSync(new URL(`${section}/routes.tsx`, pagesDirectory), 'utf8');
-    const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } });
-    const module = { exports: {} as { routes?: [string, unknown][] } };
-    new Function('require', 'module', 'exports', outputText)(() => anyImport, module, module.exports);
-    return (module.exports.routes ?? []).map(([path]) => path);
+    const source = stripTypeScriptTypes(readFileSync(new URL(`${section}/routes.tsx`, pagesDirectory), 'utf8'));
+    const body = source
+        .replace(/^import\s*\{([^}]*)\}\s*from\s*'[^']+';/gm, (_, names: string) => `const {${names}} = anyImport;`)
+        .replace(/^export const /gm, 'const ');
+    const routes = new Function('anyImport', `${body}\nreturn routes;`)(anyImport) as [string, unknown][];
+    return routes.map(([path]) => path);
 }
 
 export function registeredPaths(): string[] {
