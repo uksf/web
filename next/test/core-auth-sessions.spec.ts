@@ -77,7 +77,6 @@ test('an opted-in tab signing out removes only the shared token it wrote', async
     await held.reply('/auth/login', { token: 'first' });
     await load(held, login, 'first', 'first', 'user-a');
     local.setItem('access_token', 'second');
-    local.setItem('access_owner', 'other-tab');
     first.auth.logout();
     expect(local.getItem('access_token')).toBe('second');
 });
@@ -121,7 +120,6 @@ test('a trailing refresh queued before logout does not adopt another remembered 
     const held = new HeldFetch();
     const local = new MemoryStorage();
     local.setItem('access_token', 'bob');
-    local.setItem('access_owner', 'bob-owner');
     const alice = tab(held, local);
     const login = alice.auth.login('alice@example.com', 'secret', false);
     await held.reply('/auth/login', { token: 'alice' });
@@ -148,7 +146,7 @@ async function remembered(token: string, id: string) {
 async function adopted(held: HeldFetch, local: MemoryStorage, token: string, id: string) {
     const second = tab(held, local);
     await load(held, second.auth.refresh(), token, token, id);
-    expect(second.storage.getItem('access_owner')).toBe(local.getItem('access_owner'));
+    expect(second.storage.getItem('access_persistent')).toBe('true');
     return second;
 }
 
@@ -201,47 +199,4 @@ test('a failed credential submission answered after a newer sign-in leaves the n
     rejected.resolve(new Response(JSON.stringify({ error: 'Invalid credentials', statusCode: 401 }), { status: 401 }));
     const settled = await Promise.race([failed.then(() => 'resolved', () => 'rejected'), new Promise(resolve => setTimeout(() => resolve('pending'), 100))]);
     expect([settled, storage.getItem('access_token'), auth.getSnapshot().account]).toEqual(['rejected', 'newer', { id: 'user-b', membershipState: 2 }]);
-});
-
-test('a later refresh and logout leave another tab’s newer owner, and a legacy pair restores nothing', async () => {
-    const held = new HeldFetch();
-    const local = new MemoryStorage();
-    const jwt = 'same-jwt';
-    const first = tab(held, local);
-    const loginA = first.auth.login('a@example.com', 'secret', true);
-    await held.reply('/auth/login', { token: jwt });
-    await load(held, loginA, jwt, jwt, 'user-a');
-    const second = tab(held, local);
-    const loginB = second.auth.login('b@example.com', 'secret', true);
-    await held.reply('/auth/login', { token: jwt });
-    await load(held, loginB, jwt, jwt, 'user-b');
-    const ownerB = local.getItem('access_owner');
-    expect(ownerB).toBeTruthy();
-    expect(ownerB).not.toBe(first.storage.getItem('access_owner'));
-    const refreshA = first.auth.refresh();
-    await load(held, refreshA, jwt, 'refreshed-a', 'user-a');
-    expect([local.getItem('access_token'), local.getItem('access_owner')]).toEqual([jwt, ownerB]);
-    first.auth.logout();
-    expect([local.getItem('access_token'), local.getItem('access_owner')]).toEqual([jwt, ownerB]);
-    const fresh = tab(held, local);
-    const boot = fresh.auth.refresh();
-    await load(held, boot, jwt, 'restored', 'user-b');
-    expect(fresh.auth.getSnapshot().account).toEqual({ id: 'user-b', membershipState: 2 });
-    expect(local.getItem('access_token')).toBe('restored');
-
-    const legacyLocal = new MemoryStorage();
-    const legacySession = new MemoryStorage();
-    legacyLocal.setItem('access_token', 'old');
-    legacySession.setItem('access_token', 'old');
-    const legacy = new Session(legacySession, legacyLocal);
-    const legacyAuth = new Auth(new ApiClient('https://api.example', () => legacy.token, held.fetch), legacy);
-    const legacyRefresh = legacyAuth.refresh();
-    await load(held, legacyRefresh, 'old', 'old-2', 'user-old');
-    legacyAuth.logout();
-    expect(legacyLocal.getItem('access_token')).toBeNull();
-    const third = tab(held, legacyLocal);
-    const thirdBoot = third.auth.refresh();
-    await expect.poll(() => held.pending.map(entry => entry.url)).toEqual([]);
-    await thirdBoot;
-    expect(third.auth.getSnapshot().account).toBeNull();
 });

@@ -235,10 +235,8 @@ test('signing out of a temporary session does not restore another remembered acc
     const heldUpdate = new Promise<ReturnType<typeof HttpResponse.json>>(resolve => { releaseUpdate = resolve; });
     await page.addInitScript(({ aliceToken, bobToken }) => {
         window.localStorage.setItem('access_token', bobToken);
-        window.localStorage.setItem('access_owner', 'bob-owner');
         window.sessionStorage.setItem('access_token', aliceToken);
         window.sessionStorage.setItem('access_persistent', 'false');
-        window.sessionStorage.setItem('access_owner', 'alice-owner');
     }, { aliceToken: alice, bobToken: bob });
     const { hubs } = await mockApi(page, { role: 'guest', extra: [
         http.get(`${apiUrl}/auth/refresh`, ({ request }) => {

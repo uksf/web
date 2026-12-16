@@ -26,6 +26,7 @@ export function startApp(root: Root) {
         currentUrl: () => window.location.pathname + window.location.search,
         navigation: () => router.state.location.key,
         onPopState: bump => { window.addEventListener('popstate', bump); },
+        onStorage: listener => { window.addEventListener('storage', listener); },
         navigate: path => void router.navigate(path),
         forbidden: () => {
             void router.navigate(parentPath(window.location.pathname)).then(() => messages.show(forbiddenMessage));

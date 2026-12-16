@@ -1,12 +1,13 @@
 import { ApiClient } from './api';
 import { permissionsFor, type Permission } from './permissions';
-import { claims, holdSession, Session, type StoredToken } from './session';
+import { claims, Session, type StoredToken } from './session';
 
 export interface Account { id: string; membershipState: number; [key: string]: unknown }
 export interface AuthState { account: Account | null; permissions: Permission[]; impersonated: boolean }
 export interface PasskeyCredential { flowId: string; credential: Record<string, unknown> }
 type TokenResponse = { token: string };
 type Listener = () => void;
+type Commit = { claim: boolean; persistent: boolean; sent: StoredToken | null };
 
 const signedOut: AuthState = { account: null, permissions: ['UNLOGGED'], impersonated: false };
 const recovery = 'Your account was created, but sign-in did not finish. Sign in with the same email.';
@@ -82,14 +83,12 @@ export class Auth {
     }
 
     impersonate(accountId: string, signal?: AbortSignal): Promise<void> {
-        const persistent = this.session.persistent;
         const path = `/auth/impersonate?accountId=${encodeURIComponent(accountId)}`;
-        return this.userTurn(signal, turn => this.sign(turn, () => this.api.request<TokenResponse>('GET', path, undefined, { signal: turn }), persistent, false));
+        return this.userTurn(signal, turn => this.sign(turn, () => this.api.request<TokenResponse>('GET', path, undefined, { signal: turn }), false, false));
     }
 
     stopImpersonating(signal?: AbortSignal): Promise<void> {
-        const persistent = this.session.persistent;
-        return this.userTurn(signal, turn => this.sign(turn, () => this.api.request<TokenResponse>('POST', '/auth/impersonate/stop', undefined, { signal: turn }), persistent, false));
+        return this.userTurn(signal, turn => this.sign(turn, () => this.api.request<TokenResponse>('POST', '/auth/impersonate/stop', undefined, { signal: turn }), false, false));
     }
 
     signup(body: Record<string, unknown>, signal?: AbortSignal): Promise<void> {
@@ -97,7 +96,7 @@ export class Auth {
             const created = await this.api.request<TokenResponse>('POST', '/accounts/create', body, { signal: turn });
             if (turn.aborted) throw abortError();
             try {
-                await this.load(turn, { token: created.token, persistent: true, owner: '', revision: '' }, true);
+                await this.load(turn, created.token, { claim: true, persistent: true, sent: null });
             } catch (error) {
                 if (turn.aborted || isAbort(error)) throw abortError();
                 throw { error: recovery, statusCode: statusOf(error) ?? 0 };
@@ -116,6 +115,11 @@ export class Auth {
         this.session.clear(forgotten);
         this.publish(signedOut);
     }
+
+    sharedChanged = (event: Pick<StorageEvent, 'key' | 'newValue'>): void => {
+        if (!this.session.watches(event.key)) return;
+        if (this.session.follow(event.newValue === null) === null) this.logout();
+    };
 
     private userTurn(screen: AbortSignal | undefined, run: (signal: AbortSignal) => Promise<void>): Promise<void> {
         this.userDepth++;
@@ -160,7 +164,7 @@ export class Auth {
         const stored = this.bearer();
         if (!stored) return Promise.resolve();
         const started = this.epochValue;
-        return this.load(signal, stored, false).catch(error => this.refreshFailed(signal, stored, started, error));
+        return this.load(signal, stored.token, { claim: false, persistent: stored.persistent, sent: stored }).catch(error => this.refreshFailed(signal, stored, started, error));
     }
 
     private follow(life: number): Promise<void> {
@@ -174,43 +178,30 @@ export class Auth {
     }
 
     private async sign(signal: AbortSignal, obtain: () => Promise<TokenResponse>, persistent: boolean, claim: boolean): Promise<void> {
-        const current = this.session.token ? this.session.stored() : null;
+        const sent = !claim && this.session.token ? this.session.stored() : null;
         const { token } = await obtain();
         if (signal.aborted) throw abortError();
-        await this.load(signal, { token, persistent, owner: current?.owner ?? '', revision: current?.revision ?? '' }, claim, !claim);
+        await this.load(signal, token, { claim, persistent: claim ? persistent : sent?.persistent ?? false, sent });
     }
 
-    private async load(signal: AbortSignal, candidate: StoredToken, claim: boolean, advance = false): Promise<void> {
+    private async load(signal: AbortSignal, bearer: string, commit: Commit): Promise<void> {
         const started = this.epochValue;
         const life = this.life;
-        const { token } = await this.api.request<TokenResponse>('GET', '/auth/refresh', undefined, { bearer: candidate.token, signal });
+        const { token } = await this.api.request<TokenResponse>('GET', '/auth/refresh', undefined, { bearer, signal });
         if (signal.aborted) throw abortError();
         const account = await this.api.request<Account>('GET', '/accounts', undefined, { bearer: token, signal });
         if (signal.aborted) throw abortError();
         if (this.life !== life) return;
-        if (!claim && this.epochValue !== started) return;
-        await this.finish(token, candidate, claim, account, advance, life, started, signal);
+        if (!commit.claim && this.epochValue !== started) return;
+        if (commit.claim) this.session.claim(token, commit.persistent);
+        else if (!this.session.swap(commit.sent ?? { token: '', persistent: commit.persistent }, token)) return this.reread();
+        this.epochValue++;
+        this.publish({ account, permissions: permissionsFor(account.membershipState, token), impersonated: !!claims(token).impersonator });
     }
 
-    private async finish(token: string, candidate: StoredToken, claim: boolean, account: Account, advance: boolean, life: number, started: number, signal: AbortSignal): Promise<void> {
-        let committed = false;
-        const run = () => {
-            if (committed || signal.aborted || this.life !== life) return;
-            if (!claim && this.epochValue !== started) return;
-            const established = claim ? this.session.claim(token, candidate.persistent) : advance ? this.session.advance(token, candidate) : this.session.keep(token, candidate);
-            if (!established) return;
-            this.epochValue++;
-            this.publish({ account, permissions: permissionsFor(account.membershipState, token), impersonated: !!claims(token).impersonator });
-            committed = true;
-        };
-        try {
-            await holdSession(signal, run);
-        } catch (error) {
-            if (!committed && !candidate.persistent && !signal.aborted && !isAbort(error)) run();
-            else if (!committed) throw error;
-        }
-        if (committed) return;
-        if (signal.aborted) throw abortError();
+    private reread(): void {
+        if (this.session.stored()) void this.refresh();
+        else this.logout();
     }
 
     private refreshFailed(signal: AbortSignal, stored: StoredToken, started: number, error: unknown): void {
