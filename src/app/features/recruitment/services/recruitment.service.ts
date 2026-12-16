@@ -23,6 +23,10 @@ export class RecruitmentService {
         return this.httpClient.get<Recruiter[]>(`${this.urls.apiUrl}/recruitment/recruiters`);
     }
 
+    setSr1Enabled(accountId: string, sr1Enabled: boolean) {
+        return this.httpClient.put<{ sr1Enabled: boolean }>(`${this.urls.apiUrl}/recruitment/recruiters/${accountId}/sr1-enabled`, { sr1Enabled });
+    }
+
     getStats(): Observable<RecruitmentStatsResponse> {
         return this.httpClient.get<RecruitmentStatsResponse>(`${this.urls.apiUrl}/recruitment/stats`);
     }
@@ -53,7 +57,7 @@ export class RecruitmentService {
 }
 
 export interface RecruiterActivity {
-    account: { id: string; settings: unknown };
+    account: { id: string; settings: { sr1Enabled: boolean } };
     name: string;
     active: number;
     accepted: number;

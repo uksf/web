@@ -2,9 +2,8 @@ import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@
 import { HttpParams } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { RecruitmentService, RecruiterActivity, RecruitmentStats } from '../../services/recruitment.service';
-import { ProfileService } from '@app/features/profile/services/profile.service';
 import { AccountService } from '@app/core/services/account.service';
-import { AccountSettings, MembershipState } from '@app/shared/models/account';
+import { MembershipState } from '@app/shared/models/account';
 import { ActiveApplication, ApplicationState, CompletedApplication, Recruiter } from '@app/features/application/models/application';
 import { AsyncSubject, Subject } from 'rxjs';
 import { OnlineState } from '@app/shared/models/online-state';
@@ -71,7 +70,7 @@ import { ApplicationFunnelComponent } from '../application-funnel/application-fu
 export class RecruitmentPageComponent extends DestroyableComponent implements OnInit {
     private accountService = inject(AccountService);
     private recruitmentService = inject(RecruitmentService);
-    private profileService = inject(ProfileService);
+    readonly savingAvailability = new Set<string>();
     private router = inject(Router);
 
     @ViewChild(ThemeEmitterComponent) theme: ThemeEmitterComponent;
@@ -148,31 +147,29 @@ export class RecruitmentPageComponent extends DestroyableComponent implements On
         });
     }
 
-    setSr1Enabled(recruiter) {
-        this.profileService
-            .updateSetting(recruiter.account.id, recruiter.account.settings)
-            .pipe(first())
-            .subscribe({
-                next: (settings: AccountSettings) => {
-                    recruiter.account.settings = settings;
-                }
-            });
+    setSr1Enabled(recruiter: RecruiterActivity) {
+        this.saveAvailability(recruiter.account.id, recruiter.account.settings.sr1Enabled);
     }
 
     setAccountSr1Enabled() {
-        this.accountService.account.settings.sr1Enabled = !this.accountService.account.settings.sr1Enabled;
+        const { id, settings } = this.accountService.account;
+        this.saveAvailability(id, !settings.sr1Enabled);
+    }
 
-        this.profileService
-            .updateSetting(this.accountService.account.id, this.accountService.account.settings)
-            .pipe(first())
-            .subscribe({
-                next: (settings: AccountSettings) => {
-                    const recruiter = this.activity.find((x) => x.account.id === this.accountService.account.id);
-                    if (recruiter !== undefined) {
-                        recruiter.account.settings = settings;
-                    }
-                }
-            });
+    private saveAvailability(id: string, enabled: boolean) {
+        this.savingAvailability.add(id);
+        const row = this.activity.find(item => item.account.id === id);
+        this.recruitmentService.setSr1Enabled(id, enabled).pipe(first()).subscribe({
+            next: ({ sr1Enabled }) => {
+                this.savingAvailability.delete(id);
+                if (row) row.account.settings.sr1Enabled = sr1Enabled;
+                if (this.accountService.account?.id === id) this.accountService.account.settings.sr1Enabled = sr1Enabled;
+            },
+            error: () => {
+                this.savingAvailability.delete(id);
+                if (row) row.account.settings.sr1Enabled = !enabled;
+            }
+        });
     }
 
     openApplication(application: ActiveApplication | CompletedApplication) {

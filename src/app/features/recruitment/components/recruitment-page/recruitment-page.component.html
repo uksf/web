@@ -249,7 +249,7 @@
                             } @else {
                             <h4 class="disabled">You are not taking applications</h4>
                             }
-                            <button mat-raised-button color="primary" class="state-button" (click)="setAccountSr1Enabled()">
+                            <button mat-raised-button color="primary" class="state-button" [disabled]="savingAvailability.has(getUserAccount().id)" (click)="setAccountSr1Enabled()">
                                 @if (getUserAccount().settings.sr1Enabled) {
                                 <span>Disable</span>
                                 } @else {
@@ -276,7 +276,7 @@
                         <div class="activity-row">
                             <ng-template [ngxPermissionsOnly]="['RECRUITER_LEAD']">
                                 <div class="item state row">
-                                    <mat-checkbox color="primary" matTooltip="Recruiter enabled/disabled" [(ngModel)]="item.account.settings.sr1Enabled" (change)="setSr1Enabled(item)"></mat-checkbox>
+                                    <mat-checkbox color="primary" matTooltip="Recruiter enabled/disabled" [disabled]="savingAvailability.has(item.account.id)" [(ngModel)]="item.account.settings.sr1Enabled" (change)="setSr1Enabled(item)"></mat-checkbox>
                                 </div>
                             </ng-template>
                             <div class="item recruiter">{{ item.name }}</div>

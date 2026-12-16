@@ -37,6 +37,14 @@ describe('Recruiter availability', () => {
         expect(account.settings.sr1Enabled).toBe(false);
     });
 
+    it('restores the checkbox and allows another attempt after a failed write', () => {
+        page.setSr1Enabled(page.activity[1]);
+        expect(page.savingAvailability.has('other')).toBe(true);
+        response.error(new Error('offline'));
+        expect(page.activity[1].account.settings.sr1Enabled).toBe(false);
+        expect(page.savingAvailability.has('other')).toBe(false);
+    });
+
     it('updates both copies of my availability only after confirmation', () => {
         page.setAccountSr1Enabled();
         expect(put).toHaveBeenCalledWith('/api/recruitment/recruiters/me/sr1-enabled', { sr1Enabled: true });
