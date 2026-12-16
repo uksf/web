@@ -1,13 +1,32 @@
-import { useState } from 'react';
+import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { ServerMod } from './servers-model';
 import { toggleKeys } from './servers-list';
 
 export type ModLoad = 'all' | 'server' | 'none';
 
-export function Segments<T extends string | number>({ label, options, value, names, disabled = false, onChange }: { label: string; options: readonly T[]; value: T; names?: readonly string[]; disabled?: boolean; onChange: (value: T) => void }) {
+const steps: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+
+function targetIndex(key: string, index: number, count: number): number | null {
+    if (key === 'Home') return 0;
+    if (key === 'End') return count - 1;
+    return key in steps ? (index + steps[key] + count) % count : null;
+}
+
+type SegmentsProps<T> = { label: string; options: readonly T[]; value: T; names?: readonly ReactNode[]; disabled?: boolean; onChange: (value: T) => void };
+
+export function Segments<T extends string | number>({ label, options, value, names, disabled = false, onChange }: SegmentsProps<T>) {
+    const move = (event: KeyboardEvent<HTMLSpanElement>, index: number) => {
+        const next = targetIndex(event.key, index, options.length);
+        if (next === null || disabled) return;
+        event.preventDefault();
+        onChange(options[next]);
+        (event.currentTarget.parentElement?.children[next] as HTMLElement | undefined)?.focus();
+    };
     return <span className="seg3" role="radiogroup" aria-label={label} aria-disabled={disabled}>{options.map((option, index) => {
         const choose = () => { if (!disabled) onChange(option); };
-        return <span className={option === value ? 'on' : ''} role="radio" aria-checked={option === value} aria-disabled={disabled} tabIndex={option === value ? 0 : -1} key={String(option)} onClick={choose} onKeyDown={toggleKeys(choose)}>{names?.[index] ?? option}</span>;
+        const keys = (event: KeyboardEvent<HTMLSpanElement>) => { toggleKeys(choose)(event); move(event, index); };
+        const on = option === value;
+        return <span className={on ? 'on' : ''} role="radio" aria-checked={on} aria-disabled={disabled} tabIndex={on ? 0 : -1} key={String(option)} onClick={choose} onKeyDown={keys}>{names?.[index] ?? option}</span>;
     })}</span>;
 }
 

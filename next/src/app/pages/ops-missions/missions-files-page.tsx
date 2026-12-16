@@ -7,7 +7,7 @@ import { usePhone } from '../../shell/use-phone';
 import { PageFailed, PageLoading } from '../../states';
 import type { MissionFile, MissionReport } from './data';
 import { matches, pageSize, readView, sortFiles, useFileRequests, useFileUsage, useMissionFiles, useServersHub, writeView, type FilesView, type SortField } from './files-data';
-import { PhoneFiles } from './files-phone';
+import { FilesSwitch, PhoneFiles } from './files-phone';
 import { FilesTable, GroupedFiles, Pages, type RowActions } from './files-table';
 import { weekday } from './format';
 import { OpsLayout } from './ops-layout';
@@ -37,14 +37,9 @@ function Reports({ reports, onDismiss }: { reports: MissionReport[]; onDismiss: 
 const variant = 'm1 m3 m4';
 
 function Toolbar({ view, counts, uploading, onView, onUpload, openAll }: { view: FilesView; counts: [number, number]; uploading: string; onView: (next: Partial<FilesView>) => void; onUpload: () => void; openAll?: { allOpen: boolean; toggle: () => void } }) {
-    const segment = (archived: boolean, label: string, count: number) => {
-        const pick = () => onView({ archived, page: 1 });
-        const on = view.archived === archived;
-        return <span className={on ? 'on' : ''} role="radio" aria-checked={on} tabIndex={on ? 0 : -1} onClick={pick} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pick(); } if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') onView({ archived: !view.archived, page: 1 }); }}>{label} <small>{count}</small></span>;
-    };
     return <div className="mtb">
         <div className="inp3"><Icon name="search" /><input className={view.filter ? 'val' : undefined} placeholder="Filter by mission or map" aria-label="Filter by mission or map" value={view.filter} onChange={event => onView({ filter: event.target.value, page: 1 })} /></div>
-        <span className="seg3" role="radiogroup" aria-label="Mission files">{segment(false, 'Active', counts[0])}{segment(true, 'Archived', counts[1])}</span>
+        <FilesSwitch archived={view.archived} counts={counts} onView={onView} />
         <button type="button" className={view.grouped ? 'tgl on' : 'tgl'} role="switch" aria-checked={view.grouped} onClick={() => onView({ grouped: !view.grouped })}><Icon name="workspaces" />Group by map</button>
         <span className="f" />
         {openAll ? <button type="button" className="b2" onClick={openAll.toggle}><Icon name={openAll.allOpen ? 'unfold_less' : 'unfold_more'} />{openAll.allOpen ? 'Close all' : 'Open all'}</button> : null}
