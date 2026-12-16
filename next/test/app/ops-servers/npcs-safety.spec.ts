@@ -72,24 +72,23 @@ test('only the latest sample request plays and stale samples never start', async
     expect(await state()).toEqual({ played: 1, open: 0 });
     await page.getByTestId('voice-list').getByRole('link', { name: /Hassan/ }).click();
     await detail.getByRole('button', { name: 'Play source sample' }).click();
-    await expect(detail.getByRole('button', { name: 'Stop source sample' })).toBeVisible();
+    await expect.poll(state).toEqual({ played: 2, open: 1 });
     await page.getByTestId('voice-list').getByRole('link', { name: 'Upload voice' }).click();
     await expect(page.getByRole('form', { name: 'Upload voice' })).toBeVisible();
-    await page.waitForTimeout(1500);
-    expect(await state()).toEqual({ played: 1, open: 0 });
-    await page.goto('/operations/npcs?voice=hassan');
+    await expect.poll(state).toEqual({ played: 2, open: 0 });
+    await page.getByRole('form', { name: 'Upload voice' }).getByRole('button', { name: 'Cancel' }).click();
+    await expect(detail).toContainText('Hassan');
     await detail.getByRole('button', { name: 'Play source sample' }).click();
-    await expect(detail.getByRole('button', { name: 'Stop source sample' })).toBeVisible();
+    await expect.poll(state).toEqual({ played: 3, open: 1 });
     await page.getByLabel('Filter voices').fill('farid');
     await expect(page.getByTestId('voice-detail')).toContainText('Farid');
-    await page.waitForTimeout(1500);
-    expect(await state()).toEqual({ played: 1, open: 0 });
+    await expect.poll(state).toEqual({ played: 3, open: 0 });
     await page.getByLabel('Filter voices').fill('');
     await page.getByTestId('voice-list').getByRole('link', { name: /Hassan/ }).click();
     await detail.getByRole('button', { name: 'Play Sad' }).click();
     await page.getByRole('navigation', { name: 'Operations' }).getByRole('link', { name: 'AAR' }).click();
     await page.waitForTimeout(1500);
-    expect(await state()).toEqual({ played: 1, open: 0 });
+    expect(await state()).toEqual({ played: 3, open: 0 });
 });
 
 test('a rejected base voice deletion keeps the voice selected and shows the API reason', async ({ page }) => {
