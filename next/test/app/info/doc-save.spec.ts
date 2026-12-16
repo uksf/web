@@ -54,3 +54,20 @@ test('a status 0 save keeps the typed draft', async ({ page }) => {
     await expect(editor).toContainText('Medics carry more.');
     await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
 });
+
+test('saving prevents edits until the submitted document is returned', async ({ page }) => {
+    await mockInfo(page, 'member');
+    let release: (() => void) | undefined;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    await page.route(`${apiUrl}/docs/folders/*/documents/*/content`, async route => {
+        if (route.request().method() !== 'PUT') return route.fallback();
+        await pending;
+        await route.fulfill({ json: { text: saved, lastUpdated: '2026-12-15T00:00:00Z' } });
+    });
+    await edit(page);
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.locator('.ql-editor')).toHaveAttribute('contenteditable', 'false');
+    await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
+    release?.();
+    await expect(page.getByTestId('document')).toContainText('Server saved this text.');
+});
