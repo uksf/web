@@ -56,7 +56,10 @@ export function opsHandlers(state: OpsData, sent: Sent[] = []): RequestHandler[]
         http.post(`${apiUrl}/missions/upload`, async ({ request }) => {
             const names = [...(await request.formData()).keys()];
             sent.push({ method: 'POST', path: '/missions/upload', body: names });
-            return HttpResponse.json({ missions: state.active, missionReports: names.map(name => ({ mission: name, reports: name.includes('warn') ? [{ title: 'Missing respawn marker', detail: 'Add a respawn_west marker', error: false }] : [] })) });
+            const warning = { title: 'Missing respawn marker', detail: 'Add a respawn_west marker', error: false };
+            const error = { title: 'Mission has no playable units', detail: 'Add at least one playable unit', error: true };
+            const reports = (name: string) => name.includes('err') ? [error, warning] : name.includes('warn') ? [warning] : [];
+            return HttpResponse.json({ missions: state.active, missionReports: names.map(name => ({ mission: name, reports: reports(name) })) });
         }),
         http.post(`${apiUrl}/missions/:file/archive`, ok),
         http.post(`${apiUrl}/missions/:file/restore`, ok),

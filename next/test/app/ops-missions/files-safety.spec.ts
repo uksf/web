@@ -32,6 +32,23 @@ test('phone shows and dismisses upload validation reports', async ({ page }) => 
     await expect(page.getByText('Missing respawn marker')).toHaveCount(0);
 });
 
+for (const width of [375, 1200]) {
+    test(`upload report counts errors and warnings separately at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await mockApi(page, { role: 'admin', extra: opsHandlers(opsData()) });
+        await page.goto('/operations/missions');
+        const chooser = page.waitForEvent('filechooser');
+        await page.getByRole('button', { name: /upload Upload/ }).click();
+        await (await chooser).setFiles({ name: 'kr_err_1.Chernarus.pbo', mimeType: 'application/octet-stream', buffer: Buffer.from('a') });
+        const report = page.getByRole('status').filter({ hasText: 'kr_err_1.Chernarus.pbo' });
+        await expect(report).toContainText('Uploaded kr_err_1.Chernarus.pbo with 1 error and 1 warning');
+        await expect(report.getByText('Mission has no playable units')).toBeVisible();
+        await expect(report.getByText('Missing respawn marker')).toBeVisible();
+        await page.getByRole('button', { name: 'Dismiss the report for kr_err_1.Chernarus.pbo' }).click();
+        await expect(report).toHaveCount(0);
+    });
+}
+
 test('out of range archived page returns to the last page', async ({ page }) => {
     await mockApi(page, { role: 'admin', extra: opsHandlers(opsData()) });
     await page.goto('/operations/missions?view=archived&page=5');

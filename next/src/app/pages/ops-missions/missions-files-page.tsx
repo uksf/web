@@ -14,11 +14,21 @@ import { OpsLayout } from './ops-layout';
 import { ConfirmDelete } from './parts';
 import { queryState } from './states';
 
+const counted = (count: number, noun: string) => count ? [`${count} ${noun}${count === 1 ? '' : 's'}`] : [];
+
+function reportSummary(report: MissionReport) {
+    const errors = report.reports.filter(item => item.error).length;
+    const parts = [...counted(errors, 'error'), ...counted(report.reports.length - errors, 'warning')];
+    return parts.length ? ` with ${parts.join(' and ')}` : '';
+}
+
 function Reports({ reports, onDismiss }: { reports: MissionReport[]; onDismiss: (mission: string) => void }) {
     return <div className="reports3">{reports.map(report => {
         const error = report.reports.some(item => item.error);
-        return <div className="bn" style={{ '--c': error ? '#e06c5a' : report.reports.length ? '#e8b540' : '#6cbf84' } as CSSProperties} role="status" key={report.mission}>
-            <div className="bh"><Icon name={report.reports.length ? 'warning' : 'check_circle'} /><span><b>{`Uploaded ${report.mission}`}</b>{report.reports.length ? ` with ${report.reports.length} ${report.reports.length === 1 ? 'warning' : 'warnings'}` : ''}</span><span className="f" /><button type="button" className="ib3" aria-label={`Dismiss the report for ${report.mission}`} onClick={() => onDismiss(report.mission)}><Icon name="close" /></button></div>
+        const colour = error ? '#e06c5a' : report.reports.length ? '#e8b540' : '#6cbf84';
+        const dismiss = <button type="button" className="ib3" aria-label={`Dismiss the report for ${report.mission}`} onClick={() => onDismiss(report.mission)}><Icon name="close" /></button>;
+        return <div className="bn" style={{ '--c': colour } as CSSProperties} role="status" key={report.mission}>
+            <div className="bh"><Icon name={report.reports.length ? 'warning' : 'check_circle'} /><span><b>{`Uploaded ${report.mission}`}</b>{reportSummary(report)}</span><span className="f" />{dismiss}</div>
             {report.reports.length ? <div className="wl">{report.reports.map((item, index) => <div key={index}><b>{item.title}</b><span>{item.detail}</span></div>)}</div> : null}
         </div>;
     })}</div>;
