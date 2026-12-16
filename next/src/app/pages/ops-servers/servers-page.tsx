@@ -56,7 +56,7 @@ function ServersView({ data, disabled, layout, refetch, update }: { data: GameSe
     const editor = (server?: GameServer) => <ServerEditor key={server?.id ?? 'new'} server={server} admin={admin} canEditMods={canEditMods} phone={phone} onDone={done} onDelete={() => server && actions.setDialog({ kind: 'delete', server })} />;
     const toolbar = <ServerToolbar admin={admin} disabled={disabled} instanceCount={data.instanceCount} uploading={actions.uploading} vertical={phone} onToggle={() => void actions.toggleControl(disabled)} onKillAll={() => actions.setDialog({ kind: 'killAll' })} onUpload={() => picker.current?.click()} />;
     const dialogs = <ServerDialogs dialog={actions.dialog} servers={servers} instanceCount={data.instanceCount} onCancel={() => actions.setDialog(null)} onConfirm={actions.confirm} />;
-    const input = <input ref={picker} type="file" accept=".pbo" multiple className="vh" tabIndex={-1} aria-label="Mission files" onChange={event => { const files = Array.from(event.target.files ?? []); event.target.value = ''; void actions.upload(files); }} />;
+    const input = <input ref={picker} type="file" accept=".pbo" multiple className="ops-vh" tabIndex={-1} aria-label="Mission files" onChange={event => { const files = Array.from(event.target.files ?? []); event.target.value = ''; void actions.upload(files); }} />;
     const stop = (server: GameServer) => isLive(server) && !isStopping(server) ? <button type="button" className={locked ? 'b2 off' : 'b2'} disabled={locked || actions.pending.includes(server.id)} onClick={() => actions.stop(server)}>Stop</button> : null;
     const dragProps = locked ? {} : {
         onDragEnter: (event: DragEvent) => { if (hasFiles(event)) setDropping(true); },

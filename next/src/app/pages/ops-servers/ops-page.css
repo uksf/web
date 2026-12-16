@@ -53,7 +53,7 @@
 @media (max-width: 1279px) { .ops-page .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 639px) { .ops-page .tiles { grid-template-columns: 1fr 1fr; } .ops-page .sfg { grid-template-columns: 1fr 1fr; } .ops-page .sfg > .sfx { grid-column: 1 / -1; } .ops-page .lgt .q { width: 100%; } }
 
-.ops-page .vh {
+.ops-page .ops-vh {
     position: absolute;
     width: 1px;
     height: 1px;
