@@ -19,11 +19,27 @@ function Troubleshooting() {
     return <section className="pn mgt" id="guide-help"><div className="hd">Troubleshooting</div><p>If you can't fix your issue, ask an SR1 for help</p>{troubleshooting.map(([title, items]) => <Fragment key={title}><h4>{title}</h4><ul>{items.map(item => <li key={item}>{item}</li>)}</ul></Fragment>)}</section>;
 }
 
+const guideGroups = [['Arma3Sync', 0, 2], ['Repository', 2, 6], ['Game and radio', 6, 9]] as const;
+
+function GuideIndex({ current, onSelect }: { current: number; onSelect: (index: number) => void }) {
+    return <nav className="pn mgidx" aria-label="Guide steps">
+        {guideGroups.map(([label, start, end]) => <Fragment key={label}>
+            <div className="k">{label}</div>
+            {guideSteps.slice(start, end).map((item, index) => {
+                const at = start + index;
+                return <button type="button" className={current === at ? 'on' : ''} key={item.title} onClick={() => onSelect(at)}><i aria-hidden="true">{at + 1}</i>{item.title}</button>;
+            })}
+        </Fragment>)}
+        <div className="k">Help</div>
+        <a className={current === guideSteps.length ? 'on' : ''} href="#guide-help" onClick={event => { event.preventDefault(); onSelect(guideSteps.length); }}><i className="mi">help_outline</i>Troubleshooting</a>
+    </nav>;
+}
+
 function DesktopGuide() {
     const [current, setCurrent] = useState(0);
     const help = current === guideSteps.length;
     const step = guideSteps[Math.min(current, guideSteps.length - 1)];
-    return <div className="guide-step" data-testid="guide-step">
+    return <div className="mgx"><GuideIndex current={current} onSelect={setCurrent} /><div className="guide-step" data-testid="guide-step">
         <div className="guide-step-top">
             <span className="mgn">{help ? '?' : current + 1}</span>
             <div><div className="hd" id="guide-step-title">{help ? 'Troubleshooting' : step.title}</div><small>{help ? 'If you cannot fix it, ask an SR1' : `Step ${current + 1} of ${guideSteps.length}`}</small></div>
@@ -31,7 +47,7 @@ function DesktopGuide() {
         </div>
         {help ? <Troubleshooting /> : <section className="guide-step-body" aria-labelledby="guide-step-title"><ul>{step.items.map(item => <Item text={item} key={item} />)}</ul>{current === 0 ? <div className="act"><a className="gd" href={arma3SyncUrl}><i className="mi">download</i>Download Arma3Sync</a></div> : null}<Shots step={step} /></section>}
         <div className="guide-nav"><button type="button" className="gb" disabled={current === 0} onClick={() => setCurrent(current - 1)}><i className="mi">arrow_back</i>Previous</button><button type="button" className="gd" disabled={current >= guideSteps.length - 1 || help} onClick={() => setCurrent(current + 1)}>Next<i className="mi">arrow_forward</i></button></div>
-    </div>;
+    </div></div>;
 }
 
 function PhoneGuide() {

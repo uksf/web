@@ -39,8 +39,16 @@
     scrollbar-width: none;
 }
 
-.phr .tab-overflow {
+.phr nav.fade-right:not(.fade-left) {
     mask-image: linear-gradient(to right, #000 0%, #000 94%, transparent 100%);
+}
+
+.phr nav.fade-left:not(.fade-right) {
+    mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 100%);
+}
+
+.phr nav.fade-left.fade-right {
+    mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
 }
 
 .phr .p1tabs a,

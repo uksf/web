@@ -9,11 +9,17 @@ export function PageHeader({ title, tabs, actions }: { title: string; tabs: Reac
         if (phone) return;
         const nav = row.current?.querySelector('nav');
         if (!(nav instanceof HTMLElement)) return;
-        const update = () => nav.classList.toggle('tab-overflow', nav.scrollWidth > nav.clientWidth + 1);
+        const update = () => {
+            const hiddenLeft = nav.scrollLeft > 1;
+            const hiddenRight = nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1;
+            nav.classList.toggle('fade-left', hiddenLeft);
+            nav.classList.toggle('fade-right', hiddenRight);
+        };
         update();
         const observer = new ResizeObserver(update);
         observer.observe(nav);
-        return () => observer.disconnect();
+        nav.addEventListener('scroll', update);
+        return () => { observer.disconnect(); nav.removeEventListener('scroll', update); };
     });
     if (phone) return <>
         <div className="ph"><div><h1>{title}</h1></div></div>

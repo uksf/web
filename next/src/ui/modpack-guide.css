@@ -19,10 +19,10 @@ body:has(.modpack) { background: var(--canvas); }
 .modpack .mgx { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: start; }
 .modpack .mgidx { padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 0; }
 .modpack .mgidx .k { font-size: 11.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--quiet); padding: 12px 10px 4px; }
-.modpack .mgidx a { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 6px; font-size: 14px; color: var(--dust); }
-.modpack .mgidx a i { font-style: normal; width: 22px; height: 22px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex: 0 1 auto; background: rgba(255,255,255,.07); color: var(--dust); }
-.modpack .mgidx a.on { background: rgba(254,196,0,.1); color: var(--text); }
-.modpack .mgidx a.on i { background: var(--gold); color: var(--on-gold); }
+.modpack .mgidx :is(a, button) { display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 14px; color: var(--dust); text-align: left; cursor: pointer; }
+.modpack .mgidx :is(a, button) i { font-style: normal; width: 22px; height: 22px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex: none; background: rgba(255,255,255,.07); color: var(--dust); }
+.modpack .mgidx :is(a, button).on { background: rgba(254,196,0,.1); color: var(--text); }
+.modpack .mgidx :is(a, button).on i { background: var(--gold); color: var(--on-gold); }
 .modpack .mg1 { display: flex; flex-direction: column; gap: 14px; max-width: 980px; }
 .modpack .mgi { display: flex; align-items: center; gap: 16px; padding: 18px 24px; }
 .modpack .mgi .mi { font-size: 26px; color: var(--brass); }
