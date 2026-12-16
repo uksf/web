@@ -74,7 +74,10 @@ function Backups({ entries, refetch }: { entries: BackupEntry[]; refetch: () => 
             if (!removed.length && owner.enabled) { messages.show(`The selection for ${owner.path} already owns this path`); return; }
             const restore = () => update({ ...owner, enabled: true, excludes: owner.excludes.filter(rule => !removed.includes(rule)) });
             if (!owner.enabled || removed.some(rule => !samePath(rule, node.path))) {
-                setConfirm({ title: 'Restore backup coverage', body: `Enabling ${owner.path}${removed.length ? ` and removing ${removed.join(', ')}` : ''} may also restore other paths. Continue?`, action: 'Restore', icon: 'backup', onConfirm: restore });
+                setConfirm({
+                    title: 'Restore backup coverage', action: 'Restore', icon: 'backup', onConfirm: restore,
+                    body: `Enabling ${owner.path}${removed.length ? ` and removing ${removed.join(', ')}` : ''} may also restore other paths. Continue?`
+                });
             } else restore();
         },
         exclude: (node: TreeNode) => {

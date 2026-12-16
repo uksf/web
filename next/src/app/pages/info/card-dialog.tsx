@@ -24,8 +24,11 @@ function Description({ value, onChange }: { value: string; onChange: (value: str
                         ? <textarea id="card-description" className="dsc" placeholder="Add a more detailed description... (markdown supported)" value={value}
                             autoFocus onChange={event => onChange(event.target.value)} onBlur={() => setEditing(false)} />
             : value
-                                ? <div id="card-description" className="dsc" tabIndex={0} onClick={event => { if (!(event.target as HTMLElement).closest('a')) setEditing(true); }} onKeyDown={event => { if (!(event.target as HTMLElement).closest('a') && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); setEditing(true); }
-                                    }}>
+                                ? <div id="card-description" className="dsc" tabIndex={0}
+                                    onClick={event => { if (!(event.target as HTMLElement).closest('a')) setEditing(true); }}
+                                    onKeyDown={event => { if (!(event.target as HTMLElement).closest('a') && (event.key === 'Enter' || event.key === ' ')) {
+                                        event.preventDefault(); setEditing(true);
+                                    } }}>
                     <CardMarkdown text={value} /></div>
                 : <button type="button" id="card-description" className="dsc" onClick={() => setEditing(true)}><span className="ph3">Add a more detailed description...</span></button>}
         <span className="hint">Markdown supported. Click to edit</span></div>;
