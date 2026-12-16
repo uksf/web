@@ -27,8 +27,11 @@ export const toDateInput = (iso: string | null | undefined) => {
 };
 
 export function fromDateInput(value: string, time = '00:00'): string | undefined {
-    if (!value) return undefined;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !/^\d{2}:\d{2}$/.test(time)) return undefined;
     const [year, month, day] = value.split('-').map(Number);
-    const [hours, minutes] = time.split(':').map(part => parseInt(part, 10));
-    return new Date(year, month - 1, day, Number.isNaN(hours) ? 19 : hours, Number.isNaN(minutes) ? 0 : minutes).toISOString();
+    const [hours, minutes] = time.split(':').map(Number);
+    const date = new Date(year, month - 1, day, hours, minutes);
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day ||
+        date.getHours() !== hours || date.getMinutes() !== minutes) return undefined;
+    return date.toISOString();
 }

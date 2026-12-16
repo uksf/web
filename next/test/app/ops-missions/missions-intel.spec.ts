@@ -147,3 +147,11 @@ test('typing a first WARNO keeps every character and saves it', async ({ page })
     const put = sent.find(item => item.method === 'PUT');
     expect(JSON.parse((put?.body as { warno: string }).warno).ops.map((op: { insert: string }) => op.insert).join('')).toContain('Move at first light.');
 });
+
+test('clearing the mission time shows an error and prevents saving', async ({ page }) => {
+    const sent = await open(page, `${iw3}/edit`);
+    await page.getByLabel('Time').fill('');
+    await expect(page.getByText('Enter a valid time')).toBeVisible();
+    await page.getByRole('button', { name: 'Save' }).click();
+    expect(sent.filter(item => item.method === 'PUT')).toEqual([]);
+});

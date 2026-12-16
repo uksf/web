@@ -44,22 +44,24 @@ function MissionForm({ place, mission }: { place: { campaignId: string; operatio
     const [prose] = useState(!!warno);
     const [failed, setFailed] = useState('');
     const chosenServer = server || defaultServer(servers);
+    const scheduledTime = fromDateInput(date, time);
     const back = mission ? missionPath(campaignId, operationId, mission.id) : operationPath(campaignId, operationId);
     const serverOptions = servers.map(item => ({ value: item.id, label: item.name }));
     const fileOptions = [{ value: '', label: 'No mission file yet' }, ...files.map(item => ({ value: item.path, label: `${item.name} · ${item.map}` }))];
     if (file && !files.some(item => item.path === file)) fileOptions.push({ value: file, label: `${file} (missing)` });
     const submit = () => {
         setFailed('');
-        const body: CampaignMission = { ...(mission ?? { id: '', status: MissionStatus.Scheduled }), operationId, title: title.trim(), serverId: chosenServer, missionName: file, scheduledTime: fromDateInput(date, time) ?? '', autoLaunch: auto, warno: storeRichText(warno) };
+        if (!scheduledTime) return;
+        const body: CampaignMission = { ...(mission ?? { id: '', status: MissionStatus.Scheduled }), operationId, title: title.trim(), serverId: chosenServer, missionName: file, scheduledTime, autoLaunch: auto, warno: storeRichText(warno) };
         const request = mission ? send('PUT', `/campaigns/${campaignId}/operations/${operationId}/missions/${mission.id}`, body) : send('POST', `/campaigns/${campaignId}/operations/${operationId}/missions`, body);
         request.then(() => navigate(back), error => setFailed(errorText(error, 'Save failed')));
     };
     return <Body flat>
         <Pickers place={{ campaignId, operationId, missionId: mission?.id }} missionLabel={mission ? undefined : 'New mission'} />
-        <EditForm wide title={mission ? 'Editing mission' : 'New mission'} cancel={back} submit={mission ? 'Save' : 'Create'} off={!title.trim() || !date} pending={pending} onSubmit={submit}>
+        <EditForm wide title={mission ? 'Editing mission' : 'New mission'} cancel={back} submit={mission ? 'Save' : 'Create'} off={!title.trim() || !scheduledTime} pending={pending} onSubmit={submit}>
             {failed ? <div className="err" role="alert">{failed}</div> : null}
             <div className="ef g2"><Field label="Title" value={title} onChange={setTitle} /><SelectField label="Server" options={serverOptions} value={chosenServer} placeholder="Choose a server" onChange={setServer} /></div>
-            <div className="ef g3"><SelectField label="Mission file" options={fileOptions} value={file} placeholder="Choose a mission file" onChange={setFile} /><Field label="Date" type="date" value={date} onChange={setDate} /><Field label="Time" type="time" value={time} onChange={setTime} /></div>
+            <div className="ef g3"><SelectField label="Mission file" options={fileOptions} value={file} placeholder="Choose a mission file" onChange={setFile} /><Field label="Date" type="date" value={date} onChange={setDate} /><Field label="Time" type="time" value={time} error={!time ? 'Enter a valid time' : undefined} onChange={setTime} /></div>
             <CheckField label="Launch by itself at the scheduled time" checked={auto} onChange={setAuto} />
             <Brief title="WARNO" label="WARNO" value={warno} prose={prose} placeholder="Write the WARNO, or add it later" onChange={setWarno} />
             {mission ? <><Section title="Intel"><span className="f" /><Link className="lk2" to={`${back}/intel/new`}><Icon name="add" />Add intel</Link></Section><IntelList pages={intel} base={back} /></> : null}
