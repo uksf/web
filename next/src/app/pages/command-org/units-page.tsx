@@ -1,9 +1,9 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
-import { useApiMutation, useApiQuery } from '../../query';
+import { apiKey, useApiMutation, useApiQuery } from '../../query';
 import { usePhone } from '../../shell/use-phone';
 import { PageFailed, PageLoading, QueryView } from '../../states';
 import { CommandFrame } from './command-frame';
@@ -48,6 +48,7 @@ function deleteConfirmation(unit: Unit) {
 }
 
 function Units({ tree, units, refetch }: { tree: UnitTree; units: Unit[]; refetch: () => void }) {
+    const client = useQueryClient();
     const admin = useIsAdmin();
     const phone = usePhone();
     const showError = useShowError();
@@ -76,7 +77,7 @@ function Units({ tree, units, refetch }: { tree: UnitTree; units: Unit[]; refetc
         const unit: Unit = { ...detail.data, ...draft };
         delete unit.unitMembers;
         delete unit.parentName;
-        edit.mutate(unit, { onSuccess: done, onError: showError });
+        edit.mutate(unit, { onSuccess: () => { done(); client.removeQueries({ queryKey: apiKey(`/units/${unit.id}`) }); }, onError: showError });
     };
     const select = (unit: FlatUnit) => update({ unit: unit.node.id });
     const onMove = (next: UnitMove) => move.mutate(next, { onSuccess: refetch, onError: error => { showError(error); refetch(); } });
