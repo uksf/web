@@ -3,10 +3,10 @@
 .list-rows > a,
 .list-rows.gl > button,
 .list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr:not(.th)) {
-    border-radius: 6px;
-    cursor: pointer;
-    border-left: 0;
-    box-shadow: none;
+    border-radius: 6px !important;
+    cursor: pointer !important;
+    border-left: 0 !important;
+    box-shadow: none !important;
     margin-bottom: 2px;
     border-top: 1px solid rgba(255, 240, 210, 0.08);
 }
@@ -24,13 +24,13 @@
 .list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr).on,
 .list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td)[aria-current='true'],
 .list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td)[aria-current='page'] {
-    background: rgba(254, 196, 0, 0.1);
+    background: rgba(254, 196, 0, 0.1) !important;
 }
 
 .list-rows > a:hover,
 .list-rows.gl > button:hover,
 .list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr:not(.th)):hover {
-    background: rgba(255, 240, 210, 0.05);
+    background: rgba(255, 240, 210, 0.05) !important;
 }
 
 .list-rows > a:is(:hover, .on, [aria-current='page'], [aria-current='true']),
