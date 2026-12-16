@@ -1,0 +1,130 @@
+import { test, expect } from '@playwright/test';
+import { ApiClient } from '../src/core/api';
+import { Auth } from '../src/core/auth';
+import { Session } from '../src/core/session';
+import { MemoryStorage } from './core-double';
+import { HeldFetch, roleToken } from './core-held-fetch';
+
+const admin = roleToken(['ADMIN']);
+const viewed = roleToken(['MEMBER'], { impersonator: 'admin-1' });
+
+function tab(held: HeldFetch, local: MemoryStorage) {
+    const storage = new MemoryStorage();
+    const session = new Session(storage, local);
+    return { storage, session, auth: new Auth(new ApiClient('https://api.example', () => session.token, held.fetch), session) };
+}
+
+async function load(held: HeldFetch, run: Promise<void>, from: string, to: string, id: string) {
+    await held.reply('/auth/refresh', { token: to }, 200, from);
+    await held.reply('/accounts', { id, membershipState: 2 }, 200, to);
+    await run;
+}
+
+async function twoTabs(temporaryToken: string, temporaryId: string) {
+    const held = new HeldFetch();
+    const local = new MemoryStorage();
+    const temporary = tab(held, local);
+    const login = temporary.auth.login('a@example.com', 'secret', false);
+    await held.reply('/auth/login', { token: temporaryToken });
+    await load(held, login, temporaryToken, temporaryToken, temporaryId);
+    const persistent = tab(held, local);
+    const persisted = persistent.auth.login('b@example.com', 'secret', true);
+    await held.reply('/auth/login', { token: 'opted-in' });
+    await load(held, persisted, 'opted-in', 'opted-in', 'user-b');
+    return { held, local, temporary };
+}
+
+async function newTabRestores(held: HeldFetch, local: MemoryStorage) {
+    const fresh = tab(held, local);
+    const boot = fresh.auth.refresh();
+    await load(held, boot, 'opted-in', 'opted-in-2', 'user-b');
+    expect(fresh.auth.getSnapshot().account).toEqual({ id: 'user-b', membershipState: 2 });
+    expect([fresh.storage.getItem('access_token'), local.getItem('access_token')]).toEqual(['opted-in-2', 'opted-in-2']);
+}
+
+test('a temporary tab refreshing leaves the shared token of an opted-in tab alone', async () => {
+    const { held, local, temporary } = await twoTabs('temporary', 'user-a');
+    await load(held, temporary.auth.refresh(), 'temporary', 'temporary-2', 'user-a');
+    expect([temporary.storage.getItem('access_token'), local.getItem('access_token')]).toEqual(['temporary-2', 'opted-in']);
+    await newTabRestores(held, local);
+});
+
+test('a temporary tab impersonating never writes the shared token', async () => {
+    const { held, local, temporary } = await twoTabs(admin, 'admin-1');
+    const start = temporary.auth.impersonate('user-2');
+    await held.reply('/auth/impersonate?accountId=user-2', { token: viewed });
+    await load(held, start, viewed, viewed, 'user-2');
+    expect([temporary.storage.getItem('access_token'), local.getItem('access_token')]).toEqual([viewed, 'opted-in']);
+    await newTabRestores(held, local);
+});
+
+test('a temporary tab stopping impersonation or signing out never deletes the shared token', async () => {
+    const { held, local, temporary } = await twoTabs(viewed, 'user-2');
+    const stop = temporary.auth.stopImpersonating();
+    await held.reply('/auth/impersonate/stop', { token: admin });
+    await load(held, stop, admin, admin, 'admin-1');
+    expect([temporary.storage.getItem('access_token'), local.getItem('access_token')]).toEqual([admin, 'opted-in']);
+    temporary.auth.logout();
+    expect([temporary.storage.getItem('access_token'), local.getItem('access_token')]).toEqual([null, 'opted-in']);
+    await newTabRestores(held, local);
+});
+
+test('an opted-in tab signing out removes only the shared token it wrote', async () => {
+    const held = new HeldFetch();
+    const local = new MemoryStorage();
+    const first = tab(held, local);
+    const login = first.auth.login('a@example.com', 'secret', true);
+    await held.reply('/auth/login', { token: 'first' });
+    await load(held, login, 'first', 'first', 'user-a');
+    local.setItem('access_token', 'second');
+    first.auth.logout();
+    expect(local.getItem('access_token')).toBe('second');
+});
+
+test('an account update during a refresh queues exactly one trailing refresh that removes the revoked permission', async () => {
+    const held = new HeldFetch();
+    const { auth } = tab(held, new MemoryStorage());
+    const command = roleToken(['COMMAND']);
+    const login = auth.login('a@example.com', 'secret', false);
+    await held.reply('/auth/login', { token: command });
+    await load(held, login, command, command, 'user-a');
+    const running = auth.refresh();
+    const old = await held.next('/auth/refresh', command);
+    const burst = [auth.refresh(), auth.refresh(), auth.refresh()];
+    old.resolve(new Response(JSON.stringify({ token: command })));
+    await held.reply('/accounts', { id: 'user-a', membershipState: 2 }, 200, command);
+    await running;
+    expect(auth.getSnapshot().permissions).toContain('COMMAND');
+    await load(held, Promise.all(burst).then(() => undefined), command, roleToken([]), 'user-a');
+    expect(auth.getSnapshot().permissions).toEqual(['MEMBER']);
+    expect(held.pending.map(entry => entry.url)).toEqual([]);
+});
+
+test('a trailing refresh queued before logout never restores the session', async () => {
+    const held = new HeldFetch();
+    const { auth, storage } = tab(held, new MemoryStorage());
+    const login = auth.login('a@example.com', 'secret', false);
+    await held.reply('/auth/login', { token: 'member' });
+    await load(held, login, 'member', 'member', 'user-a');
+    const running = auth.refresh();
+    const old = await held.next('/auth/refresh', 'member');
+    const trailing = auth.refresh();
+    auth.logout();
+    old.resolve(new Response(JSON.stringify({ token: 'member' })));
+    await Promise.all([running, trailing]);
+    expect(held.pending.map(entry => entry.url)).toEqual([]);
+    expect([auth.getSnapshot().account, storage.getItem('access_token')]).toEqual([null, null]);
+});
+
+test('a failed credential submission answered after a newer sign-in leaves the newer session', async () => {
+    const held = new HeldFetch();
+    const { auth, storage } = tab(held, new MemoryStorage());
+    const failed = auth.login('a@example.com', 'wrong', false);
+    const rejected = await held.next('/auth/login');
+    const newer = auth.loginWithPasskey({ flowId: 'flow', credential: { id: 'key' } }, false);
+    await held.reply('/auth/passkey', { token: 'newer' });
+    await load(held, newer, 'newer', 'newer', 'user-b');
+    rejected.resolve(new Response(JSON.stringify({ error: 'Invalid credentials', statusCode: 401 }), { status: 401 }));
+    const settled = await Promise.race([failed.then(() => 'resolved', () => 'rejected'), new Promise(resolve => setTimeout(() => resolve('pending'), 100))]);
+    expect([settled, storage.getItem('access_token'), auth.getSnapshot().account]).toEqual(['pending', 'newer', { id: 'user-b', membershipState: 2 }]);
+});

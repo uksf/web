@@ -20,6 +20,8 @@ export async function loadConfig(fetcher: typeof fetch = fetch): Promise<Runtime
     return { apiUrl: (devApiUrl || config.apiUrl).replace(/\/$/, '') };
 }
 
+export type RequestOptions = { handleForbidden?: boolean; bearer?: string };
+
 export class ApiClient {
     constructor(
         readonly apiUrl: string,
@@ -27,13 +29,16 @@ export class ApiClient {
         private readonly fetcher: typeof fetch = fetch,
         private readonly onUnauthorized: () => void = () => {},
         private readonly onForbidden: () => void = () => {},
-        private readonly page: () => string = () => ''
+        private readonly generation: () => number = () => 0,
+        private readonly navigation: () => string = () => ''
     ) {}
 
-    async request<T>(method: string, path: string, body?: unknown, options?: { handleForbidden?: boolean }): Promise<T> {
+    async request<T>(method: string, path: string, body?: unknown, options: RequestOptions = {}): Promise<T> {
         const headers: Record<string, string> = {};
-        const token = this.token();
-        const page = this.page();
+        const owned = options.bearer !== undefined;
+        const token = owned ? options.bearer : this.token();
+        const generation = this.generation();
+        const navigation = this.navigation();
         if (token) headers.Authorization = `Bearer ${token}`;
         if (body !== undefined) headers['Content-Type'] = 'application/json';
         let response: Response;
@@ -48,10 +53,10 @@ export class ApiClient {
         let data: unknown;
         try { data = text ? JSON.parse(text) : undefined; } catch { data = text; }
         if (!response.ok) {
-            const sameSession = this.token() === token;
-            if (response.status === 401 && sameSession) this.onUnauthorized();
-            const samePage = sameSession && this.page() === page;
-            if (response.status === 403 && samePage && options?.handleForbidden !== false) this.onForbidden();
+            const current = !owned && this.generation() === generation;
+            if (response.status === 401 && current) this.onUnauthorized();
+            const sameNavigation = current && this.navigation() === navigation;
+            if (response.status === 403 && sameNavigation && options.handleForbidden !== false) this.onForbidden();
             if (data && typeof data === 'object' && 'statusCode' in data) throw data;
             throw this.error(response.statusText || 'Unknown error', response.status);
         }

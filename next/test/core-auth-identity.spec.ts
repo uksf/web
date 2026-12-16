@@ -63,29 +63,14 @@ test('signing in after logout loads the new account rather than the logged-out r
     auth.logout();
     const login = auth.login('b@example.com', 'secret', false);
     await held.reply('/auth/login', { token: 'new' });
-    await login;
-    const next = auth.refresh();
-    oldRefresh.resolve(new Response(JSON.stringify({ token: 'old-2' })));
     await held.reply('/auth/refresh', { token: 'new' }, 200, 'new');
     await held.reply('/accounts', { id: 'user-b', membershipState: 1 }, 200, 'new');
-    await Promise.all([next, background]);
+    await login;
+    oldRefresh.resolve(new Response(JSON.stringify({ token: 'old-2' })));
+    await background;
+    expect(held.pending.map(entry => entry.url)).toEqual([]);
     expect(session.token).toBe('new');
     expect(auth.getSnapshot()).toEqual({ account: { id: 'user-b', membershipState: 1 }, permissions: ['CONFIRMED'], impersonated: false });
-});
-
-test('a temporary sign-in replaces an earlier persistent session', async () => {
-    const { held, auth, local, storage } = setup(null, false);
-    local.setItem('access_token', 'old-persistent');
-    const login = auth.login('b@example.com', 'secret', false);
-    await held.reply('/auth/login', { token: 'temporary' });
-    await login;
-    expect(local.getItem('access_token')).toBeNull();
-    const refresh = auth.refresh();
-    await held.reply('/auth/refresh', { token: 'temporary' }, 200, 'temporary');
-    await held.reply('/accounts', { id: 'user-b', membershipState: 1 }, 200, 'temporary');
-    await refresh;
-    expect([storage.getItem('access_token'), local.getItem('access_token')]).toEqual(['temporary', null]);
-    expect(auth.getSnapshot().account).toEqual({ id: 'user-b', membershipState: 1 });
 });
 
 test('impersonating from a temporary admin session never persists a token', async () => {
@@ -104,34 +89,6 @@ test('impersonating from a temporary admin session never persists a token', asyn
     await stop;
     expect([session.token, local.getItem('access_token')]).toEqual([admin, null]);
 });
-
-const accountFailures = [
-    { name: 'the account request fails', fail: (held: HeldFetch) => held.reply('/accounts', { error: 'boom', statusCode: 500 }, 500), statusCode: 500 },
-    { name: 'the refresh loses connectivity', fail: async (held: HeldFetch) => (await held.next('/auth/refresh')).reject(new Error('offline')), statusCode: 0 }
-];
-for (const { name, fail, statusCode } of accountFailures) {
-    test(`loading the signed-in account rejects when ${name}`, async () => {
-        const { held, auth } = setup(null, false);
-        const login = auth.login('b@example.com', 'secret', false);
-        await held.reply('/auth/login', { token: 'issued' });
-        await login;
-        const loaded = auth.loadAccount();
-        if (statusCode === 500) await held.reply('/auth/refresh', { token: 'issued' });
-        await fail(held);
-        await expect(loaded).rejects.toMatchObject({ statusCode });
-        expect(auth.getSnapshot().permissions).toEqual(['UNLOGGED']);
-    });
-
-    test(`impersonation rejects when ${name}`, async () => {
-        const { held, auth } = setup(admin, false);
-        await signedIn(held, auth, admin, 'admin-1');
-        const start = auth.impersonate('user-2');
-        await held.reply('/auth/impersonate?accountId=user-2', { token: viewed });
-        if (statusCode === 500) await held.reply('/auth/refresh', { token: viewed });
-        await fail(held);
-        await expect(start).rejects.toMatchObject({ statusCode });
-    });
-}
 
 test('a delayed 401 or 403 from an earlier identity leaves the current session and page alone', async () => {
     const held = new HeldFetch();

@@ -181,3 +181,21 @@ test('leaving sign-in before passkey autofill is ready starts no passkey request
     expect(await page.evaluate(() => (window as unknown as { webauthn: unknown[] }).webauthn)).toEqual([]);
     expect(calls).not.toContain('POST /auth/passkey/options');
 });
+
+for (const stage of ['refresh', 'account load'] as const) {
+    test(`an issued token rejected at ${stage} leaves no token behind and keeps the form usable`, async ({ page }) => {
+        await fakeWebAuthn(page, { conditional: false, createCapability: false });
+        await page.addInitScript(() => { if (!window.localStorage.getItem('auth_redirect_url')) window.localStorage.setItem('auth_redirect_url', '/profile'); });
+        const rejected = () => HttpResponse.json({ error: 'Session expired', statusCode: 401 }, { status: 401 });
+        const extra = stage === 'refresh' ? [http.get(`${apiUrl}/auth/refresh`, rejected)] : [refreshed(), http.get(`${apiUrl}/accounts`, rejected)];
+        await mockApi(page, { role: 'guest', extra });
+        await page.goto('/login');
+        await fillAndSubmit(page);
+        await expect(page.getByRole('alert')).toHaveText(/Session expired/);
+        await expect(page).toHaveURL(/\/login$/);
+        await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeEnabled();
+        expect(await page.evaluate(() => [
+            window.sessionStorage.getItem('access_token'), window.localStorage.getItem('access_token'), window.localStorage.getItem('auth_redirect_url')
+        ])).toEqual([null, null, '/profile']);
+    });
+}

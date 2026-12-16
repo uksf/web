@@ -58,7 +58,7 @@ function SetPasswordForm({ code, onNewLink }: { code: string; onNewLink: () => v
         if (!filled || busy.current) return;
         busy.current = true;
         setPending(true);
-        auth.resetPassword(code, values.email, values.password, values.stay).then(() => auth.loadAccount()).then(() => navigate('/home'), failure => {
+        auth.resetPassword(code, values.email, values.password, values.stay).then(() => navigate('/home'), failure => {
             busy.current = false;
             setPending(false);
             const text = message(failure, 'Password reset failed');
@@ -79,16 +79,25 @@ function SetPasswordForm({ code, onNewLink }: { code: string; onNewLink: () => v
     </form>;
 }
 
+function ResetRequested({ email, onBack }: { email: string; onBack: () => void }) {
+    return <div className="stack">
+        <div><h1 className="ttl">Check your email</h1></div>
+        <p className="lead">If an account exists for <b>{email}</b>, we have sent it a link to reset your password</p>
+        <p className="lead small start">Not there after a few minutes? Check your spam folder</p>
+        <button type="button" className="btn q lg wide" onClick={onBack}>Return to sign in</button>
+    </div>;
+}
+
 export function LoginPage() {
     const [params] = useSearchParams();
     const navigate = useNavigate();
     const [mode, setMode] = useState<Mode>('sign-in');
     const [email, setEmail] = useState('');
     const code = params.get('reset');
-    return <div className="app-login-page"><section className="app-login">
-        {code ? <SetPasswordForm code={code} onNewLink={() => { setMode('request'); navigate('/login', { replace: true }); }} />
-            : mode === 'request' ? <RequestResetForm onDone={value => { setEmail(value); setMode('requested'); }} onBack={() => setMode('sign-in')} />
-                : mode === 'requested' ? <div className="stack"><div><h1 className="ttl">Check your email</h1></div><p className="lead">If an account exists for <b>{email}</b>, we have sent it a link to reset your password</p><p className="lead small start">Not there after a few minutes? Check your spam folder</p><button type="button" className="btn q lg wide" onClick={() => setMode('sign-in')}>Return to sign in</button></div>
-                    : <SignInForm onReset={() => setMode('request')} />}
-    </section><LoginArt /></div>;
+    const requested = (value: string) => { setEmail(value); setMode('requested'); };
+    const form = code ? <SetPasswordForm code={code} onNewLink={() => { setMode('request'); navigate('/login', { replace: true }); }} />
+        : mode === 'request' ? <RequestResetForm onDone={requested} onBack={() => setMode('sign-in')} />
+            : mode === 'requested' ? <ResetRequested email={email} onBack={() => setMode('sign-in')} />
+                : <SignInForm onReset={() => setMode('request')} />;
+    return <div className="app-login-page"><section className="app-login">{form}</section><LoginArt /></div>;
 }

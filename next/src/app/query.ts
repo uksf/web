@@ -28,10 +28,9 @@ export function evictOnIdentityChange(auth: Auth, client: QueryClient, onAccount
     let last = identity();
     return auth.subscribe(() => {
         const next = identity();
-        if (next.id !== last.id) {
-            client.removeQueries();
-            onAccountChange();
-        } else if (next.permissions !== last.permissions) void client.resetQueries();
+        const accountChanged = next.id !== last.id;
+        if (accountChanged || next.permissions !== last.permissions) client.removeQueries();
+        if (accountChanged) onAccountChange();
         last = next;
     });
 }

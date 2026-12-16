@@ -80,7 +80,11 @@ export function ApplicantHero({ phone, application }: { phone: boolean; applicat
     return <HeroFrame phone={phone}>
         <div className="k">Your application</div>
         <h1>{accepted ? 'Accepted' : rejected ? 'Not accepted' : 'Under review'}</h1>
-        <div className="steps"><span className="done"><i />{submitted}</span><span className={accepted || rejected ? 'done' : 'now'}><i />Recruiter review</span><span className={accepted ? 'done' : ''}><i />{rejected ? 'Rejected' : 'Accepted'}</span></div>
+        <div className="steps">
+            <span className="done"><i />{submitted}</span>
+            <span className={accepted || rejected ? 'done' : 'now'}><i />Recruiter review</span>
+            <span className={accepted ? 'done' : ''}><i />{rejected ? 'Rejected' : 'Accepted'}</span>
+        </div>
         {accepted || rejected ? null : <p className="pt">A recruiter will contact you on TeamSpeak or Discord. Install the modpack while you wait</p>}
         <div className="cta"><Link className="btn" to="/application">View application</Link><Link className="btn q" to="/modpack/guide">Modpack guide</Link></div>
     </HeroFrame>;

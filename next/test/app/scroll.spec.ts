@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { deepLinks, everyPath } from '../../src/app/route-paths';
+import { deepLinks } from '../../src/app/route-paths';
+import { everyPath } from '../route-inventory';
 import { mockApi } from './mock-api';
 import { checkScroll } from './scroll-check';
 

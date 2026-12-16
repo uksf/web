@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test';
 import { Hub, retryPolicy } from '../src/core/hub';
 import { permissionsFor } from '../src/core/permissions';
 import { routeRedirect, takeRedirect } from '../src/core/routes';
-import { everyPath, pages, samplePath, workingPaths } from '../src/app/route-paths';
+import { samplePath } from '../src/app/route-paths';
+import { everyPath, registeredPaths } from './route-inventory';
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import { apiQueryOptions } from '../src/app/query';
 import type { ApiClient } from '../src/core/api';
@@ -91,27 +92,44 @@ test('personnel alone can open discharges and members without a role cannot', ()
     expect(routeRedirect('/personnel/discharges', permissionsFor(2, null), storage)).toBe('/home');
 });
 
-test('a stored return path is used only when it is a path on this site', () => {
+const stored = (value: string) => {
     const storage = new MemoryStorage();
-    const stored = (value: string) => { storage.setItem('auth_redirect_url', value); return takeRedirect(storage); };
-    expect(stored('/profile?tab=2#top')).toBe('/profile?tab=2#top');
-    expect(stored('https://evil.example/x')).toBeNull();
-    expect(stored('//evil.example/x')).toBeNull();
-    expect(stored('/\\evil.example')).toBeNull();
-    expect(stored('javascript:alert(1)')).toBeNull();
-    expect(storage.getItem('auth_redirect_url')).toBeNull();
+    storage.setItem('auth_redirect_url', value);
+    return [takeRedirect(storage), storage.getItem('auth_redirect_url')];
+};
+
+for (const [name, value] of [
+    ['slash, tab, slash', '/\t/evil.example/x'],
+    ['slash, newline, slash', '/\n/evil.example/x'],
+    ['slash, backslash', '/\\evil.example/x'],
+    ['two slashes', '//evil.example/x'],
+    ['an absolute URL', 'https://evil.example/x'],
+    ['a script URL', 'javascript:alert(1)']
+]) {
+    test(`a stored return path of ${name} is consumed and rejected`, () => {
+        expect(stored(value)).toEqual([null, null]);
+    });
+}
+
+test('a stored deep link keeps its query and fragment', () => {
+    expect(stored('/information/docs?folder=1&document=2#top')).toEqual(['/information/docs?folder=1&document=2#top', null]);
 });
 
-test('the audit inventory has a sample path for every registered page and no unregistered page', async ({ page }) => {
+test('the audit inventory is generated from every registered page', async ({ page }) => {
     await page.goto('/__states');
     const registered = await page.evaluate(async () => {
         const source = '/src/app/section-routes.ts';
         const { sectionRoutes } = await import(source) as { sectionRoutes: [string, unknown][] };
         return sectionRoutes.map(([path]) => path);
     });
+    expect(registeredPaths().sort()).toEqual([...registered].sort());
     const inventory = everyPath();
     expect(registered.filter(path => !inventory.includes(samplePath(path)))).toEqual([]);
-    expect([...workingPaths, ...pages.map(([path]) => path)].filter(path => !registered.includes(path))).toEqual([]);
+    expect(inventory).toEqual(expect.arrayContaining([
+        '/command/requests/history',
+        '/operations/campaigns/sample-campaignid/operations/sample-operationid/missions/new',
+        '/operations/campaigns/sample-campaignid/operations/sample-operationid/missions/sample-missionid/edit'
+    ]));
 });
 
 test('an API query without a path never requests, even when refetched or enabled by its caller', async () => {

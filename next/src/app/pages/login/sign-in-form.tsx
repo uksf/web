@@ -27,14 +27,7 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
     const lifetime = useRef<AbortController | null>(null);
     stay.current = values.stay;
 
-    const finish = async () => {
-        try {
-            await auth.loadAccount();
-            navigate(takeRedirect(window.localStorage) ?? '/home');
-        } catch (failure) {
-            fail(message(failure, 'Sign-in failed'));
-        }
-    };
+    const finish = () => navigate(takeRedirect(window.localStorage) ?? '/home');
     const fail = (text: string) => { busy.current = false; setPending(false); setError(text); };
     const start = () => { autofill.current?.abort(); busy.current = true; setPending(true); setError(''); setPasswordRejected(false); };
 
@@ -99,7 +92,11 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
     const filled = !!values.email && !!values.password;
     return <form className="stack" onSubmit={submit} aria-label="Sign in">
         <div><h1 className="ttl">Sign in</h1><p className="lead">Members and applicants</p></div>
-        <input type="text" className="app-honeypot" name="formName" tabIndex={-1} autoComplete="off" aria-hidden="true" data-bwignore="" data-1p-ignore="" data-lpignore="true" value={values.name} onChange={event => setValues({ ...values, name: event.target.value })} />
+        <input
+            type="text" className="app-honeypot" name="formName" tabIndex={-1} autoComplete="off" aria-hidden="true"
+            data-bwignore="" data-1p-ignore="" data-lpignore="true"
+            value={values.name} onChange={event => setValues({ ...values, name: event.target.value })}
+        />
         <EmailField id="email" value={values.email} onChange={email => setValues({ ...values, email })} placeholder="you@example.com" autoComplete="username webauthn" />
         <PasswordField id="password" label="Password" value={values.password} onChange={password => setValues({ ...values, password })} bad={passwordRejected} autoComplete="current-password" />
         {error ? <div className="err" role="alert"><i className="mi">error_outline</i>{error}</div> : null}
