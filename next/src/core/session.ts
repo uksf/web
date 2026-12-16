@@ -11,6 +11,8 @@ type Shared = { token: string; owner: string; revision: string };
 export const legacyOwner = (token: string) => `legacy:${token}`;
 
 let depth = 0;
+let swapDepth = 0;
+let nested: string | null | undefined;
 
 function aborted(): Error {
     const error = new Error('The operation was aborted');
@@ -68,7 +70,7 @@ export class Session {
         const owner = crypto.randomUUID();
         const revision = crypto.randomUUID();
         this.write(token, persistent, owner, revision);
-        if (persistent) this.install({ token, owner, revision });
+        if (persistent) this.commit(null, { token, owner, revision });
     }
 
     keep(token: string, candidate: StoredToken): void {
@@ -134,7 +136,39 @@ export class Session {
     }
 
     private recorded(): Shared | null {
-        const raw = this.local.getItem(RECORD);
+        return this.sharedFrom(this.local.getItem(RECORD));
+    }
+
+    private commit(expected: string | null, next: Shared | null): boolean {
+        const encoded = next ? JSON.stringify(next) : null;
+        if (swapDepth > 0) {
+            nested = encoded;
+            this.applyShared(next);
+            return this.local.getItem(RECORD) === encoded;
+        }
+        swapDepth++;
+        nested = undefined;
+        try {
+            const opened = this.local.getItem(RECORD);
+            if (nested !== undefined) return false;
+            const seen = this.sharedFrom(opened) ?? this.mirrored();
+            if (expected !== null && (seen?.revision ?? '') !== expected) return false;
+            this.applyShared(next);
+            if (nested !== undefined && nested !== encoded) {
+                this.applyShared(this.sharedFrom(nested));
+                return false;
+            }
+            if (this.local.getItem(RECORD) !== encoded) {
+                this.restoreMirrors();
+                return false;
+            }
+            return true;
+        } finally {
+            swapDepth--;
+        }
+    }
+
+    private sharedFrom(raw: string | null): Shared | null {
         if (!raw) return null;
         try {
             const parsed = JSON.parse(raw) as Partial<Shared>;
@@ -144,28 +178,18 @@ export class Session {
         } catch { return null; }
     }
 
-    private install(record: Shared): void {
-        const encoded = JSON.stringify(record);
-        this.local.setItem(RECORD, encoded);
-        this.local.setItem(TOKEN, record.token);
-        this.local.setItem(OWNER, record.owner);
-        if (this.local.getItem(RECORD) === encoded) return;
-        this.restoreMirrors();
-    }
-
-    private commit(expected: string, next: Shared | null): boolean {
-        const current = this.authoritative();
-        if ((current?.revision ?? '') !== expected) return false;
+    private applyShared(next: Shared | null): void {
         if (!next) {
             this.local.removeItem(RECORD);
             this.local.removeItem(TOKEN);
             this.local.removeItem(OWNER);
-            if (!this.recorded()) return true;
-            this.restoreMirrors();
-            return false;
+            return;
         }
-        this.install(next);
-        return this.local.getItem(RECORD) === JSON.stringify(next);
+        const encoded = JSON.stringify(next);
+        this.local.setItem(RECORD, encoded);
+        if (nested !== undefined && nested !== encoded) return;
+        this.local.setItem(TOKEN, next.token);
+        this.local.setItem(OWNER, next.owner);
     }
 
     private restoreMirrors(): void {

@@ -193,20 +193,23 @@ export class Auth {
     }
 
     private async finish(token: string, candidate: StoredToken, claim: boolean, account: Account, advance: boolean, life: number, started: number, signal: AbortSignal): Promise<void> {
-        let wrote = false;
-        await holdSession(signal, () => {
-            if (signal.aborted || this.life !== life) return;
-            if (!claim && this.epochValue !== started) return;
-            if (claim) this.session.claim(token, candidate.persistent);
-            else if (advance) this.session.advance(token, candidate);
-            else this.session.keep(token, candidate);
-            wrote = true;
-        });
+        let committed = false;
+        try {
+            await holdSession(signal, () => {
+                if (signal.aborted || this.life !== life) return;
+                if (!claim && this.epochValue !== started) return;
+                if (claim) this.session.claim(token, candidate.persistent);
+                else if (advance) this.session.advance(token, candidate);
+                else this.session.keep(token, candidate);
+                this.epochValue++;
+                this.publish({ account, permissions: permissionsFor(account.membershipState, token), impersonated: !!claims(token).impersonator });
+                committed = true;
+            });
+        } catch (error) {
+            if (!committed) throw error;
+        }
+        if (committed) return;
         if (signal.aborted) throw abortError();
-        if (!wrote || this.life !== life) return;
-        if (!claim && this.epochValue !== started) return;
-        this.epochValue++;
-        this.publish({ account, permissions: permissionsFor(account.membershipState, token), impersonated: !!claims(token).impersonator });
     }
 
     private refreshFailed(signal: AbortSignal, stored: StoredToken, started: number, error: unknown): void {
