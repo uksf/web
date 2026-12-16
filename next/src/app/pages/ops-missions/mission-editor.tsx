@@ -15,11 +15,19 @@ import { RichView, parseRichText, storeRichText } from './rich-view';
 import { queryState } from './states';
 
 export function nextSaturday(now = new Date()): Date {
-    const candidate = new Date(now);
-    candidate.setHours(19, 0, 0, 0);
-    candidate.setDate(candidate.getDate() + (6 - candidate.getDay() + 7) % 7);
-    if (now >= candidate) candidate.setDate(candidate.getDate() + 7);
-    return candidate;
+    const london = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23'
+    });
+    const parts = Object.fromEntries(london.formatToParts(now).map(part => [part.type, part.value]));
+    const today = new Date(Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)));
+    const saturday = today.getUTCDate() + (6 - today.getUTCDay() + 7) % 7;
+    const atLondonSeven = (day: number) => {
+        const utc = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), day, 19);
+        const hour = Number(london.formatToParts(new Date(utc)).find(part => part.type === 'hour')?.value);
+        return new Date(utc - (hour - 19) * 3_600_000);
+    };
+    const candidate = atLondonSeven(saturday);
+    return now >= candidate ? atLondonSeven(saturday + 7) : candidate;
 }
 
 function defaultServer(servers: GameServer[]): string {
