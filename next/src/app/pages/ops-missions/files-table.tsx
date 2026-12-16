@@ -47,7 +47,7 @@ function Head({ withMap, view, onSort }: { withMap: boolean; view: FilesView; on
 }
 
 export function FilesTable({ files, usage, view, actions, onSort, withMap = true }: { files: MissionFile[]; usage: Map<string, Usage>; view: FilesView; actions: RowActions; onSort: (sort: SortField) => void; withMap?: boolean }) {
-    return <div className="pn tbl" aria-label={view.archived ? 'Archived mission files' : 'Active mission files'}>
+    return <div className="pn tbl list-rows" aria-label={view.archived ? 'Archived mission files' : 'Active mission files'}>
         <Head withMap={withMap} view={view} onSort={onSort} />
         {files.map(file => <Row file={file} usage={usage.get(file.path)} withMap={withMap} archived={view.archived} actions={actions} key={file.path} />)}
         {files.length ? null : view.filter

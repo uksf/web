@@ -12,6 +12,8 @@
 @import url('../../ui/phone-home.css');
 @import url('../../ui/dialog.css');
 @import url('../../ui/profile-dialog.css');
+@import url('../../ui/list-rows.css');
+@import url('../../ui/interaction.css');
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; min-width: 0; }
@@ -28,7 +30,6 @@ a { text-decoration: none; color: inherit; }
 :where(.app-shell) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
 .app-shell .btn { cursor: pointer; white-space: nowrap; }
 .app-shell .btn.q { border: 1px solid var(--line-strong); background: var(--fill-quiet); }
-.app-shell :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 .app-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .vh-h .app-brand .t { overflow: hidden; text-overflow: ellipsis; }

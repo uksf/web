@@ -51,8 +51,14 @@ button.ui-btn:disabled {
     color: var(--text);
 }
 
+.ui-btn.quiet:hover,
+.ui-btn.danger:hover {
+    background: rgba(255, 240, 210, 0.05);
+    color: #fff;
+}
+
 .ui-btn:focus-visible {
-    outline: 2px solid var(--dust);
+    outline: 2px solid #e0c27a;
     outline-offset: 2px;
     border-radius: var(--radius-control);
 }

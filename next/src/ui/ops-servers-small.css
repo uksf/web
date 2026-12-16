@@ -66,9 +66,9 @@
 .ops-servers .pl4 small { font-size: 12.5px; color: var(--quiet); }
 .ops-servers:where(.ops-phone) .p1tabs { position: relative; overflow: hidden; white-space: nowrap; flex-wrap: nowrap; }
 .ops-servers:where(.ops-phone) .p1tabs a { flex: 0 0 auto; }
-.ops-servers .p1tabs .tfd { position: absolute; right: 0px; top: 0px; bottom: 1px; width: 56px; display: flex; align-items: center; justify-content: flex-end; background: linear-gradient(90deg, rgba(18, 16, 13, 0), rgb(18, 16, 13) 55%); color: var(--dust); z-index: 1; }
-.ops-servers .p1tabs .tfd.l { right: auto; left: 0px; justify-content: flex-start; background: linear-gradient(270deg, rgba(18, 16, 13, 0), rgb(18, 16, 13) 55%); }
-.ops-servers .p1tabs .tfd .mi { font-size: 22px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+.ops-servers:where(.ops-phone) .p1tabs .tfd { position: absolute; right: 0px; top: 0px; bottom: 1px; width: 56px; display: flex; align-items: center; justify-content: flex-end; background: linear-gradient(90deg, rgba(18, 16, 13, 0), rgb(18, 16, 13) 55%); color: var(--dust); z-index: 1; }
+.ops-servers:where(.ops-phone) .p1tabs .tfd.l { right: auto; left: 0px; justify-content: flex-start; background: linear-gradient(270deg, rgba(18, 16, 13, 0), rgb(18, 16, 13) 55%); }
+.ops-servers:where(.ops-phone) .p1tabs .tfd .mi { font-size: 22px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
 .ops-servers .vl4 { padding: 0px; }
 .ops-servers:where(.ops-wide) .ld4 { grid-template-columns: 240px minmax(0px, 1fr); }
 .ops-servers:where(.ops-wide) .dt4 .hd { flex-wrap: wrap; row-gap: 10px; }
@@ -99,9 +99,9 @@
 .ops-servers:where(.ops-phone) .p1tabs { scrollbar-width: none; overflow: auto hidden !important; }
 .ops-servers:where(.ops-phone) .p1tabs::-webkit-scrollbar { display: none; }
 .ops-servers:where(.ops-phone) .p1tabs a.on { scroll-initial-target: nearest; scroll-margin-inline: 56px; }
-.ops-servers .p1tabs .tfd { flex: 0 0 auto; align-self: stretch; pointer-events: none; animation-duration: auto; animation-timing-function: linear; animation-delay: 0s; animation-iteration-count: 1; animation-direction: normal; animation-fill-mode: both; animation-play-state: running; animation-name: none; animation-range: normal; animation-timeline: scroll(inline); position: sticky !important; top: auto !important; bottom: auto !important; }
-.ops-servers .p1tabs .tfd:not(.l) { z-index: 1; margin-left: -56px; animation-name: phone-tfd-r; right: -6px !important; }
-.ops-servers .p1tabs .tfd.l { margin-right: -56px; animation-name: phone-tfd-l; left: -6px !important; }
+.ops-servers:where(.ops-phone) .p1tabs .tfd { flex: 0 0 auto; align-self: stretch; pointer-events: none; animation-duration: auto; animation-timing-function: linear; animation-delay: 0s; animation-iteration-count: 1; animation-direction: normal; animation-fill-mode: both; animation-play-state: running; animation-name: none; animation-range: normal; animation-timeline: scroll(inline); position: sticky !important; top: auto !important; bottom: auto !important; }
+.ops-servers:where(.ops-phone) .p1tabs .tfd:not(.l) { z-index: 1; margin-left: -56px; animation-name: phone-tfd-r; right: -6px !important; }
+.ops-servers:where(.ops-phone) .p1tabs .tfd.l { margin-right: -56px; animation-name: phone-tfd-l; left: -6px !important; }
 .ops-servers .add10 { padding: 8px; border-bottom: 1px solid var(--fill-bell); }
 .ops-servers .add10:last-child { border-bottom: 0px; }
 .ops-servers .add10 a { display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 6px; font-size: 14px; font-weight: 700; color: var(--gold); height: 42px !important; min-height: 0px !important; padding: 0px !important; border: 1px dashed rgba(255, 240, 210, 0.24) !important; background: none !important; }

@@ -23,7 +23,7 @@ function Filter({ value, count, phone, onChange }: { value: string; count: numbe
 }
 
 function VoiceList({ rows, selected }: { rows: VoiceGroup[]; selected?: string }) {
-    return <div className="pn vl4" data-testid="voice-list"><div className="add10"><Link to="?upload=1"><i className="mi">add</i>Upload voice</Link></div>
+    return <div className="pn vl4 list-rows" data-testid="voice-list"><div className="add10"><Link to="?upload=1"><i className="mi">add</i>Upload voice</Link></div>
         {rows.map(group => <Link className={group.voiceId === selected ? 'on' : ''} aria-current={group.voiceId === selected ? 'true' : undefined}
         to={voiceLink(group.voiceId)} key={group.voiceId}><b>{groupName(group)}</b><small>{group.voiceId}</small><MoodSummary group={group} /></Link>)}</div>;
 }

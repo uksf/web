@@ -45,7 +45,7 @@ function FolderRow({ folder, level, ...props }: TreeProps & { folder: FolderMeta
 
 export function DocTree(props: TreeProps & { className?: string }) {
     const roots = props.folders.filter(folder => folder.parent === rootFolder);
-    return <nav className={`trb${props.className ? ` ${props.className}` : ''}`} aria-label="Docs">{roots.length === 0 ? <span className="emp3">No folders yet</span> : roots.map(folder => <FolderRow key={folder.id} {...props} folder={folder} level={0} />)}</nav>;
+    return <nav className={`trb list-rows${props.className ? ` ${props.className}` : ''}`} aria-label="Docs">{roots.length === 0 ? <span className="emp3">No folders yet</span> : roots.map(folder => <FolderRow key={folder.id} {...props} folder={folder} level={0} />)}</nav>;
 }
 
 export function ancestors(folders: FolderMetadata[], folderId: string | null): string[] {

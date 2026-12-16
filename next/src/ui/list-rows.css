@@ -1,0 +1,62 @@
+.list-rows { padding: 8px; }
+
+.list-rows > a,
+.list-rows.gl > button,
+.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr):not(.lh):not(.th) {
+    border-radius: 6px !important;
+    border-left: 0 !important;
+    box-shadow: none !important;
+    margin-bottom: 2px;
+    border-top: 1px solid rgba(255, 240, 210, 0.08);
+}
+
+.list-rows :is(a, button) { cursor: pointer !important; }
+
+.list-rows > a:first-child,
+.list-rows > :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr:not(.th)):first-child {
+    border-top-color: transparent;
+}
+
+.list-rows > a.on,
+.list-rows > a[aria-current='page'],
+.list-rows > a[aria-current='true'],
+.list-rows.gl > button.on,
+.list-rows.gl > button[aria-pressed='true'],
+.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr):not(.lh):not(.th).on,
+.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td):not(.lh)[aria-current='true'],
+.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td):not(.lh)[aria-current='page'] {
+    background: rgba(254, 196, 0, 0.1) !important;
+}
+
+.list-rows > a:hover,
+.list-rows.gl > button:hover,
+.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr):not(.lh):not(.th):hover {
+    background: rgba(255, 240, 210, 0.05) !important;
+}
+
+.list-rows > a:is(:hover, .on, [aria-current='page'], [aria-current='true']),
+.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr):not(.lh):not(.th):is(:hover, .on, [aria-current='page'], [aria-current='true']),
+.list-rows > a:is(:hover, .on) + a,
+.list-rows > :is(.lr, .cla, .mBi, .mwr, .u7n, .td, .tr):is(:hover, .on) + :is(.lr, .cla, .mBi, .mwr, .u7n, .td, .tr),
+.list-rows > div:has(:is(.p1dr:hover, .p1dr.on)) + div > .p1dr {
+    border-top-color: transparent;
+    border-bottom-color: transparent;
+}
+
+.mbv .list-rows > a { margin-bottom: 6px; }
+
+@media (min-width: 1024px) {
+    .app-shell .admin .gl.list-rows,
+    .app-shell .app-command .m6t.list-rows,
+    .app-shell .modpack .sc10.list-rows { padding: 8px; }
+    .app-shell .modpack .sc10.list-rows > a,
+    .app-shell .mbv .list-rows > a { margin-bottom: 0; }
+}
+
+.admin .gl.list-rows,
+.admin.phone .gl.list-rows { padding: 6px 0; }
+
+.app-shell .list-rows :is(a, button):focus-visible {
+    outline: 2px solid #e0c27a;
+    outline-offset: -2px;
+}

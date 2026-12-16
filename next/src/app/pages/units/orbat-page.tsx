@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
+import { PageHeader } from '../../../ui/page-header';
 import { QueryView } from '../../states';
 import { usePhone } from '../../shell/use-phone';
 import { stacks, unitHref, useChart, type ChartNode, type ChartType, type UnitMember } from './units-data';
@@ -65,8 +66,7 @@ export function OrbatPage({ type }: { type: ChartType }) {
     const query = useChart(type);
     const medics = type === 'combat';
     return <div className={phone ? 'app-units phone' : 'app-units'} data-testid="orbat">
-        <div className="ph"><div><h1>Units</h1></div></div>
-        <OrbatTabs type={type} />
+        <PageHeader title="Units" tabs={<OrbatTabs type={type} />} />
         <QueryView query={query} failed="The ORBAT failed to load">{root => phone
             ? <div className="u8v u8-cols"><ul><PhoneBranch node={root} medics={medics} /></ul></div>
             : <div className="u6oc u8t u8-cols" role="region" tabIndex={0} aria-label="Organisation chart"><ul><DeskBranch node={root} medics={medics} /></ul></div>}

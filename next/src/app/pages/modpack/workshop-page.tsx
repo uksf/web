@@ -104,7 +104,7 @@ export function WorkshopPage() {
         <QueryView query={query} failed="Workshop mods did not load">{() => list(sections.length
             ? sections.map(section => <section className="mws" key={section.key} aria-label={section.label}>
                 <div className="mwh" style={{ '--k': section.colour } as CSSProperties}><i />{section.label}<small>{section.mods.length}</small></div>
-                <div className="pn mwp">{section.mods.map(mod => phone ? <PhoneRow key={mod.id} mod={mod} section={section.key} actions={actionsFor(mod)} /> : <Row key={mod.id} mod={mod} section={section.key} actions={actionsFor(mod)} />)}</div>
+                <div className="pn mwp list-rows">{section.mods.map(mod => phone ? <PhoneRow key={mod.id} mod={mod} section={section.key} actions={actionsFor(mod)} /> : <Row key={mod.id} mod={mod} section={section.key} actions={actionsFor(mod)} />)}</div>
             </section>)
             : <div className="pn mhint" data-state="empty"><i className="mi">extension</i><b>{filter ? 'No mods match your search' : 'No Workshop mods installed'}</b></div>)}
         </QueryView>

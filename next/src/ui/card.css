@@ -1,3 +1,8 @@
+.ui-card:hover {
+    background: rgba(255, 240, 210, 0.05);
+    color: #fff;
+}
+
 .ui-card,
 .ui-panel {
     background: var(--panel);

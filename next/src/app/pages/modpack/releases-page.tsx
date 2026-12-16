@@ -14,7 +14,7 @@ import type { Release } from './types';
 function ReleaseList({ releases, selected, admin, onNew, newDisabled }: { releases: Release[]; selected?: string; admin: boolean; onNew: () => void; newDisabled: boolean }) {
     return <nav className="pn mrv" aria-label="Releases">
         {admin ? <div className="add10"><button type="button" className={newDisabled ? 'off' : ''} disabled={newDisabled} onClick={onNew}><i className="mi">add</i>New release</button></div> : null}
-        <div className="sc10">{releases.map(release => <Link to={`?version=${encodeURIComponent(release.version)}`} replace className={release.version === selected ? 'on' : ''} aria-current={release.version === selected ? 'page' : undefined} key={release.version}>{release.version}<small>{release.isDraft ? <span className="dr">Draft</span> : dayMonth(release.timestamp)}</small></Link>)}</div>
+        <div className="sc10 list-rows">{releases.map(release => <Link to={`?version=${encodeURIComponent(release.version)}`} replace className={release.version === selected ? 'on' : ''} aria-current={release.version === selected ? 'page' : undefined} key={release.version}>{release.version}<small>{release.isDraft ? <span className="dr">Draft</span> : dayMonth(release.timestamp)}</small></Link>)}</div>
     </nav>;
 }
 
