@@ -71,3 +71,5 @@
 .ops-page .lgl div i button, .ops-page .lgl .tapm button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .ops-page .lgl div i button:focus-visible, .ops-page .lgl .tapm button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 .ops-page .lgl .ldg .b2 { margin-left: 8px; }
+.ops-dialog-layer.ops-page { display: contents; }
+.ops-dialog-layer.ops-page .ovl.c154 { background: transparent; }
