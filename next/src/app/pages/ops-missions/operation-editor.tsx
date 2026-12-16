@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Icon, Section } from '../../../ops-missions-bits';
 import { SelectField } from '../../../ops-missions-form-bits';
 import type { RichText } from '../../../ui/rich-text-editor';
-import { CampaignStatus, OperationStatus, campaignPath, errorText, operationPath, useCampaign, useCan, useIntel, useMissions, useOperation, useSend, type Operation } from './data';
+import { CampaignStatus, OperationStatus, campaignPath, counted, errorText, recount, operationPath, useCampaign, useCan, useIntel, useMissions, useOperation, useSend, type Operation } from './data';
 import { nextMission, plural } from './format';
 import { Brief, EditForm, Field } from './form-parts';
 import { MissionTile } from './operation-page';
@@ -40,9 +40,10 @@ function OperationForm({ campaignId, operation }: { campaignId: string; operatio
     };
     const ordered = [...missions].sort((a, b) => Date.parse(b.mission.scheduledTime) - Date.parse(a.mission.scheduledTime));
     const next = nextMission(missions);
-    const cascade = missionQuery.isPending || missionQuery.isError || intelQuery.isPending || intelQuery.isError
-        ? 'Missions and intel could not be counted. This also deletes all mission WARNOs and descendant intel pages.'
-        : `This deletes ${plural(missions.length, 'mission')} with their WARNOs, and ${plural(intel.length, 'intel page')}, plus all mission intel pages`;
+    const counts = [missionQuery, intelQuery];
+    const cascade = counted(counts)
+        ? `This deletes ${plural(missions.length, 'mission')} with their WARNOs, and ${plural(intel.length, 'intel page')}, plus all mission intel pages`
+        : 'Missions and intel could not be counted. This also deletes all mission WARNOs and descendant intel pages.';
     const dialog = deleting && operation ? <ConfirmDelete title={`Delete ${operation.title}?`} summary={cascade}
         names={ordered.map(dto => dto.mission.title)} action="Delete operation" pending={pending}
         onCancel={() => setDeleting(false)} onConfirm={confirmDelete} /> : undefined;
@@ -50,7 +51,7 @@ function OperationForm({ campaignId, operation }: { campaignId: string; operatio
         <Pickers place={{ campaignId, operationId: operation?.id }} operationLabel={operation ? undefined : 'New operation'} />
         <EditForm title={operation ? 'Editing operation' : 'New operation'} cancel={back} submit={operation ? 'Save' : 'Create'}
             off={!title.trim()} pending={pending} onSubmit={submit}
-            extra={operation ? <button type="button" className="b2 del" onClick={() => setDeleting(true)}>
+            extra={operation ? <button type="button" className="b2 del" onClick={() => { recount(counts); setDeleting(true); }}>
             <Icon name="delete_outline" />Delete operation</button> : undefined}>
             {failed ? <div className="err" role="alert">{failed}</div> : null}
             <div className="ef g2"><Field label="Title" value={title} onChange={setTitle} /><SelectField label="Status" options={statusOptions} value={status} onChange={setStatus} /></div>

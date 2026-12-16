@@ -1,16 +1,14 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Facts, Icon, Pill, Section } from '../../../ops-missions-bits';
-import { MissionStatus, errorText, missionPath, operationPath, useCan, useIntel, useMissions, useMission, useSend, type MissionDto, type Place } from './data';
-import { autoLaunchPending, clock, fileMissing, mapLabel, mapOfFile, missionOpen, missionStatus, nextMission, plural, when } from './format';
+import { MissionStatus, counted, errorText, missionPath, operationPath, recount, useCan, useIntel, useMissions, useMission, useSend, type MissionDto, type Place } from './data';
+import { clock, fileMissing, launchesByItself, mapLabel, mapOfFile, missingFile, missionStatus, nextMission, plural, when } from './format';
 import { LaunchButton } from './launch';
 import { OpsLayout } from './ops-layout';
 import { Body, ConfirmDelete, IntelList, LinkButton, StateCard } from './parts';
 import { Pickers } from './pickers';
 import { RichView, parseRichText } from './rich-view';
 import { queryState } from './states';
-
-const missingFile = { color: '#e06c5a' };
 
 export function headings(value: string): string[] {
     const found: string[] = [];
@@ -44,7 +42,7 @@ export function missionFacts(dto: MissionDto): [string, string, { color: string 
     const { mission } = dto;
     const facts: [string, string, { color: string }?][] = [['event', when(mission.scheduledTime)], ['dns', dto.serverName || 'No server'], ['map', mapLabel(mapOfFile(mission.missionName)) || 'No map']];
     facts.push(fileMissing(dto) ? ['warning', 'No mission file', missingFile] : ['description', mission.missionName]);
-    if (missionOpen(mission) && autoLaunchPending(mission) && !fileMissing(dto)) facts.push(['schedule', `Launches by itself at ${clock(new Date(mission.scheduledTime))}`]);
+    if (launchesByItself(dto)) facts.push(['schedule', `Launches by itself at ${clock(new Date(mission.scheduledTime))}`]);
     if (mission.launchedAt) facts.push(['play_circle', `Launched ${when(mission.launchedAt)}`]);
     return facts;
 }
@@ -59,9 +57,9 @@ function MissionDetail({ place, dto, next }: { place: Required<Place>; dto: Miss
     const { send, pending } = useSend();
     const [deleting, setDeleting] = useState(false);
     const [failed, setFailed] = useState('');
-    const intelSummary = intelQuery.isPending || intelQuery.isError
-        ? 'Intel pages could not be counted. This also deletes the WARNO and its intel pages.'
-        : `This deletes the WARNO and ${plural(intel.length, 'intel page')}`;
+    const intelSummary = counted([intelQuery])
+        ? `This deletes the WARNO and ${plural(intel.length, 'intel page')}`
+        : 'Intel pages could not be counted. This also deletes the WARNO and its intel pages.';
     const state = missionStatus(dto, next);
     const base = missionPath(campaignId, operationId, mission.id);
     const played = mission.status === MissionStatus.Complete;
@@ -77,7 +75,7 @@ function MissionDetail({ place, dto, next }: { place: Required<Place>; dto: Miss
         <div className="pn trd full">
             <div className="ch detail-heading"><div className="detail-title"><b className="h2x">{mission.title}</b><Pill status={state.status} tone={state.tone} /></div><div className="detail-actions">
                 {can.command ? <LinkButton kind="b2" icon="edit" label="Edit" to={`${base}/edit`} /> : null}
-                {can.command && !played ? <button type="button" className="b3" aria-label="Delete mission" onClick={() => setDeleting(true)}><Icon name="delete_outline" className="dlx" /></button> : null}
+                {can.command && !played ? <button type="button" className="b3" aria-label="Delete mission" onClick={() => { recount([intelQuery]); setDeleting(true); }}><Icon name="delete_outline" className="dlx" /></button> : null}
                 {played ? aar : <LaunchButton dto={dto} campaignId={campaignId} label="Launch now" />}
             </div></div>
             {failed ? <div className="err" role="alert">{failed}</div> : null}

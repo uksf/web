@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
 import { isApiError, useApiMutation } from '../../query';
 import type { LaunchResult } from './server-detail';
@@ -17,6 +18,7 @@ type Update = (change: (current: GameServersUpdate) => GameServersUpdate) => voi
 
 const isReport = (value: unknown): value is ValidationReport => typeof value === 'object' && value !== null && 'title' in value && 'detail' in value;
 const controlDialog = (open: ServerDialog | null) => !!open && (open.kind === 'stop' || open.kind === 'kill' || open.kind === 'killAll' || open.kind === 'mixed');
+const lockedError: ApiError = { error: 'Server control has been disabled by an admin. Nothing was sent', statusCode: 423, detailCode: 0, validation: { reports: [] } };
 const staleKill = (error: unknown) => isApiError(error) && error.statusCode === 400 && error.error.includes('differ from the ones you confirmed');
 
 function plural(count: number, word: string) {
@@ -32,20 +34,19 @@ export function launchResult(mission: Mission, reports: ValidationReport[], fail
     return { failed, title, summary: `Last launch · ${mission.path}${counts ? ` · ${counts}` : ''}`, problems: reports };
 }
 
-export function useServerActions(servers: GameServer[], update: Update, refetch: () => void, onDeleted: () => void, locked = false) {
+export function useServerActions(servers: GameServer[], update: Update, refetch: () => void, onDeleted: () => void, locked: boolean, isLocked: () => boolean) {
     const { messages, api } = useCore();
     const transfer = useTransfer();
     const [pending, setPending] = useState<string[]>([]);
     const [results, setResults] = useState<Record<string, LaunchResult>>({});
     const [dialog, setDialog] = useState<ServerDialog | null>(null);
     const [uploading, setUploading] = useState(false);
-    const lockedNow = useRef(locked);
-    lockedNow.current = locked;
     useEffect(() => {
         if (locked) setDialog(current => controlDialog(current) ? null : current);
     }, [locked]);
     const order = useApiMutation<{ previousIndex: number; newIndex: number }>('PATCH', '/gameservers/order');
-    const send = (path: string, body?: unknown) => api.request<unknown>('POST', path, body);
+    const unlocked = () => isLocked() ? Promise.reject(lockedError) : Promise.resolve();
+    const send = (path: string, body?: unknown) => unlocked().then(() => api.request<unknown>('POST', path, body));
     const listTargets = async () => {
         const targets = await api.request<TrackedProcess[]>('GET', '/gameservers/killall');
         if (!Array.isArray(targets)) throw new Error('The running instances could not be listed');
@@ -91,7 +92,7 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
     const confirm = () => {
         const open = dialog;
         setDialog(null);
-        if (!open || (lockedNow.current && controlDialog(open))) return;
+        if (!open) return;
         if (open.kind === 'stop') void busy(open.server.id, () => send(`/gameservers/${encodeURIComponent(open.server.id)}/stop`));
         if (open.kind === 'kill') void busy(open.server.id, () => send(`/gameservers/${encodeURIComponent(open.server.id)}/kill?confirmDataLoss=${isSaving(open.server)}`));
         if (open.kind === 'delete') void busy(open.server.id, async () => { await api.request('DELETE', `/gameservers/${encodeURIComponent(open.server.id)}`); onDeleted(); });
@@ -105,6 +106,7 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
         for (const file of files) form.append(file.name, file);
         setUploading(true);
         try {
+            await unlocked();
             const response = await transfer.upload<MissionUploadResponse>('/missions/upload', form);
             update(current => ({ ...current, missions: response.missions }));
             const [first, ...rest] = response.missionReports;

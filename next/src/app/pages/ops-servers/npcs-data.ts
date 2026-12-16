@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCore } from '../../core-context';
 import type { ApiError } from '../../../core/api';
 import { apiKey, isApiError } from '../../query';
-import { groupVoices, isGenerating, type Mood, type NpcVoice, type NpcVoiceJob, type VoiceGroup } from './npcs-model';
+import { groupVoices, isGenerating, sampleKey, type Mood, type NpcVoice, type NpcVoiceJob, type VoiceGroup } from './npcs-model';
 import { errorText, useTransfer } from './transfer';
 
 export const pollMs = 5000;
@@ -36,7 +36,7 @@ export function useVoices() {
 
 export const groupsOf = (loaded: Loaded): VoiceGroup[] => groupVoices(loaded.voices, loaded.jobs);
 
-export function useSamplePlayer(activeId: string | null) {
+export function useSamplePlayer(listed: NpcVoice[]) {
     const transfer = useTransfer();
     const { messages } = useCore();
     const [playing, setPlaying] = useState<string | null>(null);
@@ -49,11 +49,15 @@ export function useSamplePlayer(activeId: string | null) {
         audio.current = null;
         setPlaying(null);
     };
-    useEffect(() => stop, [activeId]);
+    const listedKeys = listed.map(sampleKey).join('|');
+    useEffect(() => {
+        if (playing && !listedKeys.split('|').includes(playing)) stop();
+    }, [playing, listedKeys]);
+    useEffect(() => stop, []);
     const toggle = (voice: NpcVoice) => {
-        if (playing === voice.id) { stop(); return; }
+        if (playing === sampleKey(voice)) { stop(); return; }
         stop();
-        setPlaying(voice.id);
+        setPlaying(sampleKey(voice));
         const ticket = request.current;
         const current = () => ticket === request.current;
         transfer.blob(`/npcvoices/${encodeURIComponent(voice.id)}/sample`).then(blob => {

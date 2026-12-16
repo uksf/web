@@ -20,7 +20,9 @@
 .ops-page .dlg3 { position: fixed; z-index: 61; top: 150px; left: 50%; transform: translateX(-50%); width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 180px); overflow: auto; }
 .ops-page .rel .dlg3 { top: 150px; }
 .ops-page .ovl.c154 { display: flex; align-items: center; justify-content: center; padding: 16px; }
-.ops-page .dlc { width: min(440px, 100%); }
+.ops-page .dlc { width: min(440px, 100%); max-height: 100%; min-height: 0; }
+.ops-page .dlc > :not(.rpt) { flex-shrink: 0; }
+.ops-page .dlc .rpt { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
 .ops-page .dlc .dlf { display: flex; gap: 10px; }
 .ops-page .dlc .bt { height: 36px; border-radius: 6px; }
 .ops-page .rpt { list-style: none; margin: 0; padding: 0; text-align: left; }

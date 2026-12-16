@@ -25,7 +25,9 @@ function hasFiles(event: DragEvent) {
     return Array.from(event.dataTransfer?.types ?? []).includes('Files');
 }
 
-function ServersView({ data, disabled, layout, refetch, update }: { data: GameServersUpdate; disabled: boolean; layout: OpsLayout; refetch: () => void; update: Parameters<typeof useServerActions>[1] }) {
+type ViewProps = { data: GameServersUpdate; disabled: boolean; isDisabled: () => boolean; layout: OpsLayout; refetch: () => void; update: Parameters<typeof useServerActions>[1] };
+
+function ServersView({ data, disabled, isDisabled, layout, refetch, update }: ViewProps) {
     const [params] = useSearchParams();
     const navigate = useNavigate();
     const { permissions } = useAuthState();
@@ -35,7 +37,7 @@ function ServersView({ data, disabled, layout, refetch, update }: { data: GameSe
     const locked = disabled && !admin;
     const now = useNow();
     const phone = layout === 'phone';
-    const actions = useServerActions(data.servers, update, refetch, () => navigate('?'), locked);
+    const actions = useServerActions(data.servers, update, refetch, () => navigate('?'), locked, () => !admin && isDisabled());
     const [missions, setMissions] = useState<Record<string, string>>({});
     const [dropping, setDropping] = useState(false);
     const picker = useRef<HTMLInputElement>(null);
@@ -94,7 +96,7 @@ function ServersView({ data, disabled, layout, refetch, update }: { data: GameSe
 
 export function ServersPage() {
     const layout = useOpsLayout();
-    const { servers, disabled, refetch, update } = useServersData();
+    const { servers, disabled, isDisabled, refetch, update } = useServersData();
     const now = useNow();
     const live = useLiveState(now);
     const strip = live.stoppedAt !== null && servers.data ? <LiveStopped at={live.stoppedAt} onReconnect={() => { live.reconnect(); refetch(); }} /> : undefined;
@@ -102,6 +104,6 @@ export function ServersPage() {
         : servers.isError ? <PageFailed title="The servers did not load" detail={servers.error?.statusCode ? servers.error.error : undefined} onRetry={refetch} />
             : disabled.isError ? <PageFailed title="Server control state did not load" onRetry={refetch} />
                 : disabled.isPending ? <PageLoading label="Loading server control state" />
-                    : <ServersView data={servers.data} disabled={disabled.data !== false} layout={layout} refetch={refetch} update={update} />;
+                    : <ServersView data={servers.data} disabled={disabled.data !== false} isDisabled={isDisabled} layout={layout} refetch={refetch} update={update} />;
     return <OpsFrame page="servers" layout={layout} strip={strip}>{content}</OpsFrame>;
 }

@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useEscape } from './dialogs';
-import { groupName, moodCounts, moodLabel, needsGeneration, readyCount, seconds, sourceText, type Mood, type MoodView, type NpcVoice, type VoiceGroup } from './npcs-model';
+import { groupName, moodCounts, moodLabel, needsGeneration, readyCount, sampleKey, seconds, sourceText, type Mood, type MoodView, type NpcVoice, type VoiceGroup } from './npcs-model';
 
 export type VoiceActions = { canManage: boolean; busy: boolean; playing: string | null;
     onPlay: (voice: NpcVoice) => void; onGenerate: (moods: Mood[]) => void; onUploadMood: (mood: Mood, file: File) => void;
@@ -9,7 +9,7 @@ export type VoiceActions = { canManage: boolean; busy: boolean; playing: string 
 type MoodAction = { label: string; icon: string; run: () => void };
 
 export function Play({ voice, label, playing, onPlay }: { voice: NpcVoice; label: string; playing: string | null; onPlay: (voice: NpcVoice) => void }) {
-    const on = playing === voice.id;
+    const on = playing === sampleKey(voice);
     return <button type="button" className={on ? 'pl on' : 'pl'} aria-label={on ? `Stop ${label}` : `Play ${label}`} aria-pressed={on} onClick={() => onPlay(voice)}><i className="mi">{on ? 'stop' : 'play_arrow'}</i></button>;
 }
 

@@ -17,7 +17,15 @@
 #ops-root.ops-app .arr button .mi { font-size: 20px; color: var(--menu-text); }
 #ops-root.ops-app .arr button.off { cursor: default; }
 #ops-root.ops-app .arr button.off .mi { color: rgb(93, 87, 76); }
-#ops-root.ops-app .dlg3.cc { margin-left: 0 !important; transform: translateX(-50%); max-width: calc(100% - 32px); }
+#ops-root.ops-app .dlg3.cc { margin-left: 0 !important; transform: translateX(-50%); max-width: calc(100% - 32px); gap: 14px; border-radius: 14px; background: rgb(29, 26, 21); padding: 22px 24px 18px; }
+#ops-root.ops-app .dlg3.cc .cic { width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; align-self: center; background: rgba(208, 68, 68, 0.14); color: rgb(239, 138, 128); flex: 0 0 auto; }
+#ops-root.ops-app .dlg3.cc .cic .mi { font-size: 24px; }
+#ops-root.ops-app .dlg3.cc h3 { margin: 0; font-size: 18px; font-weight: 700; color: var(--text); text-align: center; }
+#ops-root.ops-app .dlg3.cc .dbd { display: flex; flex-direction: column; gap: 10px; }
+#ops-root.ops-app .dlg3.cc .cbd { margin: 0; font-size: 14px; line-height: 1.5; color: var(--dust); text-align: center; }
+#ops-root.ops-app .dlg3.cc .cbd b { color: var(--text); font-weight: 600; }
+#ops-root.ops-app .dlg3.cc .who { justify-content: center; }
+#ops-root.ops-app .dlg3.cc .cft { display: flex; justify-content: center; align-items: center; gap: 10px; }
 #ops-root.ops-app .ovl { cursor: default; }
 #ops-root.ops-app .ilist .emp { display: flex; align-items: center; gap: 10px; padding: 12px 14px; font-size: 13.5px; color: var(--quiet); font-style: italic; }
 #ops-root.ops-app .prose.emp { color: var(--quiet); font-style: italic; }
