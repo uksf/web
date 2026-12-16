@@ -21,7 +21,7 @@ export class Session {
             return { token: own, persistent: false };
         }
         if (!shared) return null;
-        this.write(shared, true);
+        if (own) this.write(shared, true);
         return { token: shared, persistent: true };
     }
 
