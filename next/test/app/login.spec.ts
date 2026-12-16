@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { http, HttpResponse } from 'msw';
 import { accounts, apiUrl, mockApi, token } from './mock-api';
 
-type Fake = { conditional: boolean; getError?: string; createCapability: boolean; holdConditional?: boolean };
+type Fake = { conditional: boolean; getError?: string; createCapability: boolean; holdConditional?: boolean; holdModal?: boolean };
 
 async function fakeWebAuthn(page: Page, fake: Fake) {
     await page.addInitScript((options: Fake) => {
@@ -22,10 +22,15 @@ async function fakeWebAuthn(page: Page, fake: Fake) {
             get: (request: CredentialRequestOptions) => {
                 log.push({ get: request.mediation ?? 'modal' });
                 if (request.mediation !== 'conditional' && options.getError) return Promise.reject(new DOMException('cancelled', options.getError));
+                const credential = { id: 'cred-1', rawId: bytes('cred-1'), type: 'public-key', response: { clientDataJSON: bytes('c'), authenticatorData: bytes('a'), signature: bytes('s'), userHandle: null }, getClientExtensionResults: () => ({}) };
                 return new Promise((resolve, reject) => {
                     request.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+                    if (request.mediation !== 'conditional' && options.holdModal) {
+                        (window as unknown as { releasePasskey: () => void }).releasePasskey = () => resolve(credential);
+                        return;
+                    }
                     if (request.mediation === 'conditional' && !options.conditional) return;
-                    resolve({ id: 'cred-1', rawId: bytes('cred-1'), type: 'public-key', response: { clientDataJSON: bytes('c'), authenticatorData: bytes('a'), signature: bytes('s'), userHandle: null }, getClientExtensionResults: () => ({}) });
+                    resolve(credential);
                 });
             },
             create: async (request: CredentialCreationOptions & { mediation?: string }) => {
@@ -199,3 +204,66 @@ for (const stage of ['refresh', 'account load'] as const) {
         ])).toEqual([null, null, '/profile']);
     });
 }
+
+test('an abandoned passkey prompt does not cancel a later password sign-in', async ({ page }) => {
+    await fakeWebAuthn(page, { conditional: false, createCapability: false, holdModal: true });
+    let releaseLogin = (_response: ReturnType<typeof HttpResponse.json>) => undefined;
+    const heldLogin = new Promise<ReturnType<typeof HttpResponse.json>>(resolve => { releaseLogin = resolve; });
+    const { calls } = await mockApi(page, { role: 'guest', extra: [options(), signedIn(), refreshed(), http.post(`${apiUrl}/auth/login`, () => heldLogin)] });
+    await page.goto('/login');
+    await page.getByRole('button', { name: /Sign in with a passkey/ }).click();
+    await expect.poll(() => page.evaluate(() => typeof (window as unknown as { releasePasskey?: unknown }).releasePasskey)).toBe('function');
+    await page.getByRole('button', { name: 'Reset Password' }).click();
+    await page.getByRole('button', { name: 'Return to sign in' }).click();
+    await fillAndSubmit(page);
+    await expect.poll(() => calls.filter(call => call === 'POST /auth/login').length).toBe(1);
+    await page.evaluate(() => (window as unknown as { releasePasskey: () => void }).releasePasskey());
+    releaseLogin(HttpResponse.json({ token: token('member') }));
+    await expect(page).toHaveURL(/\/home$/);
+    expect(calls).not.toContain('POST /auth/passkey');
+    expect(await page.evaluate(() => window.sessionStorage.getItem('access_token'))).toBe(token('member'));
+});
+
+test('signing out of a temporary session does not restore another remembered account', async ({ page }) => {
+    const alice = token('member', { sub: 'alice' });
+    const bob = token('member', { sub: 'bob' });
+    const aliceAccount = { id: 'alice', membershipState: 2, displayName: 'Cpl.Alice.A', firstname: 'Alice', lastname: 'Adams', email: 'alice@example.com' };
+    const bobAccount = { id: 'bob', membershipState: 2, displayName: 'Pte.Bob.B', firstname: 'Bob', lastname: 'Brown', email: 'bob@example.com' };
+    const bearers: string[] = [];
+    let refreshes = 0;
+    let releaseUpdate = (_response: ReturnType<typeof HttpResponse.json>) => undefined;
+    const heldUpdate = new Promise<ReturnType<typeof HttpResponse.json>>(resolve => { releaseUpdate = resolve; });
+    await page.addInitScript(({ aliceToken, bobToken }) => {
+        window.localStorage.setItem('access_token', bobToken);
+        window.localStorage.setItem('access_owner', 'bob-owner');
+        window.sessionStorage.setItem('access_token', aliceToken);
+        window.sessionStorage.setItem('access_persistent', 'false');
+        window.sessionStorage.setItem('access_owner', 'alice-owner');
+    }, { aliceToken: alice, bobToken: bob });
+    const { hubs } = await mockApi(page, { role: 'guest', extra: [
+        http.get(`${apiUrl}/auth/refresh`, ({ request }) => {
+            const auth = request.headers.get('authorization') ?? '';
+            bearers.push(auth);
+            refreshes += 1;
+            if (auth === `Bearer ${bob}`) return HttpResponse.json({ token: bob });
+            if (refreshes === 1) return HttpResponse.json({ token: alice });
+            return heldUpdate;
+        }),
+        http.get(`${apiUrl}/accounts`, ({ request }) => HttpResponse.json(request.headers.get('authorization') === `Bearer ${bob}` ? bobAccount : aliceAccount))
+    ] });
+    await page.goto('/home');
+    await expect(page.getByRole('button', { name: 'Profile menu' })).toHaveText('AA');
+    await expect.poll(() => hubs.connected('account')).toBe(true);
+    hubs.send('account', 'ReceiveAccountUpdate');
+    await expect.poll(() => refreshes).toBe(2);
+    hubs.send('account', 'ReceiveAccountUpdate');
+    await page.waitForTimeout(600);
+    await page.getByRole('button', { name: 'Profile menu' }).click();
+    await page.getByRole('menuitem', { name: /Sign out/ }).click();
+    releaseUpdate(HttpResponse.json({ token: alice }));
+    await page.waitForTimeout(1000);
+    expect(bearers.filter(auth => auth === `Bearer ${bob}`)).toEqual([]);
+    await expect(page).toHaveURL(/\/login$/);
+    expect(await page.evaluate(() => [window.sessionStorage.getItem('access_token'), window.localStorage.getItem('access_token')])).toEqual([null, bob]);
+    await expect(page.getByRole('button', { name: 'Profile menu' })).toHaveCount(0);
+});

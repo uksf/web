@@ -196,6 +196,56 @@ test('a refresh queued while a stop is held runs with the admin bearer after the
     expect(auth.getSnapshot()).toMatchObject({ account: { id: 'admin-1', membershipState: 2 }, impersonated: false });
 });
 
+async function trailingHeld(stage: 'refresh' | 'account') {
+    const { held, auth, session } = setup(admin, true);
+    await signedIn(held, auth, admin, 'admin-1');
+    const first = auth.refresh();
+    const opened = await held.next('/auth/refresh', admin);
+    const trailing = auth.refresh();
+    opened.resolve(new Response(JSON.stringify({ token: admin })));
+    await held.reply('/accounts', { id: 'admin-1', membershipState: 2 }, 200, admin);
+    await first;
+    if (stage === 'account') await held.reply('/auth/refresh', { token: admin }, 200, admin);
+    await held.next(stage === 'refresh' ? '/auth/refresh' : '/accounts', admin);
+    return { held, auth, session, trailing };
+}
+
+for (const stage of ['refresh', 'account'] as const) {
+    test(`impersonate aborts a permanently held trailing ${stage} and stores the viewed account`, async () => {
+        const { held, auth, session, trailing } = await trailingHeld(stage);
+        const switched = auth.impersonate('user-2');
+        await held.reply('/auth/impersonate?accountId=user-2', { token: viewed }, 200, admin);
+        await held.reply('/auth/refresh', { token: viewed }, 200, viewed);
+        await held.reply('/accounts', { id: 'user-2', membershipState: 2 }, 200, viewed);
+        await switched;
+        await expect(trailing).resolves.toBeUndefined();
+        expect([session.token, auth.getSnapshot().account]).toEqual([viewed, { id: 'user-2', membershipState: 2 }]);
+    });
+
+    test(`logout settles a permanently held trailing ${stage} with a null session`, async () => {
+        const { held, auth, session, trailing } = await trailingHeld(stage);
+        auth.logout();
+        const settled = await Promise.race([trailing.then(() => 'settled', (error: Error) => error.name), new Promise(resolve => setTimeout(() => resolve('pending'), 1000))]);
+        expect([settled, session.token, auth.getSnapshot().account, held.pending.map(entry => entry.url)]).toEqual(['settled', null, null, []]);
+    });
+}
+
+test('an already aborted passkey sign-in does not cancel a password sign-in', async () => {
+    const { held, auth, session } = setup(null, false);
+    const newer = auth.login('alice@example.com', 'secret', false);
+    const outcome = newer.then(() => 'resolved', (error: Error) => error.name);
+    const loginRequest = await held.next('/auth/login');
+    const abandoned = new AbortController();
+    abandoned.abort();
+    const stale = auth.loginWithPasskey({ flowId: 'flow', credential: { id: 'old' } }, false, abandoned.signal);
+    await expect(stale).rejects.toMatchObject({ name: 'AbortError' });
+    loginRequest.resolve(new Response(JSON.stringify({ token: 'newer' })));
+    await held.reply('/auth/refresh', { token: 'newer' }, 200, 'newer');
+    await held.reply('/accounts', { id: 'user-b', membershipState: 2 }, 200, 'newer');
+    expect(await outcome).toBe('resolved');
+    expect([session.token, auth.getSnapshot().account]).toEqual(['newer', { id: 'user-b', membershipState: 2 }]);
+});
+
 test('logging out while an impersonation is held behind a queued refresh cancels the impersonation', async () => {
     const { held, auth, session } = setup(admin, true);
     await signedIn(held, auth, admin, 'admin-1');

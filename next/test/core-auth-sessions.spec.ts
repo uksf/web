@@ -117,6 +117,78 @@ test('a trailing refresh queued before logout never restores the session', async
     expect([auth.getSnapshot().account, storage.getItem('access_token')]).toEqual([null, null]);
 });
 
+test('a trailing refresh queued before logout does not adopt another remembered account', async () => {
+    const held = new HeldFetch();
+    const local = new MemoryStorage();
+    local.setItem('access_token', 'bob');
+    local.setItem('access_owner', 'bob-owner');
+    const alice = tab(held, local);
+    const login = alice.auth.login('alice@example.com', 'secret', false);
+    await held.reply('/auth/login', { token: 'alice' });
+    await load(held, login, 'alice', 'alice', 'alice');
+    const running = alice.auth.refresh();
+    const old = await held.next('/auth/refresh', 'alice');
+    const trailing = alice.auth.refresh();
+    alice.auth.logout();
+    old.resolve(new Response(JSON.stringify({ token: 'alice' })));
+    const settled = await Promise.race([Promise.all([running, trailing]).then(() => 'settled', (error: Error) => error.name), new Promise(resolve => setTimeout(() => resolve('pending'), 1000))]);
+    expect([settled, alice.auth.getSnapshot().account, alice.storage.getItem('access_token'), local.getItem('access_token'), held.pending.map(entry => entry.auth)]).toEqual(['settled', null, null, 'bob', []]);
+});
+
+async function remembered(token: string, id: string) {
+    const held = new HeldFetch();
+    const local = new MemoryStorage();
+    const first = tab(held, local);
+    const login = first.auth.login('admin@example.com', 'secret', true);
+    await held.reply('/auth/login', { token });
+    await load(held, login, token, token, id);
+    return { held, local, first };
+}
+
+async function adopted(held: HeldFetch, local: MemoryStorage, token: string, id: string) {
+    const second = tab(held, local);
+    await load(held, second.auth.refresh(), token, token, id);
+    expect(second.storage.getItem('access_owner')).toBe(local.getItem('access_owner'));
+    return second;
+}
+
+async function releaseSibling(held: HeldFetch, refresh: Promise<void>, old: { resolve: (response: Response) => void }, stale: string, staleId: string) {
+    old.resolve(new Response(JSON.stringify({ token: stale })));
+    await held.reply('/accounts', { id: staleId, membershipState: 2 }, 200, stale);
+    await refresh;
+}
+
+test('a held sibling refresh cannot restore the admin account after impersonation commits', async () => {
+    const { held, local, first } = await remembered(admin, 'admin-1');
+    const second = await adopted(held, local, admin, 'admin-1');
+    const refresh = second.auth.refresh();
+    const old = await held.next('/auth/refresh', admin);
+    const switched = first.auth.impersonate('user-2');
+    await held.reply('/auth/impersonate?accountId=user-2', { token: viewed }, 200, admin);
+    await load(held, switched, viewed, viewed, 'user-2');
+    await releaseSibling(held, refresh, old, admin, 'admin-1');
+    const fresh = await adopted(held, local, viewed, 'user-2');
+    expect(fresh.auth.getSnapshot()).toEqual({ account: { id: 'user-2', membershipState: 2 }, permissions: ['MEMBER'], impersonated: true });
+    expect(local.getItem('access_token')).toBe(viewed);
+});
+
+test('a held sibling refresh cannot restore the viewed account after stop commits', async () => {
+    const { held, local, first } = await remembered(admin, 'admin-1');
+    const switched = first.auth.impersonate('user-2');
+    await held.reply('/auth/impersonate?accountId=user-2', { token: viewed }, 200, admin);
+    await load(held, switched, viewed, viewed, 'user-2');
+    const second = await adopted(held, local, viewed, 'user-2');
+    const refresh = second.auth.refresh();
+    const old = await held.next('/auth/refresh', viewed);
+    const stopped = first.auth.stopImpersonating();
+    await held.reply('/auth/impersonate/stop', { token: admin }, 200, viewed);
+    await load(held, stopped, admin, admin, 'admin-1');
+    await releaseSibling(held, refresh, old, viewed, 'user-2');
+    const fresh = await adopted(held, local, admin, 'admin-1');
+    expect(fresh.auth.getSnapshot()).toEqual({ account: { id: 'admin-1', membershipState: 2 }, permissions: ['MEMBER', 'ADMIN'], impersonated: false });
+    expect(local.getItem('access_token')).toBe(admin);
+});
+
 test('a failed credential submission answered after a newer sign-in leaves the newer session', async () => {
     const held = new HeldFetch();
     const { auth, storage } = tab(held, new MemoryStorage());
