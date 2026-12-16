@@ -55,6 +55,16 @@ test('a guest reads the information and creates an account with a password', asy
     expect(await page.evaluate(() => window.localStorage.getItem('access_token'))).toBeTruthy();
 });
 
+test('guest information offers secure Discord help and sign in', async ({ page }) => {
+    await openApplication(page, null);
+    await expect(page.getByTestId('application').getByRole('link', { name: 'Sign in', includeHidden: true })).toHaveAttribute('href', '/login');
+    const links = page.getByRole('link', { name: 'Discord', exact: true });
+    await expect(links).toHaveCount(3);
+    for (const link of await links.all()) await expect(link).toHaveAttribute('href', 'https://discord.uk-sf.co.uk');
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.getByRole('heading', { name: 'Identity' })).toBeVisible();
+});
+
 test('country catalogue failure offers a retry', async ({ page }) => {
     let requests = 0;
     await page.route('**/countries.json', async route => {

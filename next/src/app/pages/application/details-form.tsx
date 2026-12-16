@@ -20,7 +20,6 @@ export function detailsFrom(account: ApplicantAccount): Details {
     };
 }
 
-export const emptyDetails: Details = { name: '', armaExperience: '', unitsExperience: '', background: '', militaryExperience: false, reference: '', rolePreferences: [] };
 
 const counter = (value: string, max: number, from: number) => value.length > from ? `${value.length} / ${max}` : undefined;
 

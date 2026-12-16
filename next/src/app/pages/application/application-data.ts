@@ -4,7 +4,6 @@ import type { ApiClient } from '../../../core/api';
 export const applicationStates = { accepted: 0, rejected: 1, waiting: 2 } as const;
 export const membershipStates = { unconfirmed: 0, confirmed: 1, member: 2 } as const;
 export const teamspeakUrl = 'ts3server://uk-sf.co.uk';
-export const discordUrl = 'http://discord.uk-sf.co.uk';
 export const discordInviteUrl = 'https://discord.uk-sf.co.uk';
 
 export type ApplicationRecord = { state: number; applicationCommentThread?: string; recruiter?: string; dateCreated?: string; dateAccepted?: string };

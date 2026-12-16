@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { discordUrl, teamspeakUrl } from './application-data';
+import { discordInviteUrl, teamspeakUrl } from './application-data';
 
 export function StepHead({ step, next, bar, title, lead, kicker = 'Application to join UKSF' }: { step?: string; next?: string; bar?: string; title: string; lead?: ReactNode; kicker?: string }) {
     return <>
@@ -16,7 +16,7 @@ export function SignInHint() {
 export function Help({ note }: { note?: string }) {
     return <>
         {note ? <p className="lead help">{note}</p> : null}
-        <p className="lead help">If you need help, contact an SR1 (red R tag) on our <a href={teamspeakUrl}>TeamSpeak (uk-sf.co.uk)</a> or chat with us on <a href={discordUrl} target="_blank" rel="noreferrer">Discord</a></p>
+        <p className="lead help">If you need help, contact an SR1 (red R tag) on our <a href={teamspeakUrl}>TeamSpeak (uk-sf.co.uk)</a> or chat with us on <a href={discordInviteUrl} target="_blank" rel="noreferrer">Discord</a></p>
     </>;
 }
 
