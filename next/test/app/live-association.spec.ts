@@ -20,8 +20,8 @@ async function pointAt(page: Page, back: number) {
 test('an unpaired reading after reconnect is not plotted on the sample seen before the drop', async ({ page }) => {
     const sampleA = resourcesLive.latest;
     const sampleB = { ...sampleA, at: new Date(Date.parse(sampleA.at) + 10000).toISOString() };
-    const liveA = { ...resourcesLive, serversRevision: 4, servers: [reading(41, 24, 182, 4)] };
-    const liveB = { ...liveA, samples: [...resourcesLive.samples, sampleB], latest: sampleB, servers: [reading(50, 33, 200, 8)], serversRevision: 8 };
+    const liveA = { ...resourcesLive, serversRevision: 4, servers: [reading(41, 24, 182, 4)], serversSampleAt: sampleA.at };
+    const liveB = { ...liveA, samples: [...resourcesLive.samples, sampleB], latest: sampleB, servers: [reading(50, 33, 200, 8)], serversRevision: 8, serversSampleAt: sampleB.at };
     const gate = Promise.withResolvers<void>();
     let calls = 0;
     const { hubs, recorder } = await adminApi(page, callsRecorder => [route(callsRecorder, 'get', '/resources/live', async () => {
@@ -58,6 +58,5 @@ test('a reading taken before the latest sample is not plotted at that sample', a
     await adminApi(page, recorder => [route(recorder, 'get', '/resources/live', live), ...adminHandlers(recorder)]);
     await page.goto('/admin/resources');
     await expect(fpsCell(page, 'Main')).toHaveText('41');
-    const tip = await pointAt(page, 0);
-    await expect(tip).not.toContainText('Main 41');
+    await expect(page.locator('.rc').filter({ hasText: 'Server FPS' })).toHaveCount(0);
 });

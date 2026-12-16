@@ -8,9 +8,10 @@ export type ActiveAlert = { rule: string; target: string; level: 'amber' | 'red'
 export type ResourceSample = { at: string; interval: number; host: HostSample; groups: GroupSample[]; arma: ArmaSample[]; processes: ProcessSample[]; collectorMs: number | null; alerts: ActiveAlert[] };
 export type HeadlessFps = { name: string; fps: number | null };
 export type RunningServer = { id: string; name: string; fps: number | null; aiCount: number; mission: string | null; startedAt: string | null; headless: HeadlessFps[] };
-export type ResourcesLive = { supported: boolean; storing: boolean; samples: ResourceSample[]; latest: ResourceSample | null; servers?: RunningServer[]; serversRevision?: number };
+export type ResourcesLive = { supported: boolean; storing: boolean; samples: ResourceSample[]; latest: ResourceSample | null; servers?: RunningServer[]; serversRevision?: number; serversSampleAt?: string | null };
 
-export const readingRevision = (args: unknown[]): number => typeof args[1] === 'number' && Number.isFinite(args[1]) ? args[1] : 0;
+export const readingSampleAt = (args: unknown[]): string | undefined => typeof args[2] === 'string' && args[2] ? args[2] : undefined;
+export const snapshotSampleAt = (data: ResourcesLive): string | undefined => Object.hasOwn(data, 'serversSampleAt') ? data.serversSampleAt ?? undefined : data.latest?.at;
 
 export const acceptServerReading = (known: number | undefined, revision: number): boolean => {
     const current = known ?? 0;

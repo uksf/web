@@ -66,7 +66,7 @@ test('a newer same-sample hub reading replaces the snapshot tail in the table an
     const live = { ...resourcesLive, serversRevision: 4, servers: [reading(41, 24, 182, 4)] };
     const { hubs, gate } = await gatedLive(page, live);
     hubs.send('resources', 'ReceiveResourceSample', resourcesLive.latest);
-    hubs.send('resources', 'ReceiveRunningServers', [reading(37, 30, 190, 9)], 9);
+    hubs.send('resources', 'ReceiveRunningServers', [reading(37, 30, 190, 9)], 9, resourcesLive.latest.at);
     gate.resolve();
     await expect(fpsCell(page, 'Main')).toHaveText('37');
     await expect(fpsCell(page, 'Jarvis')).toHaveText('30');

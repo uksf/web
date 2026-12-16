@@ -45,7 +45,7 @@ export const runningServers = [{
     id: 'srv-main', name: 'Main', fps: 41, aiCount: 182, mission: 'Iron Wake 2', startedAt: '2026-12-12T18:52:00Z',
     headless: [{ name: 'Jarvis', fps: 24 }, { name: 'Friday', fps: 47 }]
 }];
-export const resourcesLive = { supported: true, storing: true, samples, latest: samples[samples.length - 1], servers: runningServers };
+export const resourcesLive = { supported: true, storing: true, samples, latest: samples[samples.length - 1], servers: runningServers, serversSampleAt: samples[samples.length - 1].at };
 export const nextSample = { ...sample(90, 91), at: new Date(latestAt + 10000).toISOString(), alerts: [] };
 export const waitingLive = { supported: true, storing: true, samples: [], latest: null };
 export const unsupportedLive = { supported: false, storing: false, samples: [], latest: null };
