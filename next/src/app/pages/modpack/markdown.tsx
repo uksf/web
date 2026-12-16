@@ -5,13 +5,21 @@ type Block = { kind: 'heading'; text: string } | { kind: 'list'; items: string[]
 const inlinePattern = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g;
 
 function inline(text: string): ReactNode[] {
-    return text.split(inlinePattern).filter(Boolean).map((part, index) => {
-        if (part.startsWith('**') && part.endsWith('**')) return <b key={index}>{part.slice(2, -2)}</b>;
-        if (part.startsWith('`') && part.endsWith('`')) return <code key={index}>{part.slice(1, -1)}</code>;
-        const link = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
-        if (link) return <a key={index} href={link[2]} target="_blank" rel="nofollow noreferrer">{link[1]}</a>;
-        return <Fragment key={index}>{part}</Fragment>;
-    });
+    return text
+        .split(inlinePattern)
+        .filter(Boolean)
+        .map((part, index) => {
+            if (part.startsWith('**') && part.endsWith('**')) return <b key={index}>{part.slice(2, -2)}</b>;
+            if (part.startsWith('`') && part.endsWith('`')) return <code key={index}>{part.slice(1, -1)}</code>;
+            const link = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+            if (link)
+                return (
+                    <a key={index} href={link[2]} target="_blank" rel="nofollow noreferrer">
+                        {link[1]}
+                    </a>
+                );
+            return <Fragment key={index}>{part}</Fragment>;
+        });
 }
 
 export function parseBlocks(markdown: string): Block[] {
@@ -34,7 +42,21 @@ export function parseBlocks(markdown: string): Block[] {
 }
 
 export function Markdown({ text, className = 'mrc' }: { text: string; className?: string }) {
-    return <div className={className}>{parseBlocks(text).map((block, index) => block.kind === 'heading' ? <h4 key={index}>{inline(block.text)}</h4>
-        : block.kind === 'list' ? <ul key={index}>{block.items.map((item, itemIndex) => <li key={itemIndex}>{inline(item)}</li>)}</ul>
-            : <p key={index}>{inline(block.text)}</p>)}</div>;
+    return (
+        <div className={className}>
+            {parseBlocks(text).map((block, index) =>
+                block.kind === 'heading' ? (
+                    <h4 key={index}>{inline(block.text)}</h4>
+                ) : block.kind === 'list' ? (
+                    <ul key={index}>
+                        {block.items.map((item, itemIndex) => (
+                            <li key={itemIndex}>{inline(item)}</li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p key={index}>{inline(block.text)}</p>
+                )
+            )}
+        </div>
+    );
 }

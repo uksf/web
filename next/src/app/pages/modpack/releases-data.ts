@@ -13,14 +13,13 @@ export function patchRelease(releases: Release[] | undefined, release: Release):
     return list;
 }
 
-export function useReleases(onIncoming?: (release: Release) => void) {
+export function useReleases() {
     const query = useApiQuery<Release[]>(releasesPath);
     const setData = useSetApiData();
     useHub('modpack', {
         ReceiveRelease: (...args: unknown[]) => {
             const release = args[0] as Release;
             setData<Release[]>(releasesPath, current => patchRelease(current, release));
-            onIncoming?.(release);
         }
     }, () => void query.refetch());
     return query;

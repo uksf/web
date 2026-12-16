@@ -5,6 +5,17 @@ import type { Build, BuildStep, BuildSummary } from './types';
 
 export type BuildsKind = 'dev' | 'rc';
 export type RcGroup = { version: string; builds: BuildSummary[] };
+export type RequestedBuild = { kind: 'new'; reference: string } | { kind: 'rebuild'; number: number };
+
+const commitSha = /^[a-fA-F0-9]{40}$/;
+
+export function matchesRequestedBuild(build: BuildSummary, requested: RequestedBuild): boolean {
+    if (requested.kind === 'rebuild') return build.isRebuild && build.commit?.message === `Rebuild of #${requested.number}`;
+    const commit = build.commit;
+    if (!commit) return false;
+    if (commitSha.test(requested.reference)) return commit.after.toLowerCase() === requested.reference.toLowerCase();
+    return commit.branch.replace(/^refs\/heads\//, '') === requested.reference;
+}
 
 const listPath: Record<BuildsKind, string> = { dev: '/modpack/builds', rc: '/modpack/rcs' };
 const listEvent: Record<BuildsKind, string> = { dev: 'ReceiveBuild', rc: 'ReceiveReleaseCandidateBuild' };
