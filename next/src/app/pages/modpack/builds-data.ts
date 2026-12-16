@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useHub } from '../../hubs';
-import { useApiQuery, useSetApiData } from '../../query';
+import { useApiQuery } from '../../query';
 import { useLiveQuery } from '../../live-query';
 import { type Build, type BuildStep, type BuildSummary } from './types';
 
@@ -41,13 +41,12 @@ export function replaceStep(steps: BuildStep[], step: BuildStep): BuildStep[] {
 
 export function useBuild(summary: BuildSummary | undefined) {
     const path = summary ? `/modpack/builds/${summary.id}` : null;
-    const query = useApiQuery<Build>(path, { staleTime: 0 });
-    const setData = useSetApiData();
+    const { query, publish } = useLiveQuery<Build>(path);
     const live = !!summary && !summary.finished;
     useHub(live ? `modpack?buildId=${summary.id}` : null, {
         ReceiveBuildStep: (...args: unknown[]) => {
             const step = args[0] as BuildStep;
-            if (path) setData<Build | undefined>(path, current => current && { ...current, steps: replaceStep(current.steps, step) });
+            publish(current => ({ ...current, steps: replaceStep(current.steps, step) }));
         }
     }, () => void query.refetch());
     const state = summary ? `${summary.running}|${summary.finished}|${summary.buildResult}` : '';
