@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { useCore } from '../../core-context';
-import { useApiMutation, useApiQuery, useSetApiData } from '../../query';
+import { isApiError, useApiMutation, useApiQuery, useSetApiData } from '../../query';
 import { usePhone } from '../../shell/use-phone';
 import { QueryView } from '../../states';
 import { CommandFrame } from './command-frame';
@@ -28,7 +28,7 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
     const census = useCensus();
     const setData = useSetApiData();
     const showError = useShowError();
-    const { api } = useCore();
+    const { api, messages } = useCore();
     const [form, setForm] = useState<Form | null>(null);
     const [deleting, setDeleting] = useState<Rank | null>(null);
     const [busy, setBusy] = useState(false);
@@ -54,15 +54,21 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
             onSuccess: async () => {
                 try {
                     const fresh = await api.request<Rank[]>('GET', '/ranks');
+                    store(fresh);
                     if (form.mode === 'insert') {
                         const created = fresh.find(rank => rank.name === draft.name);
+                        if (!created) throw new Error('Created rank was not found in the refreshed list');
                         const others = fresh.filter(rank => rank !== created);
-                        const placed = created ? [...others.slice(0, form.index), created, ...others.slice(form.index)] : fresh;
+                        const placed = [...others.slice(0, form.index), created, ...others.slice(form.index)];
                         store(await api.request<Rank[]>('POST', '/ranks/order', placed));
                     } else store(fresh);
                     setBusy(false);
                     setForm(null);
-                } catch (error) { fail(error); }
+                } catch (error) {
+                    setBusy(false);
+                    setForm(null);
+                    messages.show(`${draft.name} was created, but its list or order could not be updated: ${isApiError(error) && error.error ? error.error : error instanceof Error ? error.message : 'Request failed'}. Refresh before retrying.`);
+                }
             },
             onError: fail
         });
