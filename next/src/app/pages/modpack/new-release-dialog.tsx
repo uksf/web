@@ -9,26 +9,66 @@ export function NewReleaseDialog({ previous, onClose, onCreated }: { previous: s
     const [selected, setSelected] = useState(options[2].version);
     const { messages } = useCore();
     const create = useCall();
-    const submit = () => create.mutate({ method: 'POST', path: `/modpack/releases/${encodeURIComponent(selected)}`, body: {} }, {
-        onSuccess: () => { onClose(); messages.show(`Version ${selected} created`); onCreated(selected); },
-        onError: error => { onClose(); messages.show(error.error); }
-    });
-    return <ModpackDialog title="New release" icon="new_releases" onClose={onClose} onSubmit={submit} footer={<div className="qft"><button type="button" className="qb s" onClick={onClose}>Cancel</button><button type="submit" className="qb p" disabled={create.isPending}>Create</button></div>}>
-        <div className="qfm">
-            <div className="qprev">Previous version<b>{previous}</b></div>
-            <div className="qfl">
-                <label id="release-version-label">New version</label>
-                <div className="qrd" role="radiogroup" aria-labelledby="release-version-label">
-                    {options.map(option => {
-                        const on = selected === option.version;
-                        return <label className={`qro${on ? ' on' : ''}`} key={option.version}>
-                            <input className="rd" type="radio" name="release-version" value={option.version} checked={on} aria-label={`${option.version} ${option.label}`} onChange={() => setSelected(option.version)} />
-                            <b>{option.version}</b>
-                            <small>{option.label}</small>
-                        </label>;
-                    })}
+    const submit = () =>
+        create.mutate(
+            { method: 'POST', path: `/modpack/releases/${encodeURIComponent(selected)}`, body: {} },
+            {
+                onSuccess: () => {
+                    onClose();
+                    messages.show(`Version ${selected} created`);
+                    onCreated(selected);
+                },
+                onError: (error) => {
+                    onClose();
+                    messages.show(error.error);
+                }
+            }
+        );
+    return (
+        <ModpackDialog
+            title="New release"
+            icon="new_releases"
+            onClose={onClose}
+            onSubmit={submit}
+            footer={
+                <div className="qft">
+                    <button type="button" className="qb s" onClick={onClose}>
+                        Cancel
+                    </button>
+                    <button type="submit" className="qb p" disabled={create.isPending}>
+                        Create
+                    </button>
+                </div>
+            }
+        >
+            <div className="qfm">
+                <div className="qprev">
+                    Previous version<b>{previous}</b>
+                </div>
+                <div className="qfl">
+                    <label id="release-version-label">New version</label>
+                    <div className="qrd" role="radiogroup" aria-labelledby="release-version-label">
+                        {options.map((option) => {
+                            const on = selected === option.version;
+                            return (
+                                <label className={`qro${on ? ' on' : ''}`} key={option.version}>
+                                    <input
+                                        className="rd"
+                                        type="radio"
+                                        name="release-version"
+                                        value={option.version}
+                                        checked={on}
+                                        aria-label={`${option.version} ${option.label}`}
+                                        onChange={() => setSelected(option.version)}
+                                    />
+                                    <b>{option.version}</b>
+                                    <small>{option.label}</small>
+                                </label>
+                            );
+                        })}
+                    </div>
                 </div>
             </div>
-        </div>
-    </ModpackDialog>;
+        </ModpackDialog>
+    );
 }
