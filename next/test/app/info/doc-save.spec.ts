@@ -71,3 +71,22 @@ test('saving prevents edits until the submitted document is returned', async ({ 
     release?.();
     await expect(page.getByTestId('document')).toContainText('Server saved this text.');
 });
+
+test('a reconnect retains the draft and submits its original version', async ({ page }) => {
+    const state = infoState();
+    let submitted: { newText: string; lastKnownUpdated: string } | undefined;
+    await mockInfo(page, 'member', state, [http.put(`${apiUrl}/docs/folders/:id/documents/:doc/content`, async ({ request }) => {
+        submitted = await request.json() as typeof submitted;
+        return HttpResponse.json({ error: 'Document changed', statusCode: 409 }, { status: 409 });
+    })]);
+    const editor = await edit(page);
+    state.docs.content['d-sop'] = { text: saved, lastUpdated: '2026-12-15T00:00:00Z' };
+    await page.evaluate(() => { window.dispatchEvent(new Event('offline')); window.dispatchEvent(new Event('online')); });
+    await expect.poll(() => state.docs.content['d-sop'].lastUpdated).toBe('2026-12-15T00:00:00Z');
+    await expect(editor).toContainText('Medics carry more.');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Document changed')).toBeVisible();
+    expect(submitted?.lastKnownUpdated).toBe('2026-12-11T10:00:00Z');
+    expect(submitted?.newText).toContain('Medics carry more.');
+    await expect(editor).toContainText('Medics carry more.');
+});
