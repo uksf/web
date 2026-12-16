@@ -8,3 +8,4 @@
 #ops-root.opm .mission-files-page.is-scrolled .mtb > * { position: relative; z-index: 1; }
 #ops-root.opm .mission-files-page .pn.tbl { overflow: visible; }
 #ops-root.opm .mission-files-page .tr.th { position: sticky; top: 140px; z-index: 3; background: linear-gradient(var(--fill-ghost), var(--fill-ghost)), var(--panel); }
+#ops-root.opm .mission-files-page :not(.gp3) > .pn.tbl > .tr.th { border-radius: 5px 5px 0 0; }
