@@ -91,6 +91,24 @@ test('a failed tree load shows the failed state', async ({ page }) => {
     await expect(page.getByRole('alert')).toContainText('Units did not load');
 });
 
+test('a failed unit list offers retry before opening an editor', async ({ page }) => {
+    const { state } = await mockCommand(page);
+    state.failing.push('GET /units');
+    await page.goto('/command/units?unit=new');
+    await expect(page.getByRole('alert')).toContainText('Unit list did not load');
+    state.failing.length = 0;
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.getByRole('form', { name: 'New unit' })).toBeVisible();
+});
+
+test('an empty unit list shows a stable recovery state', async ({ page }) => {
+    const { state } = await mockCommand(page);
+    state.units = [];
+    await page.goto('/command/units?unit=new');
+    await expect(page.getByRole('alert')).toContainText('No units are available');
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+});
+
 test('on a phone a unit opens in a sheet', async ({ page }) => {
     await mockCommand(page);
     await page.setViewportSize({ width: 375, height: 812 });
