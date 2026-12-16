@@ -167,6 +167,8 @@ async function tabTo(page: Page, selector: string) {
 
 async function ring(page: Page, selector: string) {
     await tabTo(page, selector);
+    await expect(page.locator(':focus')).toHaveCSS('outline-width', '2px');
+    await expect(page.locator(':focus')).toHaveCSS('outline-color', brass);
     return page.evaluate(sel => {
         const el = document.activeElement;
         if (!el?.matches(sel)) return { error: `focused ${el?.tagName}.${el?.className}` };

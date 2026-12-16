@@ -4,11 +4,6 @@ import { auditRows, paged } from './admin/log-fixtures';
 import { mockModpack } from './modpack/mock-modpack';
 import { openServers } from './ops-servers/setup';
 
-const shots = {
-    start: 'C:/Users/Tim/.agent-scratch/review/l8-audit-800-start.png',
-    end: 'C:/Users/Tim/.agent-scratch/review/l8-audit-800-end.png'
-};
-
 type Edge = {
     overflow: number;
     left: boolean;
@@ -62,7 +57,7 @@ async function readEdge(nav: Locator, at: 'start' | 'end'): Promise<Edge> {
     }, at === 'end');
 }
 
-async function edges(page: Page, label: string, navName: string, shot = false) {
+async function edges(page: Page, label: string, navName: string) {
     const nav = page.getByRole('navigation', { name: navName });
     await expect(nav).toBeVisible();
     for (const width of [1440, 1000, 800, 640]) {
@@ -70,12 +65,6 @@ async function edges(page: Page, label: string, navName: string, shot = false) {
         await expect.poll(() => nav.evaluate(el => el.clientWidth)).toBeGreaterThan(80);
         const start = await readEdge(nav, 'start');
         const end = await readEdge(nav, 'end');
-        if (shot && width === 800) {
-            await readEdge(nav, 'start');
-            await nav.screenshot({ path: shots.start });
-            await readEdge(nav, 'end');
-            await nav.screenshot({ path: shots.end });
-        }
         if (width === 1440 || start.overflow <= 1) {
             expect(start.left || start.right || end.left || end.right, `${label} ${width} shows an indicator ${JSON.stringify({ start, end })}`).toBe(false);
             continue;
@@ -91,7 +80,7 @@ async function edges(page: Page, label: string, navName: string, shot = false) {
 test('admin audit tab edges are owned by the page header above the phone breakpoint', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await audit(page);
-    await edges(page, 'Admin Audit', 'Admin', true);
+    await edges(page, 'Admin Audit', 'Admin');
 });
 
 test('operations servers tab edges are owned by the page header above the phone breakpoint', async ({ page }) => {

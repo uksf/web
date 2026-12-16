@@ -57,6 +57,5 @@ test('a focused control uses the brass ring', async ({ page }) => {
     await page.goto('/modpack/guide');
     const button = page.getByRole('button', { name: 'Troubleshooting' });
     await button.focus();
-    const outline = await button.evaluate(element => getComputedStyle(element).outlineColor);
-    expect(outline, `focus ring ${outline}`).toBe('rgb(224, 194, 122)');
+    await expect(button).toHaveCSS('outline-color', 'rgb(224, 194, 122)');
 });
