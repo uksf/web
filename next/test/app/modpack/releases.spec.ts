@@ -40,6 +40,21 @@ test('an admin cannot add a release while a draft exists', async ({ page }) => {
     await expect(page.getByRole('button', { name: 'New release' })).toBeDisabled();
 });
 
+test('arrow keys move from Patch to Major', async ({ page }) => {
+    const { sent } = await mockModpack(page, 'admin', data => { data.releases = releases(false); });
+    await page.goto('/modpack/releases');
+    await page.getByRole('button', { name: 'New release' }).click();
+    const dialog = page.getByRole('dialog', { name: 'New release' });
+    const patch = dialog.getByRole('radio', { name: /5\.24\.3 Patch/ });
+    await expect(patch).toBeChecked();
+    await page.keyboard.press('Tab');
+    await expect(patch).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(dialog.getByRole('radio', { name: /6\.0\.0 Major/ })).toBeChecked();
+    await dialog.getByRole('button', { name: 'Create' }).click();
+    expect(sent).toEqual([{ method: 'POST', path: '/modpack/releases/6.0.0', body: {} }]);
+});
+
 test('an admin creates a new release with the patch version by default', async ({ page }) => {
     const { sent } = await mockModpack(page, 'admin', data => { data.releases = releases(false); });
     await page.goto('/modpack/releases');
