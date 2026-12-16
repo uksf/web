@@ -100,14 +100,25 @@ test('deployment failure retries successfully', async ({ page }) => {
     await expect(card).toContainText('Altis');
 });
 
-for (const [label, role, path] of [['owner', 'member', '/profile'], ['member', 'admin', `/profile/${otherId}`]] as const) {
+const shots = [
+    ['own-member', 'member', '/profile', true],
+    ['own-command', 'admin', '/profile', true],
+    ['other-command', 'admin', `/profile/${otherId}`, true],
+    ['other-member', 'member', `/profile/${otherId}`, false]
+] as const;
+for (const [label, role, path, privateRecord] of shots) {
     for (const [size, width, height] of [['desktop', 1440, 900], ['phone', 375, 812]] as const) {
         test(`${label} ${size} profile screenshot`, async ({ page }) => {
             await page.setViewportSize({ width, height });
             await setup(page, role);
             await page.goto(path);
-            await expect(page.getByRole('region', { name: 'Deployments' })).toContainText('Altis');
-            await expect(page.getByRole('region', { name: 'Training and qualifications' }).getByText('Medic', { exact: true })).toBeVisible();
+            if (privateRecord) {
+                await expect(page.getByRole('region', { name: 'Deployments' })).toContainText('Altis');
+                await expect(page.getByRole('region', { name: 'Training and qualifications' }).getByText('Medic', { exact: true })).toBeVisible();
+            } else {
+                await expect(page.getByRole('region', { name: 'Current posting' })).toContainText('Air Troop');
+                await expect(page.getByRole('region', { name: 'Deployments' })).toHaveCount(0);
+            }
             await page.screenshot({ path: `test-results/profile-wire-${label}-${size}.png`, fullPage: true, animations: 'disabled' });
         });
     }
