@@ -5,8 +5,8 @@ import { PageFailed, PageLoading } from '../../states';
 import type { Layout } from './admin-layout';
 import { momentTime, Plot, Spark } from './resource-plot';
 import {
-    alertLevel, alertTarget, appendLive, coreCount, degrees, figure, ghz, groupMission, hostCpuPercent, instanceAi, instanceFps,
-    liveCharts, mib, orderedArma, percent, pressure, pruneSnaps, rate, ruleName, runLabel, serverFor, type FpsSnap,
+    acceptServerReading, alertLevel, alertTarget, appendLive, coreCount, degrees, figure, ghz, groupMission, hostCpuPercent, instanceAi, instanceFps,
+    liveCharts, mib, orderedArma, percent, pressure, pruneSnaps, rate, readingRevision, ruleName, runLabel, serverFor, type FpsSnap,
     type ArmaSample, type ResourceSample, type ResourcesLive, type RunningServer
 } from './resource-model';
 import { UsageTables } from './resource-tables';
@@ -126,14 +126,18 @@ export function LiveView({ layout }: { layout: Layout }) {
                 return { ...current, samples: appendLive(current.samples, sample), latest: sample };
             });
         },
-        ReceiveRunningServers: next => {
+        ReceiveRunningServers: (...args: unknown[]) => {
             const at = observed.current;
             observed.current = undefined;
-            const servers = next as RunningServer[];
+            const servers = args[0] as RunningServer[];
+            const revision = readingRevision(args);
             publish(current => {
+                if (!acceptServerReading(current.serversRevision, revision)) return current;
                 const stale = at !== undefined && !!current.latest && Date.parse(current.latest.at) > Date.parse(at);
-                record(at ?? current.latest?.at, servers);
-                return stale ? current : { ...current, servers };
+                if (at && !stale) record(at, servers);
+                if (stale) return current;
+                const known = current.serversRevision ?? 0;
+                return { ...current, servers, serversRevision: revision > known ? revision : known };
             });
         }
     }, () => void query.refetch());

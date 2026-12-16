@@ -10,7 +10,7 @@ import { ModpackBuildResult } from '../models/modpack-build-result';
 import { HubConnectionFactory } from '@app/core/services/hub-connection-factory';
 import { HubConnectionHandle } from '@app/core/services/hub-connection-handle';
 import { ModpackBuildProcessService } from '../modpackBuildProcess.service';
-import { ModpackBuildStep } from '../models/modpack-build-step';
+import { keepCurrentStep, ModpackBuildStep } from '../models/modpack-build-step';
 import { nextFrame } from '@app/shared/services/helper.service';
 import { Subscription } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
@@ -57,10 +57,9 @@ export class ModpackBuildsStepsComponent implements OnInit, OnDestroy, OnChanges
     private connection: Subscription | null = null;
 
     private onReceiveBuildStep = (step: ModpackBuildStep) => {
-        if (JSON.stringify(step) !== JSON.stringify(this.build.steps[step.index])) {
-            this.build.steps.splice(step.index, 1, step);
-            this.chooseStep();
-        }
+        if (keepCurrentStep(this.build.steps[step.index], step)) return;
+        this.build.steps.splice(step.index, 1, step);
+        this.chooseStep();
     };
 
     get selectedStep() {

@@ -43,9 +43,16 @@ function dropsLoggedLine(next: BuildStep, current: BuildStep): boolean {
     return next.logs.every((line, index) => line.text === current.logs[index].text && line.colour === current.logs[index].colour);
 }
 
+const staleStep = (current: BuildStep, step: BuildStep) => {
+    const known = current.revision ?? 0;
+    const incoming = step.revision ?? 0;
+    if (incoming <= 0) return known > 0;
+    return known > 0 && incoming < known;
+};
+
 export function replaceStep(steps: BuildStep[], step: BuildStep): BuildStep[] {
     const current = steps.find(item => item.index === step.index);
-    if (current && ((current.finished && !step.finished) || dropsLoggedLine(step, current))) return steps;
+    if (current && (staleStep(current, step) || (current.finished && !step.finished) || dropsLoggedLine(step, current))) return steps;
     return current ? steps.map(item => item.index === step.index ? step : item) : [...steps, step];
 }
 

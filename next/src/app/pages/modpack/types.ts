@@ -34,6 +34,7 @@ export type BuildStep = {
     running: boolean;
     finished: boolean;
     buildResult: BuildResult;
+    revision?: number;
 };
 
 export type Build = BuildSummary & { steps: BuildStep[] };
