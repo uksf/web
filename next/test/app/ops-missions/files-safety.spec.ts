@@ -1,0 +1,39 @@
+import { expect, test } from '@playwright/test';
+import { http, HttpResponse } from 'msw';
+import { apiUrl, mockApi } from '../mock-api';
+import { opsData, opsHandlers } from './handlers';
+
+for (const width of [375, 1200]) {
+    for (const path of ['/campaigns', '/campaigns/c-kestrel/missions']) {
+        test(`file usage failure ${path} blocks deletion at ${width}px`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 800 });
+            await mockApi(page, { role: 'admin', extra: [
+                http.get(`${apiUrl}${path}`, () => HttpResponse.json({ error: 'Unavailable' }, { status: 500 })),
+                ...opsHandlers(opsData())
+            ] });
+            await page.goto('/operations/missions');
+            await expect(page.getByText('Mission usage failed to load')).toBeVisible();
+            await expect(page.getByRole('button', { name: /Delete kr_iron_wake_3/ })).toHaveCount(0);
+            await expect(page.getByRole('button', { name: /Retry/ })).toBeVisible();
+        });
+    }
+}
+
+test('phone shows and dismisses upload validation reports', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await mockApi(page, { role: 'admin', extra: opsHandlers(opsData()) });
+    await page.goto('/operations/missions');
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Upload missions' }).click();
+    await (await chooser).setFiles({ name: 'kr_warn_1.Chernarus.pbo', mimeType: 'application/octet-stream', buffer: Buffer.from('a') });
+    await expect(page.getByText('Missing respawn marker')).toBeVisible();
+    await page.getByRole('button', { name: 'Dismiss the report for kr_warn_1.Chernarus.pbo' }).click();
+    await expect(page.getByText('Missing respawn marker')).toHaveCount(0);
+});
+
+test('out of range archived page returns to the last page', async ({ page }) => {
+    await mockApi(page, { role: 'admin', extra: opsHandlers(opsData()) });
+    await page.goto('/operations/missions?view=archived&page=5');
+    await expect(page.getByTestId('file-row')).toHaveCount(14);
+    await expect(page).toHaveURL(/view=archived$/);
+});

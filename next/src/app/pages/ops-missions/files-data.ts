@@ -47,9 +47,10 @@ export function sortFiles(files: MissionFile[], sort: SortField, dir: 'asc' | 'd
 
 export const matches = (filter: string) => (file: MissionFile) => `${file.name} ${file.map}`.toLowerCase().includes(filter.trim().toLowerCase());
 
-export function useFileUsage(): Map<string, Usage> {
+export function useFileUsage() {
     const { api } = useCore();
-    const campaigns = useCampaigns().data ?? [];
+    const campaignQuery = useCampaigns();
+    const campaigns = campaignQuery.data ?? [];
     const results = useQueries({ queries: campaigns.map(campaign => {
         const path = `/campaigns/${campaign.id}/missions`;
         return { queryKey: apiKey(path), queryFn: () => api.request<MissionDto[]>('GET', path) };
@@ -63,7 +64,15 @@ export function useFileUsage(): Map<string, Usage> {
         if (missionOpen(dto.mission) && (!entry.scheduled || time < Date.parse(entry.scheduled.mission.scheduledTime))) entry.scheduled = dto;
         usage.set(dto.mission.missionName, entry);
     }
-    return usage;
+    return {
+        usage,
+        failed: campaignQuery.isError || results.some(result => result.isError),
+        pending: campaignQuery.isPending || results.some(result => result.isPending),
+        retry: () => {
+            if (campaignQuery.isError) void campaignQuery.refetch();
+            for (const result of results) if (result.isError) void result.refetch();
+        }
+    };
 }
 
 export function useMissionFiles() {
