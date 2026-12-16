@@ -40,4 +40,3 @@ export function findCard(board: Board, cardId: string | null) {
     }
     return null;
 }
-
