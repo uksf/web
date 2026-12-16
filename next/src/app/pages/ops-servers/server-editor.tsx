@@ -31,7 +31,7 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
     const envChanged = !!server && draft.environment !== server.environment;
     const modsChanged = !!server && JSON.stringify(loads) !== JSON.stringify(loadsOf(server));
     const changed = !server || settingsChanged(draft, server) || modsChanged;
-    const valid = !Object.keys(missing).length && !nameTaken && !portTaken;
+    const valid = !canSettings || (!Object.keys(missing).length && !nameTaken && !portTaken);
     const set = <K extends keyof ServerDraft>(key: K, value: ServerDraft[K]) => { setDraft({ ...draft, [key]: value }); setTouched(true); };
     const save = async () => {
         setSaving(true);
@@ -58,8 +58,8 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
         {field('Name', 'name', '', nameTaken)}{field('Display name in the server browser', 'hostName', 'w2')}{field('Port', 'port')}{field('API port', 'apiPort', '', portTaken)}
         <div className="sfx"><label>Headless clients</label><div className="segrow"><Segments label="Headless clients" options={headlessCounts} value={draft.numberHeadlessClients} disabled={!canSettings} onChange={value => set('numberHeadlessClients', value)} /></div></div>
         {field('Profile name', 'profileName')}
-        <div className="sfx"><label htmlFor="ops-server-password">Server password</label><Secret id="ops-server-password" label="Server password" value={draft.password} disabled={!canSettings} onChange={value => set('password', value)} />{error('password')}</div>
-        <div className="sfx"><label htmlFor="ops-server-admin">Admin password</label><Secret id="ops-server-admin" label="Admin password" value={draft.adminPassword} disabled={!canSettings} onChange={value => set('adminPassword', value)} />{error('adminPassword')}</div>
+        {admin ? <><div className="sfx"><label htmlFor="ops-server-password">Server password</label><Secret id="ops-server-password" label="Server password" value={draft.password} disabled={!canSettings} onChange={value => set('password', value)} />{error('password')}</div>
+        <div className="sfx"><label htmlFor="ops-server-admin">Admin password</label><Secret id="ops-server-admin" label="Admin password" value={draft.adminPassword} disabled={!canSettings} onChange={value => set('adminPassword', value)} />{error('adminPassword')}</div></> : null}
         <div className="sfx w3"><label>Environment</label><span className="envrow"><Segments label="Environment" options={[0, 1, 2]} names={environments} value={draft.environment} disabled={!canSettings} onChange={value => set('environment', value)} /><small>Changing the environment resets the mods</small></span></div>
         <div className="sfx w3"><label>Run alone</label><span className="swr"><Switch label="Run alone" on={draft.runAlone} disabled={!canSettings} onToggle={() => set('runAlone', !draft.runAlone)} /><small>During Main Ops, no other server runs while this one runs</small></span></div>
     </div>;
