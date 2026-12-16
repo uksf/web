@@ -149,11 +149,11 @@ for (const [path, response] of [['accounts/training', [{ id: selfId, trainings: 
     });
 }
 
-test('non-command viewer never reaches forbidden training endpoint', async ({ page }) => {
+test('non-command viewer never reaches forbidden training endpoint for another account', async ({ page }) => {
     const seen = watch(page);
     await setup(page, [http.get(`${apiUrl}/accounts/training`, () => new HttpResponse(null, { status: 403 })), ...handlers], 'member');
-    await page.goto('/profile');
-    await expect(page.getByRole('region', { name: 'Current posting' })).toContainText('VIPER');
+    await page.goto(`/profile/${otherId}`);
+    await expect(page.getByRole('region', { name: 'Current posting' })).toContainText('HAWK 2');
     await page.waitForLoadState('networkidle');
     await expect(page.getByRole('region', { name: 'Training and qualifications' })).toHaveCount(0);
     await expect(page.getByText(/permission denied/i)).toHaveCount(0);

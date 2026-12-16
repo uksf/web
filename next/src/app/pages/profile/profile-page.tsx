@@ -10,6 +10,7 @@ import { ConnectRedirectDialog, useConnectionCallback } from './profile-connect'
 import { membership, type DischargeCollection, type ProfileAccount } from './profile-data';
 import { CurrentPosting, RankCard, ServiceHistory } from './profile-service';
 import { TrainingCard } from './profile-training';
+import { DeploymentsCard } from './profile-deployments';
 import { ConnectionsCard, DetailsCard, LeaveCard, SettingsCard, type Service, type Viewer } from './profile-side';
 import { SignInCard } from './profile-signin';
 import { TeamspeakDialog } from './profile-teamspeak';
@@ -31,8 +32,8 @@ function Profile({ account, viewer, refresh }: { account: ProfileAccount; viewer
     const discharges = useApiQuery<DischargeCollection[]>(state === membership.discharged && viewer.permissions.includes('DISCHARGES') ? '/discharges' : null);
     const settings = viewer.mine || viewer.permissions.includes('ADMIN');
     const mine = viewer.mine;
-    const training = member && viewer.permissions.includes('COMMAND') ? <TrainingCard accountId={account.id} /> : null;
-    const service = serving ? <>{member ? <><CurrentPosting account={account} now={now} /><RankCard account={account} detailed={detailed} now={now} />{training}</> : null}<ServiceHistory account={account} detailed={detailed} /></> : null;
+    const privateRecord = member && (mine || viewer.permissions.includes('COMMAND'));
+    const service = serving ? <>{member ? <><CurrentPosting account={account} now={now} /><RankCard account={account} detailed={detailed} now={now} />{privateRecord ? <><TrainingCard accountId={account.id} /><DeploymentsCard accountId={account.id} mine={mine} /></> : null}</> : null}<ServiceHistory account={account} detailed={detailed} /></> : null;
     const personal = mine ? <><ConnectionsCard account={account} onConnect={setDialog} />{serving && settings ? <SettingsCard account={account} viewer={viewer} onSaved={refresh} /> : null}<SignInCard onChangePassword={() => setDialog('password')} /></> : null;
     const details = <DetailsCard account={account} viewer={viewer} onChangeName={() => setDialog('name')} />;
     const leave = member && viewer.permissions.includes('MEMBER') ? <LeaveCard account={account} viewer={viewer} /> : null;
@@ -54,7 +55,7 @@ const notFound = { title: 'This profile does not exist', detail: 'The member may
 export function ProfilePage() {
     const { id } = useParams();
     const auth = useAuth();
-    const { permissions } = useAuthState();
+    const { permissions, account: currentAccount } = useAuthState();
     const query = useApiQuery<ProfileAccount>(id ? `/accounts/${encodeURIComponent(id)}` : '/accounts', { staleTime: 0 });
     const refresh = useCallback(() => {
         void query.refetch();
@@ -62,7 +63,7 @@ export function ProfilePage() {
     }, [query, id, auth]);
     const prompt = useConnectionCallback(refresh);
     return <>
-        <QueryView query={query} failed="The profile did not load" notFound={notFound}>{account => <Profile account={account} viewer={{ mine: !id, permissions }} refresh={refresh} />}</QueryView>
+        <QueryView query={query} failed="The profile did not load" notFound={notFound}>{account => <Profile account={account} viewer={{ mine: !id || id === currentAccount?.id, permissions }} refresh={refresh} />}</QueryView>
         {prompt}
     </>;
 }

@@ -29,7 +29,7 @@ test('owner sees held training, qualifications and deployments', async ({ page }
     await page.goto('/profile');
     await expect(page.getByLabel('Med 1: held')).toBeVisible();
     await expect(page.getByLabel('Med 2: not held')).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Training and qualifications' })).toContainText('Medic');
+    await expect(page.getByRole('region', { name: 'Training and qualifications' }).getByText('Medic', { exact: true })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Deployments' })).toContainText('42.5');
     expect(seen).toContain(`/accounts/${selfId}/qualifications`);
     expect(seen).toContain(`/accounts/${selfId}/deployments`);
@@ -39,7 +39,7 @@ test('Command sees another member qualifications and deployments', async ({ page
     const seen = requests(page);
     await setup(page, 'admin');
     await page.goto(`/profile/${otherId}`);
-    await expect(page.getByRole('region', { name: 'Training and qualifications' })).toContainText('Medic');
+    await expect(page.getByRole('region', { name: 'Training and qualifications' }).getByText('Medic', { exact: true })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Deployments' })).toContainText('Altis');
     expect(seen).toContain(`/accounts/${otherId}/qualifications`);
     expect(seen).toContain(`/accounts/${otherId}/deployments`);
@@ -65,6 +65,15 @@ test('null and unavailable figures are hidden', async ({ page }) => {
     await expect(card).not.toContainText('Flown');
     await expect(card).not.toContainText('Campaigns');
     await expect(card).toContainText('12');
+    await expect(card).toContainText('Hours in the field');
+});
+
+test('null field hours are hidden', async ({ page }) => {
+    await setup(page, 'member', [http.get(`${apiUrl}/accounts/:id/deployments`, () => HttpResponse.json({ ...deployment, fieldHours: null }))]);
+    await page.goto('/profile');
+    const card = page.getByRole('region', { name: 'Deployments' });
+    await expect(card).toContainText('Altis');
+    await expect(card).not.toContainText('Hours in the field');
 });
 
 test('no sessions shows an empty state', async ({ page }) => {
