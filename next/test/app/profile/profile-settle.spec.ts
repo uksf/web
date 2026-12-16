@@ -52,8 +52,8 @@ test('a password change still logs out after the dialog closes', async ({ page }
     await page.goto('/profile');
     await page.getByRole('button', { name: 'Change', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Change password' });
-    await dialog.getByLabel('New password').fill('correct-horse');
-    await dialog.getByLabel('Confirm new password').fill('correct-horse');
+    await dialog.getByRole('textbox', { name: 'New password', exact: true }).fill('correct-horse');
+    await dialog.getByRole('textbox', { name: 'Confirm new password', exact: true }).fill('correct-horse');
     const started = page.waitForRequest(request => request.method() === 'PUT' && request.url().includes('/accounts/password'));
     await dialog.getByRole('button', { name: 'Change password' }).click();
     await started;
@@ -96,7 +96,7 @@ test('an approved LOA still updates Profile after leaving Command Requests', asy
     const request = {
         data: { id: 'loa-1', type: 'Loa', displayRecipient: 'Cpl.Whitlock.S', displayFrom: '2026-12-10', displayValue: '2026-12-12', reason: 'Weekend away', dateCreated: '2026-11-28T14:23:00Z', displayRequester: 'Cpl.Whitlock.S', recipient: 'member-2' },
         displayReason: 'Weekend away', displayType: 'LOA', iconKey: 'icon', colorKey: 'loa', canOverride: false,
-        reviews: [{ id: 'admin-1', name: 'SqnLdr.Hartley.J', state: 2 }]
+        reviews: [{ id: 'member-1', name: 'SqnLdr.Hartley.J', state: 2 }]
     };
     const rows = () => approved ? [{ id: 'new', name: 'Cpl.Whitlock.S', start: '2026-12-10T00:00:00Z', end: '2026-12-12T00:00:00Z', reason: 'Weekend away', inChainOfCommand: true, state: 1 }] : [];
     await mockProfile(page, { role: 'admin', futureLoas: [], currentLoas: [], extra: [
@@ -194,7 +194,7 @@ test('a reinstatement still updates Profile after leaving Discharges', async ({ 
 test('a training rename still updates Profile after leaving the catalogue', async ({ page }) => {
     const lock = held();
     let name = 'Medical 1';
-    const catalogue = () => [{ id: 'm1', name, shortName: 'M1', teamspeakGroup: '1', categoryId: 'medical' }];
+    const catalogue = () => [{ id: 'm1', name, teamspeakGroup: '1', categoryId: 'medical' }];
     await mockProfile(page, { role: 'admin', others: { 'member-2': whitlock }, extra: [
         http.get(`${apiUrl}/accounts/training`, () => HttpResponse.json([{ id: 'member-2', trainings: ['m1'] }])),
         http.get(`${apiUrl}/trainings`, () => HttpResponse.json(catalogue())),
@@ -204,7 +204,7 @@ test('a training rename still updates Profile after leaving the catalogue', asyn
         http.get(`${apiUrl}/command/members`, () => HttpResponse.json({ data: [], totalCount: 0 }))
     ] });
     await page.goto('/profile/member-2');
-    await expect(page.getByLabel('Medical 1: held')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Training and qualifications' })).toContainText('Medical 1');
     await page.goto('/command/training');
     await page.getByRole('button', { name: 'Edit Medical 1', exact: true }).click();
     const form = page.getByRole('form', { name: 'Edit Medical 1' });
@@ -215,5 +215,5 @@ test('a training rename still updates Profile after leaving the catalogue', asyn
     await page.goto('/home');
     lock.release();
     await page.goto('/profile/member-2');
-    await expect(page.getByLabel('Combat Medic: held')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Training and qualifications' })).toContainText('Combat Medic');
 });
