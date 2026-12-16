@@ -86,13 +86,13 @@ test('an older resource packet cannot replace current FPS or stamp it at the new
     const gate = Promise.withResolvers<void>();
     const { hubs, recorder } = await adminApi(page, calls => [route(calls, 'get', '/resources/live', async () => {
         await gate.promise;
-        return resourcesLive;
+        return { ...resourcesLive, serversRevision: 4 };
     }), ...adminHandlers(calls)]);
     await page.goto('/admin/resources');
     await expect.poll(() => hubs.connected('resources') && recorder.find('GET', '/resources/live').length > 0).toBe(true);
     const at = new Date(Date.parse(resourcesLive.latest.at) - 10000).toISOString();
     hubs.send('resources', 'ReceiveResourceSample', { ...resourcesLive.latest, at });
-    hubs.send('resources', 'ReceiveRunningServers', [{ ...runningServers[0], fps: 12 }]);
+    hubs.send('resources', 'ReceiveRunningServers', [{ ...runningServers[0], fps: 12 }], 3, at);
     gate.resolve();
     await expect(page.locator('.hb')).toContainText(`Updated ${resourcesLive.latest.at.slice(11, 19)}`);
     await expect(fpsCell(page, 'Main')).toHaveText('41');
