@@ -72,12 +72,14 @@ test('only the latest sample request plays and stale samples never start', async
     expect(await state()).toEqual({ played: 1, open: 0 });
     await page.getByTestId('voice-list').getByRole('link', { name: /Hassan/ }).click();
     await detail.getByRole('button', { name: 'Play source sample' }).click();
-    await page.getByRole('link', { name: 'Upload voice' }).first().click();
-    await expect(page.getByRole('button', { name: 'Upload' })).toBeVisible();
+    await expect(detail.getByRole('button', { name: 'Stop source sample' })).toBeVisible();
+    await page.getByTestId('voice-list').getByRole('link', { name: 'Upload voice' }).click();
+    await expect(page.getByRole('form', { name: 'Upload voice' })).toBeVisible();
     await page.waitForTimeout(1500);
     expect(await state()).toEqual({ played: 1, open: 0 });
     await page.goto('/operations/npcs?voice=hassan');
     await detail.getByRole('button', { name: 'Play source sample' }).click();
+    await expect(detail.getByRole('button', { name: 'Stop source sample' })).toBeVisible();
     await page.getByLabel('Filter voices').fill('farid');
     await expect(page.getByTestId('voice-detail')).toContainText('Farid');
     await page.waitForTimeout(1500);
