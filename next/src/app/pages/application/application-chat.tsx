@@ -27,7 +27,7 @@ export function ApplicationChat({ threadId, accountId, closed = false, placehold
     useHub(`commentThread?threadId=${threadId}`, {
         ReceiveComment: (comment: unknown) => { if (isComment(comment)) setData<Thread>(path, current => ({ comments: [comment, ...(current?.comments ?? []).filter(item => item.id !== comment.id)] })); },
         DeleteComment: (id: unknown) => setData<Thread>(path, current => ({ comments: (current?.comments ?? []).filter(item => item.id !== id) }))
-    }, () => { void thread.refetch(); void canPost.refetch(); });
+    }, () => { void thread.refetch(); if (!closed) void canPost.refetch(); });
 
     const ordered = [...(thread.data?.comments ?? [])].reverse();
     const hidden = expanded ? 0 : Math.max(0, ordered.length - shownCount);

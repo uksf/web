@@ -101,6 +101,24 @@ test('a rejected applicant sees the decision and the chat', async ({ page }) => 
     await expect(page.getByRole('button', { name: 'Edit' })).toHaveCount(0);
 });
 
+test('reconnecting a closed application chat does not request posting permission', async ({ page }) => {
+    await page.addInitScript(() => {
+        const calls: string[] = [];
+        (window as unknown as { fetchCalls: string[] }).fetchCalls = calls;
+        const fetcher = window.fetch;
+        window.fetch = (input, init) => { calls.push(String(input)); return fetcher(input, init); };
+    });
+    const { calls, hubs } = await openApplication(page, 'accepted');
+    await expect(page.getByText('This chat closed when you joined')).toBeVisible();
+    await expect.poll(() => hubs.connected('commentThread')).toBe(true);
+    const before = hubs.negotiated.filter(endpoint => endpoint === 'commentThread').length;
+    hubs.drop('commentThread');
+    await expect.poll(() => hubs.negotiated.filter(endpoint => endpoint === 'commentThread').length, { timeout: 20000 }).toBeGreaterThan(before);
+    await expect.poll(() => called(calls, 'GET', '/commentthread/thread-1').length).toBeGreaterThan(1);
+    expect(calls.filter(call => call.path.includes('canpost'))).toEqual([]);
+    expect(await page.evaluate(() => (window as unknown as { fetchCalls: string[] }).fetchCalls)).not.toContain(`${apiUrl}null`);
+});
+
 test('an accepted member sees their application with the SR1 and a closed chat', async ({ page }) => {
     const { calls } = await openApplication(page, 'accepted');
     await expect(page.getByRole('heading', { name: 'Accepted' })).toBeVisible();
