@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useHub } from '../../hubs';
 import { useApiQuery, useSetApiData } from '../../query';
 import { PageFailed, PageLoading } from '../../states';
@@ -62,12 +62,26 @@ function Tiles({ samples, sample, phone }: { samples: ResourceSample[]; sample: 
 
 function Live({ live, layout }: { live: ResourcesLive; layout: Layout }) {
     const [point, setPoint] = useState<number>();
+    const [fps, setFps] = useState<Record<string, RunningServer[]>>({});
     const sample = live.latest;
+    useEffect(() => {
+        if (!sample || !live.servers) return;
+        const at = sample.at;
+        const times = new Set(live.samples.map(item => item.at));
+        setFps(current => ({ ...Object.fromEntries(Object.entries(current).filter(([key]) => times.has(key))), [at]: live.servers! }));
+    }, [sample?.at, live.servers]);
     if (!live.supported) return <div className="mu" style={{ padding: '24px 0' }}>Resource monitoring runs only on the Linux host</div>;
     if (!sample) return <div className="mu" style={{ padding: '24px 0' }}>Waiting for the first sample…</div>;
     const phone = layout === 'phone';
     const times = live.samples.map(item => Date.parse(item.at));
     const charts = liveCharts(live.samples);
+    const fpsLabels = new Set(Object.values(fps).flatMap(servers => servers.flatMap(server => [server.name, ...server.headless.map(client => client.name)])));
+    const fpsLines = [...fpsLabels].map(label => ({ label, values: live.samples.map(item => {
+        const servers = fps[item.at] ?? [];
+        const server = servers.find(entry => entry.name === label);
+        return server ? server.fps : servers.flatMap(entry => entry.headless).find(client => client.name === label)?.fps ?? null;
+    }) }));
+    if (fpsLines.length) charts.unshift({ title: 'Server FPS', unit: '', max: 60, lines: fpsLines });
     const alerts = sample.alerts;
     const pills = alerts.map(alert => <span className={`pl ${alert.level}`} key={alert.rule + alert.target}>{`${ruleName(alert.rule)} · ${alertTarget(sample, alert)}${alert.detail ? ` · ${alert.detail}` : ''}`}</span>);
     return <>
@@ -84,7 +98,7 @@ function Live({ live, layout }: { live: ResourcesLive; layout: Layout }) {
 }
 
 export function LiveView({ layout }: { layout: Layout }) {
-    const query = useApiQuery<ResourcesLive>('/resources/live', { staleTime: Infinity });
+    const query = useApiQuery<ResourcesLive>('/resources/live', { staleTime: 0 });
     const setData = useSetApiData();
     useHub('resources', {
         ReceiveResourceSample: sample => setData<ResourcesLive | undefined>('/resources/live', current => current && { ...current, samples: appendLive(current.samples, sample as ResourceSample), latest: sample as ResourceSample }),

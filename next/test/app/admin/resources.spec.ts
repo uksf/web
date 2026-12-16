@@ -24,7 +24,7 @@ test('Live loads the latest sample with alerts, servers, host tiles and charts',
     await expect(page.locator('.ht .pn').first()).toContainText('41%');
     await expect(page.locator('.ht .pn').first()).toContainText('13.1 of 32 threads');
     await expect(page.locator('.hm2 > div')).toHaveCount(32);
-    await expect(page.locator('.rc')).toHaveCount(6);
+    await expect(page.locator('.rc')).toHaveCount(7);
     expect(recorder.find('GET', '/resources/live')).toHaveLength(1);
     expect(recorder.find('GET', '/resources/runs')).toHaveLength(1);
 });
@@ -35,7 +35,7 @@ test('Hovering a live chart shows that moment on every chart', async ({ page }) 
     const chart = page.locator('.rc2').first();
     const box = (await chart.boundingBox())!;
     await chart.hover({ position: { x: box.width * 0.6, y: 40 } });
-    await expect(page.locator('.rc2 .tt')).toHaveCount(6);
+    await expect(page.locator('.rc2 .tt')).toHaveCount(7);
     await expect(page.locator('.rc2 .tt').first()).toContainText('Main');
     await page.getByRole('heading', { name: 'Admin' }).hover();
     await expect(page.locator('.rc2 .tt')).toHaveCount(0);
@@ -51,6 +51,7 @@ test('A running server shows live FPS, mission and AI count and accepts hub upda
     await expect(main).toContainText('41');
     await expect(jarvis).toContainText('24');
     await expect(page.locator('.am2 .r.hd')).toContainText('FPS');
+    await expect(page.locator('.rc').filter({ hasText: 'Server FPS' })).toBeVisible();
     expect(recorder.find('GET', '/resources/live')).toHaveLength(1);
     await expect.poll(() => hubs.connected('resources')).toBe(true);
     hubs.send('resources', 'ReceiveRunningServers', [{ ...runningServers[0], fps: 38, aiCount: 190, mission: 'New mission', headless: [{ name: 'Jarvis', fps: 22 }] }]);
