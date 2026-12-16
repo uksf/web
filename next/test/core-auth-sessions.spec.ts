@@ -150,10 +150,14 @@ async function adopted(held: HeldFetch, local: MemoryStorage, token: string, id:
     return second;
 }
 
-async function releaseSibling(held: HeldFetch, refresh: Promise<void>, old: { resolve: (response: Response) => void }, stale: string, staleId: string) {
+async function releaseSibling(held: HeldFetch, sibling: ReturnType<typeof tab>, refresh: Promise<void>, old: { resolve: (response: Response) => void }, stale: string, staleId: string, committed: string, committedId: string) {
     old.resolve(new Response(JSON.stringify({ token: stale })));
     await held.reply('/accounts', { id: staleId, membershipState: 2 }, 200, stale);
     await refresh;
+    expect(sibling.storage.getItem('access_token')).toBe(committed);
+    await held.reply('/auth/refresh', { token: committed }, 200, committed);
+    await held.reply('/accounts', { id: committedId, membershipState: 2 }, 200, committed);
+    await expect.poll(() => sibling.auth.getSnapshot().account?.id).toBe(committedId);
 }
 
 test('a held sibling refresh cannot restore the admin account after impersonation commits', async () => {
@@ -164,7 +168,7 @@ test('a held sibling refresh cannot restore the admin account after impersonatio
     const switched = first.auth.impersonate('user-2');
     await held.reply('/auth/impersonate?accountId=user-2', { token: viewed }, 200, admin);
     await load(held, switched, viewed, viewed, 'user-2');
-    await releaseSibling(held, refresh, old, admin, 'admin-1');
+    await releaseSibling(held, second, refresh, old, admin, 'admin-1', viewed, 'user-2');
     const fresh = await adopted(held, local, viewed, 'user-2');
     expect(fresh.auth.getSnapshot()).toEqual({ account: { id: 'user-2', membershipState: 2 }, permissions: ['MEMBER'], impersonated: true });
     expect(local.getItem('access_token')).toBe(viewed);
@@ -181,7 +185,7 @@ test('a held sibling refresh cannot restore the viewed account after stop commit
     const stopped = first.auth.stopImpersonating();
     await held.reply('/auth/impersonate/stop', { token: admin }, 200, viewed);
     await load(held, stopped, admin, admin, 'admin-1');
-    await releaseSibling(held, refresh, old, viewed, 'user-2');
+    await releaseSibling(held, second, refresh, old, viewed, 'user-2', admin, 'admin-1');
     const fresh = await adopted(held, local, admin, 'admin-1');
     expect(fresh.auth.getSnapshot()).toEqual({ account: { id: 'admin-1', membershipState: 2 }, permissions: ['MEMBER', 'ADMIN'], impersonated: false });
     expect(local.getItem('access_token')).toBe(admin);
