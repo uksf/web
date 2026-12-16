@@ -142,7 +142,7 @@ export class Auth {
         if (signal.aborted) throw abortError();
         const account = await this.api.request<Account>('GET', '/accounts', undefined, { bearer: token, signal });
         if (signal.aborted) throw abortError();
-        if (!claim && (this.epochValue !== started || (!!this.session.token && this.session.token !== candidate.token && this.session.token !== token))) return;
+        if (!claim && this.epochValue !== started) return;
         this.finish(token, candidate, claim, account);
     }
 
