@@ -61,7 +61,3 @@ export function ConfirmDelete({ title, summary, detail, names, action, pending, 
     return <><div className="ovl" data-testid="scrim" onClick={onCancel} /><DeleteDialog title={title} summary={summary} detail={detail} names={names} action={pending ? 'Deleting' : action} onCancel={onCancel} onConfirm={pending ? undefined : onConfirm} /></>;
 }
 
-export function useConfirm() {
-    const [open, setOpen] = useState(false);
-    return { open, show: () => setOpen(true), hide: () => setOpen(false) };
-}

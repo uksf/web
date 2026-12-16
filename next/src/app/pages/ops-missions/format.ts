@@ -1,5 +1,5 @@
 import type { Status } from '../../../ops-missions-bits';
-import { CampaignStatus, FileState, MissionStatus, OperationStatus, type Campaign, type MissionDto, type Operation } from './data';
+import { CampaignStatus, FileState, MissionStatus, OperationStatus, type Campaign, type MissionDto } from './data';
 
 const knownMaps: Record<string, string> = {
     altis: '#c2a878', stratis: '#9eb56b', malden: '#7cb0d4', tanoa: '#2d9d5f', livonia: '#4a7c42', vr: '#06b6d4', chernarus: '#7a9153', takistan: '#d4a574', sahrani: '#14b8a6',
@@ -114,4 +114,3 @@ export function fileSize(bytes: number): string {
     return `${(bytes / 1024 ** index).toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
 }
 
-export const operationGroupOrder = (operation: Operation) => operation.status === OperationStatus.Current ? 0 : operation.status === OperationStatus.Upcoming ? 1 : 2;
