@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Select } from '../../../ui/select';
-import { PageLoading } from '../../states';
+import { PageFailed, PageLoading } from '../../states';
 import { AdminButtons, buildMeta, StatusPill, stripAnsi, useNow, type BuildControls } from './build-detail';
 import { useBuilderName } from './builds-data';
 import { chooseStep, logColour, shortDuration, stepStatus, tone } from './status';
@@ -20,11 +20,14 @@ function useStepSelection(build: Build | undefined) {
         return current;
     }, { replace: true });
     const selectStep = (step: number) => { setManual(step === runningIndex ? null : step); update(step === runningIndex ? null : step, null); };
-    const selectLine = (line: number) => { if (lineParam === line + 1) update(null, null); else { setManual(index); update(index, line); } };
+    const selectLine = (line: number) => {
+        if (lineParam === line + 1) update(index, null);
+        else { setManual(index); update(index, line); }
+    };
     return { index, line: lineParam ? lineParam - 1 : -1, selectStep, selectLine };
 }
 
-export function BuildLog({ title, summary, build, controls, closeLink, phone }: { title: string; summary: BuildSummary; build?: Build; controls: BuildControls; closeLink: string; phone: boolean }) {
+export function BuildLog({ title, summary, build, controls, closeLink, phone, loadError, onRetry }: { title: string; summary: BuildSummary; build?: Build; controls: BuildControls; closeLink: string; phone: boolean; loadError?: string; onRetry?: () => void }) {
     const builder = useBuilderName(summary.builderId);
     const now = useNow(summary.running);
     const { index, line, selectStep, selectLine } = useStepSelection(build);
@@ -53,7 +56,7 @@ export function BuildLog({ title, summary, build, controls, closeLink, phone }: 
             <div className="pdet"><small>{meta.slice(1).map(([, value]) => value).join(' · ')}</small></div>
             <div className="pnav"><AdminButtons build={summary} controls={controls} /></div>
             {build ? <div className="ptool"><Select className="pjump" label="Build step" value={String(index)} options={build.steps.map(item => ({ value: String(item.index), label: item.name }))} onChange={value => selectStep(Number(value))}><span className="mi" style={{ color: status?.colour }}>{status?.icon}</span><span>{step?.name}</span><small>{`Step ${index + 1} of ${build.steps.length}`}</small><span className="f" /><i className="mi">expand_more</i></Select>{scrollButton}</div> : null}
-            {build ? <div className="pn plog wide mpk-log">{lines}</div> : <PageLoading label="Loading the log" />}
+            {build ? <div className="pn plog wide mpk-log">{lines}</div> : loadError ? <PageFailed title="This build did not load" detail={loadError} onRetry={onRetry} /> : <PageLoading label="Loading the log" />}
         </>;
     }
     return <div className="p1body">
@@ -65,6 +68,6 @@ export function BuildLog({ title, summary, build, controls, closeLink, phone }: 
                 return <button type="button" className={item.index === index ? 'on' : ''} aria-current={item.index === index ? 'step' : undefined} style={tone(itemStatus.colour)} key={item.index} onClick={() => selectStep(item.index)}><i className="mi">{itemStatus.icon}</i>{item.name}<small>{item.finished ? shortDuration(item.startTime, item.endTime) : item.running ? shortDuration(item.startTime, new Date(now).toISOString()) : ''}</small></button>;
             })}</nav>
             <div className="pn lgp"><div className="lgt" style={tone(status?.colour ?? '#8a8272')}><i className="mi">{status?.icon}</i><b>{step?.name}</b><span className="f" />{scrollButton}</div>{lines}</div>
-        </div> : <PageLoading label="Loading the log" />}
+        </div> : loadError ? <PageFailed title="This build did not load" detail={loadError} onRetry={onRetry} /> : <PageLoading label="Loading the log" />}
     </div>;
 }

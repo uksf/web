@@ -12,9 +12,9 @@ export function Empty({ icon, title, detail }: { icon: string; title: string; de
     return <div className="pn mhint" data-state="empty"><i className="mi">{icon}</i><b>{title}</b>{detail}</div>;
 }
 
-export function DevList({ builds, selected, admin, canCreate, onNew }: { builds: BuildSummary[]; selected?: string; admin: boolean; canCreate: boolean; onNew: () => void }) {
+export function DevList({ builds, selected, admin, onNew }: { builds: BuildSummary[]; selected?: string; admin: boolean; onNew: () => void }) {
     return <nav className="pn mbv" aria-label="Dev builds">
-        {admin ? <div className="add10"><button type="button" className={canCreate ? '' : 'off'} disabled={!canCreate} onClick={onNew}><i className="mi">add</i>New build</button></div> : null}
+        {admin ? <div className="add10"><button type="button" onClick={onNew}><i className="mi">add</i>New build</button></div> : null}
         <div className="sc10 list-rows">{builds.map(build => {
             const status = buildStatus(build);
             return <Link to={`?build=${build.id}`} replace className={build.id === selected ? 'on' : ''} aria-current={build.id === selected ? 'page' : undefined} style={tone(status.colour)} key={build.id}><i className="mi">{status.icon}</i><b>{`#${build.buildNumber}`}</b><span><em>{headline(build)}</em><small><u className="bw" style={{ color: status.colour }}>{status.label}</u>{` · ${dateTime(build.startTime)}`}</small></span></Link>;

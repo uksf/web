@@ -72,7 +72,8 @@ export function groupMods(mods: WorkshopMod[], search: string): Section[] {
     }));
 }
 
-export function modDetail(mod: WorkshopMod, key: SectionKey): string {
+export function modDetail(mod: WorkshopMod, key: SectionKey, datesFailed = false): string {
+    if (datesFailed && key === 'installed' && mod.status === 'Installed') return 'Update status unknown';
     if (key === 'updatesAvailable' && validDate(mod.updatedDate)) return `Updated on Steam ${dayMonth(mod.updatedDate)}`;
     if (key === 'installed') return [mod.modpackVersionFirstAdded ? `Added with ${mod.modpackVersionFirstAdded}` : '', mod.modpackVersionLastUpdated ? `updated with ${mod.modpackVersionLastUpdated}` : ''].filter(Boolean).join(' · ');
     if (key === 'needsAttention' && interventionRequired(mod) && !mod.statusMessage) return 'Choose which files to install';

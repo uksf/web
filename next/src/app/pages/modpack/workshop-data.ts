@@ -26,7 +26,8 @@ export function useWorkshop() {
         ReceiveWorkshopModUpdate: (...args: unknown[]) => void reloadMod(String(args[0]))
     }, () => void query.refetch());
     const byId = new Map((dates.data ?? []).map(item => [item.steamId, item.updatedDate]));
-    const mods = query.data?.map(mod => ({ ...mod, updatedDate: byId.get(mod.steamId) ?? mod.updatedDate }));
+    const datesFailed = dates.isError;
+    const mods = query.data?.map(mod => ({ ...mod, updatedDate: datesFailed ? undefined : byId.get(mod.steamId) ?? mod.updatedDate }));
     const markUpdating = (mod: WorkshopMod) => setData<WorkshopMod[]>(workshopPath, current => replaceMod(current, { ...mod, status: 'Updating' }));
-    return { query, mods, reloadMod, markUpdating };
+    return { query, dates, mods, datesFailed, reloadMod, markUpdating };
 }

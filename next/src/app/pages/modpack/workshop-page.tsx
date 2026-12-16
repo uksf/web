@@ -4,7 +4,7 @@ import { steamPath } from './steam-path';
 import { ConfirmDialog } from '../../../ui/confirm-dialog';
 import { useCore } from '../../core-context';
 import { usePhone } from '../../shell/use-phone';
-import { QueryView } from '../../states';
+import { PageFailed, QueryView } from '../../states';
 import { useCall } from './call';
 import { ModpackFrame, useAccess } from './frame';
 import { InstallDialog, type InstallRequest } from './install-dialog';
@@ -32,16 +32,20 @@ function infoLinks(mod: WorkshopMod): MenuItem[] {
     ];
 }
 
-function Detail({ mod, section }: { mod: WorkshopMod; section: SectionKey }) {
-    const text = modDetail(mod, section);
+function unknownStatus(mod: WorkshopMod, section: SectionKey, datesFailed: boolean) {
+    return datesFailed && section === 'installed' && mod.status === 'Installed' ? 'unknown' : undefined;
+}
+
+function Detail({ mod, section, datesFailed }: { mod: WorkshopMod; section: SectionKey; datesFailed: boolean }) {
+    const text = modDetail(mod, section, datesFailed);
     return hasError(mod) ? <span className="er">{text}</span> : <>{text}</>;
 }
 
-function Row({ mod, section, actions }: { mod: WorkshopMod; section: SectionKey; actions: Action[] }) {
+function Row({ mod, section, actions, datesFailed }: { mod: WorkshopMod; section: SectionKey; actions: Action[]; datesFailed: boolean }) {
     const [info, setInfo] = useState(false);
     return <div className="mwr" data-testid="workshop-mod">
         <b><button type="button" className="mpk-name" aria-expanded={info} onClick={() => setInfo(!info)}><ModName name={mod.name} /></button></b>
-        <span><Detail mod={mod} section={section} /></span>
+        <span data-update-status={unknownStatus(mod, section, datesFailed)}><Detail mod={mod} section={section} datesFailed={datesFailed} /></span>
         <span className="acts">{actions.map(action => action.tone === 'gold' && action.key !== 'update'
             ? <button type="button" className="gd" key={action.key} onClick={action.run}>{action.label}</button>
             : <button type="button" className={`ibn${action.tone ? ` ${action.tone}` : ''}`} title={action.label} aria-label={`${action.label} ${mod.name}`} key={action.key} onClick={action.run}><i className="mi">{action.icon}</i></button>)}</span>
@@ -50,12 +54,12 @@ function Row({ mod, section, actions }: { mod: WorkshopMod; section: SectionKey;
     </div>;
 }
 
-function PhoneRow({ mod, section, actions }: { mod: WorkshopMod; section: SectionKey; actions: Action[] }) {
+function PhoneRow({ mod, section, actions, datesFailed }: { mod: WorkshopMod; section: SectionKey; actions: Action[]; datesFailed: boolean }) {
     const items: MenuItem[] = [...actions.map(action => ({ key: action.key, label: action.label, icon: action.icon, tone: action.tone === 'del' ? 'del' : undefined, onSelect: action.run })), ...infoLinks(mod)];
     const inline = actions.filter(action => action.label !== 'Uninstall');
     return <div className="pwk" data-testid="workshop-mod">
         <span className="t"><b><ModName name={mod.name} /></b><span className="f" /><Menu className="ib" label={`Actions for ${mod.name}`} trigger={<i className="mi">more_vert</i>} items={items} /></span>
-        <small><Detail mod={mod} section={section} /></small>
+        <small data-update-status={unknownStatus(mod, section, datesFailed)}><Detail mod={mod} section={section} datesFailed={datesFailed} /></small>
         {inline.length ? <span className="acts">{inline.map(action => <button type="button" className={action.tone === 'gold' ? 'gd' : action.tone === 'del' ? 'gb gx' : 'gb'} key={action.key} onClick={action.run}>{action.short ?? action.label}</button>)}</span> : null}
     </div>;
 }
@@ -66,7 +70,7 @@ export function WorkshopPage() {
     const { messages } = useCore();
     const [params, setParams] = useSearchParams();
     const filter = params.get('filter') ?? '';
-    const { query, mods, reloadMod, markUpdating } = useWorkshop();
+    const { query, dates, mods, datesFailed, reloadMod, markUpdating } = useWorkshop();
     const call = useCall();
     const [installing, setInstalling] = useState(false);
     const [resolving, setResolving] = useState<WorkshopMod | null>(null);
@@ -99,12 +103,17 @@ export function WorkshopPage() {
     const sections = groupMods(mods ?? [], filter).filter(section => section.mods.length);
     const search = <div className="inp2"><i className="mi">search</i><input aria-label="Search mods" placeholder="Search mods" value={filter} onChange={event => setFilter(event.target.value)} /></div>;
     const installButton = admin ? <button type="button" className="gd" onClick={() => setInstalling(true)}><i className="mi">add</i>{phone ? 'Install' : 'Install mod'}</button> : null;
-    const list = (body: ReactNode) => phone ? <><div className="ptool">{search}{installButton}</div>{body}</> : <div className="p1body"><div className="mtb">{search}<span className="f" />{installButton}</div>{body}</div>;
+    const datesAlert = dates.isError ? <PageFailed title="Steam update dates did not load" detail={dates.error?.error} onRetry={() => void dates.refetch()} /> : null;
+    const list = (body: ReactNode) => phone
+        ? <><div className="ptool">{search}{installButton}</div>{datesAlert}{body}</>
+        : <div className="p1body"><div className="mtb">{search}<span className="f" />{installButton}</div>{datesAlert}{body}</div>;
     return <ModpackFrame>
         <QueryView query={query} failed="Workshop mods did not load">{() => list(sections.length
             ? sections.map(section => <section className="mws" key={section.key} aria-label={section.label}>
                 <div className="mwh" style={{ '--k': section.colour } as CSSProperties}><i />{section.label}<small>{section.mods.length}</small></div>
-                <div className="pn mwp list-rows">{section.mods.map(mod => phone ? <PhoneRow key={mod.id} mod={mod} section={section.key} actions={actionsFor(mod)} /> : <Row key={mod.id} mod={mod} section={section.key} actions={actionsFor(mod)} />)}</div>
+                <div className="pn mwp list-rows">{section.mods.map(mod => phone
+                    ? <PhoneRow key={mod.id} mod={mod} section={section.key} actions={actionsFor(mod)} datesFailed={datesFailed} />
+                    : <Row key={mod.id} mod={mod} section={section.key} actions={actionsFor(mod)} datesFailed={datesFailed} />)}</div>
             </section>)
             : <div className="pn mhint" data-state="empty"><i className="mi">extension</i><b>{filter ? 'No mods match your search' : 'No Workshop mods installed'}</b></div>)}
         </QueryView>

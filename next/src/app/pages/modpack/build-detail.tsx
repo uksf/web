@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { PageFailed } from '../../states';
 import { useBuilderName } from './builds-data';
 import { branchName, buildStatus, commitLines, dateTime, duration, hasSteps, shortDuration, stepStatus, tone } from './status';
 import { BuildResult, type Build, type BuildSummary } from './types';
@@ -15,7 +16,7 @@ export function useNow(active: boolean): number {
     return now;
 }
 
-export type BuildControls = { admin: boolean; canRebuild: boolean; cancelling: boolean; onCancel: () => void; onRebuild: () => void };
+export type BuildControls = { admin: boolean; canRebuild: boolean; cancelling: boolean; rebuilding: boolean; onCancel: () => void; onRebuild: () => void };
 
 export function StatusPill({ build }: { build: BuildSummary }) {
     const status = buildStatus(build);
@@ -24,7 +25,10 @@ export function StatusPill({ build }: { build: BuildSummary }) {
 
 export function AdminButtons({ build, controls }: { build: BuildSummary; controls: BuildControls }) {
     if (!controls.admin) return null;
-    return <>{!build.finished && !controls.cancelling ? <button type="button" className="gb" onClick={controls.onCancel}><i className="mi">stop</i>Cancel build</button> : null}{controls.canRebuild ? <button type="button" className="gb" onClick={controls.onRebuild}><i className="mi">replay</i>Rebuild</button> : null}</>;
+    return <>
+        {!build.finished && !controls.cancelling ? <button type="button" className="gb" onClick={controls.onCancel}><i className="mi">stop</i>Cancel build</button> : null}
+        {controls.canRebuild ? <button type="button" className="gb" disabled={controls.rebuilding} onClick={controls.onRebuild}><i className="mi">replay</i>Rebuild</button> : null}
+    </>;
 }
 
 export function buildMeta(build: BuildSummary, builder: string, now: number): [string, string][] {
@@ -50,24 +54,25 @@ export function stripAnsi(text: string): string {
     return text.replace(new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*[A-Za-z]`, 'g'), '');
 }
 
-export function BuildDetail({ title, summary, build, controls, logLink, phone, back }: { title: string; summary: BuildSummary; build?: Build; controls: BuildControls; logLink: (step?: number, line?: number) => string; phone: boolean; back?: ReactNode }) {
+export function BuildDetail({ title, summary, build, controls, logLink, phone, loadError, onRetry }: { title: string; summary: BuildSummary; build?: Build; controls: BuildControls; logLink: (step?: number, line?: number) => string; phone: boolean; loadError?: string; onRetry?: () => void }) {
     const builder = useBuilderName(summary.builderId);
     const now = useNow(summary.running);
     const meta = buildMeta(summary, builder, now);
     const changes = commitLines(summary.commit?.message);
     const steps = build?.steps ?? [];
     const logButton = hasSteps(build ?? summary) ? <Link to={logLink()} className="gd"><i className="mi">terminal</i>Build log</Link> : null;
+    const missing = !build && loadError ? <PageFailed title="This build did not load" detail={loadError} onRetry={onRetry} /> : null;
     const stepList = steps.length ? <><h3>Steps</h3><div className={phone ? 'pn mpk-list' : 'mbs'}>{steps.map(step => {
         const status = stepStatus(step);
         return <Link to={logLink(step.index + 1)} className={phone ? 'pstp' : step.running ? 'cur' : ''} style={tone(status.colour)} key={step.index}><span className={phone ? 'psn' : 'n'}>{step.index + 1}</span><i className="mi">{status.icon}</i>{step.name}{phone ? <small>{step.finished ? shortDuration(step.startTime, step.endTime) : ''}</small> : <span className="t">{step.finished ? shortDuration(step.startTime, step.endTime) : ''}</span>}</Link>;
     })}</div></> : null;
     if (phone) {
-        return <>{back}<div className="pnav"><AdminButtons build={summary} controls={controls} />{logButton}</div><div className="pn pmeta">{meta.map(([label, value]) => <span key={label}><small>{label}</small><b>{value}</b></span>)}</div>{build ? <FailedExcerpt build={build} logLink={logLink} /> : null}<h3>Changes</h3><ul className="mbc">{changes.map((change, index) => <li key={index}>{change}</li>)}</ul>{stepList}</>;
+        return <><div className="pnav"><AdminButtons build={summary} controls={controls} />{logButton}</div><div className="pn pmeta">{meta.map(([label, value]) => <span key={label}><small>{label}</small><b>{value}</b></span>)}</div>{build ? <FailedExcerpt build={build} logLink={logLink} /> : missing}<h3>Changes</h3><ul className="mbc">{changes.map((change, index) => <li key={index}>{change}</li>)}</ul>{stepList}</>;
     }
     return <section className="pn mbd" aria-label={title}>
         <div className="mbh"><div className="hd big">{title}</div><StatusPill build={summary} /><span className="f" /><AdminButtons build={summary} controls={controls} />{logButton}</div>
         <div className="mbm">{meta.map(([label, value]) => <span key={label}><small>{label}</small><b>{value}</b></span>)}</div>
-        {build ? <FailedExcerpt build={build} logLink={logLink} /> : null}
+        {build ? <FailedExcerpt build={build} logLink={logLink} /> : missing}
         <h3>Changes</h3><ul className="mbc">{changes.map((change, index) => <li key={index}>{change}</li>)}</ul>
         {stepList}
     </section>;

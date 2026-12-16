@@ -6,7 +6,7 @@ import type { NewBuild } from './types';
 const noBranch = 'No branch';
 const commitPattern = /^[a-fA-F0-9]{40}$/;
 
-export function NewBuildDialog({ branches, pending, onClose, onRun }: { branches: string[]; pending: boolean; onClose: () => void; onRun: (build: NewBuild) => void }) {
+export function NewBuildDialog({ branches, branchError, pending, onClose, onRetryBranches, onRun }: { branches: string[]; branchError?: string; pending: boolean; onClose: () => void; onRetryBranches?: () => void; onRun: (build: NewBuild) => void }) {
     const options = [noBranch, ...branches];
     const [configuration, setConfiguration] = useState('Development');
     const [branch, setBranch] = useState(noBranch);
@@ -18,6 +18,7 @@ export function NewBuildDialog({ branches, pending, onClose, onRun }: { branches
     const run = () => { if (valid) onRun({ reference: branch !== noBranch ? branch : commit, ...force, configuration: configuration.toLowerCase() }); };
     return <ModpackDialog title="New build" icon="build" description="Select a branch or enter a commit ID to run a new build from" onClose={onClose} onSubmit={run} footer={<div className="qft"><button type="button" className="qb s" onClick={onClose}>Cancel</button><button type="submit" className="qb p" disabled={!valid || pending}>Run</button></div>}>
         <div className="qfm">
+            {branchError ? <div className="qerr" role="alert"><span>{branchError}</span><button type="button" className="qb s" onClick={onRetryBranches}>Try again</button></div> : null}
             <div className="qfl"><label id="build-configuration">Configuration</label><Select className="qin" iconClassName="qmi" label="Configuration" value={configuration} options={['Development', 'Release']} onChange={setConfiguration} /></div>
             <div className="qfl"><label id="build-branch">Branch</label><Select className="qin" iconClassName="qmi" label="Branch" value={branch} options={options} onChange={setBranch} /></div>
             <div className="qor">or</div>
