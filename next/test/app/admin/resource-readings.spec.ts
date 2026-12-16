@@ -72,6 +72,16 @@ test('a sample without a publication records no FPS point', async ({ page }) => 
     await expect(await tooltipAt(1)).toContainText('Main 41');
 });
 
+test('an expired selection clears the tooltip and keeps the slider in range', async ({ page }) => {
+    const { fps, sample, tooltipAt } = await openLive(page, jarvisFirst);
+    await sample(later(10));
+    await expect(await tooltipAt(0)).toContainText(later(10).at.slice(11, 19));
+    await sample(later(16 * 60));
+    await expect(fps.locator('.tt')).toHaveCount(0);
+    await expect(fps.getByRole('slider')).toHaveAttribute('aria-valuenow', '0');
+    await expect(fps.getByRole('slider')).not.toHaveAttribute('aria-valuetext');
+});
+
 test('an FPS series older than the live window drops out', async ({ page }) => {
     const dev = { id: 'srv-dev', name: 'Dev', fps: 30, aiCount: 5, mission: null, startedAt: null, headless: [] };
     const { hubs, fps, sample } = await openLive(page, [...jarvisFirst, dev]);

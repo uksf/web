@@ -33,8 +33,27 @@ async function openOlderDraft(page: Page, replies: Reply[], extra: Parameters<ty
         hubs.send('board', 'ReceiveBoardUpdated', { boardId: 'unit-tasks' });
         return response;
     };
-    return { title, refresh, release: () => release() };
+    const refreshBoard = async (status: number) => {
+        state.boardStatus = status;
+        const response = page.waitForResponse(response => response.url().endsWith('/boards/unit-tasks') && response.status() === status);
+        hubs.send('board', 'ReceiveBoardUpdated', { boardId: 'unit-tasks' });
+        await response;
+    };
+    return { title, refresh, refreshBoard, release: () => release() };
 }
+
+test('a board refresh failure preserves the draft through recovery but losing access closes it', async ({ page }) => {
+    const { title, refreshBoard } = await openOlderDraft(page, []);
+    await refreshBoard(500);
+    await expect(page.getByText('Board refresh failed')).toBeVisible();
+    await expect(title).toHaveValue('Unsaved draft title');
+    await refreshBoard(200);
+    await expect(page.getByText('Board refresh failed')).toHaveCount(0);
+    await expect(title).toHaveValue('Unsaved draft title');
+    await refreshBoard(403);
+    await expect(page.getByText("You don't have access to this board")).toBeVisible();
+    await expect(title).toHaveCount(0);
+});
 
 test('an unsaved older Done title survives a shifted page boundary', async ({ page }) => {
     const { title, refresh } = await openOlderDraft(page, ['shifted']);
