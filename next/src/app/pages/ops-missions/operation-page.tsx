@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { Facts, Icon, Pill, Section } from '../../../ops-missions-bits';
 import { MissionStatus, OperationStatus, missionPath, operationPath, useCan, useIntel, useMissions, useOperation, type MissionDto, type Operation } from './data';
-import { fileMissing, mapLabel, mapOfFile, missionOpen, missionSpan, missionStatus, nextMission, operationStatus, playedSummary, plural, when } from './format';
+import { autoLaunchPending, fileMissing, mapLabel, mapOfFile, missionOpen, missionSpan, missionStatus, nextMission, operationStatus, playedSummary, plural, when } from './format';
 import { LaunchButton } from './launch';
 import { OpsLayout } from './ops-layout';
 import { Body, Gallery, IntelList, LinkButton } from './parts';
@@ -26,7 +26,7 @@ export function MissionTile({ campaignId, dto, next }: { campaignId: string; dto
         <div className="ft">
             {mission.status === MissionStatus.Complete
                 ? <>{mission.sessionId ? <LinkButton kind="b2" small icon="article" label="AAR" to={`/operations/aar?session=${encodeURIComponent(mission.sessionId)}`} /> : null}<LinkButton kind="b2" small icon="arrow_forward" label="Open" to={path} /></>
-                : <><LinkButton kind="b2" small icon="description" label="WARNO" to={`${path}/warno`} /><span className="f" />{missionOpen(mission) && mission.autoLaunch && !missing ? <span className="mu2" title={`Launches by itself at ${when(mission.scheduledTime).split(', ')[1]}`}><Icon name="schedule" /></span> : null}<LaunchButton small dto={dto} campaignId={campaignId} /></>}
+                : <><LinkButton kind="b2" small icon="description" label="WARNO" to={`${path}/warno`} /><span className="f" />{missionOpen(mission) && autoLaunchPending(mission) && !missing ? <span className="mu2" title={`Launches by itself at ${when(mission.scheduledTime).split(', ')[1]}`}><Icon name="schedule" /></span> : null}<LaunchButton small dto={dto} campaignId={campaignId} /></>}
         </div>
     </div>;
 }

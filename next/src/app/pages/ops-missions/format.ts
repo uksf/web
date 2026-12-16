@@ -74,6 +74,10 @@ export function missionOpen(mission: { status: number; scheduledTime: string; la
     return Date.parse(mission.scheduledTime) >= now.getTime();
 }
 
+export function autoLaunchPending(mission: { autoLaunch: boolean; launchedAt?: string | null }): boolean {
+    return mission.autoLaunch && !mission.launchedAt;
+}
+
 export function playedSummary(missions: MissionDto[], now = new Date()): string {
     const played = missions.filter(dto => dto.mission.status === MissionStatus.Complete).length;
     const left = missions.filter(dto => missionOpen(dto.mission, now)).length;
