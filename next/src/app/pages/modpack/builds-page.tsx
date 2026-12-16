@@ -6,7 +6,7 @@ import { QueryView } from '../../states';
 import { BuildDetail, type BuildControls } from './build-detail';
 import { BuildLog } from './build-log';
 import { DevList, Empty, PhoneDevList, PhoneRcList, Picker, RcList } from './build-lists';
-import { groupRcs, matchesRequestedBuild, rebuildRequest, useBranches, useBuild, useBuildList, type BuildsKind, type RcGroup, type RequestedBuild } from './builds-data';
+import { groupRcs, useBranches, useBuild, useBuildList, type BuildsKind, type CreatedBuild, type RcGroup } from './builds-data';
 import { useCall } from './call';
 import { Back, ModpackFrame, useAccess, useTablet } from './frame';
 import { NewBuildDialog } from './new-build-dialog';
@@ -48,9 +48,8 @@ function BuildsPage({ kind }: { kind: BuildsKind }) {
     const [cancelling, setCancelling] = useState(false);
     const [rebuilding, setRebuilding] = useState(false);
     const rebuildLock = useRef(false);
-    const expected = useRef<{ request: RequestedBuild; known: Set<string> } | null>(null);
-    const expiry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-    const call = useCall();
+    const [created, setCreated] = useState<string | null>(null);
+    const call = useCall<CreatedBuild>();
     const branches = useBranches(admin && kind === 'dev');
     const choose = (build: BuildSummary) =>
         setSearch(
@@ -63,22 +62,15 @@ function BuildsPage({ kind }: { kind: BuildsKind }) {
             },
             { replace: true }
         );
-    const query = useBuildList(kind, (build) => {
-        const wanted = expected.current;
-        if (!wanted || wanted.known.has(build.id) || !matchesRequestedBuild(build, wanted.request)) return;
-        expected.current = null;
-        clearTimeout(expiry.current);
-        setCancelling(false);
-        choose(build);
-    });
+    const query = useBuildList(kind);
     const builds = query.data ?? [];
-    const expectBuild = (request: RequestedBuild) => {
-        clearTimeout(expiry.current);
-        const pending = { request, known: new Set(builds.map(item => item.id)) };
-        expected.current = pending;
-        expiry.current = setTimeout(() => { if (expected.current === pending) expected.current = null; }, 120000);
-    };
-    useEffect(() => () => clearTimeout(expiry.current), []);
+    const arrived = created ? builds.find(item => item.id === created) : undefined;
+    useEffect(() => {
+        if (!arrived) return;
+        setCreated(null);
+        choose(arrived);
+    }, [arrived]);
+    const selectCreated = (result: CreatedBuild) => setCreated(result?.id ?? null);
     const { groups, group, build: selected } = selection(kind, builds, search, !phone);
     const detail = useBuild(selected);
     const build = detail.build;
@@ -124,20 +116,20 @@ function BuildsPage({ kind }: { kind: BuildsKind }) {
             if (!selected || rebuildLock.current) return;
             rebuildLock.current = true;
             setRebuilding(true);
-            expectBuild(rebuildRequest(selected, builds));
             void call.mutateAsync({ method: 'POST', path: `/modpack/builds/${selected.id}/rebuild` })
-                .catch(error => { expected.current = null; showError(error); })
+                .then(selectCreated, showError)
                 .finally(() => { rebuildLock.current = false; setRebuilding(false); });
         }
     };
     const run = (body: NewBuild) => {
-        expectBuild({ kind: 'new', reference: body.reference });
         call.mutate(
             { method: 'POST', path: '/modpack/newbuild', body },
             {
-                onSuccess: () => setCreating(false),
+                onSuccess: (result) => {
+                    setCreating(false);
+                    selectCreated(result);
+                },
                 onError: (error) => {
-                    expected.current = null;
                     setCreating(false);
                     showError(error);
                 }

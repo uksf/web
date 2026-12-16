@@ -1,35 +1,11 @@
 import { useEffect } from 'react';
 import { useHub } from '../../hubs';
 import { useApiQuery, useSetApiData } from '../../query';
-import { GameEnvironment, type Build, type BuildStep, type BuildSummary } from './types';
+import { type Build, type BuildStep, type BuildSummary } from './types';
 
 export type BuildsKind = 'dev' | 'rc';
 export type RcGroup = { version: string; builds: BuildSummary[] };
-export type RequestedBuild = { kind: 'new'; reference: string } | { kind: 'rebuild'; number: number; environment: number; version: string; branch: string };
-
-const commitSha = /^[a-fA-F0-9]{40}$/;
-const branchName = (branch: string) => branch.replace(/^refs\/heads\//, '');
-
-export function rebuildRequest(selected: BuildSummary, builds: BuildSummary[]): RequestedBuild {
-    const latest = selected.environment === GameEnvironment.Dev
-        ? builds.filter(item => item.environment === GameEnvironment.Dev).sort((left, right) => right.buildNumber - left.buildNumber)[0]
-        : selected;
-    return { kind: 'rebuild', number: selected.buildNumber, environment: selected.environment, version: selected.version, branch: latest?.commit?.branch ?? '' };
-}
-
-export function matchesRequestedBuild(build: BuildSummary, requested: RequestedBuild): boolean {
-    if (build.isRebuild && requested.kind !== 'rebuild') return false;
-    if (requested.kind === 'rebuild') {
-        const message = requested.environment === GameEnvironment.Release ? `Re-deployment of release ${requested.version}` : `Rebuild of #${requested.number}`;
-        const versionOk = requested.environment === GameEnvironment.Dev || build.version === requested.version;
-        const branchOk = branchName(build.commit?.branch ?? '') === branchName(requested.branch);
-        return build.isRebuild && build.environment === requested.environment && versionOk && branchOk && build.commit?.message === message;
-    }
-    const commit = build.commit;
-    if (!commit || build.isRebuild) return false;
-    if (commitSha.test(requested.reference)) return commit.after.toLowerCase() === requested.reference.toLowerCase();
-    return branchName(commit.branch) === requested.reference;
-}
+export type CreatedBuild = { id: string } | null;
 
 const listPath: Record<BuildsKind, string> = { dev: '/modpack/builds', rc: '/modpack/rcs' };
 const listEvent: Record<BuildsKind, string> = { dev: 'ReceiveBuild', rc: 'ReceiveReleaseCandidateBuild' };
@@ -46,7 +22,7 @@ export function groupRcs(builds: BuildSummary[]): RcGroup[] {
     return versions.map(version => ({ version, builds: builds.filter(build => build.version === version).sort(byNumber) }));
 }
 
-export function useBuildList(kind: BuildsKind, onIncoming: (build: BuildSummary) => void) {
+export function useBuildList(kind: BuildsKind) {
     const path = listPath[kind];
     const query = useApiQuery<BuildSummary[]>(path, { staleTime: 0 });
     const setData = useSetApiData();
@@ -54,7 +30,6 @@ export function useBuildList(kind: BuildsKind, onIncoming: (build: BuildSummary)
         [listEvent[kind]]: (...args: unknown[]) => {
             const build = args[0] as BuildSummary;
             setData<BuildSummary[]>(path, current => patchBuild(current, build));
-            onIncoming(build);
         }
     }, () => void query.refetch());
     return query;
