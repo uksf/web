@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Fragment, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { apiKey, useApiQuery } from '../../query';
+import { useApiQuery } from '../../query';
 import { ChipPicker } from './chip-picker';
 import type { FooterState } from './request-form';
 import { useMembers } from './request-kinds';
@@ -49,11 +49,7 @@ export function TrainingForm({ memberIds, onDone, footer, phone }: { memberIds: 
     const complete = members.every(member => Object.hasOwn(held, member));
     const ready = members.length > 0 && members.length <= 200 && heldQuery.isSuccess && !heldQuery.isFetching && complete;
     const client = useQueryClient();
-    const { pending, send } = useSend(() => {
-        const path = heldPath(members);
-        if (path) void client.invalidateQueries({ queryKey: apiKey(path) });
-        onDone();
-    });
+    const { pending, send } = useSend(onDone);
     const labels = Object.fromEntries([...memberOptions, ...trainingOptions].map(option => [option.value, option.label]));
     const cellKey = (cell: Cell) => `${cell.member}:${cell.training}`;
     const fixed = (cell: Cell) => (held[cell.member] ?? []).includes(cell.training) !== remove;
@@ -66,6 +62,10 @@ export function TrainingForm({ memberIds, onDone, footer, phone }: { memberIds: 
         if (!ready || !cells.length || pending) return;
         const batch = calls(cells, remove);
         const failed = await send(batch);
+        if (failed.length < batch.length) void client.invalidateQueries({ predicate: query => {
+            const path = query.queryKey[0] === 'api' ? query.queryKey[1] : null;
+            return typeof path === 'string' && (path.startsWith('/accounts/training?') || /^\/accounts\/[^/]+\/training(?:\?|$)/.test(path) || path.startsWith('/command/members?'));
+        } });
         if (!failed.length) return;
         const keep = new Set(failed.flatMap(index => (batch[index][2] as { accountIds: string[] }).accountIds));
         setMembers(current => current.filter(member => keep.has(member)));
