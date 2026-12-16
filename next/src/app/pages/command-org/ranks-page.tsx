@@ -75,7 +75,7 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
         const names = holders(census.data, member => member.rankObject?.name === deleting.name);
         return { title: `Delete ${deleting.name}?`, ...holdersSummary(names.length, 'rank', 'They lose the rank and get a notification'), members: names, action: 'Delete rank' };
     })() : null;
-    const dialog = confirmation ? <ConfirmDialog confirmation={confirmation} pending={remove.isPending} onConfirm={confirmDelete} onClose={() => setDeleting(null)} /> : null;
+    const dialog = confirmation ? <ConfirmDialog confirmation={confirmation} pending={remove.isPending} census={census} onConfirm={confirmDelete} onClose={() => setDeleting(null)} /> : null;
 
     if (phone) {
         const editing = form?.mode === 'edit' ? form.rank : undefined;

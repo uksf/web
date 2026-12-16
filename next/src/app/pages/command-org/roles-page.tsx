@@ -69,7 +69,7 @@ function Roles({ roles }: { roles: Role[] }) {
         const names = holders(census.data, member => member.roleObject?.name === deleting.name);
         return { title: `Delete ${deleting.name}?`, ...holdersSummary(names.length, 'role', 'They lose the role and get a notification'), members: names, action: 'Delete role' };
     })() : null;
-    const dialog = confirmation && deleting ? <ConfirmDialog confirmation={confirmation} pending={remove.isPending} onConfirm={() => remove.mutate(deleting.id, { onSuccess: next => { store(next); setDeleting(null); setForm(null); }, onError: error => { setDeleting(null); showError(error); } })} onClose={() => setDeleting(null)} /> : null;
+    const dialog = confirmation && deleting ? <ConfirmDialog confirmation={confirmation} pending={remove.isPending} census={census} onConfirm={() => remove.mutate(deleting.id, { onSuccess: next => { store(next); setDeleting(null); setForm(null); }, onError: error => { setDeleting(null); showError(error); } })} onClose={() => setDeleting(null)} /> : null;
 
     if (phone) return <div className="r7" data-testid="roles">
         {admin ? <button type="button" className="gd" onClick={() => setForm({})}><i className="mi">add</i>Add role</button> : null}
