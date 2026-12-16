@@ -60,12 +60,12 @@ body.mpk-open { overflow: hidden; }
 .mpk-layer .qft .push { margin-left: auto; }
 
 .app-shell:has(.guide-step) { height: 100vh; max-height: 100vh; overflow: hidden; }
-.app-shell:has(.guide-step) .vh-b,
-.app-shell:has(.guide-step) .app-main { min-height: 0; overflow: hidden; }
-.modpack:has(.guide-step) { flex: 1; min-height: 0; overflow: hidden; }
+.app-shell:has(.guide-step) .vh-b { min-height: 0; overflow: hidden; }
+.app-shell:has(.guide-step) .app-main { min-height: 0; overflow: auto; }
+.modpack:has(.guide-step) { flex: 1 0 100%; overflow: auto; }
 .modpack:has(.guide-step) .mgx { flex: 1; min-height: 0; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
 .modpack:has(.guide-step) .mgidx { max-height: 100%; overflow: auto; }
-.guide-step { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.guide-step { flex: 1; min-height: 16rem; display: flex; flex-direction: column; gap: 12px; }
 .guide-step-top { display: flex; align-items: center; gap: 14px; }
 .guide-step-top .hd { margin: 0; }
 .guide-step-top small { color: var(--dust); font-size: 13px; }
