@@ -70,8 +70,21 @@ export function serversHandlers(options: ServersMock, calls: Call[]): RequestHan
         ...(options.extra ?? []),
         http.get(`${apiUrl}/gameservers`, () => options.failList ? HttpResponse.json({ error: 'Database unavailable', statusCode: 500 }, { status: 500 }) : HttpResponse.json({ servers: list, instanceCount: list.filter(item => item.status.running).length, missions })),
         http.get(`${apiUrl}/displayName/:id`, ({ params }) => HttpResponse.json(String(params.id))),
+        http.get(`${apiUrl}/gameservers/available`, async ({ request }) => {
+            await record(request);
+            const url = new URL(request.url);
+            const name = url.searchParams.get('name');
+            const id = url.searchParams.get('id');
+            if (name === 'killall' || name === 'disabled') return HttpResponse.json({ error: `${name} is a reserved server name`, statusCode: 400 }, { status: 400 });
+            return HttpResponse.json(list.some(item => item.id !== id && (item.name === name || String(item.apiPort) === name)));
+        }),
         http.get(`${apiUrl}/gameservers/disabled`, () => HttpResponse.json(!!options.disabled)),
         http.get(`${apiUrl}/gameservers/:id/mods`, () => HttpResponse.json(availableMods)),
+        http.get(`${apiUrl}/gameservers/:id`, async ({ request, params }) => {
+            await record(request);
+            const server = list.find(item => item.id === params.id);
+            return HttpResponse.json(server ? { ...server, password: 'stored-pass', adminPassword: 'stored-admin' } : null, { status: server ? 200 : 404 });
+        }),
         http.post(`${apiUrl}/gameservers/:id/launch`, async ({ request }) => { const body = await bodyOf(request.clone()); await record(request); return options.launch ? options.launch(body) : HttpResponse.json([]); }),
         http.post(`${apiUrl}/missions/upload`, async ({ request }) => { await record(request); return HttpResponse.json({ missions, missionReports: [{ mission: 'NewOp.Altis.pbo', reports: [] }] }); }),
         http.post(`${apiUrl}/gameservers/:value`, async ({ request, params }) => {

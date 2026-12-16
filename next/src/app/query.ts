@@ -104,7 +104,7 @@ function requestReads(kind: string | undefined, recipient?: string): Match {
 }
 
 function accountReads(method: string, path: string, scope?: WriteScope): Match | 'clear' | null {
-    if (method === 'GET' && path.startsWith('/discharges/reinstate/')) return anyOf(dischargeReads, accountDocument(scope?.accountId));
+    if (method === 'POST' && path.startsWith('/discharges/reinstate/')) return anyOf(dischargeReads, accountDocument(scope?.accountId));
     if (method === 'GET') return null;
     if (method === 'HUB') return requestReads(undefined, scope?.recipient);
     if (method === 'PUT' && path === '/accounts/password') return 'clear';

@@ -58,14 +58,20 @@ export class GameServersService {
         });
     }
 
+    getServer(id: string): Observable<{ password?: string; adminPassword?: string }> {
+        return this.httpClient.get<{ password?: string; adminPassword?: string }>(`${this.urls.apiUrl}/gameservers/${id}`);
+    }
+
     editServer(server: unknown): Observable<boolean> {
         return this.httpClient.patch<boolean>(`${this.urls.apiUrl}/gameservers`, server, {
             headers: new HttpHeaders({ 'Content-Type': 'application/json' })
         });
     }
 
-    checkServerExists(value: unknown, server: unknown): Observable<boolean> {
-        return this.httpClient.post<boolean>(`${this.urls.apiUrl}/gameservers/${value}`, server);
+    checkServerExists(value: unknown, server: { id?: string } | null): Observable<boolean> {
+        const params = new URLSearchParams({ name: String(value ?? '') });
+        if (server?.id) params.set('id', server.id);
+        return this.httpClient.get<boolean>(`${this.urls.apiUrl}/gameservers/available?${params}`);
     }
 
     getServerMods(serverId: string): Observable<ServerMod[]> {

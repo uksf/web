@@ -32,8 +32,8 @@ function useDischargeActions() {
     const reinstate = useMutation<DischargeCollection[], ApiError, DischargeCollection>({
         mutationFn: async person => {
             const path = `/discharges/reinstate/${person.id}`;
-            const result = await api.request<DischargeCollection[]>('GET', path);
-            await settleAccountWrite(client, 'GET', path, { accountId: person.accountId });
+            const result = await api.request<DischargeCollection[]>('POST', path);
+            await settleAccountWrite(client, 'POST', path, { accountId: person.accountId });
             return result;
         }
     });

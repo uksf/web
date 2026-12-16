@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useApiMutation, useApiQuery } from '../../query';
+import { useApiQuery } from '../../query';
 import type { ModLoad } from './editor-fields';
 import { serverOption, type GameServer, type ServerMod } from './servers-model';
 
@@ -10,7 +10,7 @@ export const headlessCounts = [1, 2, 3] as const;
 export const blankDraft: ServerDraft = { name: '', hostName: '', port: '', apiPort: '', numberHeadlessClients: 1, profileName: '', password: '', adminPassword: '', environment: 0, runAlone: false };
 
 export function draftOf(server: GameServer): ServerDraft {
-    return { name: server.name, hostName: server.hostName ?? '', port: String(server.port ?? ''), apiPort: String(server.apiPort ?? ''), numberHeadlessClients: server.numberHeadlessClients, profileName: server.profileName ?? '', password: server.password ?? '', adminPassword: server.adminPassword ?? '', environment: server.environment, runAlone: server.serverOption === serverOption.runAlone };
+    return { name: server.name, hostName: server.hostName ?? '', port: String(server.port ?? ''), apiPort: String(server.apiPort ?? ''), numberHeadlessClients: server.numberHeadlessClients, profileName: server.profileName ?? '', password: '', adminPassword: '', environment: server.environment, runAlone: server.serverOption === serverOption.runAlone };
 }
 
 export function loadsOf(server: GameServer): Record<string, ModLoad> {
@@ -22,7 +22,7 @@ export function settingsBody(draft: ServerDraft, original?: GameServer) {
     return { name: draft.name.trim(), hostName: draft.hostName.trim(), port: Number(draft.port), apiPort: Number(draft.apiPort), numberHeadlessClients: draft.numberHeadlessClients, profileName: draft.profileName.trim(), password: draft.password, adminPassword: draft.adminPassword, environment: draft.environment, serverOption: option };
 }
 
-export const settingsChanged = (draft: ServerDraft, server: GameServer) => JSON.stringify(settingsBody(draft, server)) !== JSON.stringify(settingsBody(draftOf(server), server));
+export const settingsChanged = (draft: ServerDraft, baseline: ServerDraft, server: GameServer) => JSON.stringify(settingsBody(draft, server)) !== JSON.stringify(settingsBody(baseline, server));
 
 export function modsBody(server: GameServer, mods: ServerMod[], loads: Record<string, ModLoad>) {
     return { ...server, mods: mods.filter(mod => loads[mod.path] === 'all'), serverMods: mods.filter(mod => loads[mod.path] === 'server') };
@@ -30,23 +30,31 @@ export function modsBody(server: GameServer, mods: ServerMod[], loads: Record<st
 
 const required: [keyof ServerDraft, string][] = [['name', 'Name is required'], ['hostName', 'Server display name is required'], ['port', 'Port is required'], ['apiPort', 'API port is required'], ['profileName', 'Profile name is required'], ['password', 'Server password is required'], ['adminPassword', 'Admin password is required']];
 
-export function missingFields(draft: ServerDraft): Partial<Record<keyof ServerDraft, string>> {
-    return Object.fromEntries(required.filter(([key]) => !String(draft[key]).trim()).map(([key, message]) => [key, message]));
+export function missingFields(draft: ServerDraft, settings = true): Partial<Record<keyof ServerDraft, string>> {
+    return Object.fromEntries(required.filter(([key]) => (settings || (key !== 'password' && key !== 'adminPassword')) && !String(draft[key]).trim()).map(([key, message]) => [key, message]));
 }
 
-export function useTaken(value: string, original: string | undefined, server: GameServer | undefined): boolean {
-    const check = useApiMutation<object, GameServer | null>('POST', () => `/gameservers/${encodeURIComponent(value.trim())}`);
-    const [taken, setTaken] = useState(false);
+export function useTaken(value: string, original: string | undefined, server: GameServer | undefined): { taken: boolean; fault: string; pending: boolean } {
+    const [path, setPath] = useState<string | null>(null);
+    const name = value.trim();
+    const params = new URLSearchParams({ name });
+    if (server?.id) params.set('id', server.id);
+    const expected = name && name !== original ? `/gameservers/available?${params}` : null;
     useEffect(() => {
-        setTaken(false);
-        if (!value.trim() || value.trim() === original) return;
-        let live = true;
-        const timer = window.setTimeout(() => {
-            check.mutateAsync(server ?? {}).then(result => { if (live) setTaken(!!result); }).catch(() => undefined);
-        }, 200);
-        return () => { live = false; window.clearTimeout(timer); };
-    }, [value]);
-    return taken;
+        const name = value.trim();
+        if (!name || name === original) {
+            setPath(null);
+            return;
+        }
+        const params = new URLSearchParams({ name });
+        if (server?.id) params.set('id', server.id);
+        const timer = window.setTimeout(() => setPath(`/gameservers/available?${params}`), 200);
+        return () => window.clearTimeout(timer);
+    }, [value, original, server?.id]);
+    const check = useApiQuery<boolean>(path);
+    const current = expected !== null && path === expected;
+    const fault = current && check.isError && check.error.statusCode === 400 ? check.error.error : '';
+    return { taken: current && check.data === true, fault, pending: expected !== null && (!current || check.isPending || check.isFetching) };
 }
 
 export function useAvailableMods(server: GameServer | undefined) {

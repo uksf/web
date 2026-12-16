@@ -14,6 +14,6 @@ export class DischargesService {
     }
 
     reinstateDischarge(dischargeId: string): Observable<DischargeCollection[]> {
-        return this.httpClient.get<DischargeCollection[]>(`${this.urls.apiUrl}/discharges/reinstate/${dischargeId}`);
+        return this.httpClient.post<DischargeCollection[]>(`${this.urls.apiUrl}/discharges/reinstate/${dischargeId}`, null);
     }
 }

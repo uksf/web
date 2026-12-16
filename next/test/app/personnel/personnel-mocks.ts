@@ -51,7 +51,7 @@ export function personnelMocks(data: PersonnelData = {}) {
             await record(request);
             return data.discharges === 'fail' ? failure('Discharges failed') : HttpResponse.json(people);
         }),
-        http.get(`${apiUrl}/discharges/reinstate/:id`, async ({ request, params }) => {
+        http.post(`${apiUrl}/discharges/reinstate/:id`, async ({ request, params }) => {
             await record(request);
             const id = String(params.id);
             if (data.reinstateDelay?.[id]) await new Promise(resolve => setTimeout(resolve, data.reinstateDelay![id]));

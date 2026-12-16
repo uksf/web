@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useCore } from '../../core-context';
 import { useApiMutation } from '../../query';
@@ -14,8 +14,9 @@ export type EditorProps = { server?: GameServer; admin: boolean; canEditMods: bo
 export const environmentResetMessage = 'Server environment was changed. Selected mods for the server have been reset';
 
 export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDelete }: EditorProps) {
-    const { messages } = useCore();
+    const { api, messages } = useCore();
     const [draft, setDraft] = useState<ServerDraft>(() => server ? draftOf(server) : blankDraft);
+    const [baseline, setBaseline] = useState<ServerDraft>(() => server ? draftOf(server) : blankDraft);
     const [loads, setLoads] = useState<Record<string, ModLoad>>(() => server ? loadsOf(server) : {});
     const [touched, setTouched] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -24,14 +25,25 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
     const add = useApiMutation<object>('PUT', '/gameservers');
     const edit = useApiMutation<object, boolean>('PATCH', '/gameservers');
     const setMods = useApiMutation<object>('POST', () => `/gameservers/${encodeURIComponent(server?.id ?? '')}/mods`);
-    const nameTaken = useTaken(draft.name, server?.name, server);
-    const portTaken = useTaken(draft.apiPort, server ? String(server.apiPort) : undefined, server);
-    const missing = missingFields(draft);
+    const nameCheck = useTaken(draft.name, server?.name, server);
+    const portCheck = useTaken(draft.apiPort, server ? String(server.apiPort) : undefined, server);
+    useEffect(() => {
+        if (!server || !admin) return;
+        let live = true;
+        api.request<GameServer>('GET', `/gameservers/${encodeURIComponent(server.id)}`).then(loaded => {
+            if (!live) return;
+            const secrets = { password: loaded.password ?? '', adminPassword: loaded.adminPassword ?? '' };
+            setBaseline(current => ({ ...current, ...secrets }));
+            setDraft(current => current.password || current.adminPassword ? current : { ...current, ...secrets });
+        }).catch(() => undefined);
+        return () => { live = false; };
+    }, [admin, api, server]);
+    const missing = missingFields(draft, admin);
     const canSettings = admin;
     const envChanged = !!server && draft.environment !== server.environment;
     const modsChanged = !!server && JSON.stringify(loads) !== JSON.stringify(loadsOf(server));
-    const changed = !server || settingsChanged(draft, server) || modsChanged;
-    const valid = !Object.keys(missing).length && !nameTaken && !portTaken;
+    const changed = !server || settingsChanged(draft, baseline, server) || modsChanged;
+    const valid = !Object.keys(missing).length && !nameCheck.pending && !nameCheck.taken && !nameCheck.fault && !portCheck.pending && !portCheck.taken && !portCheck.fault;
     const set = <K extends keyof ServerDraft>(key: K, value: ServerDraft[K]) => { setDraft({ ...draft, [key]: value }); setTouched(true); };
     const save = async () => {
         setSaving(true);
@@ -43,7 +55,7 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
                 return;
             }
             const updated = { ...server, ...settingsBody(draft, server) };
-            const reset = canSettings && settingsChanged(draft, server) ? await edit.mutateAsync(updated) : false;
+            const reset = canSettings && settingsChanged(draft, baseline, server) ? await edit.mutateAsync(updated) : false;
             if (reset) messages.show(environmentResetMessage);
             else if (canEditMods && modsChanged && available.data) await setMods.mutateAsync(modsBody(updated, available.data, loads));
             onDone(server.id);
@@ -52,10 +64,10 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
             setSaving(false);
         }
     };
-    const error = (key: keyof ServerDraft, taken = false) => taken ? <small className="fe4">{key === 'name' ? 'That name is already in use' : 'That API port is already in use'}</small> : touched && missing[key] ? <small className="fe4">{missing[key]}</small> : null;
-    const field = (label: string, key: TextKey, wide = '', taken = false) => <div className={`sfx ${wide}`}><label htmlFor={`ops-server-${key}`}>{label}</label><input className="sin" id={`ops-server-${key}`} inputMode={key.endsWith('ort') ? 'numeric' : undefined} value={draft[key]} disabled={!canSettings} onChange={event => set(key, key.endsWith('ort') ? event.target.value.replace(/\D/g, '') : event.target.value)} />{error(key, taken)}</div>;
+    const error = (key: keyof ServerDraft, taken = false, fault = '') => fault ? <small className="fe4">{fault}</small> : taken ? <small className="fe4">{key === 'name' ? 'That name is already in use' : 'That API port is already in use'}</small> : touched && missing[key] ? <small className="fe4">{missing[key]}</small> : null;
+    const field = (label: string, key: TextKey, wide = '', taken = false, fault = '') => <div className={`sfx ${wide}`}><label htmlFor={`ops-server-${key}`}>{label}</label><input className="sin" id={`ops-server-${key}`} inputMode={key.endsWith('ort') ? 'numeric' : undefined} value={draft[key]} disabled={!canSettings} onChange={event => set(key, key.endsWith('ort') ? event.target.value.replace(/\D/g, '') : event.target.value)} />{error(key, taken, fault)}</div>;
     const settings = <div className="sfg">
-        {field('Name', 'name', '', nameTaken)}{field('Display name in the server browser', 'hostName', 'w2')}{field('Port', 'port')}{field('API port', 'apiPort', '', portTaken)}
+        {field('Name', 'name', '', nameCheck.taken, nameCheck.fault)}{field('Display name in the server browser', 'hostName', 'w2')}{field('Port', 'port')}{field('API port', 'apiPort', '', portCheck.taken, portCheck.fault)}
         <div className="sfx"><label>Headless clients</label><div className="segrow"><Segments label="Headless clients" options={headlessCounts} value={draft.numberHeadlessClients} disabled={!canSettings} onChange={value => set('numberHeadlessClients', value)} /></div></div>
         {field('Profile name', 'profileName')}
         <div className="sfx"><label htmlFor="ops-server-password">Server password</label><Secret id="ops-server-password" label="Server password" value={draft.password} disabled={!canSettings} onChange={value => set('password', value)} />{error('password')}</div>

@@ -183,7 +183,7 @@ test('a reinstatement still updates Profile after leaving Discharges', async ({ 
     await mockProfile(page, { role: 'admin', others: { 'member-3': person }, extra: [
         http.get(`${apiUrl}/accounts/member-3`, () => HttpResponse.json(person)),
         http.get(`${apiUrl}/discharges`, () => HttpResponse.json([row])),
-        http.get(`${apiUrl}/discharges/reinstate/:id`, async () => {
+        http.post(`${apiUrl}/discharges/reinstate/:id`, async () => {
             await lock.gate;
             person = { ...whitlock, id: 'member-3' };
             return HttpResponse.json([{ ...row, reinstated: true }]);
@@ -193,7 +193,7 @@ test('a reinstatement still updates Profile after leaving Discharges', async ({ 
     await expect(page.getByTestId('profile-band')).toContainText('Discharged');
     await openSection(page, 'Personnel', 'Discharges');
     await page.getByRole('button', { name: /Sam Whitlock/ }).click();
-    const started = page.waitForRequest(request => request.method() === 'GET' && request.url().includes('/discharges/reinstate/'));
+    const started = page.waitForRequest(request => request.method() === 'POST' && request.url().includes('/discharges/reinstate/'));
     await page.getByRole('button', { name: 'Reinstate', exact: true }).click();
     await started;
     await backTo(page, '/profile/member-3');

@@ -162,13 +162,12 @@ describe('GameServersService', () => {
         expect(headers.get('Content-Type')).toBe('application/json');
     });
 
-    it('checkServerExists calls POST /gameservers/:value', () => {
+    it('checkServerExists calls GET /gameservers/available', () => {
         const server = { id: 'server1' };
         service.checkServerExists('testName', server).subscribe();
 
-        expect(mockHttpClient.post).toHaveBeenCalledWith(
-            'http://localhost:5500/gameservers/testName',
-            server
+        expect(mockHttpClient.get).toHaveBeenCalledWith(
+            'http://localhost:5500/gameservers/available?name=testName&id=server1'
         );
     });
 
