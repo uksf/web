@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Fragment, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { useApiQuery } from '../../query';
 import { ChipPicker } from './chip-picker';
+import { OptionsStatus, optionsReady } from './options-status';
 import type { FooterState } from './request-form';
 import { useMembers } from './request-kinds';
 import { useSend, type Call } from './send';
@@ -43,14 +44,16 @@ export function TrainingForm({ memberIds, onDone, footer, phone }: { memberIds: 
     const [remove, setRemove] = useState(false);
     const [excluded, setExcluded] = useState<string[]>([]);
     const memberOptions = useMembers();
-    const trainingOptions = (useApiQuery<Training[]>('/trainings').data ?? []).map(training => ({ value: training.id, label: training.name }));
+    const trainingQuery = useApiQuery<Training[]>('/trainings');
+    const trainingOptions = (trainingQuery.data ?? []).map(training => ({ value: training.id, label: training.name }));
+    const checks = [{ ...memberOptions.check, name: 'Members' }, { name: 'Training', query: trainingQuery }];
     const heldQuery = useApiQuery<{ id: string; trainings: string[] }[]>(heldPath(members.length <= 200 ? members : []));
     const held = Object.fromEntries((heldQuery.data ?? []).map(account => [account.id, account.trainings]));
     const complete = members.every(member => Object.hasOwn(held, member));
-    const ready = members.length > 0 && members.length <= 200 && heldQuery.isSuccess && !heldQuery.isFetching && complete;
+    const ready = optionsReady(checks) && members.length > 0 && members.length <= 200 && heldQuery.isSuccess && !heldQuery.isFetching && complete;
     const client = useQueryClient();
     const { pending, send } = useSend(onDone);
-    const labels = Object.fromEntries([...memberOptions, ...trainingOptions].map(option => [option.value, option.label]));
+    const labels = Object.fromEntries([...memberOptions.options, ...trainingOptions].map(option => [option.value, option.label]));
     const cellKey = (cell: Cell) => `${cell.member}:${cell.training}`;
     const fixed = (cell: Cell) => (held[cell.member] ?? []).includes(cell.training) !== remove;
     const chosen = (cell: Cell) => !excluded.includes(cellKey(cell));
@@ -73,9 +76,10 @@ export function TrainingForm({ memberIds, onDone, footer, phone }: { memberIds: 
     const grid = members.length > (phone ? 0 : 1) && trainings.length > 0;
     return <>
         <form id={formId} className="frm" onSubmit={submit} aria-label="Update training">
-            <ChipPicker label="Members" placeholder="Add member" options={memberOptions} value={members} onChange={setMembers} />
+            <ChipPicker label="Members" placeholder="Add member" options={memberOptions.options} value={members} onChange={setMembers} />
             <ChipPicker label="Training" placeholder="Add training" options={trainingOptions} value={trainings} onChange={setTrainings} />
             <div className="seg3" role="radiogroup" aria-label="Action">{[false, true].map(value => <button type="button" role="radio" aria-checked={remove === value} key={String(value)} className={remove === value ? 'on' : undefined} onClick={() => setRemove(value)}>{value ? 'Remove' : 'Add'}</button>)}</div>
+            <OptionsStatus checks={checks} />
             {members.length > 200 ? <p role="alert">Select at most 200 members for a training update.</p> : null}
             {members.length > 0 && members.length <= 200 && heldQuery.isFetching ? <p role="status">Loading held training</p> : null}
             {members.length > 0 && members.length <= 200 && (heldQuery.isError || (heldQuery.isSuccess && !complete)) ? <div role="alert">Held training did not load: {heldQuery.isError ? heldQuery.error.error || 'Request failed' : 'Response omitted selected members'}. <button type="button" className="gb" onClick={() => void heldQuery.refetch()}>Retry held training</button></div> : null}
