@@ -38,9 +38,9 @@ export class Hub {
             if (this.disposed) return;
             this.connection.start().then(() => {
                 if (this.disposed) { void this.connection.stop(); return; }
+                this.resolveConnected();
                 if (reconnect) this.reconnected();
-                else this.resolveConnected();
-            }).catch(() => { if (!this.disposed) this.schedule(reconnect); });
+            }).catch(() => { if (!this.disposed) this.schedule(true); });
         }, delay);
     }
     private reconnected(): void { if (!this.disposed) for (const handler of this.reconnectHandlers) handler(); }

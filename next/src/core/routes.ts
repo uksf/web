@@ -43,5 +43,5 @@ export function routeRedirect(url: string, permissions: readonly Permission[], s
 export function takeRedirect(storage: Storage): string | null {
     const value = storage.getItem('auth_redirect_url');
     storage.removeItem('auth_redirect_url');
-    return value;
+    return value && /^\/(?![/\\])/.test(value) ? value : null;
 }

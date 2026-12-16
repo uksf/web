@@ -5,7 +5,7 @@ export type Permission = typeof permissionNames[number];
 
 const lookup: Partial<Record<Permission, Permission[]>> = {
     SUPERADMIN: ['SUPERADMIN'], ADMIN: ['ADMIN'], COMMAND: ['COMMAND', 'SERVERS', 'ACTIVITY'],
-    NCO: ['NCO', 'SERVERS', 'ACTIVITY', 'DISCHARGES'], PERSONNEL: ['PERSONNEL'],
+    NCO: ['NCO', 'SERVERS', 'ACTIVITY', 'DISCHARGES'], PERSONNEL: ['PERSONNEL', 'DISCHARGES'],
     RECRUITER: ['RECRUITER', 'ACTIVITY', 'DISCHARGES'], RECRUITER_LEAD: ['RECRUITER_LEAD'],
     SERVERS: ['SERVERS', 'SR5'], TESTER: ['TESTER']
 };

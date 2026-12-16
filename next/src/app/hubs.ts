@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { Hub } from '../core/hub';
 import { useCore } from './core-context';
 
@@ -6,6 +6,8 @@ type Entry = { hub: Hub; count: number };
 
 export class HubRegistry {
     private entries = new Map<string, Entry>();
+    private listeners = new Set<() => void>();
+    private version = 0;
 
     constructor(private readonly connect: (endpoint: string) => Hub) {}
 
@@ -31,6 +33,19 @@ export class HubRegistry {
         };
     }
 
+    reset(): void {
+        const held = [...this.entries.values()];
+        this.entries.clear();
+        this.version++;
+        for (const entry of held) void entry.hub.disconnect();
+        for (const listener of this.listeners) listener();
+    }
+    subscribe = (listener: () => void): (() => void) => {
+        this.listeners.add(listener);
+        return () => this.listeners.delete(listener);
+    };
+    getVersion = (): number => this.version;
+
     get size(): number { return this.entries.size; }
 }
 
@@ -41,6 +56,7 @@ export function useHub(endpoint: string | null, handlers: HubHandlers, onReconne
     const latest = useRef({ handlers, onReconnect });
     latest.current = { handlers, onReconnect };
     const events = Object.keys(handlers).sort().join('|');
+    const version = useSyncExternalStore(hubs.subscribe, hubs.getVersion);
     useEffect(() => {
         if (!endpoint) return;
         const { hub, release } = hubs.acquire(endpoint);
@@ -55,5 +71,5 @@ export function useHub(endpoint: string | null, handlers: HubHandlers, onReconne
             stopReconnect();
             release();
         };
-    }, [endpoint, events, hubs]);
+    }, [endpoint, events, hubs, version]);
 }

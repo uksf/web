@@ -6,7 +6,7 @@ import { createCore } from '../core/core';
 import { CoreProvider, type AppCore } from './core-context';
 import { HubRegistry } from './hubs';
 import { forbiddenMessage, MessageStore, parentPath } from './messages';
-import { createQueryClient } from './query';
+import { createQueryClient, evictOnIdentityChange } from './query';
 import { appRoutes } from './route-table';
 import { PageFailed } from './states';
 import './shell/shell.css';
@@ -30,12 +30,7 @@ export function startApp(root: Root) {
         }
     }).then(core => {
         const app: AppCore = { ...core, hubs: new HubRegistry(core.connectHub), messages };
-        let accountId = core.auth.getSnapshot().account?.id;
-        core.auth.subscribe(() => {
-            const next = core.auth.getSnapshot().account?.id;
-            if (next !== accountId) queryClient.removeQueries();
-            accountId = next;
-        });
+        evictOnIdentityChange(core.auth, queryClient, () => app.hubs.reset());
         root.render(
             <CoreProvider core={app}>
                 <AuthProvider auth={core.auth}>

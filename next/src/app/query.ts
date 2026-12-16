@@ -1,5 +1,6 @@
 import { QueryClient, useMutation, useQuery, useQueryClient, type UseQueryOptions } from '@tanstack/react-query';
 import type { ApiError } from '../core/api';
+import type { Auth } from '../core/auth';
 import { useCore } from './core-context';
 
 export function isApiError(error: unknown): error is ApiError {
@@ -16,6 +17,22 @@ export function createQueryClient(): QueryClient {
             queries: { retry: shouldRetry, refetchOnWindowFocus: false, staleTime: 30_000 },
             mutations: { retry: false }
         }
+    });
+}
+
+export function evictOnIdentityChange(auth: Auth, client: QueryClient, onAccountChange: () => void): () => void {
+    const identity = () => {
+        const { account, permissions } = auth.getSnapshot();
+        return { id: account?.id, permissions: [...permissions].sort().join() };
+    };
+    let last = identity();
+    return auth.subscribe(() => {
+        const next = identity();
+        if (next.id !== last.id) {
+            client.removeQueries();
+            onAccountChange();
+        } else if (next.permissions !== last.permissions) void client.resetQueries();
+        last = next;
     });
 }
 
