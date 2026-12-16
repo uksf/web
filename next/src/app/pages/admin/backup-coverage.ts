@@ -45,7 +45,7 @@ export function excludesPath(entry: BackupEntry, rule: string, path: string) {
 export function reaches(entry: BackupEntry, node: TreeNode) {
     if (samePath(entry.path, node.path)) return true;
     if (!childOf(entry.path, node.path)) return false;
-    return entry.recursive || (directChild(entry.path, node.path) && !node.isDirectory);
+    return entry.recursive || (!node.isDirectory && directChild(entry.path, node.path) && included(entry, node.path));
 }
 
 export function covered(entry: BackupEntry, node: TreeNode) {

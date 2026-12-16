@@ -75,11 +75,11 @@ export function BoardPage() {
     };
 
     if (query.isPending) return <div className="info info-board"><PageLoading label="Loading board" /></div>;
-    if (query.isError) {
-        const status = query.error?.statusCode;
-                if (status === 403) return <div className="info info-board"><section className="emp board-denied" role="alert"><i className="mi">lock</i><b>You don't have access to this board</b>
+    const status = query.error?.statusCode;
+    if (!query.data || (status && status < 500)) {
+        if (status === 403) return <div className="info info-board"><section className="emp board-denied" role="alert"><i className="mi">lock</i><b>You don't have access to this board</b>
             <Link className="gb" to="/information/boards"><i className="mi">arrow_back</i>Back to Boards</Link></section></div>;
-                return <div className="info info-board">{status === 404 ? <PageNotFound title="Board not found" detail="This board does not exist or was deleted" back={{ label: 'Back to Boards',
+        return <div className="info info-board">{status === 404 ? <PageNotFound title="Board not found" detail="This board does not exist or was deleted" back={{ label: 'Back to Boards',
             to: '/information/boards' }} /> : <PageFailed title="Board did not load" onRetry={reload} />}</div>;
     }
     const board = doneCards.shown ?? query.data;
@@ -87,6 +87,7 @@ export function BoardPage() {
     const cardProps = { onOpen: openCard, onDrop: drop, onMore: doneCards.requestMore, more: doneCards.more };
     return <div className="info info-board" data-testid="board">
         <div className="ph kbh"><Link to="/information/boards" className="ib" aria-label="Back to boards"><i className="mi">arrow_back</i></Link>{phone ? <h1>{board.name}</h1> : <div><h1>{board.name}</h1></div>}<span className="f" />
+            {query.isError ? <button type="button" className="gb" onClick={reload}><span>Board refresh failed</span> Retry</button> : null}
             {phone ? null : <NewCard boardId={boardId} onCreated={reload} />}
             {admin ? <button type="button" className="ib" aria-label="Board settings" title="Board settings" onClick={() => setSettings(true)}><i className="mi">settings</i></button> : null}
         </div>

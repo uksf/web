@@ -88,12 +88,15 @@ function Tiles({ samples, sample, phone }: { samples: ResourceSample[]; sample: 
 }
 
 function Live({ live, layout, snaps }: { live: ResourcesLive; layout: Layout; snaps: FpsSnap[] }) {
-    const [point, setPoint] = useState<number>();
+    const [selectedTime, setSelectedTime] = useState<number>();
     const sample = live.latest;
     if (!live.supported) return <div className="mu" style={{ padding: '24px 0' }}>Resource monitoring runs only on the Linux host</div>;
     if (!sample) return <div className="mu" style={{ padding: '24px 0' }}>Waiting for the first sample…</div>;
     const phone = layout === 'phone';
     const times = live.samples.map(item => Date.parse(item.at));
+    const selectedIndex = selectedTime === undefined ? -1 : times.indexOf(selectedTime);
+    const point = selectedIndex < 0 ? undefined : selectedIndex;
+    const setPoint = (index?: number) => setSelectedTime(index === undefined ? undefined : times[index]);
     const charts = liveCharts(live.samples, snaps, phone);
     const alerts = sample.alerts;
     const pills = alerts.map(alert => <span className={`pl ${alert.level}`} key={alert.rule + alert.target}>{`${ruleName(alert.rule)} · ${alertTarget(sample, alert)}${alert.detail ? ` · ${alert.detail}` : ''}`}</span>);
