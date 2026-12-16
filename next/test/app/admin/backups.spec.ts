@@ -121,3 +121,73 @@ test('A backup selection that fails to load shows the failed state', async ({ pa
     await page.goto('/admin/backups');
     await expect(page.getByText('Could not load the backup selection')).toBeVisible();
 });
+
+const unixNode = (path: string, name: string, hasChildren = false) => ({ name, path, isDirectory: true, hasChildren });
+
+test('Unix backup paths stay case-sensitive and only cover slash descendants', async ({ page }) => {
+    const unixEntries = [{ id: 'u0', path: '/srv/data', entryType: 0, recursive: true, enabled: true, includePatterns: [], excludes: ['/srv/data/logs'] }];
+    const unixTree: Record<string, ReturnType<typeof unixNode>[]> = {
+        '': [unixNode('/srv', 'srv', true)],
+        '/srv': [unixNode('/srv/data', 'data', true), unixNode('/srv/Data', 'Data')],
+        '/srv/data': [unixNode('/srv/data/logs', 'logs'), unixNode('/srv/data/keep', 'keep')]
+    };
+    await adminApi(page, recorder => [
+        route(recorder, 'get', '/backups/entries', unixEntries),
+        route(recorder, 'get', '/backups/tree', request => unixTree[new URL(request.url).searchParams.get('path') ?? ''] ?? []),
+        ...adminHandlers(recorder, { runs: [] })
+    ]);
+    await page.goto('/admin/backups');
+    await tree(page).getByRole('button', { name: 'Expand srv' }).click();
+    await expect(tree(page).getByRole('button', { name: 'Stop backing up /srv/data' })).toBeVisible();
+    await expect(tree(page).getByRole('button', { name: 'Back up /srv/Data' })).toBeVisible();
+    await tree(page).getByRole('button', { name: 'Expand data' }).click();
+    await expect(tree(page).getByRole('button', { name: 'Back up /srv/data/logs' })).toBeVisible();
+    await expect(tree(page).getByRole('button', { name: 'Leave out /srv/data/keep' })).toBeVisible();
+});
+
+test('A non-recursive selection does not cover its children', async ({ page }) => {
+    const parent = { id: 'n0', path: 'C:\\Server\\Arma', entryType: 0, recursive: false, enabled: true, includePatterns: [], excludes: [] };
+    await adminApi(page, recorder => [route(recorder, 'get', '/backups/entries', [parent]), ...adminHandlers(recorder, { runs: [] })]);
+    await page.goto('/admin/backups');
+    await openArma(page);
+    await expect(tree(page).getByRole('button', { name: 'Back up C:\\Server\\Arma\\configs' })).toBeVisible();
+    await expect(tree(page).getByRole('button', { name: 'Leave out C:\\Server\\Arma\\configs' })).toHaveCount(0);
+});
+
+test('A failed runs query is not an empty backup list', async ({ page }) => {
+    let fail = true;
+    await adminApi(page, recorder => [route(recorder, 'get', '/backups/runs', () => fail ? apiError('Runs unavailable', 500) : runs), ...adminHandlers(recorder)]);
+    await page.goto('/admin/backups');
+    await expect(page.getByText('No backup runs yet')).toHaveCount(0);
+    await expect(page.getByRole('alert')).toContainText('Runs unavailable');
+    await expect(page.getByRole('button', { name: 'Run backup now' })).toBeDisabled();
+    fail = false;
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.getByText('No backup runs yet')).toHaveCount(0);
+    await expect(page.locator('.rt .rw')).toHaveCount(runs.length);
+    await expect(page.getByRole('button', { name: 'Run backup now' })).toBeEnabled();
+});
+
+test('A partial removal refreshes and names the path that failed', async ({ page }) => {
+    let list = entries;
+    const { recorder } = await adminApi(page, recorder => [
+        route(recorder, 'get', '/backups/entries', () => list),
+        route(recorder, 'delete', '/backups/entries/:id', (_, params) => {
+            if (params.id === 'b1') return apiError('Profiles are locked');
+            list = list.filter(entry => entry.id !== params.id);
+            return {};
+        }),
+        ...adminHandlers(recorder)
+    ]);
+    await page.goto('/admin/backups');
+    await tree(page).getByRole('button', { name: 'Expand C:\\' }).click();
+    await tree(page).getByRole('button', { name: 'Stop backing up C:\\' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Stop backing up' });
+    await dialog.getByRole('button', { name: 'Stop backing up' }).click();
+    await expect.poll(() => recorder.find('DELETE', '/backups/entries/b0')).toHaveLength(1);
+    await expect.poll(() => recorder.find('DELETE', '/backups/entries/b1')).toHaveLength(1);
+    await expect(page.getByRole('dialog')).toContainText('C:\\Server\\Arma\\Profiles');
+    await expect(page.getByRole('dialog')).toContainText('Profiles are locked');
+    await expect(selection(page).locator('h3')).toHaveText('Backed up (1)');
+    await expect(selection(page)).toContainText('C:\\Server\\Arma\\Profiles');
+});
