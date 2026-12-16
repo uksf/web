@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { ApiError } from '../../../core/api';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
 import { useCore } from '../../core-context';
 import { useHub } from '../../hubs';
-import { useApiMutation, useApiQuery } from '../../query';
+import { useApiQuery } from '../../query';
 import { usePhone } from '../../shell/use-phone';
 import { PageNotFound, QueryView } from '../../states';
 import { type Confirm, ConfirmDialog, DecisionButtons, RecruiterSelect } from './application-actions';
@@ -19,19 +20,29 @@ const stateChip: Record<ApplicationStateValue, [string, string]> = { [Applicatio
 
 type Actions = { busy: boolean; lead: boolean; onState: (state: ApplicationStateValue) => void; onAssign: (id: string) => void; onConfirm: (confirm: Confirm) => void };
 
+function useDecision<TBody>(path: string) {
+    const client = useQueryClient();
+    const { api } = useCore();
+    return useMutation<void, ApiError, TBody>({
+        mutationFn: async body => {
+            await api.request('POST', path, body);
+            await refreshRecruitment(client);
+        }
+    });
+}
+
 function useActions(id: string) {
     const client = useQueryClient();
     const { messages } = useCore();
-    const reload = () => refreshRecruitment(client);
-    const refresh = () => void reload();
+    const refresh = () => void refreshRecruitment(client);
     useHub('all', { ReceiveAccountUpdate: refresh }, refresh);
-    const state = useApiMutation<{ updatedState: ApplicationStateValue }>('POST', paths.application(id));
-    const assign = useApiMutation<{ newRecruiter: string }>('POST', `${paths.application(id)}/recruiter`);
+    const state = useDecision<{ updatedState: ApplicationStateValue }>(paths.application(id));
+    const assign = useDecision<{ newRecruiter: string }>(`${paths.application(id)}/recruiter`);
     const failed = (error: { error?: string }) => messages.show(error.error || 'The change was not saved');
     return {
         busy: state.isPending || assign.isPending,
-        onState: (updatedState: ApplicationStateValue) => state.mutate({ updatedState }, { onSuccess: () => void reload(), onError: failed }),
-        onAssign: (newRecruiter: string) => assign.mutate({ newRecruiter }, { onSuccess: () => void reload(), onError: failed })
+        onState: (updatedState: ApplicationStateValue) => state.mutate({ updatedState }, { onError: failed }),
+        onAssign: (newRecruiter: string) => assign.mutate({ newRecruiter }, { onError: failed })
     };
 }
 
