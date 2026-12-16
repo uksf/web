@@ -41,6 +41,7 @@ export function connected(account: ApplicantAccount): boolean {
 export function derivedStep(account: ApplicantAccount): Step {
     const application = account.application;
     if (application && application.state !== applicationStates.waiting) return 'result';
+    if (account.membershipState !== membershipStates.unconfirmed && account.membershipState !== membershipStates.confirmed) return 'result';
     if (account.membershipState === membershipStates.unconfirmed) return 'email';
     if (account.membershipState === membershipStates.confirmed && !connected(account)) return 'communications';
     if (connected(account) && application?.state !== applicationStates.waiting) return 'details';

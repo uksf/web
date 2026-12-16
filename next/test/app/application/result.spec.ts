@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { apiUrl } from '../mock-api';
-import { called, ok, openApplication } from './fixtures';
+import { account, called, ok, openApplication } from './fixtures';
 
 test('a submitted applicant sees the next steps and the latest chat, and sends a message', async ({ page }) => {
     const { calls, hubs } = await openApplication(page, 'submitted');
@@ -48,6 +48,33 @@ test('an applicant edits the submitted application', async ({ page }) => {
     await update.click();
     await expect(page.getByRole('dialog')).toContainText('Your application was successfully updated');
     expect(called(calls, 'PUT', '/accounts/applicant-1/application')[0].body).toEqual({ name: '', armaExperience: 'Around 2,000 hours, mostly co-op and some public milsim servers.', unitsExperience: 'No', background: 'Software tester from Leeds. I play most evenings and I like slow, planned operations.', militaryExperience: false, reference: 'Reddit', rolePreferences: ['NCO', 'Officer', 'Medic'] });
+});
+
+for (const membershipState of [2, 3]) {
+    for (const connected of [false, true]) {
+        test(`membership ${membershipState}, connected ${connected}, without application is unavailable`, async ({ page }) => {
+            const user = { ...account(connected ? 'details' : 'teamspeak'), membershipState, application: null };
+            await openApplication(page, 'submitted', [http.get(`${apiUrl}/accounts`, () => HttpResponse.json(user))]);
+            await expect(page.getByText('Application unavailable')).toBeVisible();
+            await expect(page.getByText('Application submitted')).toHaveCount(0);
+            await expect(page.getByRole('button', { name: 'Submit' })).toHaveCount(0);
+        });
+    }
+}
+
+test('editing background preserves legacy preferences and reference', async ({ page }) => {
+    const legacy = { ...account('submitted'), rolePreferences: ['NCO', 'Legacy role'], reference: 'Legacy source' };
+    const { calls } = await openApplication(page, 'submitted', [
+        http.get(`${apiUrl}/accounts`, () => HttpResponse.json(legacy)),
+        http.put(`${apiUrl}/accounts/applicant-1/application`, () => ok())
+    ]);
+    await page.getByRole('button', { name: 'Edit' }).click();
+    const form = page.getByRole('form', { name: 'Edit Application' });
+    await form.getByLabel('Personal background - tell us a little about yourself').fill('Updated background');
+    await form.getByRole('button', { name: 'Update' }).click();
+    const body = called(calls, 'PUT', '/accounts/applicant-1/application')[0].body as { rolePreferences: string[]; reference: string };
+    expect(body.rolePreferences).toEqual(['NCO', 'Legacy role']);
+    expect(body.reference).toBe('Legacy source');
 });
 
 test('a rejected applicant sees the decision and the chat', async ({ page }) => {

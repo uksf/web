@@ -15,8 +15,8 @@ export function detailsFrom(account: ApplicantAccount): Details {
         unitsExperience: account.unitsExperience ?? '',
         background: account.background ?? '',
         militaryExperience: !!account.militaryExperience,
-        reference: referenceOptions.find(option => option === account.reference) ?? '',
-        rolePreferences: roleOptions.filter(option => account.rolePreferences?.includes(option))
+        reference: account.reference ?? '',
+        rolePreferences: account.rolePreferences ?? []
     };
 }
 
@@ -39,12 +39,14 @@ export function DetailsForm({ initial, label, onSubmit, pending, requireChange =
         background: values.background ? '' : 'Some background info about yourself is required'
     };
     const shown = (key: keyof typeof errors) => touched[key] ? errors[key] : '';
-    const changed = JSON.stringify({ ...values, rolePreferences: roleOptions.filter(option => values.rolePreferences.includes(option)) }) !== JSON.stringify(initial);
+    const changed = JSON.stringify(values) !== JSON.stringify(initial);
     const ready = !pending && !Object.values(errors).some(Boolean) && !!values.reference && (!requireChange || changed);
     const submit = (event: FormEvent) => {
         event.preventDefault();
         if (values.name || !ready) return;
-        onSubmit({ ...values, rolePreferences: roleOptions.filter(option => values.rolePreferences.includes(option)) });
+        const known = roleOptions.filter(option => values.rolePreferences.includes(option));
+        const legacy = values.rolePreferences.filter(option => !roleOptions.some(knownOption => knownOption === option));
+        onSubmit({ ...values, rolePreferences: [...known, ...legacy] });
     };
     return <form className="stack details" onSubmit={submit} aria-label={ariaLabel} noValidate>
         <input type="text" className="app-honeypot" name="formName" tabIndex={-1} autoComplete="off" aria-hidden="true" value={values.name} onChange={event => setValues({ ...values, name: event.target.value })} />
