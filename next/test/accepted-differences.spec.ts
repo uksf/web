@@ -4,6 +4,14 @@ import { acceptedClass, classesForBoard } from './accepted-differences';
 const pixel = { x: 10, y: 10 };
 const fade = [{ left: 0, top: 0, right: 20, bottom: 20 }];
 
+test('a fractional tab fade includes only the pixels it touches', () => {
+    const boxes = [{ left: 313.078125, top: 120.796875, right: 369.078125, bottom: 161.796875 }];
+    const classify = (x: number, y: number) => acceptedClass('Mobile-92-Phone-Servers', Array(9).fill({ x, y }), [], boxes);
+    expect(classify(313, 121)).toBe('tab-fade');
+    expect(classify(312, 121)).toBeUndefined();
+    expect(classify(313, 162)).toBeUndefined();
+});
+
 test('acceptance is limited to the stated difference and board', () => {
     expect(acceptedClass('Unregistered-1', [], ['1: unmatched element'])).toBeUndefined();
     expect(acceptedClass('Mobile-82-Phone-Workshop', [pixel], ['1: unmatched element'], fade)).toBeUndefined();
