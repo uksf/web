@@ -32,7 +32,7 @@ function Attendance({ weeks }: { weeks: AttendanceWeek[] }) {
         items.push({ date, nights: counts.get(date) ?? 0 });
     }
     const nights = (count: number) => `${count} ${count === 1 ? 'night' : 'nights'}`;
-    const weeks = items.map(item => {
+    const marks = items.map(item => {
         const text = `${item.date}: ${nights(item.nights)}`;
         return <span key={item.date} className={`n${Math.min(item.nights, 3)}`} title={text} aria-label={text} />;
     });
@@ -41,7 +41,7 @@ function Attendance({ weeks }: { weeks: AttendanceWeek[] }) {
     const legend = ['None', '1', '2', '3 or more nights a week'];
     return <>
         <div className="sbh">Attendance</div>
-        <div className="deployment-weeks">{weeks}</div>
+        <div className="deployment-weeks">{marks}</div>
         <div className="deployment-dates"><span>{first}</span>{last ? <span>{last}</span> : null}</div>
         <div className="deployment-legend">{legend.map((name, index) => <span key={name}><i className={`n${index}`} />{name}</span>)}</div>
     </>;
