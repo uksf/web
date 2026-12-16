@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useCore } from '../../core-context';
 import { useApiMutation } from '../../query';
@@ -21,6 +21,7 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
     const [touched, setTouched] = useState(false);
     const [saving, setSaving] = useState(false);
     const [failure, setFailure] = useState('');
+    const editedSecrets = useRef({ password: false, adminPassword: false });
     const available = useAvailableMods(server);
     const add = useApiMutation<object>('PUT', '/gameservers');
     const edit = useApiMutation<object, boolean>('PATCH', '/gameservers');
@@ -34,7 +35,11 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
             if (!live) return;
             const secrets = { password: loaded.password ?? '', adminPassword: loaded.adminPassword ?? '' };
             setBaseline(current => ({ ...current, ...secrets }));
-            setDraft(current => current.password || current.adminPassword ? current : { ...current, ...secrets });
+            setDraft(current => ({
+                ...current,
+                password: editedSecrets.current.password ? current.password : secrets.password,
+                adminPassword: editedSecrets.current.adminPassword ? current.adminPassword : secrets.adminPassword
+            }));
         }).catch(() => undefined);
         return () => { live = false; };
     }, [admin, api, server]);
@@ -44,7 +49,11 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
     const modsChanged = !!server && JSON.stringify(loads) !== JSON.stringify(loadsOf(server));
     const changed = !server || settingsChanged(draft, baseline, server) || modsChanged;
     const valid = !canSettings || (!Object.keys(missing).length && ![nameCheck, portCheck].some(check => check.pending || check.taken || check.fault));
-    const set = <K extends keyof ServerDraft>(key: K, value: ServerDraft[K]) => { setDraft({ ...draft, [key]: value }); setTouched(true); };
+    const set = <K extends keyof ServerDraft>(key: K, value: ServerDraft[K]) => {
+        if (key === 'password' || key === 'adminPassword') editedSecrets.current[key] = true;
+        setDraft({ ...draft, [key]: value });
+        setTouched(true);
+    };
     const save = async () => {
         setSaving(true);
         setFailure('');

@@ -60,7 +60,8 @@ export class AddServerModalComponent implements OnDestroy {
         ],
         apiPort: [
             { type: 'required', message: 'Api Port is required' },
-            { type: 'serverTaken', message: 'That api port is already in use' }
+            { type: 'serverTaken', message: 'That api port is already in use' },
+            { type: 'unavailable', message: () => this.portFault }
         ],
         port: [{ type: 'required', message: 'Port is required' }],
         numberHeadlessClients: [{ type: 'required', message: 'Headless client count is required' }],
@@ -73,6 +74,7 @@ export class AddServerModalComponent implements OnDestroy {
     };
     edit = false;
     nameFault = 'That name is not available';
+    portFault = 'Could not check availability. Try again.';
     changes = new Set<string>();
     server;
     submitting = false;
@@ -99,12 +101,7 @@ export class AddServerModalComponent implements OnDestroy {
                 .getServer(this.server.id)
                 .pipe(first(), takeUntil(this.destroy$))
                 .subscribe({
-                    next: (loaded) => {
-                        if (this.form.controls.password.dirty || this.form.controls.adminPassword.dirty) return;
-                        this.server.password = loaded.password ?? '';
-                        this.server.adminPassword = loaded.adminPassword ?? '';
-                        this.form.patchValue({ password: this.server.password, adminPassword: this.server.adminPassword });
-                    },
+                    next: (loaded) => this.applyCredentials(loaded.password ?? '', loaded.adminPassword ?? ''),
                     error: () => undefined
                 });
             Object.keys(this.form.controls).forEach((key) => {
@@ -174,18 +171,35 @@ export class AddServerModalComponent implements OnDestroy {
         }
     }
 
-    private validateServer(control: AbstractControl): Observable<ValidationErrors> {
+    private applyCredentials(password: string, adminPassword: string) {
+        this.server.password = password;
+        this.server.adminPassword = adminPassword;
+        const patch: { password?: string; adminPassword?: string } = {};
+        if (!this.form.controls.password.dirty) patch.password = password;
+        if (!this.form.controls.adminPassword.dirty) patch.adminPassword = adminPassword;
+        if (Object.keys(patch).length) this.form.patchValue(patch);
+        this.syncCredential('password');
+        this.syncCredential('adminPassword');
+    }
+
+    private syncCredential(key: 'password' | 'adminPassword') {
+        if (this.form.controls[key].value !== this.server[key]) this.changes.add(key);
+        else this.changes.delete(key);
+    }
+
+    private validateServer(control: AbstractControl): Observable<ValidationErrors | null> {
         return timer(200).pipe(
             switchMap(() => {
-                if (control.pristine || control.value === null) {
-                    return of(null);
-                }
+                const checked = control.value;
+                if (control.pristine || checked === null || checked === '') return of(null);
                 const body = this.edit ? this.server : {};
-                return this.gameServersService.checkServerExists(control.value, body).pipe(
-                    map((response) => (response ? { serverTaken: true } : null)),
+                return this.gameServersService.checkServerExists(checked, body).pipe(
+                    map((response) => (control.value !== checked ? control.errors : response ? { serverTaken: true } : null)),
                     catchError((error) => {
-                        if (error?.statusCode !== 400) return of(null);
-                        this.nameFault = error.error || 'That name is not available';
+                        if (control.value !== checked) return of(control.errors);
+                        const message = error?.statusCode === 400 ? error.error || 'That name is not available' : error?.error || 'Could not check availability. Try again.';
+                        if (control === this.form.controls.apiPort) this.portFault = message;
+                        else this.nameFault = message;
                         return of({ unavailable: true });
                     })
                 );
