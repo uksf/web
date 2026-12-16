@@ -22,20 +22,20 @@
 .list-rows > a[aria-current='true'],
 .list-rows.gl > button.on,
 .list-rows.gl > button[aria-pressed='true'],
-.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr).on,
-.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td)[aria-current='true'],
-.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td)[aria-current='page'] {
+.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr):not(.lh):not(.th).on,
+.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td):not(.lh)[aria-current='true'],
+.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td):not(.lh)[aria-current='page'] {
     background: rgba(254, 196, 0, 0.1) !important;
 }
 
 .list-rows > a:hover,
 .list-rows.gl > button:hover,
-.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr:not(.th)):hover {
+.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr):not(.lh):not(.th):hover {
     background: rgba(255, 240, 210, 0.05) !important;
 }
 
 .list-rows > a:is(:hover, .on, [aria-current='page'], [aria-current='true']),
-.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr:not(.th)):is(:hover, .on, [aria-current='page'], [aria-current='true']),
+.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr):not(.lh):not(.th):is(:hover, .on, [aria-current='page'], [aria-current='true']),
 .list-rows > a:is(:hover, .on) + a,
 .list-rows > :is(.lr, .cla, .mBi, .mwr, .u7n, .td, .tr):is(:hover, .on) + :is(.lr, .cla, .mBi, .mwr, .u7n, .td, .tr),
 .list-rows > div:has(:is(.p1dr:hover, .p1dr.on)) + div > .p1dr {
