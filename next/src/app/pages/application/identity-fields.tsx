@@ -53,7 +53,10 @@ export function NationField({ value, onChange }: { value: string; onChange: (val
     const shown = options.find(option => option.value === value);
     return <div className="fld">
         <label htmlFor={id}>Nation of Residence <em>*</em></label>
-        <Select id={id} className={shown ? 'inp' : 'inp ph'} label="Nation of Residence" value={value} onChange={onChange} options={options}><span className="f">{shown ? shown.content : catalogue.isPending ? 'Loading countries' : 'Select your nation'}</span><i className="mi">expand_more</i></Select>
+        <Select id={id} className={shown ? 'inp' : 'inp ph'} label="Nation of Residence" value={value} onChange={onChange} options={options}>
+            <span className="f">{shown ? shown.content : catalogue.isPending ? 'Loading countries' : 'Select your nation'}</span>
+            <i className="mi">expand_more</i>
+        </Select>
         {catalogue.isError ? <div role="alert">Countries could not be loaded. <button type="button" className="btn q sm" onClick={() => void catalogue.refetch()}>Retry countries</button></div> : null}
     </div>;
 }

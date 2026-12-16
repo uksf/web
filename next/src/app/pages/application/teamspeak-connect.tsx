@@ -65,7 +65,13 @@ export function TeamspeakConnect({ account, onConnected }: { account: ApplicantA
     return <section className="pn frm">
         <div className="tx"><p>Join our TeamSpeak server at <a href={teamspeakUrl}>uk-sf.co.uk</a></p><p>When you press Request Code, we send a code to you in TeamSpeak</p><p className="warn">Select your own name from the list, or the code goes to someone else</p></div>
         <div className="acts end">
-            <div className="fld grow"><label htmlFor={nameId}>TeamSpeak name</label>{pending ? <span role="status">Requesting code for {chosen?.label ?? selected}</span> : <Select id={nameId} className={chosen ? 'inp' : 'inp ph'} label="TeamSpeak name" value={selected} onChange={setSelected} options={options}><span className="f">{chosen ? chosen.label : list.length ? 'Select your TeamSpeak name' : clients.isPending ? 'Loading TeamSpeak names' : 'TeamSpeak service not connected'}</span><i className="mi">expand_more</i></Select>}</div>
+            <div className="fld grow"><label htmlFor={nameId}>TeamSpeak name</label>
+                {pending ? <span role="status">Requesting code for {chosen?.label ?? selected}</span> :
+                    <Select id={nameId} className={chosen ? 'inp' : 'inp ph'} label="TeamSpeak name" value={selected} onChange={setSelected} options={options}>
+                        <span className="f">{chosen ? chosen.label : list.length ? 'Select your TeamSpeak name' : clients.isPending ? 'Loading TeamSpeak names' : 'TeamSpeak service not connected'}</span>
+                        <i className="mi">expand_more</i>
+                    </Select>}
+            </div>
             <button type="button" className={canRequest ? 'btn' : 'btn off'} disabled={!canRequest} onClick={request}>Request Code</button>
         </div>
     </section>;

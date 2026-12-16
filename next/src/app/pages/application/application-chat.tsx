@@ -56,7 +56,13 @@ export function ApplicationChat({ threadId, accountId, closed = false, placehold
         </div>
         {closed ? <span className="rvn"><i className="mi">lock</i>This chat closed when you joined</span>
             : canPost.data ? <form className="stack chatf" onSubmit={post}>
-                <div className="fld"><div className={text ? 'inp ta' : 'inp ph ta'}><textarea className="f" placeholder={placeholder} aria-label="Message" maxLength={1000} disabled={posting} value={text} onChange={event => setText(event.target.value)} onKeyDown={keyDown} /></div>{text.length > 900 ? <span className="hint">{`${text.length} / 1000`}</span> : null}</div>
+                <div className="fld">
+                    <div className={text ? 'inp ta' : 'inp ph ta'}>
+                        <textarea className="f" placeholder={placeholder} aria-label="Message" maxLength={1000} disabled={posting}
+                            value={text} onChange={event => setText(event.target.value)} onKeyDown={keyDown} />
+                    </div>
+                    {text.length > 900 ? <span className="hint">{`${text.length} / 1000`}</span> : null}
+                </div>
                 <div className="acts"><span className="sp" /><button type="submit" className={text && !posting ? 'btn q sm' : 'btn q sm off'} disabled={!text || posting}>Send</button></div>
             </form> : null}
     </>;

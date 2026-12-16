@@ -36,7 +36,9 @@ function contactText(query: ReturnType<typeof useOnline>, displayName?: string):
 export function ContactStrip({ application }: { application: DetailedApplication }) {
     const { teamspeak, discord } = useContacts(application.account.id);
     return <div className="pn rvstrip" data-testid="contacts">
-        <span><i className="mi" aria-hidden="true">headset_mic</i><i className={teamspeak.data?.online ? 'dt on' : 'dt'} />{teamspeak.data?.online ? <b>{contactText(teamspeak)}</b> : `TeamSpeak ${contactText(teamspeak).toLowerCase()}`}</span>
+        <span><i className="mi" aria-hidden="true">headset_mic</i><i className={teamspeak.data?.online ? 'dt on' : 'dt'} />
+            {teamspeak.data?.online ? <b>{contactText(teamspeak)}</b> : `TeamSpeak ${contactText(teamspeak).toLowerCase()}`}
+        </span>
         <span><i className="mi" aria-hidden="true">forum</i><i className={discord.data?.online ? 'dt on' : 'dt'} />{`Discord ${contactText(discord, application.displayName).toLowerCase()}`}</span>
         <a href={application.steamProfile} target="_blank" rel="noreferrer">Steam profile</a>
         <a href={`mailto:${application.account.email}`} target="_blank" rel="noreferrer">{application.account.email}</a>

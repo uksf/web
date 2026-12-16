@@ -11,11 +11,12 @@ const widths = [320, 375, 640, 768, 1024, 1280, 1440, 1920];
 async function routeReady(page: Page, path: string) {
     if (path === '/recruitment') {
         await expect(page.getByTestId('applicant-card').first()).toBeVisible();
-        if ((page.viewportSize()?.width ?? 0) < 768) await expect(page.getByRole('tab', { name: 'History' })).toBeVisible();
+        if ((page.viewportSize()?.width ?? 0) < 640) await expect(page.getByRole('tab', { name: 'History' })).toBeVisible();
         else await expect(page.getByRole('textbox', { name: 'Search history' })).toBeVisible();
     } else if (path.startsWith('/recruitment/')) {
         await expect(page.getByTestId('application-dates')).toBeVisible();
-        await expect(page.getByRole('tab', { name: /Recruiter chat/ })).toBeVisible();
+        const chat = (page.viewportSize()?.width ?? 0) < 640 ? /SR1 chat/ : /Recruiter chat/;
+        await expect(page.getByRole('tab', { name: chat })).toBeVisible();
     } else if (path === '/units/air-troop') {
         await expect(page.getByRole('heading', { name: 'Air Troop' })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Back' })).toBeVisible();
