@@ -79,10 +79,16 @@ test('a reconnect retains the draft and submits its original version', async ({ 
         submitted = await request.json() as typeof submitted;
         return HttpResponse.json({ error: 'Document changed', statusCode: 409 }, { status: 409 });
     })]);
+    let reads = 0;
+    await page.route(`${apiUrl}/docs/folders/*/documents/*/content`, route => {
+        if (route.request().method() === 'GET') reads++;
+        return route.fallback();
+    });
     const editor = await edit(page);
+    const before = reads;
     state.docs.content['d-sop'] = { text: saved, lastUpdated: '2026-12-15T00:00:00Z' };
     await page.evaluate(() => { window.dispatchEvent(new Event('offline')); window.dispatchEvent(new Event('online')); });
-    await expect.poll(() => state.docs.content['d-sop'].lastUpdated).toBe('2026-12-15T00:00:00Z');
+    await expect.poll(() => reads).toBeGreaterThan(before);
     await expect(editor).toContainText('Medics carry more.');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByText('Document changed')).toBeVisible();
