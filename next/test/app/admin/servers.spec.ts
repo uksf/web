@@ -66,6 +66,26 @@ test('Update stays unavailable until the updating flag has loaded', async ({ pag
     await expect(page.getByRole('button', { name: 'Update' })).toBeEnabled();
 });
 
+test('Update waits for fresh safety checks after navigating back', async ({ page }) => {
+    let returning = false;
+    let release = () => undefined as void;
+    const held = new Promise<void>(resolve => { release = resolve; });
+    const { recorder } = await adminApi(page, recorder => [
+        route(recorder, 'get', '/servers/infrastructure/isUpdating', async () => { if (returning) await held; return false; }),
+        route(recorder, 'get', '/gameservers', async () => { if (returning) await held; return infrastructure.stopped; }),
+        ...adminHandlers(recorder)
+    ]);
+    await page.goto('/admin/servers');
+    await expect(page.getByRole('button', { name: 'Update' })).toBeEnabled();
+    await page.getByRole('link', { name: 'Backups' }).click();
+    returning = true;
+    await page.getByRole('link', { name: 'Arma server' }).click();
+    await expect.poll(() => recorder.find('GET', '/gameservers').length).toBe(2);
+    await expect(page.getByRole('button', { name: 'Update' })).toBeDisabled();
+    release();
+    await expect(page.getByRole('button', { name: 'Update' })).toBeEnabled();
+});
+
 test('A failed game-server list does not offer Update', async ({ page }) => {
     await adminApi(page, recorder => [
         route(recorder, 'get', '/gameservers', () => apiError('Servers unavailable', 500)),

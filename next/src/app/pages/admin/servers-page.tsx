@@ -36,7 +36,7 @@ export function ServersPage() {
     const forced = useShift();
     const [pending, setPending] = useState(false);
     const queries = [latest, current, installed, updating, gameServers];
-    const reload = () => { for (const query of [updating, ...queries, gameServers]) void query.refetch(); };
+    const reload = () => { for (const query of queries) void query.refetch(); };
     if (queries.some(query => query.isPending)) return <AdminPage tab="Arma server"><PageLoading /></AdminPage>;
     const failed = queries.find(query => query.isError);
     if (failed || !latest.data || !current.data || !installed.data) return <AdminPage tab="Arma server"><PageFailed title="The server status did not load" detail={failed?.error?.error} onRetry={reload} /></AdminPage>;
@@ -46,7 +46,7 @@ export function ServersPage() {
     const running = (gameServers.data?.servers ?? []).filter(server => server.status?.running).map(server => server.name);
     const busy = pending || !!updating.data;
     const blocked = running.length > 0;
-    const enabled = !busy && !blocked && (required || forced);
+    const enabled = !busy && !blocked && !updating.isFetching && !gameServers.isFetching && (required || forced);
     const tone = (ok: boolean) => ok ? 'ok' : 'bad';
     const update = () => {
         if (!enabled) return;
