@@ -84,7 +84,9 @@ test('a pending Done page cannot leak into a different board', async ({ page }) 
     await page.getByRole('link', { name: 'Back to boards' }).click();
     await page.getByRole('link', { name: 'Website roadmap' }).click();
     await expect(page.getByRole('heading', { name: 'Website roadmap' })).toBeVisible();
+    const response = page.waitForResponse(response => response.url().includes('/boards/unit-tasks/done'));
     release();
+    await response;
     await expect(page.locator('[data-card="c21"]')).toHaveCount(0);
 });
 
