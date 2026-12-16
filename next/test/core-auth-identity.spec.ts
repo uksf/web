@@ -1,4 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { QueryClient } from '@tanstack/react-query';
+import { HubRegistry } from '../src/app/hubs';
+import { evictOnIdentityChange } from '../src/app/query';
+import { Hub } from '../src/core/hub';
 import { ApiClient } from '../src/core/api';
 import { Auth } from '../src/core/auth';
 import { createCore } from '../src/core/core';
@@ -167,4 +171,30 @@ test('a delayed 401 or 403 from an earlier identity leaves the current session a
     await expect(here).rejects.toMatchObject({ statusCode: 403 });
     expect(forbidden).toBe(1);
     await core.dispose();
+});
+
+test('losing a permission clears cached data and switching account drops hub connections', async () => {
+    const { held, auth } = setup('command', false);
+    const client = new QueryClient();
+    const connections: FakeConnection[] = [];
+    const hubs = new HubRegistry(() => { const connection = new FakeConnection(); connections.push(connection); return new Hub(connection); });
+    evictOnIdentityChange(auth, client, () => hubs.reset());
+    const load = async (token: string, id: string) => {
+        const refresh = auth.refresh();
+        await held.reply('/auth/refresh', { token });
+        await held.reply('/accounts', { id, membershipState: 2 });
+        await refresh;
+    };
+    const command = roleToken(['COMMAND']);
+    await load(command, 'user-1');
+    client.setQueryData(['api', '/command/requests'], ['secret']);
+    hubs.acquire('all');
+    await load(command, 'user-1');
+    expect(client.getQueryData(['api', '/command/requests'])).toEqual(['secret']);
+    await load(roleToken([]), 'user-1');
+    expect(client.getQueryData(['api', '/command/requests'])).toBeUndefined();
+    expect(connections.map(connection => connection.stopped)).toEqual([0]);
+    await load(roleToken([]), 'user-2');
+    expect(connections.map(connection => connection.stopped)).toEqual([1]);
+    expect(hubs.acquire('all').hub.connection).toBe(connections[1]);
 });

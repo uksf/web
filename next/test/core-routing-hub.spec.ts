@@ -64,3 +64,36 @@ test('hub relays events, reconnects, lets consumers resubscribe, and stops', asy
     await expect(hub.invoke('x')).rejects.toThrow('Connection is disconnected');
     expect([0, 1, 2, 3, 4, 5, 6, 7, 99].map(previousRetryCount => retryPolicy.nextRetryDelayInMilliseconds({ previousRetryCount, elapsedMilliseconds: 0, retryReason: new Error('x') }))).toEqual([0, 1000, 2000, 5000, 5000, 10000, 10000, 30000, 30000]);
 });
+
+test('a hub whose first start failed resolves and resynchronises consumers once on recovery', async () => {
+    const connection = new FakeConnection();
+    connection.start = async () => {
+        connection.started++;
+        if (connection.started === 1) throw new Error('offline');
+    };
+    const hub = new Hub(connection);
+    let resyncs = 0;
+    hub.onReconnect(() => { resyncs++; });
+    await hub.connected;
+    expect([connection.started, resyncs]).toEqual([2, 1]);
+    await hub.disconnect();
+});
+
+test('personnel alone can open discharges and members without a role cannot', () => {
+    const personnel = `x.${btoa(JSON.stringify({ 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role': ['MEMBER', 'PERSONNEL'] })).replace(/=/g, '')}.x`;
+    const storage = new MemoryStorage();
+    expect(permissionsFor(2, personnel)).toEqual(['MEMBER', 'PERSONNEL', 'DISCHARGES']);
+    expect(routeRedirect('/personnel/discharges', permissionsFor(2, personnel), storage)).toBeNull();
+    expect(routeRedirect('/personnel/discharges', permissionsFor(2, null), storage)).toBe('/home');
+});
+
+test('a stored return path is used only when it is a path on this site', () => {
+    const storage = new MemoryStorage();
+    const stored = (value: string) => { storage.setItem('auth_redirect_url', value); return takeRedirect(storage); };
+    expect(stored('/profile?tab=2#top')).toBe('/profile?tab=2#top');
+    expect(stored('https://evil.example/x')).toBeNull();
+    expect(stored('//evil.example/x')).toBeNull();
+    expect(stored('/\\evil.example')).toBeNull();
+    expect(stored('javascript:alert(1)')).toBeNull();
+    expect(storage.getItem('auth_redirect_url')).toBeNull();
+});
