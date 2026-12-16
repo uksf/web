@@ -66,6 +66,30 @@ test('mission delete says the intel count is unknown while the request is loadin
     await expect(dialog).not.toContainText('0 intel');
 });
 
+test('mission delete opened right after adding intel waits for the new intel count', async ({ page }) => {
+    const state = opsData();
+    let release = () => {};
+    const held = new Promise<void>(resolve => { release = resolve; });
+    let created = false;
+    await mockApi(page, { role: 'admin', extra: [
+        http.post(`${apiUrl}/intelpages`, () => { created = true; state.intel.push({ ...state.intel[6], id: 'i-weather', title: 'Weather' }); return new HttpResponse(null, { status: 200 }); }),
+        http.get(`${apiUrl}/intelpages`, async () => { if (created) await held; return undefined; }),
+        ...opsHandlers(state)
+    ] });
+    await page.goto(iw3);
+    await expect(page.getByText('LZ Wren approach photos')).toBeVisible();
+    await page.getByRole('link', { name: 'Add intel' }).click();
+    await page.getByLabel('Title').fill('Weather');
+    await page.getByRole('button', { name: 'Create' }).click();
+    await expect(page).toHaveURL(/m-iw3$/);
+    await page.getByRole('button', { name: 'Delete mission' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('could not be counted');
+    await expect(dialog).not.toContainText('2 intel');
+    release();
+    await expect(dialog).toContainText('This deletes the WARNO and 3 intel pages');
+});
+
 test('phone operations tabs keep a left scroll affordance', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await mockApi(page, { role: 'admin', extra: opsHandlers(opsData()) });

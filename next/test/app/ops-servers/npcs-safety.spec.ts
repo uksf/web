@@ -91,6 +91,51 @@ test('only the latest sample request plays and stale samples never start', async
     expect(await state()).toEqual({ played: 3, open: 0 });
 });
 
+async function recordPlayback(page: Page) {
+    await page.addInitScript(() => {
+        const record = window as unknown as { played: string[]; paused: number };
+        record.played = []; record.paused = 0;
+        HTMLMediaElement.prototype.play = function play(this: HTMLMediaElement) { record.played.push(this.src); return Promise.resolve(); };
+        HTMLMediaElement.prototype.pause = () => { record.paused += 1; };
+    });
+    return () => page.evaluate(() => { const record = window as unknown as { played: string[]; paused: number }; return { played: record.played.length, paused: record.paused }; });
+}
+
+function angryHandlers(sampleDelay: number): RequestHandler[] {
+    const deleted: string[] = [];
+    const voices = voiceFamilies().flatMap(item => item.voices);
+    return [
+        http.get(`${apiUrl}/npcvoices`, () => HttpResponse.json(voices.filter(voice => !deleted.includes(voice.id)))),
+        http.delete(`${apiUrl}/npcvoices/:id`, ({ params }) => { deleted.push(String(params.id)); return HttpResponse.json(null); }),
+        http.get(`${apiUrl}/npcvoices/id-hassan_angry/sample`, async () => { await delay(sampleDelay); return new HttpResponse(new Uint8Array(44), { headers: { 'content-type': 'audio/wav' } }); })
+    ];
+}
+
+async function deleteAngry(page: Page) {
+    const detail = page.getByTestId('voice-detail');
+    await detail.getByRole('button', { name: 'Delete Angry' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete mood' }).click();
+    await expect(detail.locator('.ml4 > div').nth(1)).toContainText('Missing');
+}
+
+test('a mood deleted while its sample loads never plays', async ({ page }) => {
+    const playback = await recordPlayback(page);
+    await openNpcs(page, angryHandlers(2500), '/operations/npcs?voice=hassan');
+    await page.getByTestId('voice-detail').getByRole('button', { name: 'Play Angry' }).click();
+    await deleteAngry(page);
+    await page.waitForTimeout(3000);
+    expect((await playback()).played).toBe(0);
+});
+
+test('a mood deleted while its sample plays stops playing', async ({ page }) => {
+    const playback = await recordPlayback(page);
+    await openNpcs(page, angryHandlers(0), '/operations/npcs?voice=hassan');
+    await page.getByTestId('voice-detail').getByRole('button', { name: 'Play Angry' }).click();
+    await expect.poll(playback).toEqual({ played: 1, paused: 0 });
+    await deleteAngry(page);
+    await expect.poll(playback).toEqual({ played: 1, paused: 1 });
+});
+
 test('a rejected base voice deletion keeps the voice selected and shows the API reason', async ({ page }) => {
     await openNpcs(page, [
         http.delete(`${apiUrl}/npcvoices/id-hassan`, () => HttpResponse.json({ error: 'Hassan is used by a scheduled mission', statusCode: 400 }, { status: 400 }))

@@ -29,6 +29,26 @@ test('a launched next mission does not promise to launch on the campaign card', 
     await expect(card.getByText(/Launches by itself/)).toHaveCount(0);
 });
 
+const withIw3 = (change: Record<string, unknown>) => missions.map(dto => dto.mission.id === 'm-iw3' ? { ...dto, ...change, mission: { ...dto.mission, ...(change.mission as object | undefined) } } : dto);
+const launchedAt = { mission: { launchedAt: '2026-12-12T18:55:00Z' } };
+
+for (const [state, clock, list, shown, hidden] of [
+    ['launched on an earlier day', '2026-12-15T12:00:00Z', withIw3(launchedAt), ['Sat 12 Dec, 19:00', 'Launched Sat 12 Dec, 18:55'], ['today', 'tomorrow', ' days', 'Launches by itself']],
+    ['in progress', '2026-12-12T19:30:00Z', withIw3(launchedAt), ['Sat 12 Dec, 19:00 · in progress', 'Launched Sat 12 Dec, 18:55'], ['today', 'Launches by itself']],
+    ['missing its file', '2026-12-12T12:00:00Z', withIw3({ missionFileState: 0 }), ['Sat 12 Dec, 19:00 · today', 'No mission file'], ['Launches by itself']],
+    ['scheduled', '2026-12-11T12:00:00Z', missions, ['Sat 12 Dec, 19:00 · tomorrow', 'Launches by itself at 19:00'], ['No mission file', 'Launched']]
+] as const) {
+    test(`the campaign card shows a next mission ${state}`, async ({ page }) => {
+        await page.clock.setFixedTime(new Date(clock));
+        await mockApi(page, { role: 'admin', notifications: [], extra: opsHandlers(opsData({ missions: list })) });
+        await page.goto('/operations/campaigns/c-kestrel');
+        const card = page.getByTestId('next-mission');
+        await expect(card).toContainText('Iron Wake 3');
+        for (const text of shown) await expect(card).toContainText(text);
+        for (const text of hidden) await expect(card).not.toContainText(text);
+    });
+}
+
 for (const width of [375, 1200]) {
     test(`an auto-launch mission launches now after confirmation at ${width}px`, async ({ page }) => {
         const sent: Sent[] = [];
