@@ -125,14 +125,15 @@ test('A backup selection that fails to load shows the failed state', async ({ pa
 const unixNode = (path: string, name: string, hasChildren = false) => ({ name, path, isDirectory: true, hasChildren });
 
 test('Unix backup paths stay case-sensitive and only cover slash descendants', async ({ page }) => {
-    const unixEntries = [{ id: 'u0', path: '/srv/data', entryType: 0, recursive: true, enabled: true, includePatterns: [], excludes: ['/srv/data/logs'] }];
+    let unixEntries = [{ id: 'u0', path: '/srv/data', entryType: 0, recursive: true, enabled: true, includePatterns: [], excludes: ['/srv/data/logs'] }];
     const unixTree: Record<string, ReturnType<typeof unixNode>[]> = {
         '': [unixNode('/srv', 'srv', true)],
         '/srv': [unixNode('/srv/data', 'data', true), unixNode('/srv/Data', 'Data')],
         '/srv/data': [unixNode('/srv/data/logs', 'logs'), unixNode('/srv/data/keep', 'keep')]
     };
-    await adminApi(page, recorder => [
-        route(recorder, 'get', '/backups/entries', unixEntries),
+    const { recorder } = await adminApi(page, recorder => [
+        route(recorder, 'get', '/backups/entries', () => unixEntries),
+        route(recorder, 'patch', '/backups/entries', async request => { unixEntries = [await request.json()]; return {}; }),
         route(recorder, 'get', '/backups/tree', request => unixTree[new URL(request.url).searchParams.get('path') ?? ''] ?? []),
         ...adminHandlers(recorder, { runs: [] })
     ]);
@@ -141,9 +142,39 @@ test('Unix backup paths stay case-sensitive and only cover slash descendants', a
     await expect(tree(page).getByRole('button', { name: 'Stop backing up /srv/data', exact: true })).toBeVisible();
     await expect(tree(page).getByRole('button', { name: 'Back up /srv/Data', exact: true })).toBeVisible();
     await tree(page).getByRole('button', { name: 'Expand data' }).click();
-    await expect(tree(page).getByRole('button', { name: 'Back up /srv/data/logs' })).toBeVisible();
+    await tree(page).getByRole('button', { name: 'Back up /srv/data/logs' }).click();
+    await expect.poll(() => recorder.last('PATCH', '/backups/entries')?.body).toEqual({ ...unixEntries[0], excludes: [] });
+    expect(recorder.find('PUT', '/backups/entries')).toHaveLength(0);
+    await expect(tree(page).getByRole('button', { name: 'Leave out /srv/data/logs' })).toBeVisible();
     await expect(tree(page).getByRole('button', { name: 'Leave out /srv/data/keep' })).toBeVisible();
 });
+
+for (const rule of ['/srv/data/logs', 'lo?s']) {
+    test(`Restoring a descendant of ${rule} confirms the broader coverage`, async ({ page }) => {
+        let list = [{ id: 'u0', path: '/srv/data', entryType: 0, recursive: true, enabled: true, includePatterns: [], excludes: [rule] }];
+        const paths: Record<string, ReturnType<typeof unixNode>[]> = {
+            '': [unixNode('/srv', 'srv', true)],
+            '/srv': [unixNode('/srv/data', 'data', true)],
+            '/srv/data': [unixNode('/srv/data/logs', 'logs', true)],
+            '/srv/data/logs': [unixNode('/srv/data/logs/child', 'child')]
+        };
+        const { recorder } = await adminApi(page, recorder => [
+            route(recorder, 'get', '/backups/entries', () => list),
+            route(recorder, 'patch', '/backups/entries', async request => { list = [await request.json()]; return {}; }),
+            route(recorder, 'get', '/backups/tree', request => paths[new URL(request.url).searchParams.get('path') ?? ''] ?? []),
+            ...adminHandlers(recorder, { runs: [] })
+        ]);
+        await page.goto('/admin/backups');
+        for (const name of ['srv', 'data', 'logs']) await tree(page).getByRole('button', { name: `Expand ${name}` }).click();
+        await tree(page).getByRole('button', { name: 'Back up /srv/data/logs/child' }).click();
+        const dialog = page.getByRole('dialog', { name: 'Restore backup coverage' });
+        await expect(dialog).toContainText(rule);
+        await dialog.getByRole('button', { name: 'Restore' }).click();
+        await expect.poll(() => recorder.last('PATCH', '/backups/entries')?.body).toEqual({ ...list[0], excludes: [] });
+        expect(recorder.find('PUT', '/backups/entries')).toHaveLength(0);
+        await expect(tree(page).getByRole('button', { name: 'Leave out /srv/data/logs/child' })).toBeVisible();
+    });
+}
 
 test('A non-recursive selection does not cover its children', async ({ page }) => {
     const parent = { id: 'n0', path: 'C:\\Server\\Arma', entryType: 0, recursive: false, enabled: true, includePatterns: [], excludes: [] };
