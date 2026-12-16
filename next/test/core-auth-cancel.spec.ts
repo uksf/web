@@ -119,12 +119,13 @@ for (const turn of turns) {
             await untilAccounts(held, turn.obtain, 'new-token');
             await expect.poll(() => gate.waiting(), `${turn.name} never waited for the session lock`).toBe(1);
             screen.abort();
-            release();
             const settled = await Promise.race([
                 running.then(() => 'resolved', (error: Error) => error.name),
                 new Promise(resolve => setTimeout(() => resolve('pending'), 400))
             ]);
-            expect(settled, `${turn.name} completed after abort`).toBe('AbortError');
+            expect(settled, `${turn.name} stayed queued while the lock was held`).toBe('AbortError');
+            expect(gate.waiting(), `${turn.name} still queued after abort`).toBe(0);
+            release();
             expect(auth.getSnapshot().account, `${turn.name} published an account`).toBeNull();
             expect([storage.getItem('access_token'), local.getItem('access_token')], `${turn.name} stored a token`).toEqual([null, null]);
         } finally {
@@ -165,12 +166,13 @@ for (const change of [
             await held.reply('/accounts', { id: 'other', membershipState: 2 }, 200, 'switched');
             await expect.poll(() => gate.waiting(), `${change.name} never waited for the session lock`).toBe(1);
             screen.abort();
-            release();
             const settled = await Promise.race([
                 running.then(() => 'resolved', (error: Error) => error.name),
                 new Promise(resolve => setTimeout(() => resolve('pending'), 400))
             ]);
-            expect(settled, `${change.name} completed after abort`).toBe('AbortError');
+            expect(settled, `${change.name} stayed queued while the lock was held`).toBe('AbortError');
+            expect(gate.waiting(), `${change.name} still queued after abort`).toBe(0);
+            release();
             expect([storage.getItem('access_token'), local.getItem('access_token'), auth.getSnapshot().account?.id], `${change.name} changed the session`).toEqual(before);
         } finally {
             gate.restore();

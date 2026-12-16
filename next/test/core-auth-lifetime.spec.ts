@@ -134,9 +134,10 @@ for (const change of switches) {
         if (change.name === 'stopping impersonation') await load(held, sibling.auth.refresh(), viewed, viewed, 'user-2');
         const from = change.name === 'stopping impersonation' ? viewed : admin;
         const owner = local.getItem('access_owner') ?? '';
+        const revision = JSON.parse(local.getItem('access_session') ?? '{}').revision as string;
         const refresh = sibling.auth.refresh();
         const old = await held.next('/auth/refresh', from);
-        local.plant = () => { first.session.advance(change.committed, { token: from, persistent: true, owner }); };
+        local.plant = () => { first.session.advance(change.committed, { token: from, persistent: true, owner, revision }); };
         old.resolve(new Response(JSON.stringify({ token: change.stale })));
         await held.reply('/accounts', { id: change.staleId, membershipState: 2 }, 200, change.stale);
         await refresh;
