@@ -69,10 +69,17 @@ test('a 503 name check and a network port check block saving until each current 
             return HttpResponse.json(false);
         }
         if (name === 'Outpost') return nameOpen ? HttpResponse.json({ error: 'Servers are unavailable', statusCode: 503 }, { status: 503 }) : HttpResponse.json(false);
-        if (name === '7100') return portOpen ? HttpResponse.error() : HttpResponse.json(false);
         return HttpResponse.json(false);
     });
     const { calls } = await openServers(page, 'admin', { servers: offlineServers(), extra: [handler] }, '/operations/servers?server=server-quaternary&edit=1');
+    await page.route('**/gameservers/available?*', async route => {
+        const name = new URL(route.request().url()).searchParams.get('name');
+        if (name === '7100' && portOpen) {
+            await route.abort('internetdisconnected');
+            return;
+        }
+        await route.fallback();
+    });
     const form = page.getByRole('form', { name: 'Edit Quaternary' });
     await expect(form.getByLabel('Server password', { exact: true })).toHaveValue('stored-pass');
     const name = field(form, 'Name');

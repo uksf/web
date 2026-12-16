@@ -51,9 +51,9 @@ export function useTaken(value: string, original: string | undefined, server: Ga
         const timer = window.setTimeout(() => setPath(`/gameservers/available?${params}`), 200);
         return () => window.clearTimeout(timer);
     }, [value, original, server?.id]);
-    const check = useApiQuery<boolean>(path);
+    const check = useApiQuery<boolean>(path, { staleTime: 0 });
     const current = expected !== null && path === expected;
-    const fault = current && check.isError && check.error.statusCode === 400 ? check.error.error : '';
+    const fault = current && check.isError ? (check.error?.error || 'Could not check availability. Try again.') : '';
     return { taken: current && check.data === true, fault, pending: expected !== null && (!current || check.isPending || check.isFetching) };
 }
 

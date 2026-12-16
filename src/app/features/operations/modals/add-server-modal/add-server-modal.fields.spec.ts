@@ -165,7 +165,7 @@ describe('AddServerModalComponent availability faults', () => {
             expect(request).toBeDefined();
             return request;
         });
-        offline.error(new ProgressEvent('error'));
+        offline.error({ type: 'error' } as ProgressEvent);
         await vi.waitFor(() => expect(component.form.controls.apiPort.errors).toEqual({ unavailable: true }));
         expect(getValidationError(component.form.controls.apiPort, component.validationMessages.apiPort)).toBe('Network error - unable to reach the server');
         expect(getValidationError(component.form.controls.name, component.validationMessages.name)).toBe('');
