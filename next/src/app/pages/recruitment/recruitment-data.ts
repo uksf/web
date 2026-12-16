@@ -69,7 +69,7 @@ export function processingColour(difference: number): string {
 export function historyOutcome(application: CompletedApplication) {
     const decided = shortDate(application.account.application.dateAccepted);
     const state = application.account.application.state;
-    if (state !== ApplicationState.Waiting && application.account.membershipState === MembershipState.Discharged) return { colour: 'var(--goldenrod)', icon: 'person_off', label: `Discharged ${decided}` };
+    if (state !== ApplicationState.Waiting && application.account.membershipState === MembershipState.Discharged) return { colour: 'var(--goldenrod)', icon: 'person_off', label: 'Discharged' };
     if (state === ApplicationState.Accepted) return { colour: 'var(--ok-strong)', icon: 'check_circle', label: `Accepted ${decided}` };
     return { colour: 'var(--alert)', icon: 'cancel', label: `Rejected ${decided}` };
 }

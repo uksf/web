@@ -102,7 +102,7 @@
 @media (max-width:639px){
 .app-units{gap:14px}
 .app-units .pn.u6cc,.app-units .pn.u6tb2{padding:18px}
-.app-units .u6stabs{overflow:hidden;margin-right:-16px}
+.app-units .u6stabs{overflow-x:auto;margin-right:-16px}
 .app-units .u6stabs a{white-space:nowrap;padding:10px 10px}
 .app-units .ph h1{font-size:28px}
 .app-units .u6fx{gap:20px;flex-wrap:wrap}

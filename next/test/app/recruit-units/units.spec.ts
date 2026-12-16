@@ -78,3 +78,18 @@ test('phone ORBAT is a vertical tree and the unit page has no path', async ({ pa
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Air Troop');
     await expect(page.getByRole('navigation', { name: 'Unit path' })).toHaveCount(0);
 });
+
+test('all ORBAT navigation links remain reachable at phone width', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await mockApi(page, { role: 'member', extra: unitsApi() });
+    await page.goto('/units/orbat');
+    const tabs = page.locator('.u6stabs');
+    await expect(page.getByRole('link', { name: 'Auxiliary ORBAT' })).toBeVisible();
+    const reachable = await tabs.evaluate(element => {
+        const link = element.querySelector('a:last-child') as HTMLElement;
+        return link.offsetLeft + link.offsetWidth <= element.clientWidth || element.scrollWidth > element.clientWidth && getComputedStyle(element).overflowX === 'auto';
+    });
+    expect(reachable).toBe(true);
+    await page.getByRole('link', { name: 'Auxiliary ORBAT' }).click();
+    await expect(page).toHaveURL(/\/units\/auxiliary$/);
+});

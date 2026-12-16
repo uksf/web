@@ -40,7 +40,7 @@ test('recruiter sees their applications, others, history, activity and statistic
     await expect(history.locator('a.rcr').first()).toContainText('Accepted 27 Nov');
     const outcomes = await history.locator('.o').evaluateAll(items => items.slice(0, 6).map(item => getComputedStyle(item).getPropertyValue('--oc').trim()));
     expect(outcomes).toEqual(['#6fb87a', '#ef6b5f', '#6fb87a', '#ef6b5f', '#6fb87a', '#e0b040']);
-    await expect(history.locator('a.rcr').nth(5)).toContainText('Discharged 17 Oct');
+    await expect(history.locator('a.rcr').nth(5).locator('.o')).toHaveText('person_offDischarged');
     await expect(page.getByTestId('history-range')).toHaveText('1 – 15 of 214');
     expect(api.sent.find(item => item.path.startsWith('/recruitment/applications/completed'))?.path).toBe('/recruitment/applications/completed?page=1&pageSize=15&query=&sortMode=dateCompleted&sortDirection=-1&recruiterId=');
     await expect(page.getByTestId('activity').locator('.rca:not(.h)')).toHaveCount(3);
