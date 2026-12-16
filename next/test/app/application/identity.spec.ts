@@ -106,3 +106,12 @@ test('a guest creates an account with a passkey', async ({ page }) => {
     expect(called(calls, 'POST', '/accounts/create/passkey/options')[0].body).toEqual({ email: 'tom.mercer+uksf@example.com', firstName: 'tom', lastName: 'mercer' });
     expect(called(calls, 'POST', '/accounts/create')[0].body).toMatchObject({ email: 'tom.mercer+uksf@example.com', nation: 'GBR', passkey: { flowId: 'flow-9', credential: { id: 'new-1', response: { transports: ['internal'] } } } });
 });
+
+test('a browser whose scrollTo returns a promise still advances to Identity', async ({ page }) => {
+    await page.addInitScript(() => { window.scrollTo = (() => Promise.resolve()) as unknown as typeof window.scrollTo; });
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await openApplication(page, null);
+    await toIdentity(page);
+    expect(errors).toEqual([]);
+});

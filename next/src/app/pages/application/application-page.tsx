@@ -33,7 +33,7 @@ export function ApplicationPage() {
     const current = account ? applicant(account) : null;
     const step: Step = current ? derivedStep(current) : guestStep;
     useStepEvents(step);
-    useEffect(() => window.scrollTo(0, 0), [step]);
+    useEffect(() => { window.scrollTo(0, 0); }, [step]);
     if (current && step === 'result' && permissions.includes('RECRUITER')) return <Navigate to={`/recruitment/${current.id}`} replace />;
     return <div className="apply app-apply" data-testid="application" data-step={step}>
         {step === 'information' ? <InformationStep signedIn={!!current} onNext={() => setGuestStep('identity')} />
