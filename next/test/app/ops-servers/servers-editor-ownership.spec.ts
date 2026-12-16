@@ -33,6 +33,17 @@ async function holdAtCommit(page: Page, target: string) {
                 observer.observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
             }
         });
+        const commits: (() => void)[] = [];
+        Object.assign(window, {
+            __REACT_DEVTOOLS_GLOBAL_HOOK__: { supportsFiber: true, isDisabled: false, renderers: new Map(), inject: () => 1, checkDCE: () => undefined, onCommitFiberUnmount: () => undefined, onPostCommitFiberRoot: () => undefined, onCommitFiberRoot: () => commits.forEach(sample => sample()) },
+            __deliverAtLayout: (status: number, selector: string) => {
+                commits.push(() => {
+                    if (probe.abortedAtCommit !== undefined || !document.querySelector(selector)) return;
+                    probe.abortedAtCommit = probe.signal?.aborted ?? false;
+                    probe.resolve?.(new Response(JSON.stringify({ error: 'Denied', statusCode: status }), { status, headers: { 'content-type': 'application/json' } }));
+                });
+            }
+        });
     }, target);
 }
 
@@ -64,7 +75,7 @@ async function forbiddenThroughInvalidation(page: Page, label: string, value: st
     const { form, hubs } = await heldEditor(page, label, value);
     const server = offlineServers().find(item => item.id === 'server-quaternary');
     if (!server) throw new Error('Quaternary missing from offline fixture');
-    await page.evaluate(() => (window as unknown as { __deliverAtCommit: (status: number, selector: string, present: boolean) => void }).__deliverAtCommit(403, '[role="form"][aria-label="Edit Relay"]', true));
+    await page.evaluate(() => (window as unknown as { __deliverAtLayout: (status: number, selector: string) => void }).__deliverAtLayout(403, '[role="form"][aria-label="Edit Relay"]'));
     hubs.send('servers', 'ReceiveServerUpdate', { server: { ...server, ...patch, name: 'Relay', id: server.id }, instanceCount: 0 });
     await expect(page.getByRole('form', { name: 'Edit Relay' })).toBeVisible();
     await expect.poll(async () => (await probe(page)).abortedAtCommit, { message: `${label} ${value} check was not settled when its saved context changed` }).toBeDefined();
