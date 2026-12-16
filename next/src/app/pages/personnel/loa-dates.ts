@@ -56,11 +56,6 @@ export function parseUkDay(value: string): Day | null {
     return date.getUTCDate() === day && date.getUTCMonth() === month - 1 ? time / dayMs : null;
 }
 
-export function ukDay(day: Day): string {
-    const date = dateOf(day);
-    return `${String(date.getUTCDate()).padStart(2, '0')}/${String(date.getUTCMonth() + 1).padStart(2, '0')}/${date.getUTCFullYear()}`;
-}
-
 export function range(start: Day, end: Day): string {
     if (start === end) return dayName(start);
     const a = dateOf(start), b = dateOf(end);
