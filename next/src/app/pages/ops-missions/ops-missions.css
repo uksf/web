@@ -35,7 +35,8 @@
 .app-shell.vh:has(#ops-root) .vh-n { position: sticky; top: 64px; align-self: flex-start; height: calc(100vh - 64px); }
 @media (max-width: 1279px) {
     #ops-root.opm.ops-app .mission-files-page .tr { grid-template-columns: 110px minmax(0px, 1fr) 108px 260px 100px !important; }
-    #ops-root.opm.ops-app .mission-files-page .tr > span:nth-child(3) { display: none; }
+    #ops-root.opm.ops-app .mission-files-page .tr > .size { display: none; }
+    #ops-root.opm.ops-app .mission-files-page .gp3 .tr { grid-template-columns: minmax(0px, 1fr) 108px 260px 100px !important; }
     #ops-root.opm.ops-app .mission-files-page .tr > span { white-space: nowrap; }
     #ops-root.opm.ops-app .mission-files-page .lp { flex-wrap: nowrap; }
 }

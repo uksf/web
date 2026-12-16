@@ -24,7 +24,7 @@ export function Last({ usage }: { usage?: Usage }) {
 function Row({ file, usage, withMap, archived, actions }: { file: MissionFile; usage?: Usage; withMap: boolean; archived: boolean; actions: RowActions }) {
     return <div className="tr" style={columns(withMap)} data-testid="file-row">
         {withMap ? <span><MapTag map={file.map} /></span> : null}
-        <span className="nm">{file.name}</span><span className="dim">{fileSize(file.size)}</span><span className="mono">{shortDate(file.lastModified)}</span>
+        <span className="nm">{file.name}</span><span className="dim size">{fileSize(file.size)}</span><span className="mono">{shortDate(file.lastModified)}</span>
         <Last usage={usage} />
         <span className="acts3">
             <button type="button" className="ib3" aria-label={`Download ${file.name}`} title="Download" onClick={() => actions.onDownload(file)}><Icon name="download" /></button>
@@ -39,7 +39,7 @@ function Head({ withMap, view, onSort }: { withMap: boolean; view: FilesView; on
         const on = view.sort === field;
         return <button type="button" className={on ? 'so' : ''} aria-sort={on ? (view.dir === 'asc' ? 'ascending' : 'descending') : 'none'} onClick={() => onSort(field)}>{label}{on ? <Icon name={view.dir === 'asc' ? 'arrow_upward' : 'arrow_downward'} /> : null}</button>;
     };
-    return <div className="tr th" style={columns(withMap)}>{withMap ? cell('map', 'Map') : null}{cell('name', 'Mission')}<span>Size</span>{cell('date', 'Uploaded')}<span>Last played</span><span /></div>;
+    return <div className="tr th" style={columns(withMap)}>{withMap ? cell('map', 'Map') : null}{cell('name', 'Mission')}<span className="size">Size</span>{cell('date', 'Uploaded')}<span>Last played</span><span /></div>;
 }
 
 export function FilesTable({ files, usage, view, actions, onSort, withMap = true }: { files: MissionFile[]; usage: Map<string, Usage>; view: FilesView; actions: RowActions; onSort: (sort: SortField) => void; withMap?: boolean }) {
