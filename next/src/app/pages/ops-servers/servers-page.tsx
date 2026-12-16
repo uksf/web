@@ -86,6 +86,8 @@ export function ServersPage() {
     const strip = live.stoppedAt !== null && servers.data ? <LiveStopped at={live.stoppedAt} onReconnect={() => { live.reconnect(); refetch(); }} /> : undefined;
     const content = servers.isPending ? <PageLoading label="Loading servers" />
         : servers.isError ? <PageFailed title="The servers did not load" detail={servers.error?.statusCode ? servers.error.error : undefined} onRetry={refetch} />
-            : <ServersView data={servers.data} disabled={disabled.data === true} layout={layout} refetch={refetch} update={update} />;
+            : disabled.isError ? <PageFailed title="Server control state did not load" onRetry={refetch} />
+                : disabled.isPending ? <PageLoading label="Loading server control state" />
+                    : <ServersView data={servers.data} disabled={disabled.data !== false} layout={layout} refetch={refetch} update={update} />;
     return <OpsFrame page="servers" layout={layout} strip={strip}>{content}</OpsFrame>;
 }
