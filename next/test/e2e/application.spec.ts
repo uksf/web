@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectSteamStartAcceptsBindingCookie, recordFetchesNow } from '../app/fetch-credentials';
+
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -47,13 +47,16 @@ async function expectUnverifiedSteamReturnRejected(page: Page) {
         steamLocation = response.headers()['location'] ?? '';
         await route.fulfill({ status: 200, contentType: 'text/html', body: 'steam' });
     });
-    await recordFetchesNow(page);
+    const challenge = page.waitForRequest(`${apiUrl}/steamconnection/challenge/**`);
     await page.getByRole('button', { name: 'Connect Steam' }).click();
     await page.getByRole('button', { name: 'Continue' }).click();
     const start = await started;
-    await expectSteamStartAcceptsBindingCookie(page, apiUrl, false);
+    const request = await challenge;
+    const token = new URL(request.url()).pathname.split('/').pop();
+    const cookies = (await request.headerValue('cookie'))?.split('; ') ?? [];
+    expect(cookies.some(cookie => cookie.startsWith(`steam-browser-${token}=`)), 'browser sent the transaction cookie to the challenge').toBe(true);
     expect(start.postDataJSON(), 'steam start body').toEqual({ returnOrigin, application: true });
-    expect(start.headers()['authorization'] ?? '', 'steam start must send the signed-in bearer').toMatch(/^Bearer /);
+    expect(start.headers()['authorization']?.startsWith('Bearer '), 'steam start must send the signed-in bearer').toBe(true);
     await expect.poll(() => steamLocation).toMatch(/^https:\/\/steamcommunity\.com\/openid\/login/);
     const transaction = new URL(challengeUrl).pathname.split('/').filter(Boolean).pop();
     expect(transaction, 'challenge token from the real start').toBeTruthy();
