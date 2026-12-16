@@ -38,21 +38,22 @@ const toOptions = (accounts: BasicAccount[] | undefined): Option[] => (accounts 
 const unitOptions = (units: Unit[] | undefined): Option[] => (units ?? []).map(unit => ({ value: unit.id, label: unit.name }));
 
 export function useMembers(reverse = false) {
-    return toOptions(useApiQuery<BasicAccount[]>(reverse ? '/accounts/members?reverse=true' : '/accounts/members').data);
+    const query = useApiQuery<BasicAccount[]>(reverse ? '/accounts/members?reverse=true' : '/accounts/members');
+    return { options: toOptions(query.data), check: { name: 'Recipients', query } };
 }
 
-export function useValueOptions(kind: RequestKind, recipient: string): Option[] {
+export function useValueOptions(kind: RequestKind, recipient: string) {
     const ranks = useApiQuery<Rank[]>(kind === 'rank' ? '/ranks' : null);
     const roles = useApiQuery<{ roles: { name: string }[] }>(kind === 'role' ? '/roles' : null);
     const units = useApiQuery<Unit[]>(kind === 'transfer' ? '/units' : kind === 'medic' ? '/units?filter=combat' : kind === 'position' && recipient ? `/units?accountId=${recipient}` : null);
     const auxiliary = useApiQuery<Unit[]>(kind === 'removal' && recipient ? `/units?filter=auxiliary&accountId=${recipient}` : null);
     const secondary = useApiQuery<Unit[]>(kind === 'removal' && recipient ? `/units?filter=secondary&accountId=${recipient}` : null);
-    if (kind === 'rank') return [...(ranks.data ?? [])].reverse().map(rank => ({ value: rank.name, label: rank.name }));
-    if (kind === 'role') return [{ value: 'None', label: 'None' }, ...(roles.data?.roles ?? []).map(role => ({ value: role.name, label: role.name }))];
-    if (kind === 'removal') return recipient ? unitOptions([...(auxiliary.data ?? []), ...(secondary.data ?? [])]) : [];
-    if (kind === 'medic') return [{ value: '', label: 'None' }, ...unitOptions(units.data)];
-    if (kind === 'position' && !recipient) return [];
-    return unitOptions(units.data);
+    if (kind === 'rank') return { options: [...(ranks.data ?? [])].reverse().map(rank => ({ value: rank.name, label: rank.name })), checks: [{ name: 'Ranks', query: ranks }] };
+    if (kind === 'role') return { options: [{ value: 'None', label: 'None' }, ...(roles.data?.roles ?? []).map(role => ({ value: role.name, label: role.name }))], checks: [{ name: 'Roles', query: roles }] };
+    if (kind === 'removal') return { options: recipient ? unitOptions([...(auxiliary.data ?? []), ...(secondary.data ?? [])]) : [], checks: recipient ? [{ name: 'Auxiliary units', query: auxiliary }, { name: 'Secondary units', query: secondary }] : [] };
+    if (kind === 'medic') return { options: [{ value: '', label: 'None' }, ...unitOptions(units.data)], checks: [{ name: 'Units', query: units }] };
+    if (kind === 'discharge' || (kind === 'position' && !recipient)) return { options: [], checks: [] };
+    return { options: unitOptions(units.data), checks: [{ name: 'Units', query: units }] };
 }
 
 export function usePositions(recipient: string, unitId: string): Option[] {

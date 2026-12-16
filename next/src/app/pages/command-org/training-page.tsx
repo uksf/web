@@ -51,7 +51,7 @@ function TrainingList({ trainings, categories }: { trainings: Training[]; catego
         const names = holders(census.data, has(deleting));
         return { title: `Delete ${deleting.name}?`, ...holdersSummary(names.length, 'training', 'It comes off their records'), members: names, action: 'Delete training' };
     })() : null;
-    const dialog = confirmation && deleting ? <ConfirmDialog confirmation={confirmation} pending={remove.isPending} onConfirm={() => remove.mutate(deleting.id, { onSuccess: next => { store(next); setDeleting(null); setForm(null); }, onError: error => { setDeleting(null); showError(error); } })} onClose={() => setDeleting(null)} /> : null;
+    const dialog = confirmation && deleting ? <ConfirmDialog confirmation={confirmation} pending={remove.isPending} census={census} onConfirm={() => remove.mutate(deleting.id, { onSuccess: next => { store(next); setDeleting(null); setForm(null); }, onError: error => { setDeleting(null); showError(error); } })} onClose={() => setDeleting(null)} /> : null;
     const inCategory = deletingCategory ? trainings.filter(training => training.categoryId === deletingCategory.id).map(training => training.name) : [];
     const categoryDialog = deletingCategory ? <ConfirmDialog confirmation={{ title: `Delete ${deletingCategory.name}?`, ...(inCategory.length ? { summary: `${inCategory.length} ${inCategory.length === 1 ? 'training is' : 'trainings are'} in this category`, detail: 'They move to No category' } : { summary: 'No training is in this category' }), members: inCategory, action: 'Delete category' }} pending={writes.pending} onConfirm={() => writes.deleteCategory(deletingCategory, () => setDeletingCategory(null))} onClose={() => setDeletingCategory(null)} /> : null;
 

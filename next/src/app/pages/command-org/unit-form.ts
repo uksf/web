@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ApiClient } from '../../../core/api';
 import type { Unit } from './types';
-import { useCheck } from './use-check';
+import { checkFailure, checkReady, useCheck } from './use-check';
 
 export type UnitDraft = { name: string; shortname: string; parent: string; branch: number; teamspeakGroup: string; discordRoleId: string; callsign: string; icon: string; preferShortname: boolean };
 export type TextField = 'name' | 'shortname' | 'callsign' | 'icon' | 'teamspeakGroup' | 'discordRoleId';
@@ -16,16 +16,27 @@ export function draftOf(unit: Unit): UnitDraft {
 }
 
 export function parentOptions(units: Unit[], branch: number, editing?: Unit) {
-    return units.filter(unit => unit.branch === branch && unit.id !== editing?.id).map(unit => ({ value: unit.id, label: unit.name }));
+    const excluded = new Set(editing ? [editing.id] : []);
+    let previousSize = -1;
+    while (previousSize !== excluded.size) {
+        previousSize = excluded.size;
+        units.forEach(unit => { if (excluded.has(unit.parent)) excluded.add(unit.id); });
+    }
+    return units.filter(unit => unit.branch === branch && !excluded.has(unit.id)).map(unit => ({ value: unit.id, label: unit.name }));
 }
 
 const exists = (ignoreId?: string) => (api: ApiClient, value: string) => api.request<boolean>('GET', `/units/exists/${encodeURIComponent(value)}${ignoreId ? `?id=${ignoreId}` : ''}`);
 
 export function useUnitDraft(initial: UnitDraft, units: Unit[], editing?: Unit) {
     const [draft, setDraft] = useState(initial);
+    const [savedParent, setSavedParent] = useState(initial.parent);
+    if (editing && savedParent !== initial.parent) {
+        setSavedParent(initial.parent);
+        setDraft({ ...draft, parent: initial.parent, branch: initial.branch });
+    }
     const [touched, setTouched] = useState<TextField[]>([]);
     const check = exists(editing?.id);
-    const results: Partial<Record<TextField, boolean | null>> = {
+    const results = {
         name: useCheck(draft.name, draft.name !== initial.name, check),
         shortname: useCheck(draft.shortname, draft.shortname !== initial.shortname, check),
         teamspeakGroup: useCheck(draft.teamspeakGroup, draft.teamspeakGroup !== initial.teamspeakGroup, check),
@@ -34,11 +45,13 @@ export function useUnitDraft(initial: UnitDraft, units: Unit[], editing?: Unit) 
     };
     const error = (field: TextField): string | null => {
         if (required[field] && touched.includes(field) && !draft[field].trim()) return required[field] ?? null;
-        return results[field] ? taken[field] ?? null : null;
+        if (field === 'icon') return null;
+        const result = results[field];
+        return checkFailure(result) ?? (result.status === 'success' && result.value ? taken[field] ?? null : null);
     };
     const fields: TextField[] = ['name', 'shortname', 'callsign', 'icon', 'teamspeakGroup', 'discordRoleId'];
     const changed = JSON.stringify(draft) !== JSON.stringify(initial);
-    const valid = changed && Boolean(draft.name.trim() && draft.shortname.trim() && draft.parent) && fields.every(field => !error(field));
+    const valid = changed && Boolean(draft.name.trim() && draft.shortname.trim() && draft.parent) && Object.values(results).every(checkReady) && fields.every(field => !error(field));
     const setText = (field: TextField, value: string) => { setDraft(current => ({ ...current, [field]: value })); setTouched(current => current.includes(field) ? current : [...current, field]); };
     const setBranch = (branch: number) => setDraft(current => ({ ...current, branch, parent: parentOptions(units, branch, editing)[0]?.value ?? '' }));
     const setParent = (parent: string) => setDraft(current => ({ ...current, parent }));

@@ -9,7 +9,7 @@ import { ConfirmDialog, holdersSummary } from './confirm-dialog';
 import { barWidth, holders, useCensus, useDelete, useIsAdmin, useShowError } from './data';
 import { Sheet } from './sheet';
 import type { Role, RolesDataset } from './types';
-import { useCheck } from './use-check';
+import { checkFailure, checkReady, useCheck } from './use-check';
 
 const columns = 'minmax(0,1fr) 150px 64px';
 const checkRole = (body: Partial<Role>) => (api: ApiClient, value: string) => api.request<Role | null>('POST', `/roles/${encodeURIComponent(value)}`, body);
@@ -22,8 +22,8 @@ export function RolesPage() {
 function useRoleName(initial: string, editing?: Role) {
     const [name, setName] = useState(initial);
     const taken = useCheck(name, name.trim() !== initial.trim(), checkRole(editing ?? {}));
-    const error = taken ? 'That role is already in use' : null;
-    return { name, setName, error, valid: Boolean(name.trim()) && name.trim() !== initial.trim() && !error };
+    const error = checkFailure(taken) ?? (taken.status === 'success' && taken.value ? 'That role is already in use' : null);
+    return { name, setName, error, valid: Boolean(name.trim()) && name.trim() !== initial.trim() && checkReady(taken) && !error };
 }
 
 function RoleRowForm({ initial, editing, pending, onSubmit, onCancel }: { initial: string; editing?: Role; pending: boolean; onSubmit: (name: string) => void; onCancel: () => void }) {
@@ -69,7 +69,7 @@ function Roles({ roles }: { roles: Role[] }) {
         const names = holders(census.data, member => member.roleObject?.name === deleting.name);
         return { title: `Delete ${deleting.name}?`, ...holdersSummary(names.length, 'role', 'They lose the role and get a notification'), members: names, action: 'Delete role' };
     })() : null;
-    const dialog = confirmation && deleting ? <ConfirmDialog confirmation={confirmation} pending={remove.isPending} onConfirm={() => remove.mutate(deleting.id, { onSuccess: next => { store(next); setDeleting(null); setForm(null); }, onError: error => { setDeleting(null); showError(error); } })} onClose={() => setDeleting(null)} /> : null;
+    const dialog = confirmation && deleting ? <ConfirmDialog confirmation={confirmation} pending={remove.isPending} census={census} onConfirm={() => remove.mutate(deleting.id, { onSuccess: next => { store(next); setDeleting(null); setForm(null); }, onError: error => { setDeleting(null); showError(error); } })} onClose={() => setDeleting(null)} /> : null;
 
     if (phone) return <div className="r7" data-testid="roles">
         {admin ? <button type="button" className="gd" onClick={() => setForm({})}><i className="mi">add</i>Add role</button> : null}

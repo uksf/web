@@ -78,6 +78,22 @@ test('a rank moves with the keyboard handle and the order is posted', async ({ p
     expect((order.body as { name: string }[]).slice(0, 2).map(rank => rank.name)).toEqual(['Air Commodore', 'Brigadier']);
 });
 
+test('a refused rank reorder preserves the authoritative order for the next move', async ({ page }) => {
+    const { state, writes } = await mockCommand(page);
+    state.failing.push('POST /ranks/order');
+    await page.goto('/command/ranks');
+    await page.getByRole('button', { name: 'Move Brigadier' }).focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByText('The API refused the change')).toBeVisible();
+    await expect(page.getByTestId('rank-row').nth(0)).toContainText('Brigadier');
+    state.failing.length = 0;
+    await page.getByRole('button', { name: 'Move Air Commodore' }).focus();
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(() => writes().filter(call => call.path === '/ranks/order').length).toBe(2);
+    const order = writes().filter(call => call.path === '/ranks/order')[1].body as { name: string }[];
+    expect(order.slice(0, 2).map(rank => rank.name)).toEqual(['Brigadier', 'Colonel']);
+});
+
 test('a failed rank load shows the failed state, and a refused change shows the API error', async ({ page }) => {
     const { state } = await mockCommand(page);
     state.failing.push('GET /ranks');

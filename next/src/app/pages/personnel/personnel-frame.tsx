@@ -10,7 +10,7 @@ const allTabs: [PersonnelTab, string][] = [['roster', 'Roster'], ['loas', 'LOAs'
 
 export function PersonnelFrame({ tab, children }: { tab: PersonnelTab; children: ReactNode }) {
     const { permissions } = useAuthState();
-    const tabs = permissions.includes('DISCHARGES') ? allTabs : allTabs.filter(([id]) => id === 'loas');
+    const tabs = allTabs.filter(([id]) => id !== 'discharges' || permissions.includes('DISCHARGES'));
     return <div className={`pers ${tab}`} data-testid="personnel">
         <div className="p1head"><h1>Personnel</h1></div>
         <nav className="p1tabs" aria-label="Personnel">{tabs.map(([id, name]) => <NavLink to={`/personnel/${id}`} className={id === tab ? 'on' : ''} aria-current={id === tab ? 'page' : undefined} key={id}>{name}</NavLink>)}</nav>

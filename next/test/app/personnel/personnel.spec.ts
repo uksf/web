@@ -23,7 +23,7 @@ test.describe('roster', () => {
         await expect(rows.first()).toHaveAttribute('href', '/profile/acc-1');
         await expect(page.getByRole('img', { name: 'Ireland' }).first()).toBeVisible();
         expect(recorded.map(call => `${call.method} ${call.path}`)).toEqual(['GET /accounts/roster']);
-        await expect(page.getByRole('navigation', { name: 'Personnel' }).getByRole('link')).toHaveText(['LOAs']);
+        await expect(page.getByRole('navigation', { name: 'Personnel' }).getByRole('link')).toHaveText(['Roster', 'LOAs']);
     });
 
     test('shows a retryable failure', async ({ page }) => {
@@ -191,7 +191,8 @@ test.describe('discharges', () => {
         await dialog.getByRole('button', { name: 'Submit' }).click();
         await expect(page.getByText('Reinstate request created')).toBeVisible();
         const order = recorded.filter(call => call.path.startsWith('/commandrequests')).map(call => call.path);
-        expect(order).toEqual(['/commandrequests/create/reinstate', '/commandrequests/exists']);
+        expect(order).toEqual(['/commandrequests/create/reinstate']);
+        await expect(page).toHaveURL(/\/personnel\/discharges/);
         expect(recorded.find(call => call.path === '/commandrequests/create/reinstate')?.body).toEqual({ recipient: 'dacc-1', reason: 'Back from deployment' });
     });
 

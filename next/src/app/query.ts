@@ -113,7 +113,7 @@ function accountReads(method: string, path: string, scope?: WriteScope): Match |
         const key = `/accounts/${qualifications[1]}/qualifications`;
         return query => query.queryKey[0] === 'api' && (query.queryKey[1] === key || trainingRead(query.queryKey));
     }
-    if (path === '/accounts/training' || path.startsWith('/accounts/training?') || path.startsWith('/accounts/training/')) return query => trainingRead(query.queryKey);
+    if (path === '/accounts/training' || path.startsWith('/accounts/training?') || path.startsWith('/accounts/training/')) return anyOf(starts('/command/members?'), query => trainingRead(query.queryKey));
     if (path === '/accounts/name') return accountDocument();
     const owned = /^\/accounts\/([^/]+)\/(teamspeak\/|updatesetting$)/.exec(path);
     if (owned) return accountDocument(decodeURIComponent(owned[1]));
@@ -153,5 +153,10 @@ export async function settleAccountWrite(client: QueryClient, method: string, pa
         return;
     }
     await client.cancelQueries({ predicate: match });
+    if (method === 'PATCH' && path.startsWith('/units/')) {
+        await client.invalidateQueries({ queryKey: apiKey(path), refetchType: 'none' });
+        await client.invalidateQueries({ predicate: query => match(query) && readPath(query) !== path });
+        return;
+    }
     await client.invalidateQueries({ predicate: match });
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useCore } from '../../core-context';
-import { useSetApiData } from '../../query';
+import { isApiError, useSetApiData } from '../../query';
 import { useShowError } from './data';
 import type { TrainingDraft } from './training-form';
 import type { Training, TrainingCategory } from './types';
@@ -18,7 +18,7 @@ export function groupTrainings(trainings: Training[], categories: TrainingCatego
 }
 
 export function useTrainingWrites() {
-    const { api } = useCore();
+    const { api, messages } = useCore();
     const setData = useSetApiData();
     const showError = useShowError();
     const [pending, setPending] = useState(false);
@@ -38,11 +38,31 @@ export function useTrainingWrites() {
             return next;
         }, done),
         assign: (training: Training, categoryId: string | null) => send(trainingsPath, () => assignRequest(training.id, categoryId)),
-        addTraining: (draft: TrainingDraft, categoryId: string | null, done: () => void) => send(trainingsPath, async () => {
-            await api.request('POST', trainingsPath, draft);
-            const list = await api.request<Training[]>('GET', trainingsPath);
-            const created = list.find(training => training.name === draft.name);
-            return categoryId && created ? assignRequest(created.id, categoryId) : list;
-        }, done)
+        addTraining: (draft: TrainingDraft, categoryId: string | null, done: () => void) => {
+            setPending(true);
+            let created = false;
+            void (async () => {
+                try {
+                    await api.request('POST', trainingsPath, draft);
+                    created = true;
+                    const list = await api.request<Training[]>('GET', trainingsPath);
+                    setData<Training[]>(trainingsPath, () => list);
+                    const training = list.find(item => item.name === draft.name);
+                    if (!training) throw new Error('Created training was not found in the refreshed list');
+                    if (categoryId) {
+                        const updated = await assignRequest(training.id, categoryId);
+                        setData<Training[]>(trainingsPath, () => updated);
+                    }
+                    done();
+                } catch (error) {
+                    if (!created) showError(error);
+                    else {
+                        done();
+                        const reason = isApiError(error) && error.error ? error.error : error instanceof Error ? error.message : 'Request failed';
+                        messages.show(`${draft.name} was created, but its list or category could not be updated: ${reason}. Refresh before retrying.`);
+                    }
+                } finally { setPending(false); }
+            })();
+        }
     };
 }

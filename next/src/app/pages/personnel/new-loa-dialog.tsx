@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from 'react';
-import { dateOf, isOp, isTraining, parseUkDay, type Day } from './loa-dates';
+import { isOp, isTraining, londonBoundary, parseUkDay, ukHour, ukToday, type Day } from './loa-dates';
 import { PersDialog } from './pers-dialog';
 
 export type LoaForm = { reason: string; start: string; end: string; emergency: boolean };
@@ -8,18 +8,13 @@ type Problems = { start: string | null; end: string | null; late: boolean; body:
 
 const empty: LoaForm = { reason: '', start: '', end: '', emergency: false };
 
-function localDate(day: Day, hours: number, minutes: number, seconds: number) {
-    const date = dateOf(day);
-    return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), hours, minutes, seconds);
-}
-
 export function loaProblems(values: LoaForm, today: Day, hour: number): Problems {
     const start = parseUkDay(values.start), end = parseUkDay(values.end);
-    const startError = start !== null && start < today ? 'Start date cannot be in the past' : null;
-    const endError = end === null ? null : end < today ? 'End date cannot be in the past' : start !== null && end < start ? 'End date cannot be before start date' : null;
+    const startError = start === null ? values.start ? 'Enter a valid date (dd/mm/yyyy)' : null : start < today ? 'Start date cannot be in the past' : null;
+    const endError = end === null ? values.end ? 'Enter a valid date (dd/mm/yyyy)' : null : end < today ? 'End date cannot be in the past' : start !== null && end < start ? 'End date cannot be before start date' : null;
     const late = start === today && (isOp(start) || isTraining(start)) && hour >= 12;
     const ready = !!values.reason.trim() && start !== null && end !== null && !startError && !endError;
-    return { start: startError, end: endError, late, body: ready ? { reason: values.reason, start: localDate(start, 0, 0, 0), end: localDate(end, 23, 59, 59), emergency: late && values.emergency, late } : null };
+    return { start: startError, end: endError, late, body: ready ? { reason: values.reason, start: londonBoundary(start, false), end: londonBoundary(end, true), emergency: late && values.emergency, late } : null };
 }
 
 function Checkbox({ checked, label, onChange }: { checked: boolean; label: string; onChange: (checked: boolean) => void }) {
@@ -27,16 +22,28 @@ function Checkbox({ checked, label, onChange }: { checked: boolean; label: strin
     return <span className="chk" role="checkbox" aria-checked={checked} tabIndex={0} onClick={() => onChange(!checked)} onKeyDown={key}><span className={checked ? 'bx on' : 'bx'} aria-hidden="true" />{label}</span>;
 }
 
+function formatDateInput(value: string): string {
+    const digits = value.replace(/\D/g, '').slice(0, 8);
+    return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join('/');
+}
+
 function DateField({ id, label, value, error, onChange }: { id: string; label: string; value: string; error: string | null; onChange: (value: string) => void }) {
-    return <div className="cf"><label htmlFor={id}>{label}</label><div className={error ? 'inp2 er' : 'inp2'}><input id={id} inputMode="numeric" autoComplete="off" placeholder="dd/mm/yyyy" aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} value={value} onChange={event => onChange(event.target.value)} /><i className="mi" aria-hidden="true">calendar_today</i></div>{error ? <span className="er3" id={`${id}-error`}>{error}</span> : null}</div>;
+    return <div className="cf"><label htmlFor={id}>{label}</label><div className={error ? 'inp2 er' : 'inp2'}><input id={id} inputMode="numeric" autoComplete="off" placeholder="dd/mm/yyyy" aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} value={value} onChange={event => onChange(formatDateInput(event.target.value))} /><i className="mi" aria-hidden="true">calendar_today</i></div>{error ? <span className="er3" id={`${id}-error`}>{error}</span> : null}</div>;
 }
 
 export function NewLoaDialog({ today, hour, sheet, busy, onClose, onSubmit }: { today: Day; hour: number; sheet: boolean; busy: boolean; onClose: () => void; onSubmit: (body: LoaBody) => void }) {
     const [values, setValues] = useState(empty);
+    const [snapshot, setSnapshot] = useState({ today, hour });
     const set = (patch: Partial<LoaForm>) => setValues(current => ({ ...current, ...patch }));
-    const problems = loaProblems(values, today, hour);
+    const problems = loaProblems(values, snapshot.today, snapshot.hour);
     const ready = !!problems.body && !busy;
-    const submit = () => { if (ready && problems.body) onSubmit(problems.body); };
+    const submit = () => {
+        const now = new Date();
+        const current = { today: ukToday(now), hour: ukHour(now) };
+        setSnapshot(current);
+        const body = loaProblems(values, current.today, current.hour).body;
+        if (body && !busy) onSubmit(body);
+    };
     const footer = sheet
         ? <button type="submit" className="gd wide" disabled={!ready}>Submit</button>
         : <div className="dft2"><button type="button" className="gb" onClick={onClose}>Cancel</button><span className="f" /><button type="submit" className="gd" disabled={!ready}>Submit</button></div>;

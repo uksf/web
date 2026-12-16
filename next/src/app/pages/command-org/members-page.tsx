@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApiQuery, useSetApiData } from '../../query';
-import { usePhone } from '../../shell/use-phone';
+import { useMedia, usePhone } from '../../shell/use-phone';
 import { QueryView } from '../../states';
 import { NewRequestDialog } from '../cmd-requests/new-request-dialog';
 import type { RequestKind } from '../cmd-requests/request-kinds';
@@ -15,8 +15,6 @@ import { memberName, type Member, type Paged, type UnitTree } from './types';
 import { flattenTree } from './unit-tree';
 
 const tabletQuery = '(max-width: 1023px)';
-const subscribe = (notify: () => void) => { const list = window.matchMedia(tabletQuery); list.addEventListener('change', notify); return () => list.removeEventListener('change', notify); };
-const useTablet = () => useSyncExternalStore(subscribe, () => window.matchMedia(tabletQuery).matches, () => false);
 
 export function MembersPage() {
     const state = useMembersState();
@@ -28,7 +26,7 @@ export function MembersPage() {
 function Members({ state, path, query }: { state: ReturnType<typeof useMembersState>; path: string; query: ReturnType<typeof useMembers> }) {
     const { filter, page, size, sort, view, grouped, selected, update } = state;
     const phone = usePhone();
-    const tablet = useTablet() && !phone;
+    const tablet = useMedia(tabletQuery) && !phone;
     const showError = useShowError();
     const setData = useSetApiData();
     const tree = useApiQuery<UnitTree>('/units/tree');
