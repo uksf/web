@@ -22,7 +22,7 @@ test('a delayed initial Resources snapshot retains the live sample and its FPS',
     await expect(page.locator('.hb')).toContainText(`Updated ${at.slice(11, 19)}`);
     const chart = page.locator('.rc').filter({ hasText: 'Server FPS' });
     await chart.getByRole('slider').focus();
-    await page.keyboard.press('End');
+    await page.keyboard.press('ArrowRight');
     await expect(chart.locator('.tt')).toContainText('Main 37');
 });
 

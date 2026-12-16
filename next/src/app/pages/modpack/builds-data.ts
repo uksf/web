@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useHub } from '../../hubs';
 import { useApiQuery, useSetApiData } from '../../query';
+import { useLiveQuery } from '../../live-query';
 import { type Build, type BuildStep, type BuildSummary } from './types';
 
 export type BuildsKind = 'dev' | 'rc';
@@ -24,12 +25,11 @@ export function groupRcs(builds: BuildSummary[]): RcGroup[] {
 
 export function useBuildList(kind: BuildsKind) {
     const path = listPath[kind];
-    const query = useApiQuery<BuildSummary[]>(path, { staleTime: 0 });
-    const setData = useSetApiData();
+    const { query, publish } = useLiveQuery<BuildSummary[]>(path);
     useHub('modpack', {
         [listEvent[kind]]: (...args: unknown[]) => {
             const build = args[0] as BuildSummary;
-            setData<BuildSummary[]>(path, current => patchBuild(current, build));
+            publish(current => patchBuild(current, build));
         }
     }, () => void query.refetch());
     return query;

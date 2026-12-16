@@ -1,9 +1,6 @@
 import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ApiError } from '../../../core/api';
-import { useCore } from '../../core-context';
 import { useHub } from '../../hubs';
-import { apiKey, useSetApiData } from '../../query';
+import { useLiveQuery } from '../../live-query';
 import { PageFailed, PageLoading } from '../../states';
 import type { Layout } from './admin-layout';
 import { momentTime, Plot, Spark } from './resource-plot';
@@ -114,24 +111,22 @@ function Live({ live, layout, snaps }: { live: ResourcesLive; layout: Layout; sn
 }
 
 export function LiveView({ layout }: { layout: Layout }) {
-    const { api } = useCore();
-    const client = useQueryClient();
-    const setData = useSetApiData();
     const [snaps, setSnaps] = useState<FpsSnap[]>([]);
     const record = (at: string | undefined, servers: RunningServer[] | undefined) => {
         if (at && servers) setSnaps(current => [...pruneSnaps(current, at), { at, servers }]);
     };
-    const query = useQuery<ResourcesLive, ApiError>({
-        queryKey: apiKey('/resources/live'),
-        queryFn: () => api.request<ResourcesLive>('GET', '/resources/live').then(data => { record(data.latest?.at, data.servers); return data; }),
-        staleTime: 0
-    });
+    const { query, publish } = useLiveQuery<ResourcesLive>('/resources/live', data => record(data.latest?.at, data.servers));
     useHub('resources', {
-        ReceiveResourceSample: sample => setData<ResourcesLive | undefined>('/resources/live', current => current && { ...current, samples: appendLive(current.samples, sample as ResourceSample), latest: sample as ResourceSample }),
-        ReceiveRunningServers: next => {
-            record(client.getQueryData<ResourcesLive>(apiKey('/resources/live'))?.latest?.at, next as RunningServer[]);
-            setData<ResourcesLive | undefined>('/resources/live', current => current && { ...current, servers: next as RunningServer[] });
-        }
+        ReceiveResourceSample: next => publish(current => {
+            const sample = next as ResourceSample;
+            if (current.latest && Date.parse(current.latest.at) > Date.parse(sample.at)) return current;
+            return { ...current, samples: appendLive(current.samples, sample), latest: sample };
+        }),
+        ReceiveRunningServers: next => publish(current => {
+            const servers = next as RunningServer[];
+            record(current.latest?.at, servers);
+            return { ...current, servers };
+        })
     }, () => void query.refetch());
     if (query.isPending) return <PageLoading />;
     if (query.isError) return <PageFailed title="Resources did not load" detail={query.error?.error} onRetry={() => void query.refetch()} />;
