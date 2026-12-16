@@ -139,7 +139,8 @@ test('a late profile read cannot replace the value saved after leaving', async (
 
 test('one attendance night reads night, and zero or several read nights', async ({ page }) => {
     const attendance = [{ week: '2026-10-12', nights: 0 }, { week: '2026-10-19', nights: 1 }, { week: '2026-10-26', nights: 2 }];
-    const deployment = { operations: 12, fieldHours: 42.5, lastDeployed: '2026-10-31T12:00:00Z', mostPlayedMap: 'Altis', attendance, inField: { accuracyPercent: null, onFootMetres: 84000, flownMetres: null, timesWounded: 1, timesUnconscious: 0, explosivesPlaced: 0 } };
+    const inField = { accuracyPercent: null, onFootMetres: 84000, flownMetres: null, timesWounded: 1, timesUnconscious: 0, explosivesPlaced: 0 };
+    const deployment = { operations: 12, fieldHours: 42.5, lastDeployed: '2026-10-31T12:00:00Z', mostPlayedMap: 'Altis', attendance, inField };
     await mockProfile(page, { role: 'member', extra: [http.get(`${apiUrl}/accounts/:id/deployments`, () => HttpResponse.json(deployment))] });
     await page.goto('/profile');
     const weeks = page.locator('.deployment-weeks span');
