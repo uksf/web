@@ -52,3 +52,19 @@ test('approve stays busy until the application refresh lands, so it posts once',
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tom MercerAccepted');
     expect(calls.filter(call => call === 'POST /recruitment/applications/tom')).toHaveLength(1);
 });
+
+test('an availability change that settles after leaving recruitment is kept in the activity panel', async ({ page }) => {
+    const { mock } = recruiterOptions();
+    const put = hold();
+    const { calls } = await mockApi(page, { ...mock, extra: [http.put(`${apiUrl}/recruitment/recruiters/member-1/sr1-enabled`, async () => { await put.held; }), ...mock.extra!] });
+    await page.goto('/recruitment');
+    const own = () => page.getByTestId('activity').getByRole('switch', { name: 'SqnLdr.Hartley.J takes applications' });
+    await expect(own()).toHaveAttribute('aria-checked', 'false');
+    await own().click();
+    await page.getByRole('link', { name: 'Tom Mercer' }).first().click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tom MercerWaiting');
+    put.release();
+    await expect.poll(() => calls.filter(call => call === 'PUT /recruitment/recruiters/member-1/sr1-enabled').length).toBe(1);
+    await page.getByRole('link', { name: 'Back to recruitment' }).click();
+    await expect(own()).toHaveAttribute('aria-checked', 'true');
+});

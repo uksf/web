@@ -16,10 +16,14 @@ type Mutation = { id: string; sr1Enabled: boolean };
 export function useSettingMutation() {
     const setData = useSetApiData();
     const { api } = useCore();
-    const mutation = useMutation({ mutationFn: ({ id, sr1Enabled }: Mutation) => api.request<{ sr1Enabled: boolean }>('PUT', `/recruitment/recruiters/${id}/sr1-enabled`, { sr1Enabled }) });
-    const save = (id: string, sr1Enabled: boolean) => mutation.mutateAsync({ id, sr1Enabled }).then(saved => {
-        setData<StatsResponse | undefined>(paths.stats, current => current && { ...current, activity: current.activity.map(item => item.account.id === id ? { ...item, account: { ...item.account, settings: { ...item.account.settings, sr1Enabled: saved.sr1Enabled } } } : item) });
+    const mutation = useMutation({
+        mutationFn: async ({ id, sr1Enabled }: Mutation) => {
+            const saved = await api.request<{ sr1Enabled: boolean }>('PUT', `/recruitment/recruiters/${id}/sr1-enabled`, { sr1Enabled });
+            const withSetting = (item: Activity) => item.account.id === id ? { ...item, account: { ...item.account, settings: { ...item.account.settings, sr1Enabled: saved.sr1Enabled } } } : item;
+            setData<StatsResponse | undefined>(paths.stats, current => current && { ...current, activity: current.activity.map(withSetting) });
+        }
     });
+    const save = (id: string, sr1Enabled: boolean) => mutation.mutateAsync({ id, sr1Enabled });
     return { save, pending: mutation.isPending, error: mutation.isError };
 }
 
