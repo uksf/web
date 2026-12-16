@@ -1,4 +1,4 @@
-.vh:not(.app-shell){height:1388px!important}.vh:not(.app-shell)>.vh-b{height:1144px!important}
+.vh:where([data-testid="home"]){height:1388px!important}.vh:where([data-testid="home"])>.vh-b{height:1144px!important}
 .vh.frame{height:var(--frame-h)!important;width:100%}
 .vh.frame .vh-b{height:var(--body-h)!important}
 .stl{font-size:13px;font-weight:600;color:var(--dust);margin:6px 0 -12px}
