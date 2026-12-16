@@ -61,7 +61,10 @@ export function ToolsPage() {
         if (running.includes(tool.name)) return;
         setRunning(current => [...current, tool.name]);
         const done = () => setRunning(current => current.filter(name => name !== tool.name));
-        api.request<unknown>(tool.method, tool.path, tool.method === 'POST' ? {} : undefined).then(response => { done(); if (tool.message) messages.show(tool.message(response)); }, (error: ApiError) => { done(); messages.show(`${tool.name}: ${error?.error || tool.failed || 'The tool failed'}`); });
+        api.request<unknown>(tool.method, tool.path, tool.method === 'POST' ? {} : undefined).then(
+            response => { done(); if (tool.message) messages.show(tool.message(response)); },
+            (error: ApiError) => { done(); messages.show(`${tool.name}: ${error?.error || tool.failed || 'The tool failed'}`); }
+        );
     };
     const start = (tool: Tool) => tool.confirm ? setConfirm({ ...tool.confirm, onConfirm: () => run(tool) }) : run(tool);
     return <AdminPage tab="Tools" overlay={confirm ? <AdminDialog confirm={confirm} onClose={() => setConfirm(undefined)} /> : null}>

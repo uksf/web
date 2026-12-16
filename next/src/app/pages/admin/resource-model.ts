@@ -85,7 +85,8 @@ export function serverFor(arma: ArmaSample, servers: GameServer[]): GameServer |
 }
 
 export function instanceAi(arma: ArmaSample, server?: GameServer): number | null {
-    return arma.role === 'server' && server?.status.running ? server.status.aiCount : null;
+    const count = (server?.status as { aiCount?: number } | undefined)?.aiCount;
+    return arma.role === 'server' && server?.status.running ? count ?? null : null;
 }
 
 export function missionText(server: GameServer): string | null {

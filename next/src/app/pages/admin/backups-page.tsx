@@ -57,7 +57,10 @@ function Backups({ entries, refetch }: { entries: BackupEntry[]; refetch: () => 
     const actions: TreeActions = {
         mode: path => entries.some(entry => entry.enabled && samePath(entry.path, path)) ? 'selected' : entries.some(entry => covered(entry, path)) ? 'inside' : 'free',
         include: (node: TreeNode) => void save(api.request('PUT', '/backups/entries', { path: node.path, entryType: node.isDirectory ? 0 : 1, recursive: true, includePatterns: [], excludes: [], enabled: true })),
-        exclude: (node: TreeNode) => { const parent = entries.find(entry => entry.enabled && entry.recursive && childOf(entry.path, node.path) && !entry.excludes.some(excluded => samePath(excluded, node.path) || childOf(excluded, node.path))); if (parent) update({ ...parent, excludes: [...parent.excludes, node.path] }); },
+        exclude: (node: TreeNode) => {
+            const parent = entries.find(entry => entry.enabled && entry.recursive && childOf(entry.path, node.path) && !entry.excludes.some(excluded => samePath(excluded, node.path) || childOf(excluded, node.path)));
+            if (parent) update({ ...parent, excludes: [...parent.excludes, node.path] });
+        },
         deselect: (node: TreeNode) => {
             const affected = entries.filter(entry => samePath(entry.path, node.path) || childOf(node.path, entry.path));
             if (affected.length) remove(affected, affected.length === 1 ? `Stop backing up '${affected[0].path}'?` : `Stop backing up ${affected.length} selections under '${node.path}'?`);
@@ -65,7 +68,10 @@ function Backups({ entries, refetch }: { entries: BackupEntry[]; refetch: () => 
     };
     const runNow = () => setConfirm({ title: 'Run backup now', body: 'Run a backup now? This dumps mongo, builds the archive and uploads it.', action: 'Run backup', icon: 'backup', onConfirm: () => {
         setStarting(true);
-        api.request('POST', '/backups/run', {}).then(() => { void runsQuery.refetch().then(() => setStarting(false)); }, (error: ApiError) => { setStarting(false); messages.show(error?.error || 'Backup could not be started - check the logs'); void runsQuery.refetch(); });
+        api.request('POST', '/backups/run', {}).then(
+            () => { void runsQuery.refetch().then(() => setStarting(false)); },
+            (error: ApiError) => { setStarting(false); messages.show(error?.error || 'Backup could not be started - check the logs'); void runsQuery.refetch(); }
+        );
     } });
     return <>
         <div className="bh">{active ? <><button type="button" className="gd" disabled>Running…</button><span className="spin2" role="status" aria-label="Backup running" /></> : <button type="button" className="gd" disabled={!runsKnown} onClick={runNow}>Run backup now</button>}<button type="button" className="ib" aria-label="Refresh" onClick={() => { refetch(); void runsQuery.refetch(); }}><i className="mi">refresh</i></button></div>

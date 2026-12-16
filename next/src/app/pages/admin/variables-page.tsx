@@ -27,7 +27,10 @@ function useKeyTaken(key: string, attempt: number) {
         setState('checking');
         setReason('');
         let live = true;
-        const run = () => void api.request<VariableItem | null>('POST', `/variables/${encodeURIComponent(key)}`, {}).then(found => { if (live) setState(found ? 'taken' : 'free'); }, (error: { error?: string }) => { if (live) { setState('failed'); setReason(error?.error || 'The key check failed'); } });
+        const run = () => void api.request<VariableItem | null>('POST', `/variables/${encodeURIComponent(key)}`, {}).then(
+            found => { if (live) setState(found ? 'taken' : 'free'); },
+            (error: { error?: string }) => { if (live) { setState('failed'); setReason(error?.error || 'The key check failed'); } }
+        );
         if (attempt) { run(); return () => { live = false; }; }
         const timer = setTimeout(run, 200);
         return () => { live = false; clearTimeout(timer); };
