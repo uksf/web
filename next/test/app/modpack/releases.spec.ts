@@ -138,3 +138,26 @@ test('a failed load shows the failed state', async ({ page }) => {
     await page.goto('/modpack/releases');
     await expect(page.getByTestId('modpack')).toContainText('Releases did not load');
 });
+
+for (const action of ['save', 'regenerate', 'release'] as const) {
+    test(`a failed ${action} reports the reason and keeps the draft`, async ({ page }) => {
+        const failure = () => HttpResponse.json({ error: `${action} unavailable`, statusCode: 500 }, { status: 500 });
+        await mockModpack(page, 'admin', () => undefined, [
+            http.patch(`${apiUrl}/modpack/releases/:version`, failure),
+            http.put(`${apiUrl}/modpack/releases/:version/changelog`, failure),
+            http.put(`${apiUrl}/modpack/releases/:version`, failure)
+        ]);
+        await page.goto('/modpack/releases');
+        const detail = page.getByRole('region', { name: 'Release 5.24.3' });
+        if (action === 'save') {
+            await detail.getByRole('button', { name: 'Edit draft' }).click();
+            await detail.getByRole('textbox', { name: 'Changelog' }).fill('Unsaved changelog');
+            await detail.getByRole('button', { name: 'Save draft' }).click();
+        } else {
+            await detail.getByRole('button', { name: action === 'release' ? 'Release 5.24.3' : 'Regenerate changelog' }).click();
+        }
+        await expect(page.getByText(`${action} unavailable`)).toBeVisible();
+        if (action === 'save') await expect(detail.getByRole('textbox', { name: 'Changelog' })).toHaveValue('Unsaved changelog');
+        else await expect(detail).toContainText('Typhoon - New textures');
+    });
+}
