@@ -175,6 +175,7 @@ test('leaving sign-in before passkey autofill is ready starts no passkey request
     await expect.poll(() => page.evaluate(() => typeof (window as unknown as { releaseConditional?: unknown }).releaseConditional)).toBe('function');
     await page.getByRole('link', { name: 'Apply to join' }).click();
     await expect(page).toHaveURL(/\/application/);
+    await expect(page.getByRole('form', { name: 'Sign in' })).toHaveCount(0);
     await page.evaluate(() => (window as unknown as { releaseConditional: (value: boolean) => void }).releaseConditional(true));
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => (window as unknown as { webauthn: unknown[] }).webauthn)).toEqual([]);

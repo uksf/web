@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../core/auth-context';
 import { EmailField, PasswordField, StaySignedIn } from '../../../auth-fields';
@@ -14,21 +14,30 @@ function RequestResetForm({ onDone, onBack }: { onDone: (email: string) => void;
     const { api } = useCore();
     const [email, setEmail] = useState('');
     const [error, setError] = useState('');
+    const [pending, setPending] = useState(false);
+    const busy = useRef(false);
+    const ready = !!email && !pending;
     const submit = (event: FormEvent) => {
         event.preventDefault();
-        if (!email) return;
-        api.request('POST', '/auth/passwordReset', { email }).then(() => onDone(email), failure => setError(message(failure, 'Password reset request failed')));
+        if (!email || busy.current) return;
+        busy.current = true;
+        setPending(true);
+        api.request('POST', '/auth/passwordReset', { email }).then(() => onDone(email), failure => {
+            busy.current = false;
+            setPending(false);
+            setError(message(failure, 'Password reset request failed'));
+        });
     };
     return <form className="stack" onSubmit={submit} aria-label="Reset your password">
         <div><h1 className="ttl">Reset your password</h1><p className="lead">We will email you a link to set a new password</p></div>
         <EmailField id="email" value={email} onChange={setEmail} />
         {error ? <div className="err" role="alert"><i className="mi">error_outline</i>{error}</div> : null}
-        <button type="submit" disabled={!email} className={email ? 'btn lg wide' : 'btn q lg wide off'}>Send reset link</button>
+        <button type="submit" disabled={!ready} className={email ? 'btn lg wide' : 'btn q lg wide off'}>Send reset link</button>
         <p className="lead small"><button type="button" className="lk" onClick={onBack}>Return to sign in</button></p>
     </form>;
 }
 
-const invalidLinkDialog = (onNewLink: () => void): Confirmation => ({ title: 'That reset link is not valid', body: 'Reset links work once and for one hour', icon: 'link_off', tone: 'red', cancelLabel: 'Close', confirmLabel: 'Send a new link', onConfirm: onNewLink });
+const invalidLinkDialog = (onNewLink: () => void): Confirmation => ({ title: 'That reset link is not valid', body: 'Reset links work once and for 30 minutes', icon: 'link_off', tone: 'red', cancelLabel: 'Close', confirmLabel: 'Send a new link', onConfirm: onNewLink });
 
 function SetPasswordForm({ code, onNewLink }: { code: string; onNewLink: () => void }) {
     const auth = useAuth();
@@ -36,12 +45,19 @@ function SetPasswordForm({ code, onNewLink }: { code: string; onNewLink: () => v
     const [values, setValues] = useState({ email: '', password: '', confirm: '', stay: true });
     const [error, setError] = useState('');
     const [invalidLink, setInvalidLink] = useState(false);
+    const [pending, setPending] = useState(false);
+    const busy = useRef(false);
     const mismatch = !!values.confirm && values.password !== values.confirm;
-    const ready = !!values.email && !!values.password && !mismatch && !!values.confirm;
+    const filled = !!values.email && !!values.password && !mismatch && !!values.confirm;
+    const ready = filled && !pending;
     const submit = (event: FormEvent) => {
         event.preventDefault();
-        if (!ready) return;
-        auth.resetPassword(code, values.email, values.password, values.stay).then(() => auth.refresh()).then(() => navigate('/home'), failure => {
+        if (!filled || busy.current) return;
+        busy.current = true;
+        setPending(true);
+        auth.resetPassword(code, values.email, values.password, values.stay).then(() => auth.loadAccount()).then(() => navigate('/home'), failure => {
+            busy.current = false;
+            setPending(false);
             const text = message(failure, 'Password reset failed');
             if (text.includes('Invalid code')) setInvalidLink(true);
             else setError(text);
@@ -54,7 +70,7 @@ function SetPasswordForm({ code, onNewLink }: { code: string; onNewLink: () => v
         <PasswordField id="confirm" label="Confirm new password" value={values.confirm} onChange={confirm => setValues({ ...values, confirm })} bad={mismatch} message={mismatch ? 'Passwords are not the same' : undefined} />
         {error ? <div className="err" role="alert"><i className="mi">error_outline</i>{error}</div> : null}
         <StaySignedIn checked={values.stay} onChange={stay => setValues({ ...values, stay })} />
-        <button type="submit" disabled={!ready} className={ready ? 'btn lg wide' : 'btn lg wide off'}>Set password and sign in</button>
+        <button type="submit" disabled={!ready} className={filled ? 'btn lg wide' : 'btn lg wide off'}>Set password and sign in</button>
         <p className="lead small"><Link className="lk" to="/login">Return to sign in</Link></p>
         <ConfirmHost confirmation={invalidLink ? invalidLinkDialog(onNewLink) : null} onClose={() => setInvalidLink(false)} />
     </form>;

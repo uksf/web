@@ -24,14 +24,15 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
     const busy = useRef(false);
     const stay = useRef(values.stay);
     const autofill = useRef<AbortController | null>(null);
+    const lifetime = useRef<AbortController | null>(null);
     stay.current = values.stay;
 
     const finish = async () => {
         try {
-            await auth.refresh();
+            await auth.loadAccount();
             navigate(takeRedirect(window.localStorage) ?? '/home');
-        } catch {
-            fail('Sign-in failed');
+        } catch (failure) {
+            fail(message(failure, 'Sign-in failed'));
         }
     };
     const fail = (text: string) => { busy.current = false; setPending(false); setError(text); };
@@ -48,7 +49,9 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
         if (!isPasskeyCancelled(failure)) setError(message(failure, 'Passkey sign-in failed'));
     };
     const offerAutofill = async () => {
-        if (!(await conditionalMediationAvailable()) || busy.current) return;
+        const life = lifetime.current;
+        if (!life || life.signal.aborted) return;
+        if (!(await conditionalMediationAvailable()) || busy.current || life.signal.aborted) return;
         autofill.current?.abort();
         const request = new AbortController();
         autofill.current = request;
@@ -64,8 +67,10 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
     };
 
     useEffect(() => {
+        const life = new AbortController();
+        lifetime.current = life;
         void offerAutofill();
-        return () => autofill.current?.abort();
+        return () => { life.abort(); autofill.current?.abort(); };
     }, []);
 
     const submit = (event: FormEvent) => {
