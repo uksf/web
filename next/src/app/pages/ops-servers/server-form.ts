@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useCore } from '../../core-context';
 import { isApiError, useApiQuery } from '../../query';
 import type { ModLoad } from './editor-fields';
@@ -18,14 +18,18 @@ export function loadsOf(server: GameServer): Record<string, ModLoad> {
     return Object.fromEntries([...server.mods.map(mod => [mod.path, 'all'] as const), ...server.serverMods.map(mod => [mod.path, 'server'] as const)]);
 }
 
-export function canonicalPort(value: string): string {
+const apiIntMax = 2_147_483_647;
+
+export function apiPortOf(value: string): number | undefined {
     const trimmed = value.trim();
-    return trimmed ? String(Number(trimmed)) : '';
+    if (!/^\d+$/.test(trimmed)) return undefined;
+    const port = Number(trimmed);
+    return port <= apiIntMax ? port : undefined;
 }
 
 export function settingsBody(draft: ServerDraft, original?: GameServer) {
     const option = draft.runAlone ? serverOption.runAlone : original?.serverOption === serverOption.dcg ? serverOption.dcg : serverOption.none;
-    return { name: draft.name.trim(), hostName: draft.hostName.trim(), port: Number(draft.port), apiPort: Number(canonicalPort(draft.apiPort)), numberHeadlessClients: draft.numberHeadlessClients, profileName: draft.profileName.trim(), password: draft.password, adminPassword: draft.adminPassword, environment: draft.environment, serverOption: option };
+    return { name: draft.name.trim(), hostName: draft.hostName.trim(), port: Number(draft.port), apiPort: apiPortOf(draft.apiPort) ?? null, numberHeadlessClients: draft.numberHeadlessClients, profileName: draft.profileName.trim(), password: draft.password, adminPassword: draft.adminPassword, environment: draft.environment, serverOption: option };
 }
 
 export const settingsChanged = (draft: ServerDraft, baseline: ServerDraft, server: GameServer) => JSON.stringify(settingsBody(draft, server)) !== JSON.stringify(settingsBody(baseline, server));
@@ -37,7 +41,9 @@ export function modsBody(server: GameServer, mods: ServerMod[], loads: Record<st
 const required: [keyof ServerDraft, string][] = [['name', 'Name is required'], ['hostName', 'Server display name is required'], ['port', 'Port is required'], ['apiPort', 'API port is required'], ['profileName', 'Profile name is required'], ['password', 'Server password is required'], ['adminPassword', 'Admin password is required']];
 
 export function missingFields(draft: ServerDraft, settings = true): Partial<Record<keyof ServerDraft, string>> {
-    return Object.fromEntries(required.filter(([key]) => (settings || (key !== 'password' && key !== 'adminPassword')) && !String(draft[key]).trim()).map(([key, message]) => [key, message]));
+    const problems: Partial<Record<keyof ServerDraft, string>> = Object.fromEntries(required.filter(([key]) => (settings || (key !== 'password' && key !== 'adminPassword')) && !String(draft[key]).trim()).map(([key, message]) => [key, message]));
+    if (draft.apiPort.trim() && apiPortOf(draft.apiPort) === undefined) problems.apiPort = `API port must be ${apiIntMax} or less`;
+    return problems;
 }
 
 export function useTaken(value: string, original: string | undefined, server: GameServer | undefined, query = value.trim()): { taken: boolean; fault: string; pending: boolean } {
@@ -54,7 +60,7 @@ export function useTaken(value: string, original: string | undefined, server: Ga
     }
     const id = attempt.current;
     const [result, setResult] = useState<{ id: number; taken: boolean; fault: string } | null>(null);
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!active) return;
         const controller = new AbortController();
         let live = true;
