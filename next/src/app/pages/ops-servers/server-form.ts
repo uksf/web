@@ -18,9 +18,14 @@ export function loadsOf(server: GameServer): Record<string, ModLoad> {
     return Object.fromEntries([...server.mods.map(mod => [mod.path, 'all'] as const), ...server.serverMods.map(mod => [mod.path, 'server'] as const)]);
 }
 
+export function canonicalPort(value: string): string {
+    const trimmed = value.trim();
+    return trimmed ? String(Number(trimmed)) : '';
+}
+
 export function settingsBody(draft: ServerDraft, original?: GameServer) {
     const option = draft.runAlone ? serverOption.runAlone : original?.serverOption === serverOption.dcg ? serverOption.dcg : serverOption.none;
-    return { name: draft.name.trim(), hostName: draft.hostName.trim(), port: Number(draft.port), apiPort: Number(draft.apiPort), numberHeadlessClients: draft.numberHeadlessClients, profileName: draft.profileName.trim(), password: draft.password, adminPassword: draft.adminPassword, environment: draft.environment, serverOption: option };
+    return { name: draft.name.trim(), hostName: draft.hostName.trim(), port: Number(draft.port), apiPort: Number(canonicalPort(draft.apiPort)), numberHeadlessClients: draft.numberHeadlessClients, profileName: draft.profileName.trim(), password: draft.password, adminPassword: draft.adminPassword, environment: draft.environment, serverOption: option };
 }
 
 export const settingsChanged = (draft: ServerDraft, baseline: ServerDraft, server: GameServer) => JSON.stringify(settingsBody(draft, server)) !== JSON.stringify(settingsBody(baseline, server));
@@ -35,31 +40,37 @@ export function missingFields(draft: ServerDraft, settings = true): Partial<Reco
     return Object.fromEntries(required.filter(([key]) => (settings || (key !== 'password' && key !== 'adminPassword')) && !String(draft[key]).trim()).map(([key, message]) => [key, message]));
 }
 
-export function useTaken(value: string, original: string | undefined, server: GameServer | undefined): { taken: boolean; fault: string; pending: boolean } {
+export function useTaken(value: string, original: string | undefined, server: GameServer | undefined, query = value.trim()): { taken: boolean; fault: string; pending: boolean } {
     const { api } = useCore();
-    const name = value.trim();
-    const active = !!name && name !== original;
-    const seen = useRef(value);
+    const name = query.trim();
+    const edited = value.trim();
+    const active = !!edited && edited !== (original ?? '') && !!name;
+    const context = `${value}\0${original ?? ''}`;
+    const seen = useRef(context);
     const attempt = useRef(0);
-    if (seen.current !== value) {
-        seen.current = value;
+    if (seen.current !== context) {
+        seen.current = context;
         attempt.current += 1;
     }
     const id = attempt.current;
     const [result, setResult] = useState<{ id: number; taken: boolean; fault: string } | null>(null);
     useEffect(() => {
         if (!active) return;
+        const controller = new AbortController();
         let live = true;
         const params = new URLSearchParams({ name });
         if (server?.id) params.set('id', server.id);
         const path = `/gameservers/available?${params}`;
         const timer = window.setTimeout(() => {
-            void api.request<boolean>('GET', path).then(
+            void api.request<boolean>('GET', path, undefined, { signal: controller.signal }).then(
                 taken => { if (live) setResult({ id, taken: taken === true, fault: '' }); },
-                (error: unknown) => { if (live) setResult({ id, taken: false, fault: isApiError(error) && error.error ? error.error : 'Could not check availability. Try again.' }); }
+                (error: unknown) => {
+                    if (!live || controller.signal.aborted) return;
+                    setResult({ id, taken: false, fault: isApiError(error) && error.error ? error.error : 'Could not check availability. Try again.' });
+                }
             );
         }, 200);
-        return () => { live = false; window.clearTimeout(timer); };
+        return () => { live = false; controller.abort(); window.clearTimeout(timer); };
     }, [active, api, id, name, server?.id]);
     if (!active) return { taken: false, fault: '', pending: false };
     if (!result || result.id !== id) return { taken: false, fault: '', pending: true };

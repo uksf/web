@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useCore } from '../../core-context';
 import { useApiMutation } from '../../query';
 import { modSummary, ModsTable, Secret, Segments, type ModLoad } from './editor-fields';
-import { blankDraft, draftOf, headlessCounts, loadsOf, missingFields, modsBody, settingsBody, settingsChanged, useAvailableMods, useTaken, type ServerDraft } from './server-form';
+import { blankDraft, canonicalPort, draftOf, headlessCounts, loadsOf, missingFields, modsBody, settingsBody, settingsChanged, useAvailableMods, useTaken, type ServerDraft } from './server-form';
 import { environments, serverState, type GameServer } from './servers-model';
 import { StatePill, Switch } from './servers-list';
 import { errorText } from './transfer';
@@ -27,7 +27,7 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
     const edit = useApiMutation<object, boolean>('PATCH', '/gameservers');
     const setMods = useApiMutation<object>('POST', () => `/gameservers/${encodeURIComponent(server?.id ?? '')}/mods`);
     const nameCheck = useTaken(draft.name, server?.name, server);
-    const portCheck = useTaken(draft.apiPort, server ? String(server.apiPort) : undefined, server);
+    const portCheck = useTaken(draft.apiPort, server ? String(server.apiPort) : undefined, server, canonicalPort(draft.apiPort));
     useEffect(() => {
         if (!server || !admin) return;
         let live = true;
@@ -52,7 +52,7 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
     const set = <K extends keyof ServerDraft>(key: K, value: ServerDraft[K]) => {
         if (key === 'password') editedSecrets.current.password = true;
         if (key === 'adminPassword') editedSecrets.current.adminPassword = true;
-        setDraft({ ...draft, [key]: value });
+        setDraft(current => ({ ...current, [key]: value }));
         setTouched(true);
     };
     const save = async () => {
