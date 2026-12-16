@@ -23,8 +23,10 @@ function OperationForm({ campaignId, operation }: { campaignId: string; operatio
     const [brief, setBrief] = useState<RichText | undefined>(operation?.brief ? parseRichText(operation.brief) : undefined);
     const [failed, setFailed] = useState('');
     const [deleting, setDeleting] = useState(false);
-    const missions = useMissions(campaignId, operation?.id ?? '').data ?? [];
-    const intel = useIntel({ campaignId, operationId: operation?.id ?? '' }).data ?? [];
+    const missionQuery = useMissions(campaignId, operation?.id ?? '');
+    const intelQuery = useIntel({ campaignId, operationId: operation?.id ?? '' });
+    const missions = missionQuery.data ?? [];
+    const intel = intelQuery.data ?? [];
     const back = operation ? operationPath(campaignId, operation.id) : campaignPath(campaignId);
     const submit = () => {
         setFailed('');
@@ -38,7 +40,10 @@ function OperationForm({ campaignId, operation }: { campaignId: string; operatio
     };
     const ordered = [...missions].sort((a, b) => Date.parse(b.mission.scheduledTime) - Date.parse(a.mission.scheduledTime));
     const next = nextMission(missions);
-    const dialog = deleting && operation ? <ConfirmDelete title={`Delete ${operation.title}?`} summary={`This deletes ${plural(missions.length, 'mission')} with their WARNOs, and ${plural(intel.length, 'intel page')}`} names={ordered.map(dto => dto.mission.title)} action="Delete operation" pending={pending} onCancel={() => setDeleting(false)} onConfirm={confirmDelete} /> : undefined;
+    const cascade = missionQuery.isPending || missionQuery.isError || intelQuery.isPending || intelQuery.isError
+        ? 'Missions and intel could not be counted. This also deletes all mission WARNOs and descendant intel pages.'
+        : `This deletes ${plural(missions.length, 'mission')} with their WARNOs, and ${plural(intel.length, 'intel page')}, plus all mission intel pages`;
+    const dialog = deleting && operation ? <ConfirmDelete title={`Delete ${operation.title}?`} summary={cascade} names={ordered.map(dto => dto.mission.title)} action="Delete operation" pending={pending} onCancel={() => setDeleting(false)} onConfirm={confirmDelete} /> : undefined;
     return <Body flat dialog={dialog}>
         <Pickers place={{ campaignId, operationId: operation?.id }} operationLabel={operation ? undefined : 'New operation'} />
         <EditForm title={operation ? 'Editing operation' : 'New operation'} cancel={back} submit={operation ? 'Save' : 'Create'} off={!title.trim()} pending={pending} onSubmit={submit} extra={operation ? <button type="button" className="b2 del" onClick={() => setDeleting(true)}><Icon name="delete_outline" />Delete operation</button> : undefined}>
