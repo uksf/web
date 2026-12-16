@@ -93,3 +93,23 @@ test('all ORBAT navigation links remain reachable at phone width', async ({ page
     await page.getByRole('link', { name: 'Auxiliary ORBAT' }).click();
     await expect(page).toHaveURL(/\/units\/auxiliary$/);
 });
+
+for (const fontSize of [null, 22]) {
+    test(`direct navigation to the Auxiliary ORBAT shows its selected tab at 320px${fontSize ? ` with ${fontSize}px tab text` : ''}`, async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 800 });
+        if (fontSize) await page.addInitScript(size => document.addEventListener('DOMContentLoaded', () => {
+            const style = document.createElement('style');
+            style.textContent = `.app-units .u6stabs a{font-size:${size}px}`;
+            document.head.append(style);
+        }), fontSize);
+        await mockApi(page, { role: 'member', extra: unitsApi() });
+        await page.goto('/units/auxiliary');
+        const selected = page.getByRole('link', { name: 'Auxiliary ORBAT' });
+        await expect(selected).toHaveAttribute('aria-current', 'page');
+        await expect.poll(() => page.locator('.u6stabs').evaluate(nav => {
+            const tab = nav.querySelector('a[aria-current="page"]')!.getBoundingClientRect();
+            const view = nav.getBoundingClientRect();
+            return tab.left >= view.left && tab.right <= Math.min(view.right, window.innerWidth);
+        })).toBe(true);
+    });
+}
