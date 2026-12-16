@@ -13,8 +13,8 @@ function marked(text: string, query: string): ReactNode {
     return <>{text.slice(0, at)}<mark>{text.slice(at, at + query.length)}</mark>{text.slice(at + query.length)}</>;
 }
 
-function LineBody({ line, query }: { line: LogLine; query: string }) {
-    const ts = <span className="r-ts">{line.ts}</span>;
+function LineBody({ line, query, times }: { line: LogLine; query: string; times: boolean }) {
+    const ts = times ? <span className="r-ts">{line.ts}</span> : null;
     if (line.kind === 'ms' || line.kind === 'wn' || line.kind === 'er') return <span>{ts} <span className={`r-${line.kind}`}>{marked(line.text, query)}</span></span>;
     if (line.kind === 'text') return <span>{ts}{marked(` ${line.text}`, query)}</span>;
     return <span>{ts} <span className="r-tg">[UKSF]</span> <span className="r-cp">{`(${line.kind})`}</span> <span className="r-in">INFO:</span>{marked(` ${line.text}`, query)}</span>;
@@ -24,11 +24,11 @@ const copyLink = (n: number) => navigator.clipboard?.writeText(`${location.href}
 
 export const Minimap = () => <div className="mm" aria-hidden="true">{logMarkers.map(marker => <i key={marker.top} style={{ top: `${marker.top}%`, background: markerColour[marker.kind] }} />)}<span className="v" /></div>;
 
-export function LogLines({ search, tapped, onTap }: { search: LogSearch; tapped?: number; onTap?: (n: number) => void }) {
+export function LogLines({ search, tapped, onTap, times = true }: { search: LogSearch; tapped?: number; onTap?: (n: number) => void; times?: boolean }) {
     const current = search.hits[search.current];
     return <div className="lgl">{logLines.map(line => {
         const hit = search.hits.includes(line.n);
-        const row = <div className={line.n === current ? 'cur' : hit ? 'hit' : ''} key={line.n} onClick={onTap ? () => onTap(line.n) : undefined}><i>{line.n}</i><LineBody line={line} query={hit ? search.query : ''} /></div>;
+        const row = <div className={line.n === current ? 'cur' : hit ? 'hit' : ''} key={line.n} onClick={onTap ? () => onTap(line.n) : undefined}><i>{line.n}</i><LineBody line={line} query={hit ? search.query : ''} times={times} /></div>;
         if (line.n !== tapped) return row;
         return [<div className="tapm" key="tapm">{`Line ${line.n} · ${line.ts} · `}<u role="button" tabIndex={0} onClick={() => copyLink(line.n)} onKeyDown={toggleKeys(() => copyLink(line.n))}>Copy link</u></div>, row];
     })}</div>;
@@ -47,7 +47,7 @@ export function Toggle({ icon, label, on, onToggle }: { icon: string; label: str
 
 export function useLogToggles() {
     const [on, setOn] = useState<Record<string, boolean>>({ level: true, follow: true, times: false, components: false, mods: false });
-    return (key: string, icon: string, label: string) => <Toggle icon={icon} label={label} on={on[key]} onToggle={() => setOn({ ...on, [key]: !on[key] })} />;
+    return { on, toggle: (key: string, icon: string, label: string) => <Toggle icon={icon} label={label} on={on[key]} onToggle={() => setOn({ ...on, [key]: !on[key] })} /> };
 }
 
 export const logDownload = `data:text/plain;charset=utf-8,${encodeURIComponent(logLines.map(line => `${line.ts} ${line.text}`).join('\n'))}`;
@@ -56,7 +56,7 @@ export const StepButton = ({ up, onStep }: { up: boolean; onStep: (by: number) =
 export function ServerLog({ onStop }: { onStop: () => void }) {
     const [source, setSource] = useState(logSources[0]);
     const { search, setQuery, step } = useLogSearch();
-    const toggle = useLogToggles();
+    const { toggle } = useLogToggles();
     return <div className="pn lgp"><div className="crumb"><a className="bk" href="/ops/servers/Ops-17-Servers"><i className="mi">arrow_back</i>Servers</a><span>/</span><b>Main</b><StatePill state="Running" /><span className="f" /><button type="button" className="b2" onClick={onStop}>Stop</button></div>
         <div className="lg" style={lgFill}><div className="lgt"><Segments label="Log source" options={logSources} value={source} onChange={setSource} /><div className="q"><i className="mi">search</i><input aria-label="Search the log" value={search.query} onChange={event => setQuery(event.target.value)} /></div><span className="cnt">{search.hits.length ? `${search.current + 1} of ${search.hits.length}` : 'No matches'}</span><StepButton up onStep={step} /><StepButton up={false} onStep={step} /><span className="f" />{toggle('level', 'tune', 'Level · 2')}{toggle('components', 'category', 'Components')}{toggle('mods', 'extension', 'Mods')}{toggle('follow', 'vertical_align_bottom', 'Follow')}<a className="ib3" href={logDownload} download="Main.log" aria-label="Download the log"><i className="mi">download</i></a></div>
             <div className="lgb"><LogLines search={search} /><Minimap /></div></div></div>;
