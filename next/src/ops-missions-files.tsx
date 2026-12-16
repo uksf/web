@@ -50,8 +50,8 @@ export function FilesToolbar({ view, counts, onView }: { view: FilesView; counts
     );
 }
 
-export function FilesPage({ children, dialog }: { children: ReactNode; dialog?: ReactNode }) {
-    const [scrolled, setScrolled] = useState(false);
+export function FilesPage({ children, dialog, initiallyScrolled = false }: { children: ReactNode; dialog?: ReactNode; initiallyScrolled?: boolean }) {
+    const [scrolled, setScrolled] = useState(initiallyScrolled);
     useEffect(() => {
         const update = () => setScrolled(window.scrollY > 100);
         update();

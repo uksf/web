@@ -8,11 +8,11 @@ const counts: [number, number] = [12, 4];
 
 const matches = (file: MissionFile, filter = '') => `${file.name} ${file.map}`.toLowerCase().includes(filter.toLowerCase());
 
-export function MissionFiles({ view: start = {}, archived = archivedFiles, fileCounts = counts }: { view?: FilesView; archived?: MissionFile[]; fileCounts?: [number, number] }) {
+export function MissionFiles({ view: start = {}, archived = archivedFiles, fileCounts = counts, initiallyScrolled }: { view?: FilesView; archived?: MissionFile[]; fileCounts?: [number, number]; initiallyScrolled?: boolean }) {
     const [view, setView] = useState(start);
     const files = (view.archived ? archived : activeFiles).filter(file => matches(file, view.filter));
     const table = files.length ? <FilesTable files={files} archived={view.archived} /> : <NoMatch filter={view.filter ?? ''} />;
-    return <FilesPage><FilesToolbar view={view} counts={fileCounts} onView={setView} />{view.grouped ? <GroupedFiles files={files} open="Chernarus" /> : table}</FilesPage>;
+    return <FilesPage initiallyScrolled={initiallyScrolled}><FilesToolbar view={view} counts={fileCounts} onView={setView} />{view.grouped ? <GroupedFiles files={files} open="Chernarus" /> : table}</FilesPage>;
 }
 
 function NoMatch({ filter }: { filter: string }) {
@@ -51,7 +51,7 @@ export function MissionFilesArchived() {
 }
 
 export function MissionFilesScrolled() {
-    return <MissionFiles view={{ archived: true }} archived={[...archivedFiles, ...scrolledFiles]} fileCounts={[12, 593]} />;
+    return <MissionFiles initiallyScrolled view={{ archived: true }} archived={[...archivedFiles, ...scrolledFiles]} fileCounts={[12, 593]} />;
 }
 
 export function MissionFilesDelete() {
