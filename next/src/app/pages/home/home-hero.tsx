@@ -21,11 +21,32 @@ export function useNow(): Date {
     return now;
 }
 
-export function HeroFrame({ phone, guest, children, corner, ao, tone = 'main' }: { phone: boolean; guest?: boolean; children: React.ReactNode; corner?: React.ReactNode; ao?: MissionAo | null; tone?: SandTone }) {
+const mono = 'JetBrains Mono,monospace';
+
+function AoMarker({ marker, tone }: { marker: MissionAo; tone: SandTone }) {
+    const colour = toneColours[tone];
+    return <svg className="app-ao" viewBox="0 0 880 764" preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Objective ${marker.name}${marker.grid ? `, grid ${marker.grid}` : ''}`}>
+        <circle cx="440" cy="382" r="24" fill="none" stroke={colour} strokeOpacity="0.45" />
+        <circle cx="440" cy="382" r="10" fill="none" stroke={colour} strokeWidth="2.5" />
+        <circle cx="440" cy="382" r="3" fill={colour} />
+        <rect x="470" y="362" width="180" height="40" rx="4" fill="#0b0a08" fillOpacity="0.8" />
+        <text x="480" y="379" fill={colour} fontFamily={mono} fontSize="13" fontWeight="700">{marker.name}</text>
+        {marker.grid ? <text x="480" y="395" fill="#f5f0e6" fontFamily={mono} fontSize="12">GR {marker.grid}</text> : null}
+    </svg>;
+}
+
+type HeroFrameProps = { phone: boolean; guest?: boolean; children: React.ReactNode; corner?: React.ReactNode; ao?: MissionAo | null; tone?: SandTone };
+
+export function HeroFrame({ phone, guest, children, corner, ao, tone = 'main' }: HeroFrameProps) {
     const marker = ao && ao.source !== 4 ? ao : null;
-    return <section className={`hero pn${guest ? ' guest' : ''}`} data-testid="hero">{guest || marker ? <Sand name={phone ? (guest ? 'phone-guest' : 'phone') : 'home'} tone={guest ? undefined : tone} className="app-hero-sand" /> : <NoAoHeroSand phone={phone} tone={tone} className="app-hero-sand" />}
-        {marker ? <svg className="app-ao" viewBox="0 0 880 764" preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Objective ${marker.name}${marker.grid ? `, grid ${marker.grid}` : ''}`}><circle cx="440" cy="382" r="24" fill="none" stroke={toneColours[tone]} strokeOpacity="0.45" /><circle cx="440" cy="382" r="10" fill="none" stroke={toneColours[tone]} strokeWidth="2.5" /><circle cx="440" cy="382" r="3" fill={toneColours[tone]} /><rect x="470" y="362" width="180" height="40" rx="4" fill="#0b0a08" fillOpacity="0.8" /><text x="480" y="379" fill={toneColours[tone]} fontFamily="JetBrains Mono,monospace" fontSize="13" fontWeight="700">{marker.name}</text>{marker.grid ? <text x="480" y="395" fill="#f5f0e6" fontFamily="JetBrains Mono,monospace" fontSize="12">GR {marker.grid}</text> : null}</svg> : null}
-        <div className="scrim" /><div className="tx">{children}</div>{corner}</section>;
+    const sand = guest || marker
+        ? <Sand name={phone ? (guest ? 'phone-guest' : 'phone') : 'home'} tone={guest ? undefined : tone} className="app-hero-sand" />
+        : <NoAoHeroSand phone={phone} tone={tone} className="app-hero-sand" />;
+    return <section className={`hero pn${guest ? ' guest' : ''}`} data-testid="hero">
+        {sand}
+        {marker ? <AoMarker marker={marker} tone={tone} /> : null}
+        <div className="scrim" /><div className="tx">{children}</div>{corner}
+    </section>;
 }
 
 export function MemberHero({ phone, noOp = false }: { phone: boolean; noOp?: boolean }) {

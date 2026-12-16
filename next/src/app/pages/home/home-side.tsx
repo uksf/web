@@ -35,6 +35,16 @@ export function ActionNeeded({ counts }: { counts: ActionCounts }) {
     </section>;
 }
 
+type PhoneWeekRowProps = { kind: string; day: Date; now: Date; title: string; chip: string; time: string; note?: string | null };
+
+function PhoneWeekRow({ kind, day, now, title, chip, time, note = null }: PhoneWeekRowProps) {
+    return <div className={`wk k-${kind}${sameDay(day, now) ? ' today' : ''}`}>
+        <div className="dd"><b>{day.getUTCDate()}</b><span>{formatWeekday(day)}</span></div>
+        <div className="ev"><b>{title}</b><span><em className="ch">{chip}</em>{note}</span></div>
+        <div className="tm">{time}</div>
+    </div>;
+}
+
 export function Week({ ops, now, phone, runningServerId }: { ops: ScheduledOp[]; now: Date; phone: boolean; runningServerId?: string | readonly string[] | null }) {
     const shown = ops.filter(op => listedThisWeek(op, now, runningServerId));
     const days = weekDays(now).map(day => ({ day, ops: shown.filter(op => sameDay(op.start, day)) }));
@@ -42,8 +52,9 @@ export function Week({ ops, now, phone, runningServerId }: { ops: ScheduledOp[];
     if (phone) {
         return <section className="pn" data-testid="week"><h2>The week ahead</h2>
             {days.flatMap(({ day, ops: dayOps }) => [
-                ...(day.getUTCDay() === 3 ? [<div className={`wk k-training${sameDay(day, now) ? ' today' : ''}`} key="training"><div className="dd"><b>{day.getUTCDate()}</b><span>{formatWeekday(day)}</span></div><div className="ev"><b>Training</b><span><em className="ch">Training</em></span></div><div className="tm">19:30–22:00 UK</div></div>] : []),
-                ...dayOps.map(op => <div className={`wk k-main${sameDay(day, now) ? ' today' : ''}`} key={op.warnoPath}><div className="dd"><b>{day.getUTCDate()}</b><span>{formatWeekday(day)}</span></div><div className="ev"><b>{op.title}</b><span><em className="ch">Main op</em>{op.hasWarno ? 'WARNO issued' : null}</span></div><div className="tm">{formatTime(op.start)}</div></div>)
+                ...(day.getUTCDay() === 3 ? [<PhoneWeekRow key="training" kind="training" day={day} now={now} title="Training" chip="Training" time="19:30–22:00 UK" />] : []),
+                ...dayOps.map(op => <PhoneWeekRow key={op.warnoPath} kind="main" day={day} now={now} title={op.title} chip="Main op" time={formatTime(op.start)}
+                    note={op.hasWarno ? 'WARNO issued' : null} />)
             ])}
         </section>;
     }
