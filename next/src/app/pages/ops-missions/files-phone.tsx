@@ -36,7 +36,10 @@ type PhoneFilesProps = {
 
 export function PhoneFiles({ files, usage, view, counts, uploading, onView, onUpload, actions }: PhoneFilesProps) {
     return <div className="qo"><div className="qm3">
-        <div className="inp3"><Icon name="search" /><input className={view.filter ? 'val' : undefined} placeholder="Filter by mission or map" aria-label="Filter by mission or map" value={view.filter} onChange={event => onView({ filter: event.target.value, page: 1 })} /></div>
+        <div className="inp3"><Icon name="search" />
+            <input className={view.filter ? 'val' : undefined} placeholder="Filter by mission or map" aria-label="Filter by mission or map" value={view.filter}
+                onChange={event => onView({ filter: event.target.value, page: 1 })} />
+        </div>
         <div className="row3">
             <FilesSwitch archived={view.archived} counts={counts} onView={onView} />
             <span className="f" />

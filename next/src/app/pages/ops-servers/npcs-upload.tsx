@@ -64,12 +64,21 @@ export function UploadVoice({ takenIds, phone, onDone }: UploadProps) {
         <div className="hd"><b>Upload voice</b></div>
         <div className="fx4">
             <div className="fld4"><label htmlFor="ops-voice-name">Name</label><div className="inp4"><input id="ops-voice-name" value={name} onChange={event => setName(event.target.value)} /></div></div>
-            <div className="fld4"><label>Voice ID</label><div style={idRow}>{id ? <><VoiceId id={id} />{taken ? <span className="err4">Already in use. Pick another name</span> : <span className="ok4">Free to use</span>}</> : <span className="cnt4">Made from the name</span>}</div></div>
-            <div className="fld4"><label htmlFor="ops-voice-file">Source sample</label><label className="drop4" onDragOver={event => event.preventDefault()} onDrop={drop}><i className="mi">audio_file</i><span style={fileText}><b>{sample ? `${sample.file.name}${length}` : 'No file chosen'}</b><small>{sample ? 'Drop another WAV to replace it' : 'Drop a WAV here'}</small></span><span className="f" /><span className="b2 sm">Choose WAV</span><input id="ops-voice-file" className="ops-vh" type="file" accept=".wav,audio/wav" onChange={event => { choose(event.target.files?.[0]); event.target.value = ''; }} /></label>{problem ? <span className="err4">{problem}</span> : null}</div>
+            <div className="fld4"><label>Voice ID</label><div style={idRow}>{id
+                ? <><VoiceId id={id} />{taken ? <span className="err4">Already in use. Pick another name</span> : <span className="ok4">Free to use</span>}</>
+                : <span className="cnt4">Made from the name</span>}</div></div>
+            <div className="fld4"><label htmlFor="ops-voice-file">Source sample</label>
+                <label className="drop4" onDragOver={event => event.preventDefault()} onDrop={drop}><i className="mi">audio_file</i>
+                    <span style={fileText}><b>{sample ? `${sample.file.name}${length}` : 'No file chosen'}</b><small>{sample ? 'Drop another WAV to replace it' : 'Drop a WAV here'}</small></span>
+                    <span className="f" /><span className="b2 sm">Choose WAV</span>
+                    <input id="ops-voice-file" className="ops-vh" type="file" accept=".wav,audio/wav" onChange={event => { choose(event.target.files?.[0]); event.target.value = ''; }} />
+                </label>{problem ? <span className="err4">{problem}</span> : null}</div>
             <ul className="gd4"><li>One speaker, 3 to 15 seconds, no music or background noise</li><li>Read in a calm, neutral voice. The moods add the emotion</li><li>Voices are male. Arma has no female character models</li></ul>
-            <span className="chk4" role="checkbox" aria-checked={generate} tabIndex={0} onClick={toggle} onKeyDown={toggleKeys(toggle)}><i className="mi">{generate ? 'check_box' : 'check_box_outline_blank'}</i>Generate all five moods after upload</span>
+            <span className="chk4" role="checkbox" aria-checked={generate} tabIndex={0} onClick={toggle} onKeyDown={toggleKeys(toggle)}>
+                <i className="mi">{generate ? 'check_box' : 'check_box_outline_blank'}</i>Generate all five moods after upload</span>
             {failure ? <span className="err4" role="alert">{failure}</span> : null}
-            <div className="ft4"><span className="f" /><button type="button" className="b2" onClick={() => onDone(null, false)}>Cancel</button><button type="button" className={valid ? 'b1' : 'b1 off'} disabled={!valid} onClick={() => void submit()}><i className="mi">upload</i>{pending ? 'Uploading' : 'Upload'}</button></div>
+            <div className="ft4"><span className="f" /><button type="button" className="b2" onClick={() => onDone(null, false)}>Cancel</button>
+                <button type="button" className={valid ? 'b1' : 'b1 off'} disabled={!valid} onClick={() => void submit()}><i className="mi">upload</i>{pending ? 'Uploading' : 'Upload'}</button></div>
         </div>
     </div>;
     if (phone) return <div className="pd4"><Link className="bk4" to="?"><i className="mi">arrow_back</i>NPC voices</Link>{form}</div>;

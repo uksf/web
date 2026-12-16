@@ -36,9 +36,17 @@ function Reports({ reports, onDismiss }: { reports: MissionReport[]; onDismiss: 
 
 const variant = 'm1 m3 m4';
 
-function Toolbar({ view, counts, uploading, onView, onUpload, openAll }: { view: FilesView; counts: [number, number]; uploading: string; onView: (next: Partial<FilesView>) => void; onUpload: () => void; openAll?: { allOpen: boolean; toggle: () => void } }) {
+type ToolbarProps = {
+    view: FilesView; counts: [number, number]; uploading: string; onView: (next: Partial<FilesView>) => void; onUpload: () => void;
+    openAll?: { allOpen: boolean; toggle: () => void };
+};
+
+function Toolbar({ view, counts, uploading, onView, onUpload, openAll }: ToolbarProps) {
     return <div className="mtb">
-        <div className="inp3"><Icon name="search" /><input className={view.filter ? 'val' : undefined} placeholder="Filter by mission or map" aria-label="Filter by mission or map" value={view.filter} onChange={event => onView({ filter: event.target.value, page: 1 })} /></div>
+        <div className="inp3"><Icon name="search" />
+            <input className={view.filter ? 'val' : undefined} placeholder="Filter by mission or map" aria-label="Filter by mission or map" value={view.filter}
+                onChange={event => onView({ filter: event.target.value, page: 1 })} />
+        </div>
         <FilesSwitch archived={view.archived} counts={counts} onView={onView} />
         <button type="button" className={view.grouped ? 'tgl on' : 'tgl'} role="switch" aria-checked={view.grouped} onClick={() => onView({ grouped: !view.grouped })}><Icon name="workspaces" />Group by map</button>
         <span className="f" />
@@ -83,7 +91,12 @@ export function MissionsFilesPage() {
     const fail = (error: unknown) => messages.show(error instanceof Error ? error.message : 'The request failed');
     const send = (pbos: File[]) => {
         setUploading(pbos.length === 1 ? pbos[0].name.replace(/\.pbo$/i, '') : `${pbos.length} missions`);
-        requests.upload(pbos).then(response => { setReports(current => [...response.missionReports, ...current.filter(item => !response.missionReports.some(next => next.mission === item.mission))]); reload(); }, fail).finally(() => { setUploading(''); if (input.current) input.current.value = ''; });
+        const uploaded = (response: { missionReports: MissionReport[] }) => {
+            const fresh = (item: MissionReport) => !response.missionReports.some(next => next.mission === item.mission);
+            setReports(current => [...response.missionReports, ...current.filter(fresh)]);
+            reload();
+        };
+        requests.upload(pbos).then(uploaded, fail).finally(() => { setUploading(''); if (input.current) input.current.value = ''; });
     };
     const upload = (files: File[]) => {
         const pbos = files.filter(file => file.name.toLowerCase().endsWith('.pbo'));
@@ -116,25 +129,41 @@ export function MissionsFilesPage() {
     if (status || usageStatus || !active.data || !archived.data) return <OpsLayout tab="Missions" family="opm" variant={variant} phoneVariant="p5" status={status || usageStatus} />;
     const paged = view.archived && !view.grouped ? files.slice((page - 1) * pageSize, page * pageSize) : files;
     const using = deleting ? usage.get(deleting.path)?.scheduled : undefined;
-    const dialog = deleting ? <ConfirmDelete title={`Delete ${deleting.path}?`} summary={using ? `${using.mission.title} uses this file` : 'This deletes the mission file from the server'} detail={using ? `It is scheduled for ${weekday(new Date(using.mission.scheduledTime))} and cannot launch without a mission file` : 'This cannot be undone'} action="Delete mission file" pending={busy} onCancel={() => setDeleting(null)} onConfirm={confirmDelete} /> : null;
+    const summary = using ? `${using.mission.title} uses this file` : 'This deletes the mission file from the server';
+    const detail = using ? `It is scheduled for ${weekday(new Date(using.mission.scheduledTime))} and cannot launch without a mission file` : 'This cannot be undone';
+    const dialog = deleting
+        ? <ConfirmDelete title={`Delete ${deleting.path}?`} summary={summary} detail={detail} action="Delete mission file" pending={busy} onCancel={() => setDeleting(null)} onConfirm={confirmDelete} />
+        : null;
     const drop = (event: DragEvent) => { event.preventDefault(); setDragging(false); upload([...event.dataTransfer.files]); };
-    const confirmMixed = mixed ? <ConfirmDialog title="Upload the PBO files?" body={`Some of those files are not PBOs. Would you like to continue uploading the following files: ${mixed.map(file => file.name).join(', ')}`} confirmLabel="Upload" scrim interactive onCancel={() => setMixed(null)} onConfirm={() => { send(mixed); setMixed(null); }} /> : null;
+    const mixedBody = mixed ? `Some of those files are not PBOs. Would you like to continue uploading the following files: ${mixed.map(file => file.name).join(', ')}` : '';
+    const confirmMixed = mixed
+        ? <ConfirmDialog title="Upload the PBO files?" body={mixedBody} confirmLabel="Upload" scrim interactive onCancel={() => setMixed(null)} onConfirm={() => { send(mixed); setMixed(null); }} />
+        : null;
     const counts: [number, number] = [active.data.length, archived.data.length];
     const pick = () => input.current?.click();
     const picker = <input ref={input} type="file" accept=".pbo" multiple style={{ display: 'none' }} aria-label="Mission files to upload" onChange={event => upload([...(event.target.files ?? [])])} />;
     const maps = [...new Set(files.map(file => file.map))];
     const allOpen = maps.length > 0 && maps.every(map => open.includes(map));
     const reportList = reports.length ? <Reports reports={reports} onDismiss={mission => setReports(current => current.filter(item => item.mission !== mission))} /> : null;
-    if (phone) return <OpsLayout tab="Missions" family="opm" variant={variant} phoneVariant="p5">{reportList}<PhoneFiles files={files} usage={usage} view={view} counts={counts} uploading={uploading} onView={setView} onUpload={pick} actions={actions} />{picker}{dialog}{confirmMixed}</OpsLayout>;
+    if (phone) {
+        return <OpsLayout tab="Missions" family="opm" variant={variant} phoneVariant="p5">{reportList}
+            <PhoneFiles files={files} usage={usage} view={view} counts={counts} uploading={uploading} onView={setView} onUpload={pick} actions={actions} />
+            {picker}{dialog}{confirmMixed}
+        </OpsLayout>;
+    }
+    const toggleMap = (map: string) => setOpen(current => current.includes(map) ? current.filter(item => item !== map) : [...current, map]);
+    const dragLeave = (event: DragEvent) => { if (event.currentTarget === event.target) setDragging(false); };
     return <OpsLayout tab="Missions" family="opm" variant={variant}>
-        <div className={`p1body mission-files-page${scrolled ? ' is-scrolled' : ''}`} onDragOver={event => { event.preventDefault(); setDragging(true); }} onDragLeave={event => { if (event.currentTarget === event.target) setDragging(false); }} onDrop={drop}>
+        <div className={`p1body mission-files-page${scrolled ? ' is-scrolled' : ''}`} onDragOver={event => { event.preventDefault(); setDragging(true); }} onDragLeave={dragLeave} onDrop={drop}>
             <div className="rel"><div className="ms">
                 <Toolbar view={view} counts={counts} uploading={uploading} onView={setView} onUpload={pick} openAll={view.grouped ? { allOpen, toggle: () => setOpen(allOpen ? [] : maps) } : undefined} />
                 {picker}
                 {reportList}
                 {dragging
                     ? <div className="drop" onDragLeave={() => setDragging(false)}><Icon name="upload_file" /><b>Drop missions to upload them</b><span>Only .pbo files upload. Up to 50 MB in total</span></div>
-                    : view.grouped ? <GroupedFiles files={files} usage={usage} view={view} actions={actions} onSort={onSort} open={open} onToggle={map => setOpen(current => current.includes(map) ? current.filter(item => item !== map) : [...current, map])} /> : <FilesTable files={paged} usage={usage} view={view} actions={actions} onSort={onSort} />}
+                    : view.grouped
+                        ? <GroupedFiles files={files} usage={usage} view={view} actions={actions} onSort={onSort} open={open} onToggle={toggleMap} />
+                        : <FilesTable files={paged} usage={usage} view={view} actions={actions} onSort={onSort} />}
                 {view.archived && !view.grouped && !dragging ? <Pages page={page} total={files.length} size={pageSize} onPage={page => { setView({ page }); window.scrollTo({ top: 0 }); }} /> : null}
             </div>{dialog}{confirmMixed}</div>
             {scrolled ? <button type="button" className="top3" onClick={() => window.scrollTo({ top: 0 })}><Icon name="arrow_upward" />Back to top</button> : null}
