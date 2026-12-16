@@ -1,10 +1,11 @@
 import type { Status } from '../../../ops-missions-bits';
-import { CampaignStatus, FileState, MissionStatus, OperationStatus, type Campaign, type MissionDto, type Operation } from './data';
+import { CampaignStatus, FileState, MissionStatus, OperationStatus, type Campaign, type MissionDto } from './data';
 
 const knownMaps: Record<string, string> = {
     altis: '#c2a878', stratis: '#9eb56b', malden: '#7cb0d4', tanoa: '#2d9d5f', livonia: '#4a7c42', vr: '#06b6d4', chernarus: '#7a9153', takistan: '#d4a574', sahrani: '#14b8a6',
     lingor: '#2d6b3f', lythium: '#c89963', panthera: '#059669', fallujah: '#e07b3c', kunduz: '#c89963', reshmaan: '#a05a3e', zargabad: '#e8944a', porto: '#3b82f6', bystrica: '#d97706', virolahti: '#3f6e3a', sara: '#4ba0c4'
 };
+export const missingFile = { color: '#e06c5a' };
 const fallbackHues = [0, 15, 30, 120, 145, 170, 190, 210, 235, 265, 295, 325];
 
 function hash(text: string): number {
@@ -46,7 +47,8 @@ export function untilText(iso: string, now = new Date()): string {
     const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     const day = new Date(target.getFullYear(), target.getMonth(), target.getDate()).getTime();
     const count = Math.round((day - start) / 86_400_000);
-    if (count <= 0) return 'today';
+    if (count < 0) return `${plural(-count, 'day')} ago`;
+    if (count === 0) return 'today';
     if (count === 1) return 'tomorrow';
     return `in ${count} days`;
 }
@@ -74,6 +76,10 @@ export function missionOpen(mission: { status: number; scheduledTime: string; la
     return Date.parse(mission.scheduledTime) >= now.getTime();
 }
 
+export function autoLaunchPending(mission: { autoLaunch: boolean; launchedAt?: string | null }): boolean {
+    return mission.autoLaunch && !mission.launchedAt;
+}
+
 export function playedSummary(missions: MissionDto[], now = new Date()): string {
     const played = missions.filter(dto => dto.mission.status === MissionStatus.Complete).length;
     const left = missions.filter(dto => missionOpen(dto.mission, now)).length;
@@ -98,6 +104,28 @@ export function missionStatus(dto: MissionDto, next?: MissionDto, now = new Date
 
 export const fileMissing = (dto: MissionDto) => !dto.mission.missionName || (dto.missionFileState === FileState.Missing && dto.mission.status === MissionStatus.Scheduled);
 
+export type LaunchState = 'launched' | 'inProgress' | 'fileMissing' | 'scheduled';
+
+export function launchState(dto: MissionDto, now = new Date()): LaunchState {
+    if (dto.mission.launchedAt) return new Date(dto.mission.launchedAt).toDateString() === now.toDateString() ? 'inProgress' : 'launched';
+    return fileMissing(dto) ? 'fileMissing' : 'scheduled';
+}
+
+export const launchesByItself = (dto: MissionDto, now = new Date()) => dto.mission.autoLaunch && missionOpen(dto.mission, now) && launchState(dto, now) === 'scheduled';
+
+export function nextMissionFacts(dto: MissionDto, withMap: boolean, now = new Date()): [string, string, { color: string }?][] {
+    const { mission } = dto;
+    const state = launchState(dto, now);
+    const timing = state === 'inProgress' ? 'in progress' : state === 'launched' ? '' : untilText(mission.scheduledTime, now);
+    const facts: [string, string, { color: string }?][] = [['event', timing ? `${when(mission.scheduledTime)} · ${timing}` : when(mission.scheduledTime)]];
+    const map = mapLabel(mapOfFile(mission.missionName));
+    if (withMap && map) facts.push(['map', map]);
+    if (state === 'fileMissing') facts.push(['warning', 'No mission file', missingFile]);
+    if (launchesByItself(dto, now)) facts.push(['schedule', `Launches by itself at ${clock(new Date(mission.scheduledTime))}`]);
+    if (mission.launchedAt) facts.push(['play_circle', `Launched ${when(mission.launchedAt)}`]);
+    return facts;
+}
+
 export function campaignMaps(missions: MissionDto[]): string {
     const maps: string[] = [];
     for (const dto of missions) {
@@ -113,5 +141,3 @@ export function fileSize(bytes: number): string {
     const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
     return `${(bytes / 1024 ** index).toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
 }
-
-export const operationGroupOrder = (operation: Operation) => operation.status === OperationStatus.Current ? 0 : operation.status === OperationStatus.Upcoming ? 1 : 2;

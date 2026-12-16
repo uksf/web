@@ -33,7 +33,10 @@ export function Gallery<T>({ title, items, render, empty, extra, initial = 0 }: 
         {items.length ? <><div className="galw phone-gallery" ref={gallery} onScroll={event => {
             const card = event.currentTarget.querySelector<HTMLElement>('.gal > .pn');
             if (card) setSelected(Math.min(items.length - 1, Math.round(event.currentTarget.scrollLeft / (card.offsetWidth + 12))));
-        }}><div className="gal">{items.map(render)}</div></div><div className="gallery-dots" aria-label={`${title} pages`}>{items.map((_, index) => <button type="button" key={index} aria-label={`${title} ${index + 1}`} aria-current={index === selected ? 'true' : undefined} onClick={() => setSelected(index)} />)}</div></> : empty}
+        }}><div className="gal">{items.map(render)}</div></div>
+            <div className="gallery-dots" aria-label={`${title} pages`}>{items.map((_, index) =>
+            <button type="button" key={index} aria-label={`${title} ${index + 1}`} aria-current={index === selected ? 'true' : undefined} onClick={() => setSelected(index)} />)}</div></>
+            : empty}
     </>;
 
     const size = 3;
@@ -42,26 +45,31 @@ export function Gallery<T>({ title, items, render, empty, extra, initial = 0 }: 
     const shown = items.slice(from, from + size);
     const peek = items.slice(from, from + size + 1);
     return <>
-        <div className="sec2"><h4>{title}</h4>{extra}{items.length ? <><span className="f" /><span className="cnt">{`${from + 1} – ${from + shown.length} of ${items.length}`}</span><span className="arr"><button type="button" className={from ? '' : 'off'} aria-label={`Earlier ${title.toLowerCase()}`} disabled={!from} onClick={() => setStart(Math.max(0, from - size))}><Icon name="chevron_left" /></button><button type="button" className={from < last ? '' : 'off'} aria-label={`Later ${title.toLowerCase()}`} disabled={from >= last} onClick={() => setStart(Math.min(last, from + size))}><Icon name="chevron_right" /></button></span></> : null}</div>
+        <div className="sec2"><h4>{title}</h4>{extra}
+            {items.length ? <><span className="f" /><span className="cnt">{`${from + 1} – ${from + shown.length} of ${items.length}`}</span>
+            <span className="arr"><button type="button" className={from ? '' : 'off'} aria-label={`Earlier ${title.toLowerCase()}`} disabled={!from} onClick={() => setStart(Math.max(0, from - size))}><Icon name="chevron_left" /></button>
+            <button type="button" className={from < last ? '' : 'off'} aria-label={`Later ${title.toLowerCase()}`} disabled={from >= last}
+                onClick={() => setStart(Math.min(last, from + size))}><Icon name="chevron_right" /></button></span></> : null}</div>
         {items.length ? <div className="galw"><div className="gal">{peek.map(render)}</div></div> : empty}
     </>;
 }
 
 export function IntelList({ pages, base, tag }: { pages: IntelPage[]; base: string; tag?: string }) {
     if (!pages.length) return <div className="pn ilist empty"><span className="emp eic"><Icon name="menu_book" />No intel pages</span></div>;
-    return <div className="pn ilist">{pages.map(page => <Link to={`${base}/intel/${page.id}`} key={page.id}><Icon name="menu_book" /><span>{page.title}</span>{tag ? <span className="tg">{tag}</span> : <Icon name="chevron_right" />}</Link>)}</div>;
+    return <div className="pn ilist">
+        {pages.map(page => <Link to={`${base}/intel/${page.id}`} key={page.id}><Icon name="menu_book" /><span>{page.title}</span>
+        {tag ? <span className="tg">{tag}</span> : <Icon name="chevron_right" />}</Link>)}</div>;
 }
 
-export function ConfirmDelete({ title, summary, detail, names, action, pending, onCancel, onConfirm }: { title: string; summary: string; detail?: string; names?: string[]; action: string; pending?: boolean; onCancel: () => void; onConfirm: () => void }) {
+export function ConfirmDelete({ title, summary, detail, names, action, pending, onCancel, onConfirm }:
+    { title: string; summary: string; detail?: string; names?: string[]; action: string;
+    pending?: boolean; onCancel: () => void; onConfirm: () => void }) {
     useEffect(() => {
         const key = (event: KeyboardEvent) => { if (event.key === 'Escape') onCancel(); };
         document.addEventListener('keydown', key);
         return () => document.removeEventListener('keydown', key);
     }, [onCancel]);
-    return <><div className="ovl" data-testid="scrim" onClick={onCancel} /><DeleteDialog title={title} summary={summary} detail={detail} names={names} action={pending ? 'Deleting' : action} onCancel={onCancel} onConfirm={pending ? undefined : onConfirm} /></>;
-}
-
-export function useConfirm() {
-    const [open, setOpen] = useState(false);
-    return { open, show: () => setOpen(true), hide: () => setOpen(false) };
+    return <><div className="ovl" data-testid="scrim" onClick={onCancel} />
+        <DeleteDialog title={title} summary={summary} detail={detail} names={names} action={pending ? 'Deleting' : action}
+        onCancel={onCancel} onConfirm={pending ? undefined : onConfirm} /></>;
 }

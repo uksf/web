@@ -16,7 +16,9 @@ function CampaignRow({ campaign }: { campaign: Campaign }) {
     const missions = useCampaignMissions(campaign.id).data ?? [];
     const operations = useOperations(campaign.id).data ?? [];
     const summary = campaign.status === CampaignStatus.Current ? playedSummary(missions) : `${plural(operations.length, 'operation')} · ${plural(missions.length, 'mission')}`;
-    return <Link className="cl" to={campaignPath(campaign.id)}><span className="n"><b>{campaign.name}</b><small>{campaignMaps(missions) || 'No map yet'}</small></span><span><Pill status={campaignStatus(campaign.status)} /></span><span className="mu2">{campaignDates(campaign)}</span><span className="mu2">{summary}</span><Icon name="chevron_right" /></Link>;
+    return <Link className="cl" to={campaignPath(campaign.id)}><span className="n"><b>{campaign.name}</b><small>{campaignMaps(missions) || 'No map yet'}</small></span>
+        <span><Pill status={campaignStatus(campaign.status)} /></span><span className="mu2">{campaignDates(campaign)}</span>
+        <span className="mu2">{summary}</span><Icon name="chevron_right" /></Link>;
 }
 
 export function CampaignsPage() {

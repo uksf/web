@@ -49,9 +49,12 @@ test('editing a server patches its settings, and mod changes post the mods', asy
 });
 
 test('a SERVERS member edits only the mods', async ({ page }) => {
-    const { calls } = await openServers(page, 'servers', { servers: offlineServers() }, '/operations/servers?server=server-quaternary&edit=1');
+    const servers = offlineServers().map(server => ({ ...server, password: '', adminPassword: '' }));
+    const { calls } = await openServers(page, 'servers', { servers }, '/operations/servers?server=server-quaternary&edit=1');
     const form = page.getByRole('form', { name: 'Edit Quaternary' });
     await expect(form.getByLabel('Name', { exact: true })).toBeDisabled();
+    await expect(form.getByLabel('Server password', { exact: true })).toHaveCount(0);
+    await expect(form.getByLabel('Admin password', { exact: true })).toHaveCount(0);
     await form.getByRole('checkbox', { name: '@zen loaded by all' }).click();
     await form.getByRole('button', { name: 'Save' }).click();
     await expect.poll(() => calls.find(call => call.path.endsWith('/mods'))?.method).toBe('POST');

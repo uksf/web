@@ -1,19 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
 import { isApiError, useApiMutation } from '../../query';
 import type { LaunchResult } from './server-detail';
 import { isSaving, type GameServer, type GameServersUpdate, type Mission, type MissionReport, type MissionUploadResponse, type ValidationReport } from './servers-model';
 import { errorText, useTransfer } from './transfer';
 
+export type TrackedProcess = { processId: number; startedAt: string; bootId?: string | null; startTicks?: number | null };
+
 export type ServerDialog =
     | { kind: 'stop' | 'kill' | 'delete'; server: GameServer }
-    | { kind: 'killAll' }
+    | { kind: 'killAll'; targets: TrackedProcess[] }
     | { kind: 'report'; report: MissionReport; rest: MissionReport[] }
     | { kind: 'mixed'; files: File[] };
 
 type Update = (change: (current: GameServersUpdate) => GameServersUpdate) => void;
 
 const isReport = (value: unknown): value is ValidationReport => typeof value === 'object' && value !== null && 'title' in value && 'detail' in value;
+const controlDialog = (open: ServerDialog | null) => !!open && (open.kind === 'stop' || open.kind === 'kill' || open.kind === 'killAll' || open.kind === 'mixed');
+const lockedError: ApiError = { error: 'Server control has been disabled by an admin. Nothing was sent', statusCode: 423, detailCode: 0, validation: { reports: [] } };
+const staleKill = (error: unknown) => isApiError(error) && error.statusCode === 400 && error.error.includes('differ from the ones you confirmed');
 
 function plural(count: number, word: string) {
     return `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -28,15 +34,39 @@ export function launchResult(mission: Mission, reports: ValidationReport[], fail
     return { failed, title, summary: `Last launch · ${mission.path}${counts ? ` · ${counts}` : ''}`, problems: reports };
 }
 
-export function useServerActions(servers: GameServer[], update: Update, refetch: () => void, onDeleted: () => void) {
+export function useServerActions(servers: GameServer[], update: Update, refetch: () => void, onDeleted: () => void, locked: boolean, isLocked: () => boolean) {
     const { messages, api } = useCore();
     const transfer = useTransfer();
     const [pending, setPending] = useState<string[]>([]);
     const [results, setResults] = useState<Record<string, LaunchResult>>({});
     const [dialog, setDialog] = useState<ServerDialog | null>(null);
     const [uploading, setUploading] = useState(false);
+    useEffect(() => {
+        if (locked) setDialog(current => controlDialog(current) ? null : current);
+    }, [locked]);
     const order = useApiMutation<{ previousIndex: number; newIndex: number }>('PATCH', '/gameservers/order');
-    const send = (path: string, body?: object) => api.request<unknown>('POST', path, body);
+    const unlocked = () => isLocked() ? Promise.reject(lockedError) : Promise.resolve();
+    const send = (path: string, body?: unknown) => unlocked().then(() => api.request<unknown>('POST', path, body));
+    const listTargets = async () => {
+        const targets = await api.request<TrackedProcess[]>('GET', '/gameservers/killall');
+        if (!Array.isArray(targets)) throw new Error('The running instances could not be listed');
+        return targets;
+    };
+    const prepareKillAll = async () => {
+        try { setDialog({ kind: 'killAll', targets: await listTargets() }); }
+        catch (error) { messages.show(errorText(error, 'The running instances could not be listed')); }
+    };
+    const postKillAll = async (targets: TrackedProcess[]) => {
+        setPending(current => [...current, 'all']);
+        try {
+            await send(`/gameservers/killall?confirmDataLoss=${servers.some(isSaving)}`, targets);
+            refetch();
+        } catch (error) {
+            if (!staleKill(error)) { messages.show(errorText(error, 'The instances were not killed')); return; }
+            try { setDialog({ kind: 'killAll', targets: await listTargets() }); }
+            catch (next) { messages.show(errorText(next, 'The running instances could not be listed')); }
+        } finally { setPending(current => current.filter(item => item !== 'all')); }
+    };
     const busy = async (id: string, work: () => Promise<unknown>) => {
         setPending(current => [...current, id]);
         try { await work(); refetch(); } catch (error) { messages.show(errorText(error, 'An error occurred')); } finally { setPending(current => current.filter(item => item !== id)); }
@@ -66,7 +96,7 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
         if (open.kind === 'stop') void busy(open.server.id, () => send(`/gameservers/${encodeURIComponent(open.server.id)}/stop`));
         if (open.kind === 'kill') void busy(open.server.id, () => send(`/gameservers/${encodeURIComponent(open.server.id)}/kill?confirmDataLoss=${isSaving(open.server)}`));
         if (open.kind === 'delete') void busy(open.server.id, async () => { await api.request('DELETE', `/gameservers/${encodeURIComponent(open.server.id)}`); onDeleted(); });
-        if (open.kind === 'killAll') void busy('all', () => send(`/gameservers/killall?confirmDataLoss=${servers.some(isSaving)}`));
+        if (open.kind === 'killAll') void postKillAll(open.targets);
         if (open.kind === 'mixed') void upload(open.files);
         if (open.kind === 'report' && open.rest.length) setDialog({ kind: 'report', report: open.rest[0], rest: open.rest.slice(1) });
     };
@@ -76,6 +106,7 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
         for (const file of files) form.append(file.name, file);
         setUploading(true);
         try {
+            await unlocked();
             const response = await transfer.upload<MissionUploadResponse>('/missions/upload', form);
             update(current => ({ ...current, missions: response.missions }));
             const [first, ...rest] = response.missionReports;
@@ -103,5 +134,5 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
         order.mutateAsync({ previousIndex: from, newIndex: to }).catch(error => { messages.show(errorText(error, 'The order could not be saved')); refetch(); });
     };
     const toggleControl = (disabled: boolean) => send('/gameservers/disabled', { state: !disabled }).then(refetch).catch(error => messages.show(errorText(error, 'An error occurred')));
-    return { pending, results, dialog, uploading, setDialog, launch, stop, confirm, upload, dropFiles, move, toggleControl, dismiss: (id: string) => setResults(({ [id]: _, ...rest }) => rest) };
+    return { pending, results, dialog, uploading, setDialog, launch, stop, confirm, prepareKillAll, upload, dropFiles, move, toggleControl, dismiss: (id: string) => setResults(({ [id]: _, ...rest }) => rest) };
 }

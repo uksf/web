@@ -31,7 +31,11 @@ export function OpsFrame({ page, layout, strip, children }: { page: 'servers' | 
     const classes = ['ops-servers', 'ops-page', `ops-${layout}`, `ops-page-${page}`, page === 'npcs' ? 'ops-icon-centre' : ''].filter(Boolean).join(' ');
     return <div className={classes} data-testid={`ops-${page}`}>
         <div className="ph"><div><h1>Operations</h1></div></div>
-        <nav className="p1tabs" aria-label="Operations">{tabs(permissions).map(([name, to]) => <NavLink className={({ isActive }) => isActive ? 'on' : ''} to={to} key={name}>{name}</NavLink>)}{phone ? <span className="tfd" aria-hidden="true"><i className="mi">chevron_right</i></span> : null}</nav>
+        <nav className="p1tabs" aria-label="Operations">
+            {phone ? <span className="tfd l" aria-hidden="true"><i className="mi">chevron_left</i></span> : null}
+            {tabs(permissions).map(([name, to]) => <NavLink className={({ isActive }) => isActive ? 'on' : ''} to={to} key={name}>{name}</NavLink>)}
+            {phone ? <span className="tfd" aria-hidden="true"><i className="mi">chevron_right</i></span> : null}
+        </nav>
         {strip}
         {children}
     </div>;

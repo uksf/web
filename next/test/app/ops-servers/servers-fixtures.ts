@@ -78,6 +78,7 @@ export function serversHandlers(options: ServersMock, calls: Call[]): RequestHan
             if (name === 'killall' || name === 'disabled') return HttpResponse.json({ error: `${name} is a reserved server name`, statusCode: 400 }, { status: 400 });
             return HttpResponse.json(list.some(item => item.id !== id && (item.name === name || String(item.apiPort) === name)));
         }),
+        http.get(`${apiUrl}/gameservers/killall`, () => HttpResponse.json([{ processId: 4101, startedAt: fixedNow.toISOString(), bootId: 'boot-a', startTicks: 8101 }])),
         http.get(`${apiUrl}/gameservers/disabled`, () => HttpResponse.json(!!options.disabled)),
         http.get(`${apiUrl}/gameservers/:id/mods`, () => HttpResponse.json(availableMods)),
         http.get(`${apiUrl}/gameservers/:id`, async ({ request, params }) => {

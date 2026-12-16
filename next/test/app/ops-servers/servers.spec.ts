@@ -1,7 +1,16 @@
 import { expect, test } from '@playwright/test';
-import { HttpResponse } from 'msw';
-import { failedLaunch, launchWarnings, offlineServers, runningServers, server } from './servers-fixtures';
+import { http, HttpResponse } from 'msw';
+import { apiUrl, mockApi } from '../mock-api';
+import { failedLaunch, fixedNow, launchWarnings, offlineServers, runningServers, server, serversHandlers } from './servers-fixtures';
 import { openServers } from './setup';
+
+const roleClaim = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role';
+const killTargets = [
+    { processId: 4101, startedAt: '2026-12-12T18:00:00.000Z', bootId: 'boot-a', startTicks: 8101 },
+    { processId: 4102, startedAt: '2026-12-12T18:00:01.000Z', bootId: 'boot-a', startTicks: 8102 },
+    { processId: 4103, startedAt: '2026-12-12T18:00:02.000Z', bootId: 'boot-a', startTicks: 8103 }
+];
+const staleKill = { error: 'The running Arma processes differ from the ones you confirmed. Reload the page and confirm again', statusCode: 400, detailCode: 0, validation: { reports: [] } };
 
 test('the servers page lists the servers from the API and shows the selected one', async ({ page }) => {
     const { requests } = await openServers(page);
@@ -98,12 +107,46 @@ test('server state follows the servers hub', async ({ page }) => {
     await expect(page.getByRole('switch', { name: 'Server control' })).toHaveAttribute('aria-checked', 'false');
 });
 
-test('kill all posts killall after the confirmation', async ({ page }) => {
-    const { calls } = await openServers(page);
+test('kill all confirms the server snapshot and posts that snapshot', async ({ page }) => {
+    const { calls, requests } = await openServers(page, 'admin', { extra: [http.get(`${apiUrl}/gameservers/killall`, () => HttpResponse.json(killTargets))] });
     await page.getByRole('button', { name: /Kill \d+ Arma/ }).click();
-    await expect(page.getByRole('alertdialog')).toContainText('Tertiary is still saving');
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Kill 3 instances' }).click();
-    await expect.poll(() => calls).toEqual([{ method: 'POST', path: '/gameservers/killall?confirmDataLoss=true', body: undefined }]);
+    const dialog = page.getByRole('alertdialog');
+    await expect(dialog).toContainText('Process 4101');
+    await expect(dialog).toContainText('Process 4102');
+    await expect(dialog).toContainText('Process 4103');
+    await expect(dialog).toContainText('Tertiary is still saving');
+    await dialog.getByRole('button', { name: 'Kill 3 instances' }).click();
+    await expect.poll(() => calls.filter(call => call.path.includes('killall'))).toEqual([{ method: 'POST', path: '/gameservers/killall?confirmDataLoss=true', body: killTargets }]);
+    expect(requests).toContain('GET /gameservers/killall');
+});
+
+test('a stale kill-all confirmation asks again with the new snapshot', async ({ page }) => {
+    const first = [killTargets[0]];
+    const next = [{ processId: 4109, startedAt: '2026-12-12T18:05:00.000Z', bootId: 'boot-b', startTicks: 9 }];
+    const posted: unknown[] = [];
+    let reads = 0;
+    await openServers(page, 'admin', { extra: [
+        http.get(`${apiUrl}/gameservers/killall`, () => HttpResponse.json(reads++ === 0 ? first : next)),
+        http.post(`${apiUrl}/gameservers/killall`, async ({ request }) => {
+            posted.push(await request.json());
+            return posted.length === 1 ? HttpResponse.json(staleKill, { status: 400 }) : HttpResponse.json(null);
+        })
+    ] });
+    await page.getByRole('button', { name: /Kill \d+ Arma/ }).click();
+    const dialog = page.getByRole('alertdialog');
+    await expect(dialog).toContainText('Process 4101');
+    await dialog.getByRole('button', { name: 'Kill 1 instances' }).click();
+    await expect(dialog).toContainText('Process 4109');
+    await dialog.getByRole('button', { name: 'Kill 1 instances' }).click();
+    await expect.poll(() => posted).toEqual([first, next]);
+});
+
+test('an admin who is not a superadmin cannot kill all instances', async ({ page }) => {
+    await page.clock.setFixedTime(fixedNow);
+    await mockApi(page, { role: 'member', claims: { [roleClaim]: ['ADMIN', 'SERVERS'] }, extra: serversHandlers({}, []) });
+    await page.goto('/operations/servers');
+    await expect(page.getByTestId('server-detail')).toContainText('Main');
+    await expect(page.getByRole('button', { name: /Kill \d+ Arma/ })).toHaveCount(0);
 });
 
 test('a SERVERS member without ADMIN cannot add, delete or kill', async ({ page }) => {

@@ -1,21 +1,47 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { ApiError } from '../../../core/api';
 import type { Hub } from '../../../core/hub';
 import { useCore } from '../../core-context';
 import { useHub } from '../../hubs';
-import { useApiQuery, useSetApiData } from '../../query';
+import { apiKey, useApiQuery, useSetApiData } from '../../query';
 import type { GameServersUpdate, GameServerUpdate, Mission } from './servers-model';
 
 export const serversPath = '/gameservers';
 export const disabledPath = '/gameservers/disabled';
 
+function useControlDisabled() {
+    const { api } = useCore();
+    const client = useQueryClient();
+    const hubEvents = useRef(0);
+    const disabledNow = useRef(client.getQueryData<boolean>(apiKey(disabledPath)) !== false);
+    const query = useQuery<boolean, ApiError>({
+        queryKey: apiKey(disabledPath),
+        staleTime: 0,
+        queryFn: async () => {
+            const started = hubEvents.current;
+            const answer = await api.request<boolean>('GET', disabledPath);
+            if (started === hubEvents.current) disabledNow.current = answer !== false;
+            return disabledNow.current;
+        }
+    });
+    const receive = (state: unknown) => {
+        hubEvents.current += 1;
+        disabledNow.current = state === true;
+        client.setQueryData<boolean>(apiKey(disabledPath), disabledNow.current);
+    };
+    return { query, receive, isDisabled: () => disabledNow.current };
+}
+
 export function useServersData() {
     const servers = useApiQuery<GameServersUpdate>(serversPath, { staleTime: 0 });
-    const disabled = useApiQuery<boolean>(disabledPath, { staleTime: 0 });
+    const control = useControlDisabled();
+    const disabled = control.query;
     const set = useSetApiData();
     const update = (change: (current: GameServersUpdate) => GameServersUpdate) => set<GameServersUpdate | undefined>(serversPath, current => current ? change(current) : current);
     const refetch = () => { void servers.refetch(); void disabled.refetch(); };
     useHub('servers', {
-        ReceiveDisabledState: state => set<boolean>(disabledPath, () => state === true),
+        ReceiveDisabledState: control.receive,
         ReceiveServersUpdate: next => set<GameServersUpdate>(serversPath, () => next as GameServersUpdate),
         ReceiveServerUpdate: next => {
             const { server, instanceCount } = next as GameServerUpdate;
@@ -24,7 +50,7 @@ export function useServersData() {
         ReceiveInstanceCount: count => update(current => ({ ...current, instanceCount: Number(count) })),
         ReceiveMissionsUpdate: missions => update(current => ({ ...current, missions: missions as Mission[] }))
     }, refetch);
-    return { servers, disabled, refetch, update };
+    return { servers, disabled, isDisabled: control.isDisabled, refetch, update };
 }
 
 export function useAcquiredHub(endpoint: string): Hub | null {
