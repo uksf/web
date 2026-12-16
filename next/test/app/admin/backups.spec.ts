@@ -125,7 +125,7 @@ test('A backup selection that fails to load shows the failed state', async ({ pa
 const unixNode = (path: string, name: string, hasChildren = false) => ({ name, path, isDirectory: true, hasChildren });
 
 test('Unix backup paths stay case-sensitive and only cover slash descendants', async ({ page }) => {
-    let unixEntries = [{ id: 'u0', path: '/srv/data', entryType: 0, recursive: true, enabled: true, includePatterns: [], excludes: ['/srv/data/logs'] }];
+    let unixEntries = [{ id: 'u0', path: '/srv/data', entryType: 0, recursive: true, enabled: true, includePatterns: [], excludes: ['/srv/data/logs/'] }];
     const unixTree: Record<string, ReturnType<typeof unixNode>[]> = {
         '': [unixNode('/srv', 'srv', true)],
         '/srv': [unixNode('/srv/data', 'data', true), unixNode('/srv/Data', 'Data')],

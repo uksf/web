@@ -27,7 +27,11 @@ function Runs({ runs }: { runs: BackupRun[] }) {
 }
 
 const windowsPath = (path: string) => path.includes('\\');
-const samePath = (left: string, right: string) => windowsPath(left) || windowsPath(right) ? left.toLowerCase() === right.toLowerCase() : left === right;
+const samePath = (left: string, right: string) => {
+    const win = windowsPath(left) || windowsPath(right);
+    const normalize = (path: string) => (win ? path.toLowerCase() : path).replace(win ? /\\+$/ : /\/+$/, '');
+    return normalize(left) === normalize(right);
+};
 const childOf = (parent: string, child: string) => {
     const win = windowsPath(parent) || windowsPath(child);
     const base = (win ? parent.toLowerCase() : parent).replace(win ? /\\+$/ : /\/+$/, '');
