@@ -20,19 +20,23 @@ export function loadsOf(server: GameServer): Record<string, ModLoad> {
 
 const apiIntMax = 2_147_483_647;
 
-export function apiPortOf(value: string): number | undefined {
+function apiPortOf(value: string): number | undefined {
     const trimmed = value.trim();
     if (!/^\d+$/.test(trimmed)) return undefined;
     const port = Number(trimmed);
     return port <= apiIntMax ? port : undefined;
 }
 
-export function settingsBody(draft: ServerDraft, original?: GameServer) {
+export type ServerSettings = { name: string; hostName: string; port: number; apiPort: number; numberHeadlessClients: number; profileName: string; password: string; adminPassword: string; environment: number; serverOption: number };
+
+export function settingsOf(draft: ServerDraft, original?: GameServer): ServerSettings | undefined {
+    const apiPort = apiPortOf(draft.apiPort);
+    if (apiPort === undefined) return undefined;
     const option = draft.runAlone ? serverOption.runAlone : original?.serverOption === serverOption.dcg ? serverOption.dcg : serverOption.none;
-    return { name: draft.name.trim(), hostName: draft.hostName.trim(), port: Number(draft.port), apiPort: apiPortOf(draft.apiPort) ?? 0, numberHeadlessClients: draft.numberHeadlessClients, profileName: draft.profileName.trim(), password: draft.password, adminPassword: draft.adminPassword, environment: draft.environment, serverOption: option };
+    return { name: draft.name.trim(), hostName: draft.hostName.trim(), port: Number(draft.port), apiPort, numberHeadlessClients: draft.numberHeadlessClients, profileName: draft.profileName.trim(), password: draft.password, adminPassword: draft.adminPassword, environment: draft.environment, serverOption: option };
 }
 
-export const settingsChanged = (draft: ServerDraft, baseline: ServerDraft, server: GameServer) => JSON.stringify(settingsBody(draft, server)) !== JSON.stringify(settingsBody(baseline, server));
+export const settingsChanged = (settings: ServerSettings | undefined, baseline: ServerDraft, server: GameServer) => JSON.stringify(settings) !== JSON.stringify(settingsOf(baseline, server));
 
 export function modsBody(server: GameServer, mods: ServerMod[], loads: Record<string, ModLoad>) {
     return { ...server, mods: mods.filter(mod => loads[mod.path] === 'all'), serverMods: mods.filter(mod => loads[mod.path] === 'server') };
@@ -40,17 +44,16 @@ export function modsBody(server: GameServer, mods: ServerMod[], loads: Record<st
 
 const required: [keyof ServerDraft, string][] = [['name', 'Name is required'], ['hostName', 'Server display name is required'], ['port', 'Port is required'], ['apiPort', 'API port is required'], ['profileName', 'Profile name is required'], ['password', 'Server password is required'], ['adminPassword', 'Admin password is required']];
 
-export function missingFields(draft: ServerDraft, settings = true): Partial<Record<keyof ServerDraft, string>> {
-    const problems: Partial<Record<keyof ServerDraft, string>> = Object.fromEntries(required.filter(([key]) => (settings || (key !== 'password' && key !== 'adminPassword')) && !String(draft[key]).trim()).map(([key, message]) => [key, message]));
-    if (draft.apiPort.trim() && apiPortOf(draft.apiPort) === undefined) problems.apiPort = `API port must be ${apiIntMax} or less`;
+export function missingFields(draft: ServerDraft, settings: ServerSettings | undefined, admin: boolean): Partial<Record<keyof ServerDraft, string>> {
+    const problems: Partial<Record<keyof ServerDraft, string>> = Object.fromEntries(required.filter(([key]) => (admin || (key !== 'password' && key !== 'adminPassword')) && !String(draft[key]).trim()).map(([key, message]) => [key, message]));
+    if (draft.apiPort.trim() && !settings) problems.apiPort = `API port must be ${apiIntMax} or less`;
     return problems;
 }
 
 export function useTaken(value: string, original: string | undefined, server: GameServer | undefined, query = value.trim()): { taken: boolean; fault: string; pending: boolean } {
     const { api } = useCore();
     const name = query.trim();
-    const edited = value.trim();
-    const active = !!edited && edited !== (original ?? '') && !!name;
+    const active = !!value.trim() && !!name && name !== (original ?? '');
     const context = `${value}\0${original ?? ''}`;
     const seen = useRef(context);
     const attempt = useRef(0);

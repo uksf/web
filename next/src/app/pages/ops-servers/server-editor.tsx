@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useCore } from '../../core-context';
 import { useApiMutation } from '../../query';
 import { modSummary, ModsTable, Secret, Segments, type ModLoad } from './editor-fields';
-import { apiPortOf, blankDraft, draftOf, headlessCounts, loadsOf, missingFields, modsBody, settingsBody, settingsChanged, useAvailableMods, useTaken, type ServerDraft } from './server-form';
+import { blankDraft, draftOf, headlessCounts, loadsOf, missingFields, modsBody, settingsChanged, settingsOf, useAvailableMods, useTaken, type ServerDraft } from './server-form';
 import { environments, serverState, type GameServer } from './servers-model';
 import { StatePill, Switch } from './servers-list';
 import { errorText } from './transfer';
@@ -26,8 +26,9 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
     const add = useApiMutation<object>('PUT', '/gameservers');
     const edit = useApiMutation<object, boolean>('PATCH', '/gameservers');
     const setMods = useApiMutation<object>('POST', () => `/gameservers/${encodeURIComponent(server?.id ?? '')}/mods`);
+    const typed = settingsOf(draft, server);
     const nameCheck = useTaken(draft.name, server?.name, server);
-    const portCheck = useTaken(draft.apiPort, server ? String(server.apiPort) : undefined, server, String(apiPortOf(draft.apiPort) ?? ''));
+    const portCheck = useTaken(draft.apiPort, server ? String(server.apiPort) : undefined, server, typed ? String(typed.apiPort) : '');
     useEffect(() => {
         if (!server || !admin) return;
         let live = true;
@@ -43,11 +44,11 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
         }).catch(() => undefined);
         return () => { live = false; };
     }, [admin, api, server]);
-    const missing = missingFields(draft, admin);
+    const missing = missingFields(draft, typed, admin);
     const canSettings = admin;
     const envChanged = !!server && draft.environment !== server.environment;
     const modsChanged = !!server && JSON.stringify(loads) !== JSON.stringify(loadsOf(server));
-    const changed = !server || settingsChanged(draft, baseline, server) || modsChanged;
+    const changed = !server || settingsChanged(typed, baseline, server) || modsChanged;
     const valid = !canSettings || (!Object.keys(missing).length && ![nameCheck, portCheck].some(check => check.pending || check.taken || check.fault));
     const set = <K extends keyof ServerDraft>(key: K, value: ServerDraft[K]) => {
         if (key === 'password') editedSecrets.current.password = true;
@@ -56,16 +57,17 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
         setTouched(true);
     };
     const save = async () => {
+        if (!typed) return;
         setSaving(true);
         setFailure('');
         try {
             if (!server) {
-                await add.mutateAsync(settingsBody(draft));
+                await add.mutateAsync(typed);
                 onDone();
                 return;
             }
-            const updated = { ...server, ...settingsBody(draft, server) };
-            const reset = canSettings && settingsChanged(draft, baseline, server) ? await edit.mutateAsync(updated) : false;
+            const updated = { ...server, ...typed };
+            const reset = canSettings && settingsChanged(typed, baseline, server) ? await edit.mutateAsync(updated) : false;
             if (reset) messages.show(environmentResetMessage);
             else if (canEditMods && modsChanged && available.data) await setMods.mutateAsync(modsBody(updated, available.data, loads));
             onDone(server.id);
