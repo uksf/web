@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { http, HttpResponse } from 'msw';
 import { apiUrl, mockApi } from '../mock-api';
+import { archivedFiles } from './fixtures';
 import { opsData, opsHandlers } from './handlers';
 
 for (const width of [375, 1200]) {
@@ -48,6 +49,24 @@ for (const width of [375, 1200]) {
         await expect(report).toHaveCount(0);
     });
 }
+
+test('restoring the only file on the last archived page returns to the previous page', async ({ page }) => {
+    const state = opsData({ archived: archivedFiles(51) });
+    await mockApi(page, { role: 'admin', extra: [
+        http.post(`${apiUrl}/missions/:file/restore`, ({ params }) => {
+            state.archived = state.archived.filter(item => item.path !== params.file);
+            return HttpResponse.json(null);
+        }),
+        ...opsHandlers(state)
+    ] });
+    await page.goto('/operations/missions?view=archived&page=2');
+    const rows = page.getByTestId('file-row');
+    await expect(rows).toHaveCount(1);
+    const last = (await rows.locator('.nm').first().textContent()) ?? '';
+    await page.getByRole('button', { name: `Restore ${last}` }).click();
+    await expect(rows).toHaveCount(50);
+    await expect(page).toHaveURL(/view=archived$/);
+});
 
 test('out of range archived page returns to the last page', async ({ page }) => {
     await mockApi(page, { role: 'admin', extra: opsHandlers(opsData()) });
