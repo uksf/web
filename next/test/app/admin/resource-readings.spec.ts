@@ -73,10 +73,12 @@ test('a sample without a publication records no FPS point', async ({ page }) => 
 });
 
 test('an expired selection clears the tooltip and keeps the slider in range', async ({ page }) => {
-    const { fps, sample, tooltipAt } = await openLive(page, jarvisFirst);
+    const { hubs, fps, sample, tooltipAt } = await openLive(page, jarvisFirst);
     await sample(later(10));
     await expect(await tooltipAt(0)).toContainText(later(10).at.slice(11, 19));
     await sample(later(16 * 60));
+    hubs.send('resources', 'ReceiveRunningServers', jarvisFirst);
+    await expect(fps.getByRole('slider')).toBeVisible();
     await expect(fps.locator('.tt')).toHaveCount(0);
     await expect(fps.getByRole('slider')).toHaveAttribute('aria-valuenow', '0');
     await expect(fps.getByRole('slider')).not.toHaveAttribute('aria-valuetext');
