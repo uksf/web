@@ -51,7 +51,7 @@ export function personnelMocks(data: PersonnelData = {}) {
             await record(request);
             return data.discharges === 'fail' ? failure('Discharges failed') : HttpResponse.json(people);
         }),
-        http.get(`${apiUrl}/discharges/reinstate/:id`, async ({ request, params }) => {
+        http.post(`${apiUrl}/discharges/reinstate/:id`, async ({ request, params }) => {
             await record(request);
             people = people.map(item => item.id === params.id ? { ...item, reinstated: true } : item);
             return HttpResponse.json(people);

@@ -178,7 +178,7 @@ test.describe('discharges', () => {
         const recorded = await open(page, '/personnel/discharges?filter=Hollins');
         await page.getByRole('button', { name: 'Reinstate', exact: true }).click();
         await expect(page.getByText('Has been reinstated once (Current Member)')).toBeVisible();
-        expect(recorded.some(call => call.path === '/discharges/reinstate/dc-1')).toBe(true);
+        expect(recorded.some(call => call.method === 'POST' && call.path === '/discharges/reinstate/dc-1')).toBe(true);
     });
 
     test('a user without PERSONNEL requests reinstatement, then the row shows the request', async ({ page }) => {

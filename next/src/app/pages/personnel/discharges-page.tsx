@@ -29,7 +29,7 @@ function useDischargeActions() {
     const [pending, setPending] = useState<string[]>([]);
     const [requesting, setRequesting] = useState<DischargeCollection | null>(null);
     const hold = (id: string, on: boolean) => setPending(current => on ? [...current, id] : current.filter(item => item !== id));
-    const reinstate = useMutation<DischargeCollection[], ApiError, DischargeCollection>({ mutationFn: person => api.request('GET', `/discharges/reinstate/${person.id}`) });
+    const reinstate = useMutation<DischargeCollection[], ApiError, DischargeCollection>({ mutationFn: person => api.request('POST', `/discharges/reinstate/${person.id}`) });
     const create = useApiMutation<{ recipient: string; reason: string }>('POST', '/commandrequests/create/reinstate');
     const exists = useApiMutation<ReturnType<typeof existsBody>, boolean>('POST', '/commandrequests/exists');
     return {
