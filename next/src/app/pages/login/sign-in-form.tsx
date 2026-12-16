@@ -30,17 +30,18 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
     stay.current = values.stay;
 
     const finish = () => navigate(takeRedirect(window.localStorage) ?? '/home');
-    const fail = (text: string) => { busy.current = false; setPending(false); setError(text); };
+    const idle = () => { busy.current = false; setPending(false); };
+    const fail = (text: string) => { idle(); setError(text); };
     const start = () => { autofill.current?.abort(); busy.current = true; setPending(true); setError(''); setPasswordRejected(false); };
 
     const completePasskey = (passkey: PasskeyCredential) => auth.loginWithPasskey(passkey, stay.current, lifetime.current?.signal).then(() => {
         finish();
     }, (failure: Failure) => {
-        if (isAbort(failure) || lifetime.current?.signal.aborted) return;
+        if (isAbort(failure) || lifetime.current?.signal.aborted) { idle(); return; }
         if (failure?.statusCode === 404) signalUnknownCredential(passkey.credential['id'] as string);
         passkeyFailed(failure);
         void offerAutofill();
-    }).finally(() => { if (lifetime.current?.signal.aborted) { busy.current = false; setPending(false); } });
+    }).finally(() => { if (lifetime.current?.signal.aborted) idle(); });
     const passkeyFailed = (failure: unknown) => {
         busy.current = false;
         setPending(false);
@@ -80,18 +81,22 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
             void upgradeAfterPasswordSignIn(api);
             return finish();
         }, (failure: Failure) => {
-            if (isAbort(failure) || signal?.aborted) return;
+            if (isAbort(failure) || signal?.aborted) { idle(); return; }
             fail(message(failure, 'Sign-in failed'));
             setPasswordRejected(clientError(failure));
             void offerAutofill();
-        }).finally(() => { if (signal?.aborted) { busy.current = false; setPending(false); } });
+        }).finally(() => { if (signal?.aborted) idle(); });
     };
     const passkey = async () => {
         if (busy.current) return;
         start();
+        const life = lifetime.current;
         try {
-            await completePasskey(await getPasskeyAssertion(api));
+            const credential = await getPasskeyAssertion(api, navigator.credentials, undefined, life?.signal);
+            if (life?.signal.aborted) { idle(); return; }
+            await completePasskey(credential);
         } catch (failure) {
+            if (life?.signal.aborted) { idle(); return; }
             passkeyFailed(failure);
             void offerAutofill();
         }

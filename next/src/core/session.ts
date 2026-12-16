@@ -52,6 +52,17 @@ export class Session {
         if (!this.local.getItem(OWNER)) this.local.setItem(OWNER, candidate.owner);
     }
 
+    advance(token: string, candidate: StoredToken): void {
+        if (!candidate.persistent || !candidate.owner || this.sharedOwner() !== candidate.owner) {
+            this.write(token, candidate.persistent, candidate.owner);
+            return;
+        }
+        const owner = crypto.randomUUID();
+        this.write(token, true, owner);
+        this.local.setItem(TOKEN, token);
+        this.local.setItem(OWNER, owner);
+    }
+
     releaseOwned(owner: string): void {
         if (!owner || this.sharedOwner() !== owner) return;
         this.local.removeItem(TOKEN);

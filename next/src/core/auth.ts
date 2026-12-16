@@ -10,6 +10,7 @@ type Listener = () => void;
 
 const signedOut: AuthState = { account: null, permissions: ['UNLOGGED'], impersonated: false };
 const recovery = 'Your account was created, but sign-in did not finish. Sign in with the same email.';
+const requestBoundMs = 20_000;
 
 export function isAbort(error: unknown): boolean {
     return typeof error === 'object' && error !== null && (error as { name?: string }).name === 'AbortError';
@@ -35,6 +36,7 @@ export class Auth {
     private later: Promise<void> | null = null;
     private userDepth = 0;
     private epochValue = 0;
+    private trail = 0;
 
     constructor(readonly api: ApiClient, readonly session: Session, private readonly expired: () => void = () => {}) {}
 
@@ -51,7 +53,8 @@ export class Auth {
     }
 
     private after(settled: Promise<void>): Promise<void> {
-        return settled.then(() => this.follow(), () => this.follow());
+        const trail = this.trail;
+        return settled.then(() => this.follow(trail), () => this.follow(trail));
     }
 
     login(email: string, password: string, stayLogged: boolean, signal?: AbortSignal): Promise<void> {
@@ -93,6 +96,7 @@ export class Auth {
 
     logout(): void {
         this.active?.abort();
+        this.trail++;
         this.epochValue++;
         this.session.clear();
         this.publish(signedOut);
@@ -104,14 +108,22 @@ export class Auth {
     }
 
     private enqueue(screen: AbortSignal | undefined, run: (signal: AbortSignal) => Promise<void>, preempt: boolean): Promise<void> {
+        if (screen?.aborted) return Promise.reject(abortError());
         const controller = new AbortController();
         if (preempt) {
             this.active?.abort();
             this.active = controller;
         }
-        if (screen?.aborted) controller.abort();
-        else screen?.addEventListener('abort', () => controller.abort(), { once: true });
-        const start = () => controller.signal.aborted ? Promise.reject(abortError()) : run(controller.signal);
+        screen?.addEventListener('abort', () => controller.abort(), { once: true });
+        const start = () => {
+            if (controller.signal.aborted) return Promise.reject(abortError());
+            if (!preempt) {
+                if (this.userDepth > 0) return Promise.resolve();
+                this.active = controller;
+            }
+            const timer = setTimeout(() => controller.abort(), requestBoundMs);
+            return run(controller.signal).finally(() => clearTimeout(timer));
+        };
         const task = this.queued ? this.chain.then(() => undefined, () => undefined).then(start) : start();
         this.queued = true;
         const settled = task.then(() => undefined, () => undefined);
@@ -136,7 +148,8 @@ export class Auth {
         return this.load(signal, stored, false).catch(error => this.refreshFailed(signal, stored, started, error));
     }
 
-    private follow(): Promise<void> {
+    private follow(trail: number): Promise<void> {
+        if (trail !== this.trail) return Promise.resolve();
         if (this.userDepth > 0) return this.after(this.chain);
         this.later = null;
         this.refreshing = null;
@@ -148,21 +161,22 @@ export class Auth {
         const owner = this.session.stored()?.owner ?? '';
         const { token } = await obtain();
         if (signal.aborted) throw abortError();
-        await this.load(signal, { token, persistent, owner }, claim);
+        await this.load(signal, { token, persistent, owner }, claim, !claim);
     }
 
-    private async load(signal: AbortSignal, candidate: StoredToken, claim: boolean): Promise<void> {
+    private async load(signal: AbortSignal, candidate: StoredToken, claim: boolean, advance = false): Promise<void> {
         const started = this.epochValue;
         const { token } = await this.api.request<TokenResponse>('GET', '/auth/refresh', undefined, { bearer: candidate.token, signal });
         if (signal.aborted) throw abortError();
         const account = await this.api.request<Account>('GET', '/accounts', undefined, { bearer: token, signal });
         if (signal.aborted) throw abortError();
         if (!claim && this.epochValue !== started) return;
-        this.finish(token, candidate, claim, account);
+        this.finish(token, candidate, claim, account, advance);
     }
 
-    private finish(token: string, candidate: StoredToken, claim: boolean, account: Account): void {
+    private finish(token: string, candidate: StoredToken, claim: boolean, account: Account, advance = false): void {
         if (claim) this.session.claim(token, candidate.persistent);
+        else if (advance) this.session.advance(token, candidate);
         else this.session.keep(token, candidate);
         this.epochValue++;
         this.publish({ account, permissions: permissionsFor(account.membershipState, token), impersonated: !!claims(token).impersonator });
