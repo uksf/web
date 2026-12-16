@@ -74,6 +74,28 @@ async function recoveredRoundTrip(page: Page, label: string, value: string, othe
     await expect(save).toBeEnabled();
 }
 
+function oldAttempt(page: Page, target: string) {
+    return new Promise<string>(resolve => {
+        const matches = (url: string) => {
+            const parsed = new URL(url);
+            return parsed.pathname.endsWith('/gameservers/available') && parsed.searchParams.get('name') === target;
+        };
+        const finish = (signal: string) => {
+            page.off('response', onResponse);
+            page.off('requestfailed', onFailed);
+            resolve(signal);
+        };
+        const onResponse = (response: { url: () => string; status: () => number }) => {
+            if (matches(response.url()) && response.status() === 503) finish('response');
+        };
+        const onFailed = (request: { url: () => string; failure: () => { errorText: string } | null }) => {
+            if (matches(request.url())) finish(`cancelled:${request.failure()?.errorText ?? 'unknown'}`);
+        };
+        page.on('response', onResponse);
+        page.on('requestfailed', onFailed);
+    });
+}
+
 async function pendingRoundTrip(page: Page, label: string, value: string, other: string) {
     const gate = gateFor(value, true);
     const form = await editor(page, gate.handler);
@@ -82,13 +104,23 @@ async function pendingRoundTrip(page: Page, label: string, value: string, other:
     await input.fill(value);
     await expect.poll(() => gate.hits(), { message: `${label} ${value} did not start its first check` }).toBe(1);
     await page.clock.pauseAt(fixedNow);
+    const settled = oldAttempt(page, value);
     await input.fill(other);
     await input.fill(value);
     await expect(save).toBeDisabled();
     expect(gate.hits(), `${label} ${value} started another check before the debounce`).toBe(1);
     await page.clock.runFor(500);
     await expect.poll(() => gate.hits(), { message: `${label} ${value} joined the pending check instead of starting another` }).toBe(2);
-    gate.releaseHeld();
+    const signal = await Promise.race([
+        settled,
+        new Promise<string>(resolve => setTimeout(() => resolve('still-held'), 200))
+    ]);
+    if (signal === 'still-held') {
+        gate.releaseHeld();
+        const delivered = await settled;
+        expect(delivered, `${label} ${value} old 503 was not processed before the assertion`).toBe('response');
+        await page.evaluate(() => new Promise<void>(resolve => queueMicrotask(() => queueMicrotask(resolve))));
+    }
     await expect(field(form, label)).not.toContainText('Servers are unavailable');
     await expect(save).toBeDisabled();
     expect(gate.hits(), `${label} ${value} let the late 503 stand in for the new check`).toBe(2);
