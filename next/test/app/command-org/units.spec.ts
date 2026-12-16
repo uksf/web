@@ -91,6 +91,30 @@ test('a failed tree load shows the failed state', async ({ page }) => {
     await expect(page.getByRole('alert')).toContainText('Units did not load');
 });
 
+test('unit parents exclude descendants and branches cannot be deleted', async ({ page }) => {
+    await mockCommand(page);
+    await page.goto('/command/units?unit=u-sabre');
+    const form = page.getByRole('form', { name: 'Edit Sabre Squadron' });
+    await form.getByRole('combobox', { name: 'Parent unit' }).click();
+    await expect(page.getByRole('option', { name: 'Strike Element' })).toHaveCount(0);
+    await expect(page.getByRole('option', { name: 'Air Troop' })).toHaveCount(0);
+    await expect(page.getByRole('option', { name: 'UKSF' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(form.getByRole('button', { name: 'Delete unit' })).toBeDisabled();
+    await expect(form.getByText('Move child units before deleting this unit')).toBeVisible();
+});
+
+test('branch roots cannot be moved or deleted', async ({ page }) => {
+    await mockCommand(page);
+    await page.goto('/command/units?unit=u-uksf');
+    const form = page.getByRole('form', { name: 'Edit UKSF' });
+    await expect(form).toBeVisible();
+    await expect(form.getByRole('combobox', { name: 'Branch' })).toHaveCount(0);
+    await expect(form.getByRole('combobox', { name: 'Parent unit' })).toHaveCount(0);
+    await expect(form.getByRole('button', { name: 'Delete unit' })).toBeDisabled();
+    await expect(form.getByText('Branch roots cannot be deleted')).toBeVisible();
+});
+
 test('a failed unit list offers retry before opening an editor', async ({ page }) => {
     const { state } = await mockCommand(page);
     state.failing.push('GET /units');

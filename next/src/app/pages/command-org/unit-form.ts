@@ -16,7 +16,13 @@ export function draftOf(unit: Unit): UnitDraft {
 }
 
 export function parentOptions(units: Unit[], branch: number, editing?: Unit) {
-    return units.filter(unit => unit.branch === branch && unit.id !== editing?.id).map(unit => ({ value: unit.id, label: unit.name }));
+    const excluded = new Set(editing ? [editing.id] : []);
+    let previousSize = -1;
+    while (previousSize !== excluded.size) {
+        previousSize = excluded.size;
+        units.forEach(unit => { if (excluded.has(unit.parent)) excluded.add(unit.id); });
+    }
+    return units.filter(unit => unit.branch === branch && !excluded.has(unit.id)).map(unit => ({ value: unit.id, label: unit.name }));
 }
 
 const exists = (ignoreId?: string) => (api: ApiClient, value: string) => api.request<boolean>('GET', `/units/exists/${encodeURIComponent(value)}${ignoreId ? `?id=${ignoreId}` : ''}`);

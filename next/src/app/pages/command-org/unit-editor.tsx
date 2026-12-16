@@ -11,7 +11,9 @@ const labels: Record<TextField, string> = { name: 'Unit name', shortname: 'Short
 export function UnitEditor({ initial, units, editing, path, pending, phone, onSubmit, onCancel, onDelete }: EditorProps) {
     const { draft, error, valid, setText, setBranch, setParent, togglePrefer } = useUnitDraft(initial, units, editing);
     const creating = !editing;
-    const parents = editing?.parent === emptyParent ? [{ value: emptyParent, label: 'None' }] : parentOptions(units, draft.branch, editing);
+    const root = editing?.parent === emptyParent;
+    const parents = parentOptions(units, draft.branch, editing);
+    const deleteReason = root ? 'Branch roots cannot be deleted' : units.some(unit => unit.parent === editing?.id) ? 'Move child units before deleting this unit' : '';
     const field = (key: TextField) => {
         const message = error(key);
         const placeholder = creating ? key === 'name' || key === 'shortname' ? 'Required' : 'Optional' : key === 'icon' ? 'Optional' : undefined;
@@ -25,10 +27,10 @@ export function UnitEditor({ initial, units, editing, path, pending, phone, onSu
     const body: ReactNode = <>
         {header}
         <div><div className="u7g">{field('name')}{field('shortname')}{prefer}</div></div>
-        <div><div className="u7g">{choice('Branch', 'unit-branch', String(draft.branch), branches, value => setBranch(Number(value)))}{choice('Parent unit', 'unit-parent', draft.parent, parents, setParent)}</div></div>
+        <div><div className="u7g">{root ? <><div className="cf"><label>Branch</label><span>{branchName}</span></div><div className="cf"><label>Parent unit</label><span>None</span></div></> : <>{choice('Branch', 'unit-branch', String(draft.branch), branches, value => setBranch(Number(value)))}{choice('Parent unit', 'unit-parent', draft.parent, parents, setParent)}</>}</div></div>
         <div><div className="u7g">{field('callsign')}{field('icon')}{field('teamspeakGroup')}{field('discordRoleId')}</div></div>
     </>;
-    const remove = creating ? null : <button type="button" className="gx" onClick={onDelete}><i className="mi">delete_outline</i>Delete unit</button>;
+    const remove = creating ? null : <div><button type="button" className="gx" disabled={!!deleteReason} onClick={onDelete}><i className="mi">delete_outline</i>Delete unit</button>{deleteReason ? <span>{deleteReason}</span> : null}</div>;
     const action = creating ? 'Add unit' : 'Save';
     if (phone) return <Sheet title={creating ? 'New unit' : 'Unit'} onBack={onCancel} footer={<><button type="button" className={`gd wide${valid && !pending ? '' : ' off'}`} disabled={!valid || pending} onClick={() => onSubmit(draft)}>{action}</button><button type="button" className="gb wide" onClick={onCancel}>Cancel</button></>}>
         <div className="u7q"><div className="u7p">{body}</div>{remove ? <div style={{ marginTop: 18 }}>{remove}</div> : null}</div>
