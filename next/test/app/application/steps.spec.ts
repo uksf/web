@@ -125,7 +125,12 @@ test('Connect Steam asks first, then sends the browser to the API with this orig
     await page.route(`${apiUrl}/steamconnection/start`, async route => {
         expect(route.request().method()).toBe('POST');
         startBody = route.request().postDataJSON();
-        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ url: `${apiUrl}/steamconnection/challenge/token-1` }) });
+        await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            headers: { 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true' },
+            body: JSON.stringify({ url: `${apiUrl}/steamconnection/challenge/token-1` })
+        });
     });
     await page.route(`${apiUrl}/steamconnection/challenge/token-1`, route => route.fulfill({ status: 200, contentType: 'text/html', body: 'steam' }));
     await page.getByRole('button', { name: 'Continue' }).click();
@@ -137,9 +142,11 @@ test('Connect Steam asks first, then sends the browser to the API with this orig
 test('a failed Steam start stays on the application and shows why', async ({ page }) => {
     await openApplication(page, 'steam');
     await page.getByRole('button', { name: 'Connect Steam' }).click();
+    const origin = new URL(page.url()).origin;
     await page.route(`${apiUrl}/steamconnection/start`, route => route.fulfill({
         status: 400,
         contentType: 'application/json',
+        headers: { 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true' },
         body: JSON.stringify({ error: 'Return origin is not allowed', statusCode: 400, detailCode: 0, validation: { reports: [] } })
     }));
     await page.getByRole('button', { name: 'Continue' }).click();
