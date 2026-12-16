@@ -94,11 +94,12 @@ export class Session {
     set(token: string): void { this.session.setItem(TOKEN, token); }
 
     private readShared(): Shared | null {
-        const recorded = this.recorded();
-        if (recorded) return recorded;
         const token = this.local.getItem(TOKEN);
-        if (!token) return null;
-        return { token, owner: this.local.getItem(OWNER) ?? legacyOwner(token) };
+        const owner = token ? (this.local.getItem(OWNER) ?? legacyOwner(token)) : null;
+        const recorded = this.recorded();
+        if (recorded && token === recorded.token && owner === recorded.owner) return recorded;
+        if (token && owner) return { token, owner };
+        return recorded;
     }
 
     private recorded(): Shared | null {
