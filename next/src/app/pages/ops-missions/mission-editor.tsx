@@ -30,8 +30,10 @@ function MissionForm({ place, mission }: { place: { campaignId: string; operatio
     const { campaignId, operationId } = place;
     const navigate = useNavigate();
     const { send, pending } = useSend();
-    const servers = useApiQuery<{ servers: GameServer[] }>('/gameservers').data?.servers ?? [];
-    const files = useApiQuery<MissionFile[]>('/missions').data ?? [];
+    const serverQuery = useApiQuery<{ servers: GameServer[] }>('/gameservers');
+    const fileQuery = useApiQuery<MissionFile[]>('/missions');
+    const servers = serverQuery.data?.servers ?? [];
+    const files = fileQuery.data ?? [];
     const intel = useIntel({ campaignId, operationId, missionId: mission?.id ?? '' }).data ?? [];
     const start = mission?.scheduledTime ? new Date(mission.scheduledTime) : nextSaturday();
     const [title, setTitle] = useState(mission?.title ?? '');
@@ -56,6 +58,8 @@ function MissionForm({ place, mission }: { place: { campaignId: string; operatio
         const request = mission ? send('PUT', `/campaigns/${campaignId}/operations/${operationId}/missions/${mission.id}`, body) : send('POST', `/campaigns/${campaignId}/operations/${operationId}/missions`, body);
         request.then(() => navigate(back), error => setFailed(errorText(error, 'Save failed')));
     };
+    const choicesState = queryState([serverQuery, fileQuery], 'Mission editor choices failed to load');
+    if (choicesState) return <Body>{choicesState}</Body>;
     return <Body flat>
         <Pickers place={{ campaignId, operationId, missionId: mission?.id }} missionLabel={mission ? undefined : 'New mission'} />
         <EditForm wide title={mission ? 'Editing mission' : 'New mission'} cancel={back} submit={mission ? 'Save' : 'Create'} off={!title.trim() || !scheduledTime} pending={pending} onSubmit={submit}>

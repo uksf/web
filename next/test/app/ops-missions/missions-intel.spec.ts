@@ -152,6 +152,6 @@ test('clearing the mission time shows an error and prevents saving', async ({ pa
     const sent = await open(page, `${iw3}/edit`);
     await page.getByLabel('Time').fill('');
     await expect(page.getByText('Enter a valid time')).toBeVisible();
-    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
     expect(sent.filter(item => item.method === 'PUT')).toEqual([]);
 });
