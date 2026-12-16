@@ -1,0 +1,138 @@
+import { expect, test, type Page } from '@playwright/test';
+import { http, HttpResponse } from 'msw';
+import { apiUrl } from '../mock-api';
+import { infoState, mockInfo } from './info-mock';
+
+const column = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
+
+test('an older done card opens from the url and stays open after refresh', async ({ page }) => {
+    const state = infoState();
+    const done = state.board.columns[4];
+    done.totalCards = 21;
+    state.moreDone = [{ ...done.cards[0], id: 'c21', title: 'Done card twenty one' }];
+    const { hubs } = await mockInfo(page, 'member', state);
+    await page.goto('/information/boards/unit-tasks?card=c21');
+    const dialog = page.getByRole('dialog', { name: 'Card details' });
+    await expect(dialog.getByLabel('Card title')).toHaveValue('Done card twenty one');
+    await expect.poll(() => hubs.connected('board')).toBe(true);
+    hubs.send('board', 'ReceiveBoardUpdated', { boardId: 'unit-tasks' });
+    await expect(dialog.getByLabel('Card title')).toHaveValue('Done card twenty one');
+});
+
+test('load more then a refresh keeps the older card dialog', async ({ page }) => {
+    const state = infoState();
+    const done = state.board.columns[4];
+    done.totalCards = 21;
+    state.moreDone = [{ ...done.cards[0], id: 'c21', title: 'Done card twenty one' }];
+    const { hubs } = await mockInfo(page, 'member', state);
+    await page.goto('/information/boards/unit-tasks');
+    await column(page, 'Done').getByRole('button', { name: 'Load more' }).click();
+    await column(page, 'Done').locator('[data-card="c21"]').click();
+    const dialog = page.getByRole('dialog', { name: 'Card details' });
+    await expect(dialog.getByLabel('Card title')).toHaveValue('Done card twenty one');
+    await expect.poll(() => hubs.connected('board')).toBe(true);
+    hubs.send('board', 'ReceiveBoardUpdated', { boardId: 'unit-tasks' });
+    await expect(dialog.getByLabel('Card title')).toHaveValue('Done card twenty one');
+});
+
+test('load more sends one request while pending and retries after failure', async ({ page }) => {
+    const state = infoState();
+    state.board.columns[4].totalCards = 6;
+    let release!: (result: 'fail' | 'ok') => void;
+    let held = false;
+    const archived = { ...state.board.columns[4].cards[0], id: 'c11', title: 'Archive old orbat' };
+    const extra = [http.get(`${apiUrl}/boards/unit-tasks/done`, async () => {
+        if (!held) {
+            held = true;
+            const result = await new Promise<'fail' | 'ok'>(resolve => { release = resolve; });
+            if (result === 'fail') return HttpResponse.json({ error: 'Done cards did not load', statusCode: 500 }, { status: 500 });
+        }
+        return HttpResponse.json([archived]);
+    })];
+    const doneRequests: string[] = [];
+    page.on('request', request => { if (request.url().includes('/boards/unit-tasks/done')) doneRequests.push(request.url()); });
+    await mockInfo(page, 'member', state, extra);
+    await page.goto('/information/boards/unit-tasks');
+    const more = column(page, 'Done').getByRole('button', { name: 'Load more' });
+    await more.click();
+    await more.click();
+    await expect.poll(() => doneRequests.length).toBe(1);
+    release('fail');
+    const retry = column(page, 'Done').getByRole('button', { name: 'Done cards did not load. Retry' });
+    await expect(retry).toBeVisible();
+    await expect(column(page, 'Done')).not.toContainText('Archive old orbat');
+    await retry.click();
+    await expect(column(page, 'Done')).toContainText('Archive old orbat');
+    expect(doneRequests).toHaveLength(2);
+});
+
+test('failed comment creation and retrieval offer retry instead of loading or empty', async ({ page }) => {
+    const state = infoState();
+    state.board.columns[0].cards[0].commentThreadId = null;
+    let createFails = true;
+    let readFails = true;
+    const extra = [
+        http.post(`${apiUrl}/boards/unit-tasks/cards/c1/commentthread`, () => createFails
+            ? HttpResponse.json({ error: 'Thread was not created', statusCode: 500 }, { status: 500 })
+            : new HttpResponse('thread-c1', { status: 200, headers: { 'content-type': 'text/plain' } })),
+        http.get(`${apiUrl}/commentthread/thread-c4`, () => readFails
+            ? HttpResponse.json({ error: 'Comments did not load', statusCode: 500 }, { status: 500 })
+            : HttpResponse.json({ comments: state.comments['thread-c4'] }))
+    ];
+    await mockInfo(page, 'member', state, extra);
+    await page.goto('/information/boards/unit-tasks?card=c1');
+    const dialog = page.getByRole('dialog', { name: 'Card details' });
+    await expect(dialog.getByRole('alert')).toContainText('Comments did not load');
+    await expect(dialog.getByText('Loading comments')).toHaveCount(0);
+    await expect(dialog.getByText('No comments yet')).toHaveCount(0);
+    createFails = false;
+    await dialog.getByRole('button', { name: 'Retry' }).click();
+    await expect(dialog.getByText('No comments yet')).toBeVisible();
+
+    await page.goto('/information/boards/unit-tasks?card=c4');
+    const again = page.getByRole('dialog', { name: 'Card details' });
+    await expect(again.getByRole('alert')).toContainText('Comments did not load');
+    await expect(again.getByText('No comments yet')).toHaveCount(0);
+    await expect(again.getByText('Loading comments')).toHaveCount(0);
+    readFails = false;
+    await again.getByRole('button', { name: 'Retry' }).click();
+    await expect(again).toContainText('First session booked for Thursday.');
+});
+
+test('dropping on a phone column tab appends after that column cards', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    const state = infoState();
+    const review = state.board.columns[3];
+    review.cards.push(
+        { ...review.cards[0], id: 'c12', title: 'Second review card' },
+        { ...review.cards[0], id: 'c13', title: 'Third review card' }
+    );
+    review.totalCards = 3;
+    const { sent } = await mockInfo(page, 'member', state);
+    await page.goto('/information/boards/unit-tasks');
+    const from = await page.locator('[data-card="c1"]').boundingBox();
+    const tab = await page.getByRole('tab', { name: /Review/ }).boundingBox();
+    if (!from || !tab) throw new Error('phone drag layout missing');
+    await page.mouse.move(from.x + 20, from.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 50, from.y + 28, { steps: 4 });
+    await page.mouse.move(tab.x + tab.width / 2, tab.y + tab.height / 2, { steps: 8 });
+    await page.mouse.up();
+    expect(sent.find(call => call.path === '/boards/unit-tasks/cards/c1/move')?.body).toEqual({ targetColumn: 3, targetIndex: 3 });
+});
+
+test('a formatted description renders the advertised markdown', async ({ page }) => {
+    await mockInfo(page, 'member');
+    await page.goto('/information/boards/unit-tasks?card=c4');
+    const dialog = page.getByRole('dialog', { name: 'Card details' });
+    await dialog.locator('#card-description').click();
+    await dialog.locator('#card-description').fill('**Night** insertion\n- Cover the flank\n<script>alert(1)</script>');
+    await dialog.getByLabel('Card title').click();
+    await expect(dialog.locator('#card-description b')).toHaveText('Night');
+    await expect(dialog.locator('#card-description li')).toHaveText('Cover the flank');
+    await expect(dialog.locator('#card-description script')).toHaveCount(0);
+    await expect(dialog.getByText('Markdown supported. Click to edit')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await page.locator('[data-card="c4"]').click();
+    await expect(page.getByRole('dialog', { name: 'Card details' }).locator('#card-description b')).toHaveText('Night');
+});
