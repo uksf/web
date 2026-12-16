@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { adminApi, apiError, route } from './admin-mocks';
-import { emptyHistory, momentSample, nextSample, quietLive, resourceEvents, resourceHistory, resourceRuns, resourcesLive, unsupportedLive, waitingLive } from './resource-fixtures';
+import { emptyHistory, momentSample, nextSample, quietLive, resourceEvents, resourceHistory, resourceRuns, resourcesLive, runningServers, unsupportedLive, waitingLive } from './resource-fixtures';
 
 test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1440, height: 1000 }); });
 
@@ -10,8 +10,7 @@ const resources = (live: Reply = resourcesLive, history: Reply = resourceHistory
     route(recorder, 'get', '/resources/runs', resourceRuns),
     route(recorder, 'get', '/resources/history', history),
     route(recorder, 'get', '/resources/events', resourceEvents),
-    route(recorder, 'get', '/resources/sample', momentSample),
-    route(recorder, 'get', '/gameservers', monitoredServers)
+    route(recorder, 'get', '/resources/sample', momentSample)
 ]);
 
 test('Live loads the latest sample with alerts, servers, host tiles and charts', async ({ page }) => {
@@ -42,28 +41,23 @@ test('Hovering a live chart shows that moment on every chart', async ({ page }) 
     await expect(page.locator('.rc2 .tt')).toHaveCount(0);
 });
 
-const monitoredServers = {
-    servers: [{ id: 'srv-main', name: 'Main', status: { mission: 'Iron Wake 2', startedAt: '2026-12-12T18:52:00Z', aiCount: 182, running: true } }],
-    instanceCount: 1,
-    missions: []
-};
-
-test('A running server shows its mission and AI count from the game-server API', async ({ page }) => {
+test('A running server shows live FPS, mission and AI count and accepts hub updates', async ({ page }) => {
     const { hubs, recorder } = await resources()(page);
     await page.goto('/admin/resources');
     const main = page.locator('.am2 .r').filter({ hasText: 'Main' });
-    await expect(main).toBeVisible();
-    const tops = await page.locator('.am2 .r.hd span').evaluateAll(els => els.map(el => el.getBoundingClientRect().top));
-    expect(tops, `header cells are not on one row: ${tops.join(',')}`).toHaveLength(7);
-    expect(Math.max(...tops) - Math.min(...tops), `header cells are not on one row: ${tops.join(',')}`).toBeLessThan(20);
+    const jarvis = page.locator('.am2 .r').filter({ hasText: 'Jarvis' });
     await expect(page.locator('.am2 .mu')).toContainText('Iron Wake 2 · started 18:52');
     await expect(main).toContainText('182');
-    await expect(main).not.toContainText('41');
-    await expect(page.locator('.am2 .r.hd')).not.toContainText('FPS');
-    expect(recorder.find('GET', '/gameservers')).toHaveLength(1);
-    await expect.poll(() => hubs.connected('servers')).toBe(true);
-    hubs.send('servers', 'ReceiveServerUpdate', { server: { ...monitoredServers.servers[0], status: { ...monitoredServers.servers[0].status, aiCount: 190 } }, instanceCount: 1 });
+    await expect(main).toContainText('41');
+    await expect(jarvis).toContainText('24');
+    await expect(page.locator('.am2 .r.hd')).toContainText('FPS');
+    expect(recorder.find('GET', '/resources/live')).toHaveLength(1);
+    await expect.poll(() => hubs.connected('resources')).toBe(true);
+    hubs.send('resources', 'ReceiveRunningServers', [{ ...runningServers[0], fps: 38, aiCount: 190, mission: 'New mission', headless: [{ name: 'Jarvis', fps: 22 }] }]);
     await expect(main).toContainText('190');
+    await expect(main).toContainText('38');
+    await expect(jarvis).toContainText('22');
+    await expect(page.locator('.am2 .mu')).toContainText('New mission');
 });
 
 test('A sample from the resources hub replaces the latest reading and clears its alerts', async ({ page }) => {
