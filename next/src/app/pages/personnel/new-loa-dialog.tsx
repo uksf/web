@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from 'react';
-import { isOp, isTraining, londonBoundary, parseUkDay, type Day } from './loa-dates';
+import { isOp, isTraining, londonBoundary, parseUkDay, ukHour, ukToday, type Day } from './loa-dates';
 import { PersDialog } from './pers-dialog';
 
 export type LoaForm = { reason: string; start: string; end: string; emergency: boolean };
@@ -28,10 +28,17 @@ function DateField({ id, label, value, error, onChange }: { id: string; label: s
 
 export function NewLoaDialog({ today, hour, sheet, busy, onClose, onSubmit }: { today: Day; hour: number; sheet: boolean; busy: boolean; onClose: () => void; onSubmit: (body: LoaBody) => void }) {
     const [values, setValues] = useState(empty);
+    const [snapshot, setSnapshot] = useState({ today, hour });
     const set = (patch: Partial<LoaForm>) => setValues(current => ({ ...current, ...patch }));
-    const problems = loaProblems(values, today, hour);
+    const problems = loaProblems(values, snapshot.today, snapshot.hour);
     const ready = !!problems.body && !busy;
-    const submit = () => { if (ready && problems.body) onSubmit(problems.body); };
+    const submit = () => {
+        const now = new Date();
+        const current = { today: ukToday(now), hour: ukHour(now) };
+        setSnapshot(current);
+        const body = loaProblems(values, current.today, current.hour).body;
+        if (body && !busy) onSubmit(body);
+    };
     const footer = sheet
         ? <button type="submit" className="gd wide" disabled={!ready}>Submit</button>
         : <div className="dft2"><button type="button" className="gb" onClick={onClose}>Cancel</button><span className="f" /><button type="submit" className="gd" disabled={!ready}>Submit</button></div>;
