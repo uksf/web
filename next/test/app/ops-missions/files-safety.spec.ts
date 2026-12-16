@@ -14,7 +14,7 @@ for (const width of [375, 1200]) {
             await page.goto('/operations/missions');
             await expect(page.getByText('Mission usage failed to load')).toBeVisible();
             await expect(page.getByRole('button', { name: /Delete kr_iron_wake_3/ })).toHaveCount(0);
-            await expect(page.getByRole('button', { name: /Retry/ })).toBeVisible();
+            await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
         });
     }
 }
@@ -24,7 +24,7 @@ test('phone shows and dismisses upload validation reports', async ({ page }) => 
     await mockApi(page, { role: 'admin', extra: opsHandlers(opsData()) });
     await page.goto('/operations/missions');
     const chooser = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Upload missions' }).click();
+    await page.getByRole('button', { name: 'Upload' }).click();
     await (await chooser).setFiles({ name: 'kr_warn_1.Chernarus.pbo', mimeType: 'application/octet-stream', buffer: Buffer.from('a') });
     await expect(page.getByText('Missing respawn marker')).toBeVisible();
     await page.getByRole('button', { name: 'Dismiss the report for kr_warn_1.Chernarus.pbo' }).click();
