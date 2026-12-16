@@ -63,7 +63,7 @@ test('FPS lines keep separate headless clients and do not carry a stale reading'
     await fps.locator('.rc2').hover({ position: { x: again.width - 1, y: 40 } });
     await expect(fps.locator('.tt')).toContainText('Main –');
     await expect(fps.locator('.tt')).not.toContainText('Main 41');
-    hubs.send('resources', 'ReceiveRunningServers', [{ ...servers[0], fps: 38 }, servers[1]]);
+    hubs.send('resources', 'ReceiveRunningServers', [{ ...servers[0], fps: 38 }, servers[1]], undefined, next.at);
     await fps.locator('.rc2').hover({ position: { x: again.width - 1, y: 40 } });
     await expect(fps.locator('.tt')).toContainText('Main 38');
 });

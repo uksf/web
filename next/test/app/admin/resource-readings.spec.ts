@@ -48,7 +48,7 @@ test('an incomplete headless list leaves the missing client unknown', async ({ p
 test('FPS chart lines follow the client name when the list order changes', async ({ page }) => {
     const { hubs, tooltipAt, sample } = await openLive(page, jarvisFirst);
     await sample(later(10));
-    hubs.send('resources', 'ReceiveRunningServers', fridayFirst);
+    hubs.send('resources', 'ReceiveRunningServers', fridayFirst, undefined, later(10).at);
     const latest = await tooltipAt(0);
     await expect(latest).toContainText('Jarvis 24');
     await expect(latest).toContainText('Friday 47');
@@ -60,7 +60,7 @@ test('FPS chart lines follow the client name when the list order changes', async
 test('two identical publications record two FPS points', async ({ page }) => {
     const { hubs, tooltipAt, sample } = await openLive(page, jarvisFirst);
     await sample(later(10));
-    hubs.send('resources', 'ReceiveRunningServers', structuredClone(jarvisFirst));
+    hubs.send('resources', 'ReceiveRunningServers', structuredClone(jarvisFirst), undefined, later(10).at);
     await expect(await tooltipAt(0)).toContainText('Main 41');
     await expect(await tooltipAt(1)).toContainText('Main 41');
 });
@@ -77,7 +77,7 @@ test('an expired selection clears the tooltip and keeps the slider in range', as
     await sample(later(10));
     await expect(await tooltipAt(0)).toContainText(later(10).at.slice(11, 19));
     await sample(later(16 * 60));
-    hubs.send('resources', 'ReceiveRunningServers', jarvisFirst);
+    hubs.send('resources', 'ReceiveRunningServers', jarvisFirst, undefined, later(16 * 60).at);
     await expect(fps.getByRole('slider')).toBeVisible();
     await expect(fps.locator('.tt')).toHaveCount(0);
     await expect(fps.getByRole('slider')).toHaveAttribute('aria-valuenow', '0');
@@ -89,7 +89,7 @@ test('an FPS series older than the live window drops out', async ({ page }) => {
     const { hubs, fps, sample } = await openLive(page, [...jarvisFirst, dev]);
     await expect(fps.locator('.rck')).toContainText('Dev');
     await sample(later(16 * 60));
-    hubs.send('resources', 'ReceiveRunningServers', jarvisFirst);
+    hubs.send('resources', 'ReceiveRunningServers', jarvisFirst, undefined, later(16 * 60).at);
     await expect(fps.locator('.rck')).toContainText('Main');
     await expect(fps.locator('.rck')).not.toContainText('Dev');
 });

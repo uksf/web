@@ -17,7 +17,7 @@ test('a delayed initial Resources snapshot retains the live sample and its FPS',
     await expect.poll(() => hubs.connected('resources') && recorder.find('GET', '/resources/live').length > 0).toBe(true);
     const at = new Date(Date.parse(resourcesLive.latest.at) + 10000).toISOString();
     hubs.send('resources', 'ReceiveResourceSample', { ...resourcesLive.latest, at });
-    hubs.send('resources', 'ReceiveRunningServers', [{ ...runningServers[0], fps: 37 }]);
+    hubs.send('resources', 'ReceiveRunningServers', [{ ...runningServers[0], fps: 37 }], undefined, at);
     gate.resolve();
     await expect(page.locator('.hb')).toContainText(`Updated ${at.slice(11, 19)}`);
     const chart = page.locator('.rc').filter({ hasText: 'Server FPS' });
@@ -112,7 +112,7 @@ test('a resource packet at the snapshot time still records its own FPS', async (
     await page.goto('/admin/resources');
     await expect.poll(() => hubs.connected('resources') && recorder.find('GET', '/resources/live').length > 0).toBe(true);
     hubs.send('resources', 'ReceiveResourceSample', resourcesLive.latest);
-    hubs.send('resources', 'ReceiveRunningServers', [{ ...runningServers[0], fps: 19 }]);
+    hubs.send('resources', 'ReceiveRunningServers', [{ ...runningServers[0], fps: 19 }], undefined, resourcesLive.latest.at);
     gate.resolve();
     await expect(fpsCell(page, 'Main')).toHaveText('19');
     const chart = page.locator('.rc').filter({ hasText: 'Server FPS' });

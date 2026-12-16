@@ -10,7 +10,8 @@ import { ModpackBuildResult } from '../models/modpack-build-result';
 import { HubConnectionFactory } from '@app/core/services/hub-connection-factory';
 import { HubConnectionHandle } from '@app/core/services/hub-connection-handle';
 import { ModpackBuildProcessService } from '../modpackBuildProcess.service';
-import { ModpackBuildStep } from '../models/modpack-build-step';
+import { keepCurrentStep, ModpackBuildStep } from '../models/modpack-build-step';
+import { chooseStepIndex, mergeBuild } from './modpack-build-reconcile';
 import { nextFrame } from '@app/shared/services/helper.service';
 import { Subscription } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
@@ -55,12 +56,13 @@ export class ModpackBuildsStepsComponent implements OnInit, OnDestroy, OnChanges
     autoScroll = true;
     private hubConnection: HubConnectionHandle | null = null;
     private connection: Subscription | null = null;
+    private ready = false;
+    private pendingSteps: ModpackBuildStep[] = [];
 
     private onReceiveBuildStep = (step: ModpackBuildStep) => {
-        if (JSON.stringify(step) !== JSON.stringify(this.build.steps[step.index])) {
-            this.build.steps.splice(step.index, 1, step);
-            this.chooseStep();
-        }
+        if (keepCurrentStep(this.build.steps[step.index], step)) return;
+        this.build.steps.splice(step.index, 1, step);
+        this.chooseStep();
     };
 
     get selectedStep() {
@@ -109,33 +111,45 @@ export class ModpackBuildsStepsComponent implements OnInit, OnDestroy, OnChanges
     connect() {
         const connection = new Subscription();
         this.connection = connection;
-        connection.add(
-            this.modpackBuildProcessService.getBuildData(this.summary.id).subscribe({
-                next: (newBuild) => {
-                    this.build = newBuild;
-                    this.checkRoute();
-                    this.chooseStep();
+        this.ready = false;
+        this.pendingSteps = [];
+        const id = this.summary.id;
+        if (!this.summary.finished) {
+            this.listen(connection, id);
+        }
 
-                    if (!this.build.finished) {
-                        const hub = this.hubFactory.connect(`modpack?buildId=${this.build.id}`);
-                        this.hubConnection = hub;
-                        hub.on('ReceiveBuildStep', (step: ModpackBuildStep) => {
-                            if (this.hubConnection === hub) {
-                                this.onReceiveBuildStep(step);
-                            }
-                        });
-                        connection.add(
-                            hub.reconnected$.pipe(switchMap(() => this.modpackBuildProcessService.getBuildData(this.build.id))).subscribe({
-                                next: (reconnectBuild) => {
-                                    this.build = reconnectBuild;
-                                    this.chooseStep();
-                                }
-                            })
-                        );
-                    }
-                }
-            })
-        );
+        connection.add(this.modpackBuildProcessService.getBuildData(id).subscribe({ next: (build) => this.applySnapshot(build) }));
+    }
+
+    private listen(connection: Subscription, id: string) {
+        const hub = this.hubFactory.connect(`modpack?buildId=${id}`);
+        this.hubConnection = hub;
+        hub.on('ReceiveBuildStep', (step: ModpackBuildStep) => {
+            if (this.hubConnection !== hub) {
+                return;
+            }
+
+            if (!this.ready) {
+                this.pendingSteps.push(step);
+                return;
+            }
+
+            this.onReceiveBuildStep(step);
+        });
+        connection.add(hub.reconnected$.pipe(switchMap(() => this.modpackBuildProcessService.getBuildData(id))).subscribe({ next: (build) => this.applySnapshot(build) }));
+    }
+
+    private applySnapshot(build: ModpackBuild) {
+        const initial = !this.ready;
+        this.build = this.build?.id === build.id ? mergeBuild(this.build, build) : build;
+        this.ready = true;
+        const pending = this.pendingSteps.splice(0);
+        pending.forEach((step) => this.onReceiveBuildStep(step));
+        if (initial) {
+            this.checkRoute();
+        }
+
+        this.chooseStep();
     }
 
     disconnect() {
@@ -178,34 +192,11 @@ export class ModpackBuildsStepsComponent implements OnInit, OnDestroy, OnChanges
     }
 
     chooseStep() {
-        if (this.ignoreUpdates || this.overrideAutomaticStepChoose) {
+        if (this.ignoreUpdates || this.overrideAutomaticStepChoose || !this.build) {
             return;
         }
 
-        let index: number;
-        if (this.build.running) {
-            index = this.build.steps.findIndex((x) => x.running);
-        } else if (this.build.finished) {
-            if (this.build.buildResult === ModpackBuildResult.FAILED) {
-                index = this.build.steps.findIndex((x) => x.buildResult === ModpackBuildResult.FAILED);
-            } else if (this.build.buildResult === ModpackBuildResult.CANCELLED) {
-                index = this.build.steps.findIndex((x) => x.buildResult === ModpackBuildResult.CANCELLED);
-            } else if (this.build.buildResult === ModpackBuildResult.WARNING) {
-                index = this.build.steps.findIndex((x) => x.buildResult === ModpackBuildResult.WARNING);
-            } else if (this.anyWarning) {
-                index = this.build.steps.findIndex((x) => x.buildResult === ModpackBuildResult.SKIPPED);
-            } else {
-                index = this.build.steps.length - 1;
-            }
-
-            if (index === -1) {
-                index = this.build.steps.findIndex((x) => !x.finished) - 1;
-                index = index < 0 ? 0 : index;
-            }
-        } else {
-            index = 0;
-        }
-
+        const index = chooseStepIndex(this.build);
         if (index >= 0) {
             this.selectStep(index);
         }

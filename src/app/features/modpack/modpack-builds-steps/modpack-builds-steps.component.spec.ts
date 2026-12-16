@@ -156,4 +156,60 @@ describe('ModpackBuildsStepsComponent', () => {
         expect(component.build.steps).toHaveLength(3);
         expect(component.build.steps[1].logs).toEqual([{ text: 'done' }]);
     });
+
+    function loadStep(logs: { text: string; colour: string }[], revision: number) {
+        component.summary = makeBuild('a', 10, true) as never;
+        component.ngOnInit();
+        const build = makeBuild('a', 10, true);
+        build.steps[1] = { ...build.steps[1], revision, logs };
+        buildData['a'].next(build);
+        return build.steps[1];
+    }
+
+    it('keeps 2/10 when an older same-length inline update arrives', () => {
+        const current = loadStep([{ text: 'inline 2/10', colour: 'inherit' }], 6);
+        hubs[0].handlers['ReceiveBuildStep']({ ...current, revision: 4, logs: [{ text: 'inline 1/10', colour: 'inherit' }] });
+        expect(component.build.steps[1].logs).toEqual([{ text: 'inline 2/10', colour: 'inherit' }]);
+    });
+
+    it('keeps an appended line when a shorter update has a different inline tail', () => {
+        const current = loadStep([{ text: 'inline 2/10', colour: 'inherit' }, { text: 'appended after inline', colour: 'inherit' }], 6);
+        hubs[0].handlers['ReceiveBuildStep']({ ...current, revision: 3, logs: [{ text: 'inline 1/10', colour: 'inherit' }] });
+        expect(component.build.steps[1].logs.map((item) => item.text)).toEqual(['inline 2/10', 'appended after inline']);
+    });
+
+    it('replaces the old tail when a newer same-length inline update arrives', () => {
+        const current = loadStep([{ text: 'inline 2/10', colour: 'inherit' }], 6);
+        hubs[0].handlers['ReceiveBuildStep']({ ...current, revision: 7, logs: [{ text: 'inline 3/10', colour: 'inherit' }] });
+        expect(component.build.steps[1].logs).toEqual([{ text: 'inline 3/10', colour: 'inherit' }]);
+    });
+
+    it('recovers a final step delivered before the initial snapshot is applied', () => {
+        const older = makeBuild('a', 10, true);
+        older.steps[1] = { ...older.steps[1], revision: 6, logs: [{ text: 'inline 2/10', colour: 'inherit' }] };
+        const finalStep = { ...older.steps[1], revision: 7, running: false, finished: true, logs: [{ text: 'inline 3/10', colour: 'inherit' }, { text: 'appended line', colour: 'inherit' }] };
+        component.summary = older as never;
+        component.ngOnInit();
+        const hub = hubs[0];
+        if (hub?.handlers['ReceiveBuildStep']) hub.handlers['ReceiveBuildStep'](finalStep);
+        buildData['a'].next(older);
+        expect(component.build.steps[1].revision).toBe(7);
+        expect(component.build.steps[1].logs.map((item) => item.text)).toEqual(['inline 3/10', 'appended line']);
+    });
+
+    it('keeps revision 7 when the reconnect snapshot is an older step', () => {
+        const current = loadStep([{ text: 'inline 2/10', colour: 'inherit' }, { text: 'appended line', colour: 'inherit' }], 6);
+        const hub = hubs[0] as (typeof hubs)[number] & { reconnected$: Subject<void> };
+        hub.reconnected$.next();
+        hub.handlers['ReceiveBuildStep']({
+            ...current,
+            revision: 7,
+            logs: [{ text: 'inline 3/10', colour: 'inherit' }, { text: 'appended line', colour: 'inherit' }]
+        });
+        const older = makeBuild('a', 10, true);
+        older.steps[1] = { ...current, revision: 6 };
+        buildData['a'].next(older);
+        expect(component.build.steps[1].revision).toBe(7);
+        expect(component.build.steps[1].logs.map((item) => item.text)).toEqual(['inline 3/10', 'appended line']);
+    });
 });

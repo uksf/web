@@ -8,7 +8,16 @@ export type ActiveAlert = { rule: string; target: string; level: 'amber' | 'red'
 export type ResourceSample = { at: string; interval: number; host: HostSample; groups: GroupSample[]; arma: ArmaSample[]; processes: ProcessSample[]; collectorMs: number | null; alerts: ActiveAlert[] };
 export type HeadlessFps = { name: string; fps: number | null };
 export type RunningServer = { id: string; name: string; fps: number | null; aiCount: number; mission: string | null; startedAt: string | null; headless: HeadlessFps[] };
-export type ResourcesLive = { supported: boolean; storing: boolean; samples: ResourceSample[]; latest: ResourceSample | null; servers?: RunningServer[] };
+export type ResourcesLive = { supported: boolean; storing: boolean; samples: ResourceSample[]; latest: ResourceSample | null; servers?: RunningServer[]; serversRevision?: number; serversSampleAt?: string | null };
+
+export const readingSampleAt = (args: unknown[]): string | undefined => typeof args[2] === 'string' && args[2] ? args[2] : undefined;
+export const snapshotSampleAt = (data: ResourcesLive): string | undefined => Object.hasOwn(data, 'serversSampleAt') ? data.serversSampleAt ?? undefined : data.latest?.at;
+
+export const acceptServerReading = (known: number | undefined, revision: number): boolean => {
+    const current = known ?? 0;
+    if (revision <= 0) return current <= 0;
+    return current <= 0 || revision >= current;
+};
 export type ResourceRun = { id: string; kind: 'op' | 'untracked'; runKey: string; label: string; start: string; end: string | null; instances: string[] };
 export type ResourceEvent = { id: string; rule: string; target: string; label: string; level: 'amber' | 'red'; start: string; end: string | null; peak: number | null; detail: string; lastSeen: string };
 export type HistorySeries = { label: string; unit: string; avg: (number | null)[]; min: (number | null)[]; max: (number | null)[] };

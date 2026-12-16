@@ -1,12 +1,12 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useHub } from '../../hubs';
 import { useLiveQuery } from '../../live-query';
 import { PageFailed, PageLoading } from '../../states';
 import type { Layout } from './admin-layout';
 import { momentTime, Plot, Spark } from './resource-plot';
 import {
-    alertLevel, alertTarget, appendLive, coreCount, degrees, figure, ghz, groupMission, hostCpuPercent, instanceAi, instanceFps,
-    liveCharts, mib, orderedArma, percent, pressure, pruneSnaps, rate, ruleName, runLabel, serverFor, type FpsSnap,
+    acceptServerReading, alertLevel, alertTarget, appendLive, coreCount, degrees, figure, ghz, groupMission, hostCpuPercent, instanceAi, instanceFps,
+    liveCharts, mib, orderedArma, percent, pressure, pruneSnaps, rate, readingSampleAt, ruleName, runLabel, serverFor, snapshotSampleAt, type FpsSnap,
     type ArmaSample, type ResourceSample, type ResourcesLive, type RunningServer
 } from './resource-model';
 import { UsageTables } from './resource-tables';
@@ -115,25 +115,26 @@ export function LiveView({ layout }: { layout: Layout }) {
     const record = (at: string | undefined, servers: RunningServer[] | undefined) => {
         if (at && servers) setSnaps(current => [...pruneSnaps(current, at), { at, servers }]);
     };
-    const observed = useRef<string | undefined>(undefined);
-    const { query, publish } = useLiveQuery<ResourcesLive>('/resources/live', data => record(data.latest?.at, data.servers));
+    const { query, publish } = useLiveQuery<ResourcesLive>('/resources/live', data => record(snapshotSampleAt(data), data.servers));
     useHub('resources', {
         ReceiveResourceSample: next => {
             const sample = next as ResourceSample;
-            observed.current = sample.at;
             publish(current => {
                 if (current.latest && Date.parse(current.latest.at) > Date.parse(sample.at)) return current;
                 return { ...current, samples: appendLive(current.samples, sample), latest: sample };
             });
         },
-        ReceiveRunningServers: next => {
-            const at = observed.current;
-            observed.current = undefined;
-            const servers = next as RunningServer[];
+        ReceiveRunningServers: (...args: unknown[]) => {
+            const servers = args[0] as RunningServer[];
+            const hasRevision = typeof args[1] === 'number' && Number.isFinite(args[1]);
+            const revision = hasRevision ? args[1] as number : 0;
+            const sampleAt = readingSampleAt(args);
             publish(current => {
-                const stale = at !== undefined && !!current.latest && Date.parse(current.latest.at) > Date.parse(at);
-                record(at ?? current.latest?.at, servers);
-                return stale ? current : { ...current, servers };
+                const known = current.serversRevision ?? 0;
+                if (hasRevision && !acceptServerReading(known, revision)) return current;
+                if (sampleAt) record(sampleAt, servers);
+                if (hasRevision && !sampleAt && revision <= known) return current;
+                return { ...current, servers, serversRevision: hasRevision && revision > known ? revision : known };
             });
         }
     }, () => void query.refetch());
