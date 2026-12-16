@@ -79,10 +79,8 @@ async function pendingRoundTrip(page: Page, label: string, value: string, other:
     const form = await editor(page, gate.handler);
     const input = form.getByLabel(label, { exact: true });
     const save = form.getByRole('button', { name: 'Save' });
-    const started = page.waitForRequest(request => new URL(request.url()).searchParams.get('name') === value);
     await input.fill(value);
-    await started;
-    expect(gate.hits(), `${label} ${value} did not start its first check`).toBe(1);
+    await expect.poll(() => gate.hits(), { message: `${label} ${value} did not start its first check` }).toBe(1);
     await page.clock.pauseAt(fixedNow);
     await input.fill(other);
     await input.fill(value);
