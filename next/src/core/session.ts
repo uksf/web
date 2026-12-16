@@ -79,7 +79,8 @@ export class Session {
     private replace(token: string, candidate: StoredToken, owner: string): boolean {
         const seen = this.authoritative();
         const establishing = !this.owns(candidate);
-        if (!this.continues(seen, candidate) || this.revoked(seen)) {
+        if (establishing && swapDepth === 0 && this.continues(seen, candidate) && this.revoked(seen)) return false;
+        if (!this.continues(seen, candidate)) {
             if (establishing) return false;
             this.write(token, candidate.persistent, candidate.owner, candidate.revision);
             return true;
