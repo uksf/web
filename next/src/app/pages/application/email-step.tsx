@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useAuth } from '../../../core/auth-context';
 import { useCore } from '../../core-context';
 import { failure, type ApplicantAccount } from './application-data';
@@ -12,6 +12,12 @@ export function EmailStep({ account }: { account: ApplicantAccount }) {
     const [pending, setPending] = useState(false);
     const [resending, setResending] = useState(false);
     const [resent, setResent] = useState(false);
+    const [cooldown, setCooldown] = useState(false);
+    useEffect(() => {
+        if (!cooldown) return;
+        const timer = setTimeout(() => setCooldown(false), 60_000);
+        return () => clearTimeout(timer);
+    }, [cooldown]);
 
     const change = (value: string) => {
         setCode(value);
@@ -28,14 +34,19 @@ export function EmailStep({ account }: { account: ApplicantAccount }) {
         );
     };
     const resend = () => {
+        if (pending || resending || cooldown) return;
         setResending(true);
         api.request('POST', '/accounts/resend-email-code', {}).then(() => {
             messages.show('Resent email confirmation code');
             setResent(true);
+            setCooldown(true);
             setResending(false);
-        }, () => setResending(false));
+        }, error => {
+            messages.show(failure(error, 'Could not resend the confirmation code'));
+            setResending(false);
+        });
     };
-    const blocked = pending || resending || resent;
+    const blocked = pending || resending || cooldown;
     return <div className="fc">
         <StepHead step="Step 3 of 5" next="Next: Communications" bar="50%" title="Email Confirmation" />
         <section className="pn frm">

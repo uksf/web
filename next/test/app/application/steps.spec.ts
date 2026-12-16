@@ -25,6 +25,28 @@ test('the email code confirms the account and moves to TeamSpeak', async ({ page
     await expect.poll(() => calls.some(call => (call.body as { event?: string } | undefined)?.event === 'email_confirmed')).toBe(true);
 });
 
+test('email resend reports failures and becomes available after its cooldown', async ({ page }) => {
+    await page.clock.install();
+    let attempts = 0;
+    await openApplication(page, 'unconfirmed', [http.post(`${apiUrl}/accounts/resend-email-code`, () => {
+        attempts++;
+        return attempts === 1 ? apiError('Email service unavailable') : ok();
+    })]);
+    const resend = page.getByRole('button', { name: 'Resend Code' });
+    await resend.click();
+    await expect(page.getByRole('dialog')).toContainText('Email service unavailable');
+    await page.getByRole('button', { name: 'Close' }).click();
+    await expect(resend).toBeEnabled();
+    await resend.click();
+    await expect(page.getByRole('dialog')).toContainText('Resent email confirmation code');
+    await page.getByRole('button', { name: 'Close' }).click();
+    await expect(resend).toBeDisabled();
+    await page.clock.fastForward('01:00');
+    await expect(resend).toBeEnabled();
+    await resend.click();
+    await expect.poll(() => attempts).toBe(3);
+});
+
 test('a wrong email code shows the API error and clears the field', async ({ page }) => {
     await openApplication(page, 'unconfirmed', [http.post(`${apiUrl}/accounts/code`, () => apiError("The confirmation code was invalid or expired. A new code has been sent to 'tom.mercer@example.com'"))]);
     await page.getByLabel('Enter confirmation code').fill(code);
@@ -53,6 +75,25 @@ test('TeamSpeak sends a code to the chosen name and connects it', async ({ page 
     await expect(page.getByRole('heading', { name: 'Connect Steam' })).toBeVisible();
     expect(called(calls, 'GET', '/teamspeak/5')).toHaveLength(1);
     expect(called(calls, 'POST', '/accounts/applicant-1/teamspeak/5')[0].body).toEqual({ code });
+});
+
+test('TeamSpeak code request locks the chosen client until it completes', async ({ page }) => {
+    let release = () => {};
+    const held = new Promise<void>(resolve => { release = resolve; });
+    const { calls, hubs } = await openApplication(page, 'teamspeak', [
+        http.get(`${apiUrl}/teamspeak/5`, async () => { await held; return ok(); }),
+        http.post(`${apiUrl}/accounts/applicant-1/teamspeak/5`, () => ok())
+    ]);
+    await page.getByRole('combobox', { name: 'TeamSpeak name' }).click();
+    await page.getByRole('option', { name: 'Tom Mercer' }).click();
+    await page.getByRole('button', { name: 'Request Code' }).click();
+    await expect(page.getByRole('button', { name: 'Request Code' })).toBeDisabled();
+    await expect(page.getByRole('combobox', { name: 'TeamSpeak name' })).toHaveCount(0);
+    hubs.send('teamspeakClients', 'ReceiveClients', [{ clientDbId: 9, clientName: 'Barry Miller' }]);
+    release();
+    await page.getByLabel('Enter confirmation code').fill(code);
+    await expect.poll(() => called(calls, 'POST', '/accounts/applicant-1/teamspeak/5').length).toBe(1);
+    expect(called(calls, 'GET', '/teamspeak/5')).toHaveLength(1);
 });
 
 test('a failed TeamSpeak code shows why', async ({ page }) => {
