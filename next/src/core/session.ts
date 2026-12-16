@@ -1,45 +1,19 @@
+import { holdSession, inSessionLock } from './session-lock';
+
 const TOKEN = 'access_token';
 const PERSISTENT = 'access_persistent';
 const OWNER = 'access_owner';
 const RECORD = 'access_session';
 const REVISION = 'access_revision';
-const LOCK = 'uksf-session';
 
 export type StoredToken = { token: string; persistent: boolean; owner: string; revision: string };
 type Shared = { token: string; owner: string; revision: string };
 
 export const legacyOwner = (token: string) => `legacy:${token}`;
+export { holdSession };
 
-let depth = 0;
 let swapDepth = 0;
 let nested: string | null | undefined;
-
-function aborted(): Error {
-    const error = new Error('The operation was aborted');
-    error.name = 'AbortError';
-    return error;
-}
-
-export function holdSession(signal: AbortSignal | undefined, run: () => void): Promise<void> {
-    if (signal?.aborted) return Promise.reject(aborted());
-    if (depth > 0) {
-        run();
-        return Promise.resolve();
-    }
-    const locks = globalThis.navigator?.locks;
-    if (!locks) {
-        depth++;
-        try { run(); } finally { depth--; }
-        return Promise.resolve();
-    }
-    const callback = () => {
-        if (signal?.aborted) return;
-        depth++;
-        try { run(); } finally { depth--; }
-    };
-    const requested = signal ? locks.request(LOCK, { signal }, callback) : locks.request(LOCK, callback);
-    return requested.then(() => undefined);
-}
 
 export class Session {
     constructor(private readonly session: Storage, private readonly local: Storage) {}
@@ -93,8 +67,8 @@ export class Session {
         this.session.removeItem(REVISION);
         if (!persistent || !owner) return;
         const release = () => this.releaseIfCurrent(token, owner, revision);
-        if (depth > 0 || !globalThis.navigator?.locks) release();
-        else void holdSession(undefined, release);
+        if (inSessionLock()) release();
+        else void holdSession(undefined, release).catch(() => undefined);
     }
 
     set(token: string): void { this.session.setItem(TOKEN, token); }
