@@ -184,8 +184,8 @@ export class AddServerModalComponent implements OnDestroy {
                 return this.gameServersService.checkServerExists(control.value, body).pipe(
                     map((response) => (response ? { serverTaken: true } : null)),
                     catchError((error) => {
-                        if (error?.status !== 400) return of(null);
-                        this.nameFault = error.error?.error || 'That name is not available';
+                        if (error?.statusCode !== 400) return of(null);
+                        this.nameFault = error.error || 'That name is not available';
                         return of({ unavailable: true });
                     })
                 );
