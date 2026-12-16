@@ -105,7 +105,7 @@ function Live({ live, layout }: { live: ResourcesLive; layout: Layout }) {
         const server = servers.find(entry => entry.name === label);
         return server ? server.fps : servers.flatMap(entry => entry.headless).find(client => client.name === label)?.fps ?? null;
     }) }));
-    if (fpsLines.length) charts.unshift({ title: 'Server FPS', unit: '', max: 60, lines: fpsLines });
+    if (fpsLines.length) charts.splice(1, 0, { title: 'Server FPS', unit: '', max: 60, lines: fpsLines });
     const alerts = sample.alerts;
     const pills = alerts.map(alert => <span className={`pl ${alert.level}`} key={alert.rule + alert.target}>{`${ruleName(alert.rule)} · ${alertTarget(sample, alert)}${alert.detail ? ` · ${alert.detail}` : ''}`}</span>);
     return <>
