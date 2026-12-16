@@ -73,4 +73,3 @@ export function ConfirmDelete({ title, summary, detail, names, action, pending, 
         <DeleteDialog title={title} summary={summary} detail={detail} names={names} action={pending ? 'Deleting' : action}
         onCancel={onCancel} onConfirm={pending ? undefined : onConfirm} /></>;
 }
-
