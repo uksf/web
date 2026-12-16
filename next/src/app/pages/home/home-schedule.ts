@@ -76,8 +76,8 @@ export function useSchedule() {
 export type RunningServers = readonly string[] | 'unknown';
 export type ServerMission = { id: string; mission: string | null; running: boolean };
 
-export function missionStem(name: string | null | undefined): string {
-    const base = (name ?? '').replace(/\.pbo$/i, '');
+function withoutMap(launched: string): string {
+    const base = launched.replace(/\.pbo$/i, '');
     const cut = base.lastIndexOf('.');
     return cut < 0 ? base : base.slice(0, cut);
 }
@@ -87,8 +87,8 @@ export function isLive(op: ScheduledOp, running: RunningServers, servers: readon
     const server = servers.find(item => item.id === op.launchedServerId);
     const launched = op.launchedMission || op.missionName;
     if (!server?.running || !server.mission || !launched) return false;
-    const stem = missionStem(launched);
-    return stem !== '' && missionStem(server.mission) === stem;
+    const stem = withoutMap(launched);
+    return stem !== '' && server.mission.toLowerCase() === stem.toLowerCase();
 }
 
 export function listedThisWeek(op: ScheduledOp, now: Date, running: RunningServers, servers: readonly ServerMission[] = []): boolean {

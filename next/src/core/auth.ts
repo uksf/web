@@ -46,8 +46,12 @@ export class Auth {
     };
 
     refresh(): Promise<void> {
-        if (this.refreshing || this.userDepth > 0) return this.later ??= (this.refreshing?.promise ?? this.chain).then(() => this.follow(), () => this.follow());
+        if (this.refreshing || this.userDepth > 0) return this.later ??= this.after(this.refreshing?.promise ?? this.chain);
         return this.startRefresh();
+    }
+
+    private after(settled: Promise<void>): Promise<void> {
+        return settled.then(() => this.follow(), () => this.follow());
     }
 
     login(email: string, password: string, stayLogged: boolean, signal?: AbortSignal): Promise<void> {
@@ -101,8 +105,10 @@ export class Auth {
 
     private enqueue(screen: AbortSignal | undefined, run: (signal: AbortSignal) => Promise<void>, preempt: boolean): Promise<void> {
         const controller = new AbortController();
-        if (preempt) this.active?.abort();
-        this.active = controller;
+        if (preempt) {
+            this.active?.abort();
+            this.active = controller;
+        }
         if (screen?.aborted) controller.abort();
         else screen?.addEventListener('abort', () => controller.abort(), { once: true });
         const start = () => controller.signal.aborted ? Promise.reject(abortError()) : run(controller.signal);
@@ -115,16 +121,23 @@ export class Auth {
     }
 
     private startRefresh(preempt = true): Promise<void> {
-        const stored = this.session.stored();
-        if (!stored) return Promise.resolve();
-        const task = this.enqueue(undefined, signal => this.load(signal, stored, false).catch(error => this.refreshFailed(signal, stored, error)), preempt);
+        if (!this.session.stored()) return Promise.resolve();
+        const task = this.enqueue(undefined, signal => this.reload(signal), preempt).catch(error => { if (!isAbort(error)) throw error; });
         const entry = { promise: task };
         this.refreshing = entry;
         void task.finally(() => { if (this.refreshing === entry) this.refreshing = null; });
         return task;
     }
 
+    private reload(signal: AbortSignal): Promise<void> {
+        const stored = this.session.stored();
+        if (!stored) return Promise.resolve();
+        const started = this.epochValue;
+        return this.load(signal, stored, false).catch(error => this.refreshFailed(signal, stored, started, error));
+    }
+
     private follow(): Promise<void> {
+        if (this.userDepth > 0) return this.after(this.chain);
         this.later = null;
         this.refreshing = null;
         if (!this.session.stored()) return Promise.resolve();
@@ -155,8 +168,8 @@ export class Auth {
         this.publish({ account, permissions: permissionsFor(account.membershipState, token), impersonated: !!claims(token).impersonator });
     }
 
-    private refreshFailed(signal: AbortSignal, stored: StoredToken, error: unknown): void {
-        if (signal.aborted || isAbort(error)) return;
+    private refreshFailed(signal: AbortSignal, stored: StoredToken, started: number, error: unknown): void {
+        if (signal.aborted || isAbort(error) || this.epochValue !== started) return;
         if (statusOf(error) !== 401) return;
         if (this.session.token && this.session.token !== stored.token) return;
         if (stored.persistent) this.session.releaseOwned(stored.owner);
