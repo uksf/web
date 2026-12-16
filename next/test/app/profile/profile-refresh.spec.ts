@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 import { http, HttpResponse } from 'msw';
 import { apiUrl } from '../mock-api';
 import { commandHandlers, initialState, type Call } from '../command-org/command-mock';
-import { hartley, mockProfile } from './profile-mock';
+import { requestHandlers, type Sent } from '../cmd-requests/handlers';
+import { hartley, mockProfile, whitlock } from './profile-mock';
 
 test('explicit own profile name change refreshes the shell snapshot', async ({ page }) => {
     let self = { ...hartley, id: 'self' };
@@ -56,4 +57,32 @@ test('qualification mutation invalidates profile qualifications and training', a
     await expect(page.getByLabel('Medical 2: held')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Training and qualifications' }).getByText('Medic', { exact: true })).toBeVisible();
     expect(trainingReads).toBeGreaterThan(1);
+});
+
+test('multi-member training update refreshes the member profile training', async ({ page }) => {
+    let held = ['nv'];
+    const sent: Sent[] = [];
+    await mockProfile(page, { role: 'admin', others: { ellingham: { ...whitlock, id: 'ellingham', firstname: 'Owen', lastname: 'Ellingham' } }, extra: [
+        http.get(`${apiUrl}/accounts/training`, ({ request }) => HttpResponse.json(new URL(request.url).searchParams.getAll('ids').map(id => ({ id, trainings: id === 'ellingham' ? held : [] })))),
+        http.patch(`${apiUrl}/accounts/training`, async ({ request }) => { const body = await request.json() as { trainingIds: string[] }; held = [...held, ...body.trainingIds]; return new HttpResponse(null, { status: 200 }); }),
+        ...requestHandlers(sent)
+    ] });
+    const training = page.getByRole('region', { name: 'Training and qualifications' });
+    await page.goto('/profile/ellingham');
+    await expect(training.getByText('Night Vision', { exact: true })).toBeVisible();
+    await expect(training.getByText('Fast Rope Qualified', { exact: true })).toHaveCount(0);
+    await page.getByRole('link', { name: 'Command', exact: true }).first().click();
+    await page.getByRole('link', { name: 'Requests', exact: true }).first().click();
+    await page.getByRole('button', { name: 'New request' }).click();
+    const dialog = page.getByRole('dialog', { name: 'New request' });
+    await dialog.getByRole('tab', { name: 'Update training' }).click();
+    for (const [label, value] of [['Members', 'Pte.Ellingham.O'], ['Members', 'Pte.Dunmore.W'], ['Training', 'Fast Rope Qualified']]) {
+        await dialog.getByRole('combobox', { name: label }).fill(value);
+        await page.getByRole('option', { name: value }).click();
+    }
+    await dialog.locator('button[type=submit]').click();
+    await expect(dialog).toHaveCount(0);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/profile\/ellingham$/);
+    await expect(training.getByText('Fast Rope Qualified', { exact: true })).toBeVisible();
 });

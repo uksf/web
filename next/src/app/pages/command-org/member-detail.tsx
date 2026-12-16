@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { apiKey, useApiMutation } from '../../query';
+import { apiKey, invalidateTraining, useApiMutation } from '../../query';
 import { Flag } from './flag';
 import type { RequestKind } from '../cmd-requests/request-kinds';
 import { memberName, type Member } from './types';
@@ -17,7 +17,7 @@ export function useQualifications(member: Member, onSaved: (next: Qualifications
         save.mutate(next, {
             onSuccess: () => {
                 void client.invalidateQueries({ queryKey: apiKey(`/accounts/${encodeURIComponent(member.id)}/qualifications`) });
-                void client.invalidateQueries({ queryKey: apiKey(`/accounts/training?${new URLSearchParams([['ids', member.id]])}`) });
+                void invalidateTraining(client);
             },
             onError: error => { onSaved(member.qualifications); onError(error); }
         });

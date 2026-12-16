@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Fragment, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { apiKey, useApiQuery } from '../../query';
+import { invalidateTraining, useApiQuery } from '../../query';
 import { ChipPicker } from './chip-picker';
 import type { FooterState } from './request-form';
 import { useMembers } from './request-kinds';
@@ -52,8 +52,7 @@ export function TrainingForm({ memberIds, onDone, footer, phone }: { memberIds: 
     const held = useHeld(members);
     const client = useQueryClient();
     const { pending, send } = useSend(() => {
-        const path = heldPath(members);
-        if (path) void client.invalidateQueries({ queryKey: apiKey(path) });
+        void invalidateTraining(client);
         onDone();
     });
     const labels = Object.fromEntries([...memberOptions, ...trainingOptions].map(option => [option.value, option.label]));

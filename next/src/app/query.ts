@@ -44,3 +44,7 @@ export function useSetApiData() {
     const client = useQueryClient();
     return <T>(path: string, update: (current: T | undefined) => T) => client.setQueryData<T>(apiKey(path), update);
 }
+
+export function invalidateTraining(client: QueryClient) {
+    return client.invalidateQueries({ predicate: query => query.queryKey[0] === 'api' && String(query.queryKey[1]).startsWith('/accounts/training') });
+}
