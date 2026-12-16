@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Subject } from 'rxjs';
 import { OperationsServersComponent } from './operations-servers.component';
 import { GameServer, StopPhase } from '../../models/game-server';
-import { makeServer, setupOperationsServersSpec, teardownOperationsServersSpec } from './operations-servers.spec-setup';
+import { killAllTargets, makeServer, setupOperationsServersSpec, teardownOperationsServersSpec } from './operations-servers.spec-setup';
 
 describe('OperationsServersComponent kill data-loss confirmation', () => {
     let component: OperationsServersComponent;
@@ -45,7 +45,7 @@ describe('OperationsServersComponent kill data-loss confirmation', () => {
         dialogAfterClosed$.next(true);
 
         expect(mockDialog.open.mock.calls[0][1].data.message).toContain('There could be players still on');
-        expect(mockGameServersService.killAllServers).toHaveBeenCalledWith(false);
+        expect(mockGameServersService.killAllServers).toHaveBeenCalledWith(killAllTargets, false);
     });
 
     it('kill all names every saving server and sends the confirmation', () => {
@@ -56,7 +56,7 @@ describe('OperationsServersComponent kill data-loss confirmation', () => {
         dialogAfterClosed$.next(true);
 
         expect(mockDialog.open.mock.calls[0][1].data.message).toContain('Main and Training are still saving');
-        expect(mockGameServersService.killAllServers).toHaveBeenCalledWith(true);
+        expect(mockGameServersService.killAllServers).toHaveBeenCalledWith(killAllTargets, true);
     });
 
     it('kill all does nothing when the warning is rejected', () => {

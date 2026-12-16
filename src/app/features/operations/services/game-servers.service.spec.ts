@@ -128,12 +128,19 @@ describe('GameServersService', () => {
         expect(mockHttpClient.post).toHaveBeenCalledWith('http://localhost:5500/gameservers/server2/kill?confirmDataLoss=false', null);
     });
 
-    it('killAllServers calls POST /gameservers/killall with the data-loss confirmation the admin gave', () => {
-        service.killAllServers(true).subscribe();
-        service.killAllServers(false).subscribe();
+    it('killAllTargets calls GET /gameservers/killall', () => {
+        service.killAllTargets().subscribe();
 
-        expect(mockHttpClient.post).toHaveBeenCalledWith('http://localhost:5500/gameservers/killall?confirmDataLoss=true', null);
-        expect(mockHttpClient.post).toHaveBeenCalledWith('http://localhost:5500/gameservers/killall?confirmDataLoss=false', null);
+        expect(mockHttpClient.get).toHaveBeenCalledWith('http://localhost:5500/gameservers/killall');
+    });
+
+    it('killAllServers posts the confirmed processes with the data-loss confirmation the admin gave', () => {
+        const targets = [{ processId: 4101 }];
+        service.killAllServers(targets, true).subscribe();
+        service.killAllServers(targets, false).subscribe();
+
+        expect(mockHttpClient.post).toHaveBeenCalledWith('http://localhost:5500/gameservers/killall?confirmDataLoss=true', targets);
+        expect(mockHttpClient.post).toHaveBeenCalledWith('http://localhost:5500/gameservers/killall?confirmDataLoss=false', targets);
     });
 
     it('addServer calls PUT /gameservers with JSON Content-Type header', () => {

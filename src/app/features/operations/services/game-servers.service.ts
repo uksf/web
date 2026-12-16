@@ -48,8 +48,12 @@ export class GameServersService {
         return this.httpClient.post<void>(`${this.urls.apiUrl}/gameservers/${serverId}/kill?confirmDataLoss=${confirmDataLoss}`, null);
     }
 
-    killAllServers(confirmDataLoss: boolean): Observable<void> {
-        return this.httpClient.post<void>(`${this.urls.apiUrl}/gameservers/killall?confirmDataLoss=${confirmDataLoss}`, null);
+    killAllTargets(): Observable<unknown[]> {
+        return this.httpClient.get<unknown[]>(`${this.urls.apiUrl}/gameservers/killall`);
+    }
+
+    killAllServers(targets: unknown[], confirmDataLoss: boolean): Observable<void> {
+        return this.httpClient.post<void>(`${this.urls.apiUrl}/gameservers/killall?confirmDataLoss=${confirmDataLoss}`, targets);
     }
 
     addServer(body: string): Observable<unknown> {

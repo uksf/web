@@ -25,6 +25,8 @@ export const makeServer = (overrides: Partial<any> = {}) => ({
     ...overrides
 });
 
+export const killAllTargets = [{ processId: 4101 }, { processId: 4102 }, { processId: 4103 }];
+
 export function setupOperationsServersSpec() {
     (globalThis as any).window = { setInterval: vi.fn().mockReturnValue(1), clearInterval: vi.fn() };
 
@@ -39,6 +41,7 @@ export function setupOperationsServersSpec() {
         launchServer: vi.fn().mockReturnValue(of(undefined)),
         stopServer: vi.fn().mockReturnValue(of(undefined)),
         killServer: vi.fn().mockReturnValue(of(undefined)),
+        killAllTargets: vi.fn().mockReturnValue(of(killAllTargets)),
         killAllServers: vi.fn().mockReturnValue(of(undefined))
     };
     const mockDialog: any = {

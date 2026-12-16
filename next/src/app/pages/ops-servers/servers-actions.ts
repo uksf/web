@@ -7,7 +7,7 @@ import { errorText, useTransfer } from './transfer';
 
 export type ServerDialog =
     | { kind: 'stop' | 'kill' | 'delete'; server: GameServer }
-    | { kind: 'killAll' }
+    | { kind: 'killAll'; targets: unknown[] }
     | { kind: 'report'; report: MissionReport; rest: MissionReport[] }
     | { kind: 'mixed'; files: File[] };
 
@@ -66,7 +66,7 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
         if (open.kind === 'stop') void busy(open.server.id, () => send(`/gameservers/${encodeURIComponent(open.server.id)}/stop`));
         if (open.kind === 'kill') void busy(open.server.id, () => send(`/gameservers/${encodeURIComponent(open.server.id)}/kill?confirmDataLoss=${isSaving(open.server)}`));
         if (open.kind === 'delete') void busy(open.server.id, async () => { await api.request('DELETE', `/gameservers/${encodeURIComponent(open.server.id)}`); onDeleted(); });
-        if (open.kind === 'killAll') void busy('all', () => send(`/gameservers/killall?confirmDataLoss=${servers.some(isSaving)}`));
+        if (open.kind === 'killAll') void busy('all', () => send(`/gameservers/killall?confirmDataLoss=${servers.some(isSaving)}`, open.targets));
         if (open.kind === 'mixed') void upload(open.files);
         if (open.kind === 'report' && open.rest.length) setDialog({ kind: 'report', report: open.rest[0], rest: open.rest.slice(1) });
     };
@@ -102,6 +102,7 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
         });
         order.mutateAsync({ previousIndex: from, newIndex: to }).catch(error => { messages.show(errorText(error, 'The order could not be saved')); refetch(); });
     };
+    const openKillAll = () => api.request<unknown[]>('GET', '/gameservers/killall').then(targets => setDialog({ kind: 'killAll', targets })).catch(error => messages.show(errorText(error, 'The running Arma processes could not be read')));
     const toggleControl = (disabled: boolean) => send('/gameservers/disabled', { state: !disabled }).then(refetch).catch(error => messages.show(errorText(error, 'An error occurred')));
-    return { pending, results, dialog, uploading, setDialog, launch, stop, confirm, upload, dropFiles, move, toggleControl, dismiss: (id: string) => setResults(({ [id]: _, ...rest }) => rest) };
+    return { pending, results, dialog, uploading, setDialog, openKillAll, launch, stop, confirm, upload, dropFiles, move, toggleControl, dismiss: (id: string) => setResults(({ [id]: _, ...rest }) => rest) };
 }

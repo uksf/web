@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { HttpResponse } from 'msw';
-import { failedLaunch, launchWarnings, offlineServers, runningServers, server } from './servers-fixtures';
+import { failedLaunch, killAllTargets, launchWarnings, offlineServers, runningServers, server } from './servers-fixtures';
 import { openServers } from './setup';
 
 test('the servers page lists the servers from the API and shows the selected one', async ({ page }) => {
@@ -98,12 +98,12 @@ test('server state follows the servers hub', async ({ page }) => {
     await expect(page.getByRole('switch', { name: 'Server control' })).toHaveAttribute('aria-checked', 'false');
 });
 
-test('kill all posts killall after the confirmation', async ({ page }) => {
+test('kill all posts the confirmed processes after the confirmation', async ({ page }) => {
     const { calls } = await openServers(page);
     await page.getByRole('button', { name: /Kill \d+ Arma/ }).click();
     await expect(page.getByRole('alertdialog')).toContainText('Tertiary is still saving');
     await page.getByRole('alertdialog').getByRole('button', { name: 'Kill 3 instances' }).click();
-    await expect.poll(() => calls).toEqual([{ method: 'POST', path: '/gameservers/killall?confirmDataLoss=true', body: undefined }]);
+    await expect.poll(() => calls).toEqual([{ method: 'POST', path: '/gameservers/killall?confirmDataLoss=true', body: killAllTargets }]);
 });
 
 test('a SERVERS member without ADMIN cannot add, delete or kill', async ({ page }) => {
