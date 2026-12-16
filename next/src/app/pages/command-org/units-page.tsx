@@ -80,12 +80,12 @@ function Units({ tree, units, refetch }: { tree: UnitTree; units: Unit[]; refetc
         edit.mutate(unit, { onSuccess: () => { done(); client.removeQueries({ queryKey: apiKey(`/units/${unit.id}`) }); }, onError: showError });
     };
     const select = (unit: FlatUnit) => update({ unit: unit.node.id });
-    const onMove = (next: UnitMove) => move.mutate(next, { onSuccess: refetch, onError: error => { showError(error); refetch(); } });
+    const onMove = (next: UnitMove) => move.mutate(next, { onSuccess: () => { void client.invalidateQueries({ queryKey: apiKey(`/units/${next.unitId}`), refetchType: 'none' }); refetch(); }, onError: error => { showError(error); refetch(); } });
     const newDraft: UnitDraft = { name: '', shortname: '', parent: parentOptions(units, tabs.indexOf(tab))[0]?.value ?? '', branch: tabs.indexOf(tab), teamspeakGroup: '', discordRoleId: '', callsign: '', icon: '', preferShortname: false };
     const path = flat.find(unit => unit.node.id === selectedId)?.path ?? [];
     const editor = () => {
         if (creating) return <UnitEditor key={`new-${tab[0]}`} initial={newDraft} units={units} path={[]} pending={pending} phone={phone} onSubmit={submit} onCancel={close} onDelete={close} />;
-        if (detail.isPending) return <div className="pn u7p"><PageLoading /></div>;
+        if (detail.isPending || (detail.isStale && detail.isFetching)) return <div className="pn u7p"><PageLoading /></div>;
         if (detail.isError) return <div className="pn u7p"><PageFailed title="That unit did not load" onRetry={() => void detail.refetch()} /></div>;
         return <UnitEditor key={detail.data.id} initial={draftOf(detail.data)} units={units} editing={detail.data} path={path} pending={pending} phone={phone} onSubmit={submit} onCancel={close} onDelete={() => setDeleting(detail.data)} />;
     };
