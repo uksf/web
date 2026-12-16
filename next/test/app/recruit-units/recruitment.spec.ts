@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { mockApi } from '../mock-api';
+import { http, HttpResponse } from 'msw';
+import { apiUrl, mockApi } from '../mock-api';
+import { funnel } from './rec-fixtures';
 import { recruiterOptions } from './rec-mock';
 
 const now = new Date('2026-12-09T12:00:00Z');
@@ -54,6 +56,32 @@ test('recruiter sees their applications, others, history, activity and statistic
     await expect(page.getByTestId('statistics')).toContainText('Accepted1896');
     await cards.nth(1).getByRole('link', { name: 'Tom Mercer' }).click();
     await expect(page).toHaveURL(/\/recruitment\/tom$/);
+});
+
+test('statistics round durations before splitting minutes and seconds', async ({ page }) => {
+    const { mock } = recruiterOptions();
+    mock.extra = [http.get(`${apiUrl}/application/analytics/funnel`, () => HttpResponse.json({
+        ...funnel,
+        lastMonth: { ...funnel.lastMonth, avgDuration: { overall: 59.6, bounced: 119.6, proceeded: 0 } }
+    })), ...(mock.extra ?? [])];
+    await mockApi(page, mock);
+    await page.goto('/recruitment');
+    const stats = page.getByTestId('statistics');
+    await expect(stats).toContainText('All visitors1m 00s');
+    await expect(stats).toContainText('Left without Next2m 00s');
+    await expect(stats).toContainText('Pressed Next0s');
+});
+
+test('history search shows a visible keyboard focus indicator', async ({ page }) => {
+    const { mock } = recruiterOptions();
+    await mockApi(page, mock);
+    await page.goto('/recruitment');
+    const input = page.getByRole('textbox', { name: 'Search history' });
+    await input.focus();
+    await expect(input).toBeFocused();
+    const style = await input.evaluate(element => ({ style: getComputedStyle(element).outlineStyle, width: getComputedStyle(element).outlineWidth }));
+    expect(style.style).not.toBe('none');
+    expect(style.width).not.toBe('0px');
 });
 
 test('account updates refresh the active list, history and statistics', async ({ page }) => {

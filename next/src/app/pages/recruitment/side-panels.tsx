@@ -50,9 +50,9 @@ export function ActivityPanel({ activity, lead, me, phone }: { activity: Activit
 const share = (data: FunnelData, count: number) => data.stages.infoPageViews ? count / data.stages.infoPageViews * 100 : 0;
 
 export function formatDuration(seconds: number): string {
-    if (seconds === 0) return '0s';
-    const minutes = Math.floor(seconds / 60);
-    const rest = Math.round(seconds % 60);
+    const rounded = Math.round(seconds);
+    const minutes = Math.floor(rounded / 60);
+    const rest = rounded % 60;
     return minutes === 0 ? `${rest}s` : `${minutes}m ${String(rest).padStart(2, '0')}s`;
 }
 
