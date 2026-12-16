@@ -99,3 +99,16 @@ test('deployment failure retries successfully', async ({ page }) => {
     await card.getByRole('button', { name: 'Try again' }).click();
     await expect(card).toContainText('Altis');
 });
+
+for (const [label, role, path] of [['owner', 'member', '/profile'], ['member', 'admin', `/profile/${otherId}`]] as const) {
+    for (const [size, width, height] of [['desktop', 1440, 900], ['phone', 375, 812]] as const) {
+        test(`${label} ${size} profile screenshot`, async ({ page }) => {
+            await page.setViewportSize({ width, height });
+            await setup(page, role);
+            await page.goto(path);
+            await expect(page.getByRole('region', { name: 'Deployments' })).toContainText('Altis');
+            await expect(page.getByRole('region', { name: 'Training and qualifications' }).getByText('Medic', { exact: true })).toBeVisible();
+            await page.screenshot({ path: `test-results/profile-wire-${label}-${size}.png`, fullPage: true, animations: 'disabled' });
+        });
+    }
+}
