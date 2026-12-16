@@ -27,6 +27,18 @@ export function dayOf(value: string): Day {
 }
 
 export const dateOf = (day: Day) => new Date(day * dayMs);
+
+export function londonBoundary(day: Day, end: boolean): Date {
+    const wallTime = day * dayMs + (end ? dayMs - 1000 : 0);
+    let instant = wallTime;
+    for (let attempt = 0; attempt < 2; attempt++) {
+        const parts = londonParts(new Date(instant));
+        const londonHour = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour);
+        const offset = londonHour - Math.floor(instant / 3_600_000) * 3_600_000;
+        instant = wallTime - offset;
+    }
+    return new Date(instant);
+}
 export const weekday = (day: Day) => dateOf(day).getUTCDay();
 export const monday = (day: Day) => day - (weekday(day) + 6) % 7;
 export const isOp = (day: Day) => weekday(day) === 6;

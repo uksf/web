@@ -1,9 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
-import { history, myRequests } from './fixtures';
+import { history, myRequests, otherRequests } from './fixtures';
 import { openRequests, type Sent } from './handlers';
 
 const card = (page: Page, name: string) => page.getByRole('article', { name });
 const reviewCalls = (sent: Sent[]) => sent.filter(call => call.method === 'PATCH');
+
+test('a London summer LOA card displays the civil day', async ({ page }) => {
+    const request = otherRequests[0];
+    await openRequests(page, { other: [{ ...request, data: { ...request.data, displayFrom: '2027-06-30T23:00:00Z', displayValue: '2027-07-01T22:59:59Z' } }] });
+    await expect(card(page, 'Loa for Pte.Fenwick.C')).toContainText('Thu 1 Jul');
+    await expect(card(page, 'Loa for Pte.Fenwick.C')).not.toContainText('Wed 30 Jun');
+});
 
 test('lists requests waiting on you and other requests from the API', async ({ page }) => {
     const { calls } = await openRequests(page);

@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from 'react';
-import { dateOf, isOp, isTraining, parseUkDay, type Day } from './loa-dates';
+import { isOp, isTraining, londonBoundary, parseUkDay, type Day } from './loa-dates';
 import { PersDialog } from './pers-dialog';
 
 export type LoaForm = { reason: string; start: string; end: string; emergency: boolean };
@@ -8,18 +8,13 @@ type Problems = { start: string | null; end: string | null; late: boolean; body:
 
 const empty: LoaForm = { reason: '', start: '', end: '', emergency: false };
 
-function localDate(day: Day, hours: number, minutes: number, seconds: number) {
-    const date = dateOf(day);
-    return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), hours, minutes, seconds);
-}
-
 export function loaProblems(values: LoaForm, today: Day, hour: number): Problems {
     const start = parseUkDay(values.start), end = parseUkDay(values.end);
     const startError = start !== null && start < today ? 'Start date cannot be in the past' : null;
     const endError = end === null ? null : end < today ? 'End date cannot be in the past' : start !== null && end < start ? 'End date cannot be before start date' : null;
     const late = start === today && (isOp(start) || isTraining(start)) && hour >= 12;
     const ready = !!values.reason.trim() && start !== null && end !== null && !startError && !endError;
-    return { start: startError, end: endError, late, body: ready ? { reason: values.reason, start: localDate(start, 0, 0, 0), end: localDate(end, 23, 59, 59), emergency: late && values.emergency, late } : null };
+    return { start: startError, end: endError, late, body: ready ? { reason: values.reason, start: londonBoundary(start, false), end: londonBoundary(end, true), emergency: late && values.emergency, late } : null };
 }
 
 function Checkbox({ checked, label, onChange }: { checked: boolean; label: string; onChange: (checked: boolean) => void }) {

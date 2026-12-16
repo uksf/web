@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useHub } from '../../hubs';
 import { useApiQuery } from '../../query';
+import { dayName, dayOf } from '../personnel/loa-dates';
 
 export const reviewState = { approved: 0, rejected: 1, pending: 2 } as const;
 
@@ -52,7 +53,7 @@ export function typeStyle(colorKey: string, displayType: string): { label: strin
     return { label, icon, colour };
 }
 
-const dayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+
 const stampFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 const shortFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
 const longDayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -63,7 +64,7 @@ export const longDate = (date: string) => longDayFormat.format(new Date(date));
 
 export function change(request: CommandRequest): [from: string, to: string] {
     if (request.type !== 'Loa') return [request.displayFrom || 'None', request.displayValue || 'None'];
-    return [dayFormat.format(new Date(request.displayFrom)), dayFormat.format(new Date(request.displayValue))];
+    return [dayName(dayOf(request.displayFrom)), dayName(dayOf(request.displayValue))];
 }
 
 export const canReview = (request: RequestItem, accountId: string) => request.reviews.some(review => review.id === accountId && review.state === reviewState.pending);
