@@ -8,6 +8,23 @@ type Found = { at: string; problems: ControlProblem[] };
 
 const widths = [320, 375, 640, 768, 1024, 1280, 1440, 1920];
 
+async function routeReady(page: Page, path: string) {
+    if (path === '/recruitment') {
+        await expect(page.getByTestId('applicant-card').first()).toBeVisible();
+        if ((page.viewportSize()?.width ?? 0) < 768) await expect(page.getByRole('tab', { name: 'History' })).toBeVisible();
+        else await expect(page.getByRole('textbox', { name: 'Search history' })).toBeVisible();
+    } else if (path.startsWith('/recruitment/')) {
+        await expect(page.getByTestId('application-dates')).toBeVisible();
+        await expect(page.getByRole('tab', { name: /Recruiter chat/ })).toBeVisible();
+    } else if (path === '/units/air-troop') {
+        await expect(page.getByRole('heading', { name: 'Air Troop' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Back' })).toBeVisible();
+    } else {
+        await expect(page.getByTestId('orbat').locator('.u8n').first()).toBeVisible();
+        await expect(page.getByRole('navigation', { name: 'ORBAT views' }).getByRole('link', { name: 'Auxiliary ORBAT' })).toBeAttached();
+    }
+}
+
 async function audit(page: Page, label: string, found: Found[]) {
     await page.locator('#main').waitFor();
     await page.waitForLoadState('networkidle');
@@ -31,12 +48,20 @@ for (const section of sections) {
             await page.setViewportSize({ width, height: 900 });
             for (const path of section.paths) {
                 await page.goto(path);
+                await routeReady(page, path);
                 await audit(page, `${path} @${width}`, found);
             }
         }
         expect(found).toEqual([]);
     });
 }
+
+test('route audit rejects a failed recruitment response', async ({ page }) => {
+    await mockApi(page, recruiterOptions({ failActive: true }).mock);
+    await page.goto('/recruitment');
+    await expect(page.getByText('Active applications failed to load')).toBeVisible();
+    await expect(routeReady(page, '/recruitment')).rejects.toThrow();
+});
 
 test('recruitment dialogs and tabs have only real controls', async ({ page }) => {
     await mockApi(page, recruiterOptions({ lead: true }).mock);
