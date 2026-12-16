@@ -56,6 +56,22 @@ test('recruiter sees their applications, others, history, activity and statistic
     await expect(page).toHaveURL(/\/recruitment\/tom$/);
 });
 
+test('account updates refresh the active list, history and statistics', async ({ page }) => {
+    const { mock } = recruiterOptions();
+    const { calls, hubs } = await mockApi(page, mock);
+    await page.goto('/recruitment');
+    await expect(page.getByTestId('history').locator('a.rcr')).toHaveCount(15);
+    await expect.poll(() => hubs.connected('all')).toBe(true);
+    const count = (prefix: string) => calls.filter(call => call.startsWith(prefix)).length;
+    const active = count('GET /recruitment/applications/active');
+    const history = count('GET /recruitment/applications/completed');
+    const stats = count('GET /recruitment/stats');
+    hubs.send('all', 'ReceiveAccountUpdate', 'tom');
+    await expect.poll(() => count('GET /recruitment/applications/active')).toBeGreaterThan(active);
+    await expect.poll(() => count('GET /recruitment/applications/completed')).toBeGreaterThan(history);
+    await expect.poll(() => count('GET /recruitment/stats')).toBeGreaterThan(stats);
+});
+
 test('history search, SR1 filter, sort and paging call the API and keep the URL', async ({ page }) => {
     const { mock, api } = recruiterOptions();
     await mockApi(page, mock);

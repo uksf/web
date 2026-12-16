@@ -4,13 +4,14 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
 import { useCore } from '../../core-context';
-import { apiKey, useApiMutation, useApiQuery } from '../../query';
+import { useHub } from '../../hubs';
+import { useApiMutation, useApiQuery } from '../../query';
 import { usePhone } from '../../shell/use-phone';
 import { PageNotFound, QueryView } from '../../states';
 import { type Confirm, ConfirmDialog, DecisionButtons, RecruiterSelect } from './application-actions';
 import { ApplicationPanel, CandidatePanel, ContactsPanel, ContactStrip, ExperiencePanel } from './application-panels';
 import { type ChatTab, ChatTabs, CommentThread, useThreadCount } from './chat-panel';
-import { ApplicationState, type ApplicationStateValue, type DetailedApplication, fullName, paths } from './recruitment-data';
+import { ApplicationState, type ApplicationStateValue, type DetailedApplication, fullName, paths, refreshRecruitment } from './recruitment-data';
 import '../../../ui/select.css';
 import './recruitment.css';
 
@@ -21,7 +22,9 @@ type Actions = { busy: boolean; lead: boolean; onState: (state: ApplicationState
 function useActions(id: string) {
     const client = useQueryClient();
     const { messages } = useCore();
-    const reload = () => Promise.all([client.invalidateQueries({ queryKey: apiKey(paths.application(id)) }), client.invalidateQueries({ queryKey: apiKey(paths.active) }), client.invalidateQueries({ predicate: query => String(query.queryKey[1]).startsWith('/commentthread/canpost/') })]);
+    const reload = () => refreshRecruitment(client);
+    const refresh = () => void reload();
+    useHub('all', { ReceiveAccountUpdate: refresh }, refresh);
     const state = useApiMutation<{ updatedState: ApplicationStateValue }>('POST', paths.application(id));
     const assign = useApiMutation<{ newRecruiter: string }>('POST', `${paths.application(id)}/recruiter`);
     const failed = (error: { error?: string }) => messages.show(error.error || 'The change was not saved');

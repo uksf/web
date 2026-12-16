@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, type QueryClient } from '@tanstack/react-query';
 import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
 import { apiKey } from '../../query';
@@ -50,6 +50,13 @@ export const paths = {
     teamspeak: (id: string) => `/teamspeak/${id}/onlineUserDetails`,
     discord: (id: string) => `/discord/${id}/onlineUserDetails`
 };
+
+export function refreshRecruitment(client: QueryClient) {
+    return client.invalidateQueries({ predicate: query => {
+        const path = query.queryKey[0] === 'api' ? query.queryKey[1] : '';
+        return typeof path === 'string' && (path.startsWith('/recruitment/applications/') || path === paths.stats || path.startsWith('/commentthread/canpost/'));
+    } });
+}
 
 export function useOnline(path: string) {
     const { api } = useCore();
