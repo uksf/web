@@ -64,8 +64,10 @@ export class GameServersService {
         });
     }
 
-    checkServerExists(value: unknown, server: unknown): Observable<boolean> {
-        return this.httpClient.post<boolean>(`${this.urls.apiUrl}/gameservers/${value}`, server);
+    checkServerExists(value: unknown, server: { id?: string } | null): Observable<boolean> {
+        const params = new URLSearchParams({ name: String(value ?? '') });
+        if (server?.id) params.set('id', server.id);
+        return this.httpClient.get<boolean>(`${this.urls.apiUrl}/gameservers/available?${params}`);
     }
 
     getServerMods(serverId: string): Observable<ServerMod[]> {

@@ -2,6 +2,17 @@ import { expect, test } from '@playwright/test';
 import { offlineServers } from './servers-fixtures';
 import { openServers } from './setup';
 
+test('a reserved server name is checked on the read route and never posted to kill or disable', async ({ page }) => {
+    const { calls } = await openServers(page, 'admin', { servers: offlineServers() });
+    await page.getByRole('link', { name: /Add server/ }).first().click();
+    const form = page.getByRole('form', { name: 'New server' });
+    await form.getByLabel('Name', { exact: true }).fill('killall');
+    await expect.poll(() => calls.some(call => call.path.startsWith('/gameservers/available?name=killall'))).toBe(true);
+    await form.getByLabel('Name', { exact: true }).fill('disabled');
+    await expect.poll(() => calls.some(call => call.path.startsWith('/gameservers/available?name=disabled'))).toBe(true);
+    expect(calls.some(call => call.method === 'POST' && (call.path === '/gameservers/killall' || call.path === '/gameservers/disabled'))).toBe(false);
+});
+
 test('an admin adds a server with three headless clients', async ({ page }) => {
     const { calls } = await openServers(page, 'admin', { servers: offlineServers() });
     await page.getByRole('link', { name: /Add server/ }).first().click();

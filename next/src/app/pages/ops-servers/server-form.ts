@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useApiMutation, useApiQuery } from '../../query';
+import { useApiQuery } from '../../query';
 import type { ModLoad } from './editor-fields';
 import { serverOption, type GameServer, type ServerMod } from './servers-model';
 
@@ -35,18 +35,20 @@ export function missingFields(draft: ServerDraft): Partial<Record<keyof ServerDr
 }
 
 export function useTaken(value: string, original: string | undefined, server: GameServer | undefined): boolean {
-    const check = useApiMutation<object, GameServer | null>('POST', () => `/gameservers/${encodeURIComponent(value.trim())}`);
-    const [taken, setTaken] = useState(false);
+    const [path, setPath] = useState<string | null>(null);
     useEffect(() => {
-        setTaken(false);
-        if (!value.trim() || value.trim() === original) return;
-        let live = true;
-        const timer = window.setTimeout(() => {
-            check.mutateAsync(server ?? {}).then(result => { if (live) setTaken(!!result); }).catch(() => undefined);
-        }, 200);
-        return () => { live = false; window.clearTimeout(timer); };
-    }, [value]);
-    return taken;
+        const name = value.trim();
+        if (!name || name === original) {
+            setPath(null);
+            return;
+        }
+        const params = new URLSearchParams({ name });
+        if (server?.id) params.set('id', server.id);
+        const timer = window.setTimeout(() => setPath(`/gameservers/available?${params}`), 200);
+        return () => window.clearTimeout(timer);
+    }, [value, original, server?.id]);
+    const check = useApiQuery<boolean>(path);
+    return path !== null && check.data === true;
 }
 
 export function useAvailableMods(server: GameServer | undefined) {
