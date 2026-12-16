@@ -3,9 +3,11 @@
 #ops-root.opm.opm:has(.mission-files-page) .vh-h { position: sticky; top: 0; z-index: 4; }
 #ops-root.opm:has(.mission-files-page) .vh-n { position: sticky; top: 64px; align-self: flex-start; height: calc(100vh - 64px); }
 #ops-root.opm .mission-files-page .mtb { position: sticky; top: 88px; z-index: 4; }
-#ops-root.opm .mission-files-page.is-scrolled .mtb { background: var(--bg); }
-#ops-root.opm .mission-files-page.is-scrolled .mtb::before { content: ''; position: absolute; z-index: 0; top: -24px; right: -44px; bottom: -12px; left: -44px; background: var(--bg); }
+#ops-root.opm .mission-files-page.is-scrolled .mtb { background: #15130f; }
+#ops-root.opm .mission-files-page.is-scrolled .mtb::before { content: ''; position: absolute; z-index: 0; top: -24px; right: -44px; bottom: -12px; left: -44px; background: #15130f; }
 #ops-root.opm .mission-files-page.is-scrolled .mtb > * { position: relative; z-index: 1; }
 #ops-root.opm .mission-files-page .pn.tbl { overflow: visible; }
 #ops-root.opm .mission-files-page .tr.th { position: sticky; top: 140px; z-index: 3; background: linear-gradient(var(--fill-ghost), var(--fill-ghost)), var(--panel); }
 #ops-root.opm .mission-files-page :not(.gp3) > .pn.tbl > .tr.th { border-radius: 5px 5px 0 0; }
+#ops-root.opm .mission-files-page.is-scrolled :not(.gp3) > .pn.tbl > .tr.th { z-index: 5; box-shadow: inset 0 0 0 1px var(--hairline); }
+#ops-root.opm .mission-files-page.is-scrolled:not(:has(.fold3)) .mtb::before { bottom: -50px; box-shadow: 0 10px 18px -8px rgba(0, 0, 0, 0.7); }
