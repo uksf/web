@@ -49,7 +49,6 @@ function Impersonate() {
         setPending(true);
         const signal = turn.current.signal;
         auth.impersonate(account, signal).then(() => {
-            if (signal.aborted) return;
             client.clear();
             navigate('/home');
         }, (error: ApiError) => {

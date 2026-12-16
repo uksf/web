@@ -75,7 +75,7 @@ export function IdentityStep({ onPrevious }: { onPrevious: () => void }) {
             } else {
                 await auth.signup({ ...body, password: values.password }, signal);
             }
-            if (!signal.aborted) trackEvent(api, 'account_created');
+            trackEvent(api, 'account_created');
         } catch (error) {
             if (!isAbort(error) && !signal.aborted) messages.show(failure(error, 'Account creation failed'));
         } finally {

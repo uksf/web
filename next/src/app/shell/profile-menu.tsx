@@ -55,7 +55,6 @@ export function ProfileMenu() {
         setOpen(false);
         const signal = turn.current.signal;
         auth.stopImpersonating(signal).then(() => {
-            if (signal.aborted) return;
             client.clear();
             navigate('/home');
         }, (error: { error?: string; name?: string }) => {

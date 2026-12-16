@@ -29,6 +29,7 @@ export class Auth {
     private state: AuthState = signedOut;
     private listeners = new Set<Listener>();
     private chain: Promise<void> = Promise.resolve();
+    private queued = false;
     private active: AbortController | null = null;
     private refreshing: { promise: Promise<void> } | null = null;
     private later: Promise<void> | null = null;
@@ -104,11 +105,12 @@ export class Auth {
         this.active = controller;
         if (screen?.aborted) controller.abort();
         else screen?.addEventListener('abort', () => controller.abort(), { once: true });
-        const task = this.chain.then(() => undefined, () => undefined).then(() => {
-            if (controller.signal.aborted) throw abortError();
-            return run(controller.signal);
-        });
-        this.chain = task.then(() => undefined, () => undefined);
+        const start = () => controller.signal.aborted ? Promise.reject(abortError()) : run(controller.signal);
+        const task = this.queued ? this.chain.then(() => undefined, () => undefined).then(start) : start();
+        this.queued = true;
+        const settled = task.then(() => undefined, () => undefined);
+        this.chain = settled;
+        void settled.finally(() => { if (this.chain === settled) this.queued = false; });
         return task;
     }
 

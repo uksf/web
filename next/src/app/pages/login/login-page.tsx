@@ -63,7 +63,6 @@ function SetPasswordForm({ code, onNewLink }: { code: string; onNewLink: () => v
         setPending(true);
         const signal = turn.current.signal;
         auth.resetPassword(code, values.email, values.password, values.stay, signal).then(() => {
-            if (signal.aborted) return;
             navigate('/home');
         }, failure => {
             if (isAbort(failure) || signal.aborted) return;

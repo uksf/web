@@ -96,6 +96,7 @@ for (const operation of operations) {
     test(`${operation.name} released after a newer sign-in leaves the newer identity`, async () => {
         const context = await begin(operation.before);
         const run = operation.run(context.auth);
+        void run.catch(() => undefined);
         await context.held.reply(operation.obtain, { token: 'candidate' });
         await context.held.reply('/auth/refresh', { token: 'candidate-2' }, 200, 'candidate');
         const stale = await context.held.next('/accounts', 'candidate-2');

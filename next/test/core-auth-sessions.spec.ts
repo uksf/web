@@ -121,6 +121,7 @@ test('a failed credential submission answered after a newer sign-in leaves the n
     const held = new HeldFetch();
     const { auth, storage } = tab(held, new MemoryStorage());
     const failed = auth.login('a@example.com', 'wrong', false);
+    void failed.catch(() => undefined);
     const rejected = await held.next('/auth/login');
     const newer = auth.loginWithPasskey({ flowId: 'flow', credential: { id: 'key' } }, false);
     await held.reply('/auth/passkey', { token: 'newer' });

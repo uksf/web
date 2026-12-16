@@ -34,7 +34,6 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
     const start = () => { autofill.current?.abort(); busy.current = true; setPending(true); setError(''); setPasswordRejected(false); };
 
     const completePasskey = (passkey: PasskeyCredential) => auth.loginWithPasskey(passkey, stay.current, lifetime.current?.signal).then(() => {
-        if (lifetime.current?.signal.aborted) return;
         finish();
     }, (failure: Failure) => {
         if (isAbort(failure) || lifetime.current?.signal.aborted) return;
@@ -78,7 +77,6 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
         start();
         const signal = lifetime.current?.signal;
         auth.login(values.email, values.password, values.stay, signal).then(() => {
-            if (signal?.aborted) return;
             void upgradeAfterPasswordSignIn(api);
             return finish();
         }, (failure: Failure) => {
