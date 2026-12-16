@@ -27,6 +27,7 @@ export function dobError({ day: dayText, month: monthText, year: yearText }: Dob
         if (day > 29) return dobMessages.febhigh;
         if (day === 29 && !leap) return dobMessages.leap;
     }
+    if (new Date(year, month - 1, day) > new Date(now.getFullYear(), now.getMonth(), now.getDate())) return dobMessages.born;
     return '';
 }
 

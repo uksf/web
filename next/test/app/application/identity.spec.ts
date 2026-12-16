@@ -115,3 +115,19 @@ test('a browser whose scrollTo returns a promise still advances to Identity', as
     await toIdentity(page);
     expect(errors).toEqual([]);
 });
+
+test('date of birth rejects a later date in the current year but accepts today and leap day', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-01-15T12:00:00Z'));
+    await openApplication(page, null);
+    await toIdentity(page);
+    await page.getByLabel('Day').fill('16');
+    await page.getByLabel('Month').fill('1');
+    await page.getByLabel('Year').fill('2026');
+    await expect(page.getByText('Surely a time traveller has better things to do?')).toBeVisible();
+    await page.getByLabel('Day').fill('15');
+    await expect(page.getByText('Surely a time traveller has better things to do?')).toHaveCount(0);
+    await page.getByLabel('Day').fill('29');
+    await page.getByLabel('Month').fill('2');
+    await page.getByLabel('Year').fill('2024');
+    await expect(page.getByText(/Invalid date|time traveller/)).toHaveCount(0);
+});
