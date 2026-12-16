@@ -50,3 +50,13 @@ test('a modpack release row uses the shared list style', async ({ page }) => {
     const radius = await row.evaluate(element => getComputedStyle(element).borderTopLeftRadius);
     expect(radius, `release row radius ${radius}`).toBe('6px');
 });
+
+test('a focused control uses the brass ring', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockModpack(page, 'member');
+    await page.goto('/modpack/guide');
+    const button = page.getByRole('button', { name: 'Troubleshooting' });
+    await button.focus();
+    const outline = await button.evaluate(element => getComputedStyle(element).outlineColor);
+    expect(outline, `focus ring ${outline}`).toBe('rgb(224, 194, 122)');
+});
