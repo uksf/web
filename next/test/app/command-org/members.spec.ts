@@ -12,7 +12,7 @@ test('members load a page from the API, the first member opens, and paging asks 
     await expect(page.getByTestId('member-row')).toHaveCount(15);
     await expect(page.getByText(`1 – 15 of ${census.length}`)).toBeVisible();
     await expect(page.getByTestId('member-detail')).toContainText('Abernethy');
-    expect(memberCalls(calls)[0]).toEqual({ page: '1', pageSize: '15', query: '', sortMode: 'Name', sortDirection: '1', viewMode: 'All' });
+    expect(memberCalls(calls)[0]).toEqual({ page: '1', pageSize: '15', query: '', sortMode: 'Rank', sortDirection: '1', viewMode: 'All' });
     await page.getByRole('button', { name: 'Next page' }).click();
     await expect(page).toHaveURL(/page=1/);
     await expect(page.getByText(`16 – 30 of ${census.length}`)).toBeVisible();
@@ -32,9 +32,9 @@ test('search, view mode and sort go to the API and the URL', async ({ page }) =>
     await expect(page.getByTestId('member-row')).toHaveCount(4);
     await expect.poll(() => memberCalls(calls).at(-1)?.viewMode).toBe('Coc');
     await page.getByRole('combobox', { name: 'Sort members' }).click();
-    await page.getByRole('option', { name: 'Rank (High - Low)' }).click();
-    await expect(page).toHaveURL(/sort=rank/);
-    await expect.poll(() => memberCalls(calls).at(-1)).toMatchObject({ sortMode: 'Rank', sortDirection: '1', viewMode: 'Coc' });
+    await page.getByRole('option', { name: 'Name (A - Z)' }).click();
+    await expect(page).toHaveURL(/sort=name/);
+    await expect.poll(() => memberCalls(calls).at(-1)).toMatchObject({ sortMode: 'Name', sortDirection: '1', viewMode: 'Coc' });
 });
 
 test('a qualification switch saves straight away with PUT', async ({ page }) => {

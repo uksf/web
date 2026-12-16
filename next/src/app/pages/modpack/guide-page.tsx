@@ -1,8 +1,8 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Select } from '../../../ui/select';
 import { usePhone } from '../../shell/use-phone';
 import { ModpackFrame } from './frame';
-import { arma3SyncUrl, autoconfigUrl, guideGroups, guideSteps, troubleshooting, type GuideStep } from './guide-data';
+import { arma3SyncUrl, autoconfigUrl, guideSteps, troubleshooting, type GuideStep } from './guide-data';
 
 function Item({ text }: { text: string }) {
     if (!text.includes(autoconfigUrl)) return <li>{text}</li>;
@@ -15,50 +15,23 @@ function Shots({ step }: { step: GuideStep }) {
     return <div className="mgim">{step.shots.map(([caption, file]) => <a className={step.shots.length > 1 ? 'shot s' : 'shot'} key={file} href={`/modpack-guide/${file}.png`} target="_blank" rel="noreferrer" title={`${caption}, open full size`}><img src={`/modpack-guide/${file}.png`} alt={caption} loading="lazy" /></a>)}</div>;
 }
 
-function Step({ step, index }: { step: GuideStep; index: number }) {
-    return <section className="pn mgs" id={`guide-${index + 1}`} aria-labelledby={`guide-${index + 1}-title`}><span className="mgn">{index + 1}</span><div><div className="hd" id={`guide-${index + 1}-title`}>{step.title}</div><ul>{step.items.map(item => <Item text={item} key={item} />)}</ul>{index === 0 ? <div className="act"><a className="gd" href={arma3SyncUrl}><i className="mi">download</i>Download Arma3Sync</a></div> : null}</div><Shots step={step} /></section>;
-}
-
 function Troubleshooting() {
     return <section className="pn mgt" id="guide-help"><div className="hd">Troubleshooting</div><p>If you can't fix your issue, ask an SR1 for help</p>{troubleshooting.map(([title, items]) => <Fragment key={title}><h4>{title}</h4><ul>{items.map(item => <li key={item}>{item}</li>)}</ul></Fragment>)}</section>;
 }
 
-function useActiveSection(ids: string[]): [string, (id: string) => void] {
-    const [active, setActive] = useState(ids[0]);
-    const chosen = useRef(false);
-    useEffect(() => {
-        if (typeof IntersectionObserver === 'undefined') return;
-        const release = () => { chosen.current = false; };
-        const userScrollEvents = ['wheel', 'touchmove', 'keydown'] as const;
-        for (const name of userScrollEvents) window.addEventListener(name, release, { passive: true });
-        const observer = new IntersectionObserver(entries => {
-            if (chosen.current) return;
-            const shown = entries.filter(entry => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-            if (shown) setActive(shown.target.id);
-        }, { rootMargin: '0px 0px -70% 0px' });
-        for (const id of ids) {
-            const element = document.getElementById(id);
-            if (element) observer.observe(element);
-        }
-        return () => {
-            observer.disconnect();
-            for (const name of userScrollEvents) window.removeEventListener(name, release);
-        };
-    }, [ids.join('|')]);
-    return [active, id => { chosen.current = true; setActive(id); }];
-}
-
-const sectionIds = [...guideSteps.map((_, index) => `guide-${index + 1}`), 'guide-help'];
-
 function DesktopGuide() {
-    const [active, setActive] = useActiveSection(sectionIds);
-    return <div className="p1body"><div className="mgx">
-        <nav className="pn mgidx" aria-label="Guide steps">{guideGroups.map(group => <Fragment key={group.label}><div className="k">{group.label}</div>{guideSteps.slice(group.start, group.end).map((step, offset) => {
-            const id = `guide-${group.start + offset + 1}`;
-            return <a href={`#${id}`} className={active === id ? 'on' : ''} aria-current={active === id ? 'step' : undefined} onClick={() => setActive(id)} key={step.title}><i>{group.start + offset + 1}</i>{step.title}</a>;
-        })}</Fragment>)}<div className="k">Help</div><a href="#guide-help" className={active === 'guide-help' ? 'on' : ''} onClick={() => setActive('guide-help')}><i className="mi">help_outline</i>Troubleshooting</a></nav>
-        <div className="mg1"><div className="pn mgi"><i className="mi">support_agent</i><div><b>Follow the steps in order</b><small>If you need help, ask an SR1 on TeamSpeak or Discord</small></div></div>{guideSteps.map((step, index) => <Step step={step} index={index} key={step.title} />)}<Troubleshooting /></div>
-    </div></div>;
+    const [current, setCurrent] = useState(0);
+    const help = current === guideSteps.length;
+    const step = guideSteps[Math.min(current, guideSteps.length - 1)];
+    return <div className="guide-step" data-testid="guide-step">
+        <div className="guide-step-top">
+            <span className="mgn">{help ? '?' : current + 1}</span>
+            <div><div className="hd" id="guide-step-title">{help ? 'Troubleshooting' : step.title}</div><small>{help ? 'If you cannot fix it, ask an SR1' : `Step ${current + 1} of ${guideSteps.length}`}</small></div>
+            <button type="button" className="gb" disabled={help} onClick={() => setCurrent(guideSteps.length)}><i className="mi">help_outline</i>Troubleshooting</button>
+        </div>
+        {help ? <Troubleshooting /> : <section className="guide-step-body" aria-labelledby="guide-step-title"><ul>{step.items.map(item => <Item text={item} key={item} />)}</ul>{current === 0 ? <div className="act"><a className="gd" href={arma3SyncUrl}><i className="mi">download</i>Download Arma3Sync</a></div> : null}<Shots step={step} /></section>}
+        <div className="guide-nav"><button type="button" className="gb" disabled={current === 0} onClick={() => setCurrent(current - 1)}><i className="mi">arrow_back</i>Previous</button><button type="button" className="gd" disabled={current >= guideSteps.length - 1 || help} onClick={() => setCurrent(current + 1)}>Next<i className="mi">arrow_forward</i></button></div>
+    </div>;
 }
 
 function PhoneGuide() {

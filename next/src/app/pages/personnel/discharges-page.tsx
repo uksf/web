@@ -82,7 +82,7 @@ function DischargeList({ people, initialFilter, refresh }: { people: DischargeCo
     const rows = filtered.slice(page * size, page * size + size);
     return <>
         <div className="p1bar">{refresh}<SearchField label="Filter discharges" placeholder="Filter by name" value={filter} onChange={value => { setFilter(value); setOpen(null); write({ filter: value, page: 0 }); }} /><span className="f" /><Pager start={page * size + 1} end={Math.min(page * size + size, filtered.length)} total={filtered.length} onPrevious={() => go(page - 1)} onNext={() => go(page + 1)} /></div>
-        <div className="pn p1dl">
+        <div className="pn p1dl list-rows">
             {rows.length ? rows.map(person => <div key={person.id}>
                 <DischargeRow person={person} open={open === person.id} phone={phone} onToggle={() => setOpen(open === person.id ? null : person.id)} />
                 {open === person.id ? <DischargeHistory person={person} phone={phone} actions={{ personnel: permissions.includes('PERSONNEL'), pending: actions.pending.includes(person.id), onReinstate: () => actions.reinstate(person), onRequest: () => actions.startRequest(person) }} /> : null}

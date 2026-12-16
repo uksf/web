@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
+import { PageHeader } from '../../../ui/page-header';
 import './personnel.css';
 import './personnel-dialog.css';
 
@@ -12,8 +13,7 @@ export function PersonnelFrame({ tab, children }: { tab: PersonnelTab; children:
     const { permissions } = useAuthState();
     const tabs = permissions.includes('DISCHARGES') ? allTabs : allTabs.filter(([id]) => id === 'loas');
     return <div className={`pers ${tab}`} data-testid="personnel">
-        <div className="p1head"><h1>Personnel</h1></div>
-        <nav className="p1tabs" aria-label="Personnel">{tabs.map(([id, name]) => <NavLink to={`/personnel/${id}`} className={id === tab ? 'on' : ''} aria-current={id === tab ? 'page' : undefined} key={id}>{name}</NavLink>)}</nav>
+        <PageHeader title="Personnel" tabs={<nav className="p1tabs" aria-label="Personnel">{tabs.map(([id, name]) => <NavLink to={`/personnel/${id}`} className={id === tab ? 'on' : ''} aria-current={id === tab ? 'page' : undefined} key={id}>{name}</NavLink>)}</nav>} />
         <div className="p1body">{children}</div>
     </div>;
 }

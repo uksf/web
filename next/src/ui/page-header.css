@@ -1,0 +1,52 @@
+.phr {
+    display: flex;
+    align-items: flex-end;
+    gap: 28px;
+    min-width: 0;
+    border-bottom: 1px solid rgba(255, 240, 210, 0.1);
+}
+
+.phr > .ph {
+    flex: none;
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    border-bottom: 0;
+}
+
+.phr > .ph h1 {
+    margin: 0 !important;
+    padding-bottom: 12px;
+    font-size: 24px !important;
+    font-weight: 700;
+    line-height: 1 !important;
+    letter-spacing: -0.3px;
+}
+
+.phr > nav,
+.phr .p1tabs,
+.phr .u6stabs {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    margin: 0 !important;
+    overflow-x: auto;
+    white-space: nowrap;
+    flex-wrap: nowrap !important;
+    border-bottom: 0 !important;
+    scrollbar-width: none;
+}
+
+.phr .tab-overflow {
+    mask-image: linear-gradient(to right, #000 0%, #000 94%, transparent 100%);
+}
+
+.phr .p1tabs a,
+.phr .u6stabs a,
+.phr > nav a {
+    flex: none;
+}
+
+.phr .tfd { display: none; }

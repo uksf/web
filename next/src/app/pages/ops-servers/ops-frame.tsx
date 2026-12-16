@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
+import { PageHeader } from '../../../ui/page-header';
 import { useMedia } from '../../shell/use-phone';
 import '../../../ui/ops-servers-reset.css';
 import '../../../ui/ops-servers-base.css';
@@ -30,8 +31,7 @@ export function OpsFrame({ page, layout, strip, children }: { page: 'servers' | 
     const phone = layout === 'phone';
     const classes = ['ops-servers', 'ops-page', `ops-${layout}`, `ops-page-${page}`, page === 'npcs' ? 'ops-icon-centre' : ''].filter(Boolean).join(' ');
     return <div className={classes} data-testid={`ops-${page}`}>
-        <div className="ph"><div><h1>Operations</h1></div></div>
-        <nav className="p1tabs" aria-label="Operations">{tabs(permissions).map(([name, to]) => <NavLink className={({ isActive }) => isActive ? 'on' : ''} to={to} key={name}>{name}</NavLink>)}{phone ? <span className="tfd" aria-hidden="true"><i className="mi">chevron_right</i></span> : null}</nav>
+        <PageHeader title="Operations" tabs={<nav className="p1tabs" aria-label="Operations">{tabs(permissions).map(([name, to]) => <NavLink className={({ isActive }) => isActive ? 'on' : ''} to={to} key={name}>{name}</NavLink>)}{phone ? <span className="tfd" aria-hidden="true"><i className="mi">chevron_right</i></span> : null}</nav>} />
         {strip}
         {children}
     </div>;

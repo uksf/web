@@ -1,0 +1,39 @@
+.app-shell :focus-visible {
+    outline: 2px solid #e0c27a;
+    outline-offset: 2px;
+}
+
+.app-shell :is(.gb, .ib, .btn.q, .ui-btn.quiet, .ui-btn.danger):hover {
+    background: rgba(255, 240, 210, 0.05);
+    color: #fff;
+}
+
+.app-shell :is(.p1tabs, .u6stabs, .ui-tabs) :is(a, button):not(.on):hover {
+    background: rgba(255, 240, 210, 0.05);
+    color: #fff;
+}
+
+.app-shell :is(.ui-chip, .lk, .lnk, a.pn):hover {
+    background: rgba(255, 240, 210, 0.05);
+    color: #fff;
+}
+
+.app-shell .ui-card:hover {
+    background: rgba(255, 240, 210, 0.05);
+    color: #fff;
+}
+
+.app-shell .vh-n a:not(.on):hover {
+    background: rgba(255, 240, 210, 0.05);
+    color: #fff;
+}
+
+.app-shell [role='switch']:hover {
+    background: rgba(255, 240, 210, 0.05);
+}
+
+.ui-select-list [role='option']:hover,
+[role='listbox'] [role='option']:hover {
+    background: rgba(255, 240, 210, 0.05);
+    color: #fff;
+}

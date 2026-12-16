@@ -15,7 +15,7 @@ export function Empty({ icon, title, detail }: { icon: string; title: string; de
 export function DevList({ builds, selected, admin, canCreate, onNew }: { builds: BuildSummary[]; selected?: string; admin: boolean; canCreate: boolean; onNew: () => void }) {
     return <nav className="pn mbv" aria-label="Dev builds">
         {admin ? <div className="add10"><button type="button" className={canCreate ? '' : 'off'} disabled={!canCreate} onClick={onNew}><i className="mi">add</i>New build</button></div> : null}
-        <div className="sc10">{builds.map(build => {
+        <div className="sc10 list-rows">{builds.map(build => {
             const status = buildStatus(build);
             return <Link to={`?build=${build.id}`} replace className={build.id === selected ? 'on' : ''} aria-current={build.id === selected ? 'page' : undefined} style={tone(status.colour)} key={build.id}><i className="mi">{status.icon}</i><b>{`#${build.buildNumber}`}</b><span><em>{headline(build)}</em><small><u className="bw" style={{ color: status.colour }}>{status.label}</u>{` · ${dateTime(build.startTime)}`}</small></span></Link>;
         })}</div>
@@ -23,7 +23,7 @@ export function DevList({ builds, selected, admin, canCreate, onNew }: { builds:
 }
 
 export function RcList({ groups, group, selected }: { groups: RcGroup[]; group?: string; selected?: string }) {
-    return <nav className="pn mrv" aria-label="Release candidates">{groups.map(item => <Fragment key={item.version}>
+    return <nav className="pn mrv list-rows" aria-label="Release candidates">{groups.map(item => <Fragment key={item.version}>
         <Link to={`?version=${encodeURIComponent(item.version)}`} replace aria-expanded={item.version === group}>{item.version}<small><i className="mi">{item.version === group ? 'expand_more' : 'chevron_right'}</i></small></Link>
         {item.version === group ? item.builds.map(build => {
             const status = buildStatus(build);

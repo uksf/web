@@ -31,6 +31,16 @@
 .ui-chip.ok { color: var(--ok); border-color: var(--ok); }
 .ui-chip.pending { color: var(--pending); border-color: var(--pending); }
 
+.ui-chip:hover {
+    background: rgba(255, 240, 210, 0.05);
+    color: #fff;
+}
+
+.ui-chip:focus-visible {
+    outline: 2px solid #e0c27a;
+    outline-offset: 2px;
+}
+
 .ui-chip i {
     font-family: "Material Icons";
     font-style: normal;

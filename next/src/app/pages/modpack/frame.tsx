@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
+import { PageHeader } from '../../../ui/page-header';
 import { useMedia, usePhone } from '../../shell/use-phone';
 import '../../../ui/modpack-guide.css';
 import '../../../ui/modpack-releases.css';
@@ -32,13 +33,12 @@ export function ModpackFrame({ actions, detail, children }: { actions?: ReactNod
     const phone = usePhone();
     if (phone) {
         return <div className="modpack-phone mpk phone" data-testid="modpack">
-            {detail ?? <><div className="ph"><div><h1>Modpack</h1></div></div><Tabs phone /></>}
+            {detail ?? <PageHeader title="Modpack" tabs={<Tabs phone />} />}
             <div className="pm">{children}</div>
         </div>;
     }
     return <div className="modpack mpk" data-testid="modpack">
-        <div className="ph"><div><h1>Modpack</h1></div><span className="f" />{actions}</div>
-        <Tabs phone={false} />
+        <PageHeader title="Modpack" tabs={<Tabs phone={false} />} actions={actions} />
         {children}
     </div>;
 }

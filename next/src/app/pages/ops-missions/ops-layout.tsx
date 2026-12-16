@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { PageHeader } from '../../../ui/page-header';
 import { usePhone } from '../../shell/use-phone';
 import { useCan } from './data';
 import '../../../ui/ops-shell.css';
@@ -31,8 +32,7 @@ export function OpsLayout({ tab, family = 'opc', variant, phoneVariant, children
     return <>
         <div id="ops-root" className={root} style={fluid} data-testid="ops">
             <div className="pg">
-                <div className="ph"><div><h1>Operations</h1></div></div>
-                <Tabs active={tab} />
+                <PageHeader title="Operations" tabs={<Tabs active={tab} />} />
                 {children}
             </div>
         </div>

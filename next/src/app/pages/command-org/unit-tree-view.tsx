@@ -13,7 +13,7 @@ export function UnitTreeView({ units, selected, canDrag, phone, onSelect, onMove
     const reset = () => { setDragged(null); setTarget(null); };
     const toggle = (id: string) => setCollapsed(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
     const drop = (event: DragEvent) => { event.preventDefault(); if (move) onMove(move); reset(); };
-    return <div className={`pn m6t u7t${dragged ? ' dr' : ''}`} data-testid="unit-tree">{visibleUnits(units, collapsed).map(unit => {
+    return <div className={`pn m6t u7t list-rows${dragged ? ' dr' : ''}`} data-testid="unit-tree">{visibleUnits(units, collapsed).map(unit => {
         const { node } = unit;
         const parent = node.children.length > 0;
         const open = !collapsed.includes(node.id);

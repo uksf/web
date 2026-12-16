@@ -58,3 +58,19 @@ body.mpk-open { overflow: hidden; }
 .mpk .mta { field-sizing: content; height: auto; }
 
 .mpk-layer .qft .push { margin-left: auto; }
+
+.app-shell:has(.guide-step) { height: 100vh; max-height: 100vh; overflow: hidden; }
+.app-shell:has(.guide-step) .vh-b,
+.app-shell:has(.guide-step) .app-main { min-height: 0; overflow: hidden; }
+.modpack:has(.guide-step) { flex: 1; min-height: 0; overflow: hidden; }
+.guide-step { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.guide-step-top { display: flex; align-items: center; gap: 14px; }
+.guide-step-top .hd { margin: 0; }
+.guide-step-top small { color: var(--dust); font-size: 13px; }
+.guide-step-top .gb { margin-left: auto; }
+.guide-step-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
+.guide-step .mgim { flex: 1; min-height: 120px; width: auto; justify-content: stretch; }
+.guide-step .shot { flex: 1; width: auto; height: auto; min-height: 0; overflow: hidden; }
+.guide-step .shot img { width: 100%; height: 100%; object-fit: contain; }
+.guide-nav { display: flex; justify-content: space-between; gap: 12px; }
+.guide-nav button:disabled { opacity: 0.45; }

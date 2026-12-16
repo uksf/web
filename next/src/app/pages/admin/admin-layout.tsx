@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
+import { PageHeader } from '../../../ui/page-header';
 import { useMedia, usePhone } from '../../shell/use-phone';
 import '../../../ui/admin-frame.css';
 import '../../../ui/admin-lists.css';
@@ -33,5 +34,5 @@ const endTabs: AdminTab[] = ['Variables', 'Channels', 'Resources'];
 export function AdminPage({ tab, body = 'abd', overlay, children }: { tab: AdminTab; body?: string; overlay?: ReactNode; children: ReactNode }) {
     const layout = useLayout();
     const classes = ['admin', 'admin-app', layout === 'desk' ? '' : layout, layout === 'tablet' && endTabs.includes(tab) ? 'tabs-end' : ''].filter(Boolean).join(' ');
-    return <div className={classes} data-testid="admin"><div className="pg"><div className="ph"><div><h1>Admin</h1></div></div><Tabs scrolls={layout !== 'desk'} /><div className={body}>{children}</div>{overlay}</div></div>;
+    return <div className={classes} data-testid="admin"><div className="pg"><PageHeader title="Admin" tabs={<Tabs scrolls={layout !== 'desk'} />} /><div className={body}>{children}</div>{overlay}</div></div>;
 }
