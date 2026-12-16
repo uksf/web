@@ -4,7 +4,7 @@ import { apiUrl, mockApi } from '../mock-api';
 import { liveIronWake2, liveNow, scheduleHandlers } from './home-fixtures';
 
 const training = { id: 's1', name: 'Training server', status: { running: true, startedAt: '2026-11-07T19:30:00Z', mission: 'CQB refresher', map: 'Altis', ao: null } };
-const main = { id: 's2', name: 'UKSF Main server', status: { running: true, startedAt: '2026-11-07T19:30:00Z', mission: 'Iron Wake 2', map: 'Altis', ao: null } };
+const main = { id: 's2', name: 'UKSF Main server', status: { running: true, startedAt: '2026-11-07T19:30:00Z', mission: 'kr_iron_wake_2', map: 'Altis', ao: null } };
 
 for (const [order, servers] of [['training then main', [training, main]], ['main then training', [main, training]]] as const) {
     test(`server order ${order} shows the launched main op in the hero and live banner`, async ({ page }) => {

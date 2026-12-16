@@ -80,8 +80,10 @@ function standaloneOp(server: LiveServer | undefined): ScheduledOp | null {
     };
 }
 
+const serverMissions = (servers: LiveServer[]) => servers.map(server => ({ id: server.id, mission: server.status.mission, running: server.status.running }));
+
 function chooseOp(scheduled: ScheduledOp | null, running: RunningServers, servers: LiveServer[]): ScheduledOp | null {
-    if (scheduled && isLive(scheduled, running)) {
+    if (scheduled && isLive(scheduled, running, serverMissions(servers))) {
         const matched = servers.find(server => server.id === scheduled.launchedServerId);
         return { ...scheduled, ao: matched?.status.ao ?? scheduled.ao };
     }
@@ -99,11 +101,12 @@ function MemberHome({ phone }: { phone: boolean }) {
     const counts = useActionCounts(account?.id ?? '', permissions.includes('COMMAND'), permissions.includes('RECRUITER'));
     const { running, servers } = useRunningServers(permissions);
     const now = new Date();
-    const op = chooseOp(schedule.data ? nextMainOp(schedule.data, now, running) : null, running, servers);
+    const missions = serverMissions(servers);
+    const op = chooseOp(schedule.data ? nextMainOp(schedule.data, now, running, missions) : null, running, servers);
     const hero = schedule.isPending ? heroLoading(phone) : op ? <OpHero op={op} phone={phone} /> : <MemberHero phone={phone} noOp={schedule.isSuccess} />;
     const live = op?.launchedAt ? <LiveBanner title={op.title} launchedAt={op.launchedAt} online={online.data ? onlineCount(online.data) : null} /> : null;
     const action = reviewer ? <ActionNeeded counts={counts} /> : null;
-    const week = schedule.data ? <Week ops={schedule.data} now={now} phone={phone} running={running} /> : null;
+    const week = schedule.data ? <Week ops={schedule.data} now={now} phone={phone} running={running} servers={missions} /> : null;
     const fund = funding.data ? <Funding month={funding.data} /> : null;
     if (phone) return <div className="app-home phone" data-testid="home">{action}{live}{hero}{week}{fund}<Discord /><Teamspeak /></div>;
     return <div className="vh-m app-home" data-testid="home">

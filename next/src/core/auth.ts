@@ -6,91 +6,164 @@ export interface Account { id: string; membershipState: number; [key: string]: u
 export interface AuthState { account: Account | null; permissions: Permission[]; impersonated: boolean }
 export interface PasskeyCredential { flowId: string; credential: Record<string, unknown> }
 type TokenResponse = { token: string };
-type Refresh = { generation: number; promise: Promise<void>; trailing?: Promise<void> };
+type Listener = () => void;
 
 const signedOut: AuthState = { account: null, permissions: ['UNLOGGED'], impersonated: false };
-const statusOf = (error: unknown) => (error as { statusCode?: number })?.statusCode;
-const abandoned = () => new Promise<never>(() => {});
+const recovery = 'Your account was created, but sign-in did not finish. Sign in with the same email.';
+
+export function isAbort(error: unknown): boolean {
+    return typeof error === 'object' && error !== null && (error as { name?: string }).name === 'AbortError';
+}
+
+function abortError(): Error {
+    const error = new Error('The operation was aborted');
+    error.name = 'AbortError';
+    return error;
+}
+
+function statusOf(error: unknown): number | undefined {
+    return typeof error === 'object' && error !== null && typeof (error as { statusCode?: unknown }).statusCode === 'number' ? (error as { statusCode: number }).statusCode : undefined;
+}
 
 export class Auth {
     private state: AuthState = signedOut;
-    private listeners = new Set<() => void>();
-    private refreshing: Refresh | null = null;
-    private current = 0;
+    private listeners = new Set<Listener>();
+    private chain: Promise<void> = Promise.resolve();
+    private active: AbortController | null = null;
+    private refreshing: { promise: Promise<void> } | null = null;
+    private later: Promise<void> | null = null;
+    private userDepth = 0;
+    private epochValue = 0;
 
     constructor(readonly api: ApiClient, readonly session: Session, private readonly expired: () => void = () => {}) {}
-    get generation(): number { return this.current; }
+
+    get epoch(): number { return this.epochValue; }
     getSnapshot = (): AuthState => this.state;
-    subscribe = (listener: () => void): (() => void) => {
+    subscribe = (listener: Listener): (() => void) => {
         this.listeners.add(listener);
         return () => this.listeners.delete(listener);
     };
-    private publish(state: AuthState): void {
-        this.state = state;
-        for (const listener of this.listeners) listener();
+
+    refresh(): Promise<void> {
+        if (this.refreshing || this.userDepth > 0) return this.later ??= (this.refreshing?.promise ?? this.chain).then(() => this.follow(), () => this.follow());
+        return this.startRefresh();
     }
-    login(email: string, password: string, stayLogged: boolean): Promise<void> {
-        return this.transition(() => this.api.request<TokenResponse>('POST', '/auth/login', { email, password }), stayLogged);
+
+    login(email: string, password: string, stayLogged: boolean, signal?: AbortSignal): Promise<void> {
+        return this.userTurn(signal, turn => this.sign(turn, () => this.api.request<TokenResponse>('POST', '/auth/login', { email, password }, { signal: turn }), stayLogged, true));
     }
-    loginWithPasskey(passkey: PasskeyCredential, stayLogged: boolean): Promise<void> {
-        return this.transition(() => this.api.request<TokenResponse>('POST', '/auth/passkey', passkey), stayLogged);
+
+    loginWithPasskey(passkey: PasskeyCredential, stayLogged: boolean, signal?: AbortSignal): Promise<void> {
+        return this.userTurn(signal, turn => this.sign(turn, () => this.api.request<TokenResponse>('POST', '/auth/passkey', passkey, { signal: turn }), stayLogged, true));
     }
-    resetPassword(code: string, email: string, password: string, stayLogged: boolean): Promise<void> {
+
+    resetPassword(code: string, email: string, password: string, stayLogged: boolean, signal?: AbortSignal): Promise<void> {
         const path = `/auth/passwordReset/${encodeURIComponent(code)}`;
-        return this.transition(() => this.api.request<TokenResponse>('POST', path, { email, password }), stayLogged);
+        return this.userTurn(signal, turn => this.sign(turn, () => this.api.request<TokenResponse>('POST', path, { email, password }, { signal: turn }), stayLogged, true));
     }
-    impersonate(accountId: string): Promise<void> {
+
+    impersonate(accountId: string, signal?: AbortSignal): Promise<void> {
+        const persistent = this.session.persistent;
         const path = `/auth/impersonate?accountId=${encodeURIComponent(accountId)}`;
-        return this.transition(() => this.api.request<TokenResponse>('GET', path), this.session.persistent);
+        return this.userTurn(signal, turn => this.sign(turn, () => this.api.request<TokenResponse>('GET', path, undefined, { signal: turn }), persistent, false));
     }
-    stopImpersonating(): Promise<void> {
-        return this.transition(() => this.api.request<TokenResponse>('POST', '/auth/impersonate/stop'), this.session.persistent);
+
+    stopImpersonating(signal?: AbortSignal): Promise<void> {
+        const persistent = this.session.persistent;
+        return this.userTurn(signal, turn => this.sign(turn, () => this.api.request<TokenResponse>('POST', '/auth/impersonate/stop', undefined, { signal: turn }), persistent, false));
     }
+
+    signup(body: Record<string, unknown>, signal?: AbortSignal): Promise<void> {
+        return this.userTurn(signal, async turn => {
+            const created = await this.api.request<TokenResponse>('POST', '/accounts/create', body, { signal: turn });
+            if (turn.aborted) throw abortError();
+            try {
+                await this.load(turn, { token: created.token, persistent: true, owner: '' }, true);
+            } catch (error) {
+                if (turn.aborted || isAbort(error)) throw abortError();
+                throw { error: recovery, statusCode: statusOf(error) ?? 0 };
+            }
+        });
+    }
+
     logout(): void {
-        this.current++;
+        this.active?.abort();
+        this.epochValue++;
         this.session.clear();
         this.publish(signedOut);
     }
-    refresh(): Promise<void> {
-        const generation = this.current;
-        const running = this.refreshing;
-        if (running?.generation === generation) {
-            return running.trailing ??= running.promise.then(() => generation === this.current ? this.refresh() : undefined);
-        }
+
+    private userTurn(screen: AbortSignal | undefined, run: (signal: AbortSignal) => Promise<void>): Promise<void> {
+        this.userDepth++;
+        return this.enqueue(screen, run, true).finally(() => { this.userDepth--; });
+    }
+
+    private enqueue(screen: AbortSignal | undefined, run: (signal: AbortSignal) => Promise<void>, preempt: boolean): Promise<void> {
+        const controller = new AbortController();
+        if (preempt) this.active?.abort();
+        this.active = controller;
+        if (screen?.aborted) controller.abort();
+        else screen?.addEventListener('abort', () => controller.abort(), { once: true });
+        const task = this.chain.then(() => undefined, () => undefined).then(() => {
+            if (controller.signal.aborted) throw abortError();
+            return run(controller.signal);
+        });
+        this.chain = task.then(() => undefined, () => undefined);
+        return task;
+    }
+
+    private startRefresh(preempt = true): Promise<void> {
         const stored = this.session.stored();
         if (!stored) return Promise.resolve();
-        const entry: Refresh = {
-            generation,
-            promise: this.verify(generation, stored).then(() => undefined, error => this.refreshFailed(generation, stored, error)).finally(() => {
-                if (this.refreshing === entry) this.refreshing = null;
-            })
-        };
+        const task = this.enqueue(undefined, signal => this.load(signal, stored, false).catch(error => this.refreshFailed(signal, stored, error)), preempt);
+        const entry = { promise: task };
         this.refreshing = entry;
-        return entry.promise;
+        void task.finally(() => { if (this.refreshing === entry) this.refreshing = null; });
+        return task;
     }
-    private refreshFailed(generation: number, stored: StoredToken, error: unknown): void {
-        if (generation !== this.current || statusOf(error) !== 401) return;
-        if (stored.persistent) this.session.release(stored.token);
+
+    private follow(): Promise<void> {
+        this.later = null;
+        this.refreshing = null;
+        if (!this.session.stored()) return Promise.resolve();
+        return this.startRefresh(false);
+    }
+
+    private async sign(signal: AbortSignal, obtain: () => Promise<TokenResponse>, persistent: boolean, claim: boolean): Promise<void> {
+        const owner = this.session.stored()?.owner ?? '';
+        const { token } = await obtain();
+        if (signal.aborted) throw abortError();
+        await this.load(signal, { token, persistent, owner }, claim);
+    }
+
+    private async load(signal: AbortSignal, candidate: StoredToken, claim: boolean): Promise<void> {
+        const started = this.epochValue;
+        const { token } = await this.api.request<TokenResponse>('GET', '/auth/refresh', undefined, { bearer: candidate.token, signal });
+        if (signal.aborted) throw abortError();
+        const account = await this.api.request<Account>('GET', '/accounts', undefined, { bearer: token, signal });
+        if (signal.aborted) throw abortError();
+        if (!claim && (this.epochValue !== started || (!!this.session.token && this.session.token !== candidate.token && this.session.token !== token))) return;
+        this.finish(token, candidate, claim, account);
+    }
+
+    private finish(token: string, candidate: StoredToken, claim: boolean, account: Account): void {
+        if (claim) this.session.claim(token, candidate.persistent);
+        else this.session.keep(token, candidate);
+        this.epochValue++;
+        this.publish({ account, permissions: permissionsFor(account.membershipState, token), impersonated: !!claims(token).impersonator });
+    }
+
+    private refreshFailed(signal: AbortSignal, stored: StoredToken, error: unknown): void {
+        if (signal.aborted || isAbort(error)) return;
+        if (statusOf(error) !== 401) return;
+        if (this.session.token && this.session.token !== stored.token) return;
+        if (stored.persistent) this.session.releaseOwned(stored.owner);
         this.logout();
         this.expired();
     }
-    private async transition(obtain: () => Promise<TokenResponse>, persistent: boolean): Promise<void> {
-        const generation = ++this.current;
-        try {
-            const { token } = await obtain();
-            if (generation === this.current && await this.verify(generation, { token, persistent })) return;
-        } catch (error) {
-            if (generation === this.current) throw error;
-        }
-        return abandoned();
-    }
-    private async verify(generation: number, candidate: StoredToken): Promise<boolean> {
-        const { token } = await this.api.request<TokenResponse>('GET', '/auth/refresh', undefined, { bearer: candidate.token });
-        if (generation !== this.current) return false;
-        const account = await this.api.request<Account>('GET', '/accounts', undefined, { bearer: token });
-        if (generation !== this.current) return false;
-        this.session.commit(token, candidate.persistent);
-        this.publish({ account, permissions: permissionsFor(account.membershipState, token), impersonated: !!claims(token).impersonator });
-        return true;
+
+    private publish(state: AuthState): void {
+        this.state = state;
+        for (const listener of this.listeners) listener();
     }
 }

@@ -155,3 +155,24 @@ test('losing a permission clears cached data and switching account drops hub con
     expect(connections.map(connection => connection.stopped)).toEqual([1]);
     expect(hubs.acquire('all').hub.connection).toBe(connections[1]);
 });
+
+test('a refresh of the old bearer cannot replace an impersonation that commits', async () => {
+    const { held, auth, session } = setup(admin, true);
+    await signedIn(held, auth, admin, 'admin-1');
+    const switched = auth.impersonate('user-2');
+    const background = auth.refresh();
+    await held.reply('/auth/impersonate?accountId=user-2', { token: viewed }, 200, admin);
+    await held.reply('/auth/refresh', { token: viewed }, 200, viewed);
+    await held.reply('/accounts', { id: 'user-2', membershipState: 2 }, 200, viewed);
+    await switched;
+    await held.reply('/auth/refresh', { token: viewed }, 200, viewed);
+    await held.reply('/accounts', { id: 'user-2', membershipState: 2 }, 200, viewed);
+    await background;
+    expect(session.token).toBe(viewed);
+    expect(auth.getSnapshot()).toEqual({ account: { id: 'user-2', membershipState: 2 }, permissions: ['MEMBER'], impersonated: true });
+    const api = new ApiClient('https://api.example', () => session.token, held.fetch);
+    const probe = api.request('GET', '/next');
+    const sent = await held.next('/next', viewed);
+    sent.resolve(new Response('{}', { status: 200 }));
+    await probe;
+});

@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { http, HttpResponse } from 'msw';
 import { ApiClient } from '../src/core/api';
 import { Auth } from '../src/core/auth';
 import { Session } from '../src/core/session';
+import { apiUrl, mockApi } from './app/mock-api';
 import { MemoryStorage } from './core-double';
 import { HeldFetch, roleToken } from './core-held-fetch';
 
@@ -86,7 +88,7 @@ for (const operation of operations) {
         const obtained = await context.held.next(operation.obtain);
         context.auth.logout();
         obtained.resolve(new Response(JSON.stringify({ token: 'candidate' })));
-        expect(await outcome(run)).toBe('pending');
+        expect(await outcome(run)).toBe('rejected');
         expect(context.held.pending.map(entry => entry.url)).toEqual([]);
         await expectIdentity(context, null, null);
     });
@@ -103,7 +105,35 @@ for (const operation of operations) {
         await context.held.reply('/accounts', { id: 'user-b', membershipState: 2 }, 200, 'newer-2');
         await newer;
         stale.resolve(new Response(JSON.stringify({ id: 'user-stale', membershipState: 2 })));
-        expect(await outcome(run)).toBe('pending');
+        expect(await outcome(run)).toBe('rejected');
         await expectIdentity(context, 'newer-2', 'user-b');
     });
 }
+
+test('a failed stop settles a held impersonation without committing it or leaving the spinner', async ({ page }) => {
+    let releaseImpersonate = () => undefined;
+    const held = new Promise<ReturnType<typeof HttpResponse.json>>(resolve => { releaseImpersonate = () => resolve(HttpResponse.json({ token: 'late-view' })); });
+    await mockApi(page, {
+        role: 'admin',
+        claims: { impersonator: 'admin-1' },
+        extra: [
+            http.get(`${apiUrl}/accounts/active`, () => HttpResponse.json([{ id: 'acc-gallagher', displayName: 'Pte.Gallagher.S' }])),
+            http.get(`${apiUrl}/auth/impersonate`, () => held),
+            http.post(`${apiUrl}/auth/impersonate/stop`, () => HttpResponse.json({ error: 'Stop failed', statusCode: 500 }, { status: 500 }))
+        ]
+    });
+    await page.goto('/admin/tools');
+    await page.getByRole('combobox', { name: 'Select account to impersonate' }).click();
+    await page.getByRole('option', { name: 'Pte.Gallagher.S' }).click();
+    await page.getByRole('button', { name: 'Impersonate' }).click();
+    await expect(page.getByRole('status', { name: 'Impersonating' })).toBeVisible();
+    await page.getByRole('button', { name: 'Profile menu' }).click();
+    await page.getByRole('menuitem', { name: /Stop viewing as James/ }).click();
+    await expect(page.getByRole('dialog', { name: 'Stop failed' })).toBeVisible();
+    await expect(page.getByRole('status', { name: 'Impersonating' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Impersonate' })).toBeEnabled();
+    releaseImpersonate();
+    await page.waitForTimeout(400);
+    await expect(page).toHaveURL(/\/admin\/tools$/);
+    expect(await page.evaluate(() => window.sessionStorage.getItem('access_token'))).not.toBe('late-view');
+});

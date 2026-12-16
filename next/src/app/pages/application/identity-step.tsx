@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useAuth } from '../../../core/auth-context';
+import { isAbort } from '../../../core/auth';
 import { createPasskey, isPasskeyCancelled } from '../../../core/passkey';
 import { useCore } from '../../core-context';
 import { failure, trackEvent } from './application-data';
 import { Help, Panel, SignInHint, StepHead, TextField } from './application-parts';
 import { DobField, NationField } from './identity-fields';
 import { displayName, dobError, emailError, nameOnly, passwordError } from './identity-rules';
-
-type TokenResponse = { token: string };
 
 const passkeysSupported = () => typeof window.PublicKeyCredential === 'function';
 
@@ -53,19 +52,15 @@ export function IdentityStep({ onPrevious }: { onPrevious: () => void }) {
     const shown = (key: keyof typeof errors) => touched[key] ? errors[key] : '';
     const valid = Object.values(errors).every(error => !error);
 
-    const create = async (body: Record<string, unknown>) => {
-        const response = await api.request<TokenResponse>('POST', '/accounts/create', body);
-        auth.session.set(response.token);
-        auth.session.persist();
-        trackEvent(api, 'account_created');
-        await auth.refresh();
-    };
+    const turn = useRef(new AbortController());
+    useEffect(() => () => turn.current.abort(), []);
     const submit = async (event: FormEvent) => {
         event.preventDefault();
         if (values.honeypot || busy.current || !valid || validating) return;
         busy.current = true;
         setPending(true);
         const body = { email: values.email, firstName: values.firstName, lastName: values.lastName, dobYear: dob.year, dobMonth: dob.month, dobDay: dob.day, nation: values.nation };
+        const signal = turn.current.signal;
         try {
             if (usePasskey) {
                 let passkey;
@@ -75,12 +70,14 @@ export function IdentityStep({ onPrevious }: { onPrevious: () => void }) {
                     if (!isPasskeyCancelled(error)) messages.show(failure(error, 'Passkey creation failed'));
                     return;
                 }
-                await create({ ...body, passkey });
+                if (signal.aborted) return;
+                await auth.signup({ ...body, passkey }, signal);
             } else {
-                await create({ ...body, password: values.password });
+                await auth.signup({ ...body, password: values.password }, signal);
             }
+            if (!signal.aborted) trackEvent(api, 'account_created');
         } catch (error) {
-            messages.show(failure(error, 'Account creation failed'));
+            if (!isAbort(error) && !signal.aborted) messages.show(failure(error, 'Account creation failed'));
         } finally {
             busy.current = false;
             setPending(false);

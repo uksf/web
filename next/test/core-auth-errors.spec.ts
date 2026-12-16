@@ -69,3 +69,25 @@ test('a 401 for the current session signs out and keeps the return path', async 
     expect([storage.getItem('access_token'), destinations, core.auth.getSnapshot().account]).toEqual([null, ['/login'], null]);
     await core.dispose();
 });
+
+test('a 401 sent with the old bearer after impersonate starts leaves the new session, and a current 403 denies once', async () => {
+    const viewed = roleToken(['MEMBER'], { impersonator: 'admin-1' });
+    const url = { current: '/admin/tools' };
+    const { held, storage, destinations, denials, core } = await boot(url);
+    const start = core.auth.impersonate('user-2');
+    const obtain = await held.next('/auth/impersonate?accountId=user-2');
+    const stale = core.api.request('GET', '/held');
+    const entry = await held.next('/held', same);
+    obtain.resolve(new Response(JSON.stringify({ token: viewed }), { status: 200 }));
+    await held.reply('/auth/refresh', { token: viewed }, 200, viewed);
+    await held.reply('/accounts', { id: 'user-2', membershipState: 2 }, 200, viewed);
+    await start;
+    entry.resolve(failure(401));
+    await expect(stale).rejects.toMatchObject({ statusCode: 401 });
+    expect([storage.getItem('access_token'), url.current, destinations, denials]).toEqual([viewed, '/admin/tools', [], []]);
+    const current = core.api.request('GET', '/now');
+    (await held.next('/now', viewed)).resolve(failure(403));
+    await expect(current).rejects.toMatchObject({ statusCode: 403 });
+    expect(denials).toEqual(['/admin/tools']);
+    await core.dispose();
+});

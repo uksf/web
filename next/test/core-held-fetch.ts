@@ -6,7 +6,18 @@ export class HeldFetch {
     pending: Held[] = [];
     fetch = ((input: RequestInfo | URL, init?: RequestInit) => new Promise<Response>((resolve, reject) => {
         const auth = (init?.headers as Record<string, string> | undefined)?.Authorization ?? '';
-        this.pending.push({ url: String(input), auth, resolve, reject });
+        const entry = { url: String(input), auth, resolve, reject };
+        this.pending.push(entry);
+        const signal = init?.signal;
+        if (!signal) return;
+        const abort = () => {
+            const error = new Error('The operation was aborted');
+            error.name = 'AbortError';
+            this.pending = this.pending.filter(item => item !== entry);
+            reject(error);
+        };
+        if (signal.aborted) abort();
+        else signal.addEventListener('abort', abort, { once: true });
     })) as typeof fetch;
 
     private find(path: string, token?: string): Held | undefined {

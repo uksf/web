@@ -106,3 +106,20 @@ test('a guest creates an account with a passkey', async ({ page }) => {
     expect(called(calls, 'POST', '/accounts/create/passkey/options')[0].body).toEqual({ email: 'tom.mercer+uksf@example.com', firstName: 'tom', lastName: 'mercer' });
     expect(called(calls, 'POST', '/accounts/create')[0].body).toMatchObject({ email: 'tom.mercer+uksf@example.com', nation: 'GBR', passkey: { flowId: 'flow-9', credential: { id: 'new-1', response: { transports: ['internal'] } } } });
 });
+
+test('a password signup whose account load fails stores nothing and shows the recovery message', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(window, 'PublicKeyCredential', { value: undefined, configurable: true }));
+    await openApplication(page, null, [
+        http.post(`${apiUrl}/accounts/create`, () => HttpResponse.json({ token: 'issued-token' })),
+        http.get(`${apiUrl}/auth/refresh`, () => HttpResponse.json({ token: 'issued-token' })),
+        http.get(`${apiUrl}/accounts`, () => HttpResponse.json({ error: 'no', statusCode: 500 }, { status: 500 }))
+    ]);
+    await toIdentity(page);
+    await fillIdentity(page);
+    await page.getByLabel('Password (min 12 chars)').fill('a-long-password');
+    await page.getByLabel('Confirm Password').fill('a-long-password');
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.getByRole('dialog')).toContainText('Your account was created, but sign-in did not finish. Sign in with the same email.');
+    await expect(page.getByRole('button', { name: 'Next' })).toBeEnabled();
+    expect(await page.evaluate(() => [window.localStorage.getItem('access_token'), window.sessionStorage.getItem('access_token')])).toEqual([null, null]);
+});

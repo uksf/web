@@ -11,6 +11,7 @@ export interface CoreEnvironment {
     navigate: (path: string) => void;
     forbidden: () => void;
     fetch: typeof fetch;
+    onPopState?: (bump: () => void) => void;
     connection?: (apiUrl: string, endpoint: string, token: () => string | null) => Connection;
 }
 
@@ -28,8 +29,19 @@ export async function createCore(environment: CoreEnvironment) {
         auth.logout();
         expired();
     };
-    const navigation = environment.navigation ?? environment.currentUrl;
-    const api = new ApiClient(apiUrl, () => session.token, environment.fetch, unauthorized, environment.forbidden, () => auth.generation, navigation);
+    const key = () => (environment.navigation ?? environment.currentUrl)();
+    let visits = 0;
+    let seen = key();
+    const visit = () => {
+        const next = key();
+        if (next !== seen) {
+            seen = next;
+            visits++;
+        }
+        return visits;
+    };
+    environment.onPopState?.(() => { visits++; seen = key(); });
+    const api = new ApiClient(apiUrl, () => session.token, environment.fetch, unauthorized, environment.forbidden, () => auth.epoch, visit);
     const auth = new Auth(api, session, expired);
     let accountHub: Hub | undefined;
     let accountId: string | undefined;

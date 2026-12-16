@@ -1,6 +1,7 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../core/auth-context';
+import { isAbort } from '../../../core/auth';
 import { EmailField, PasswordField, StaySignedIn } from '../../../auth-fields';
 import { useCore } from '../../core-context';
 import { ConfirmHost, type Confirmation } from '../application/application-dialog';
@@ -50,6 +51,8 @@ function SetPasswordForm({ code, onNewLink }: { code: string; onNewLink: () => v
     const [invalidLink, setInvalidLink] = useState(false);
     const [pending, setPending] = useState(false);
     const busy = useRef(false);
+    const turn = useRef(new AbortController());
+    useEffect(() => () => turn.current.abort(), []);
     const mismatch = !!values.confirm && values.password !== values.confirm;
     const filled = !!values.email && !!values.password && !mismatch && !!values.confirm;
     const ready = filled && !pending;
@@ -58,13 +61,16 @@ function SetPasswordForm({ code, onNewLink }: { code: string; onNewLink: () => v
         if (!filled || busy.current) return;
         busy.current = true;
         setPending(true);
-        auth.resetPassword(code, values.email, values.password, values.stay).then(() => navigate('/home'), failure => {
-            busy.current = false;
-            setPending(false);
+        const signal = turn.current.signal;
+        auth.resetPassword(code, values.email, values.password, values.stay, signal).then(() => {
+            if (signal.aborted) return;
+            navigate('/home');
+        }, failure => {
+            if (isAbort(failure) || signal.aborted) return;
             const text = message(failure, 'Password reset failed');
             if (text.includes('Invalid code')) setInvalidLink(true);
             else setError(text);
-        });
+        }).finally(() => { busy.current = false; setPending(false); });
     };
     return <form className="stack" onSubmit={submit} aria-label="Set a new password">
         <div><h1 className="ttl">Set a new password</h1><p className="lead">Enter your email and choose a new password</p></div>

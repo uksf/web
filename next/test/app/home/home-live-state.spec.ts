@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { http, HttpResponse } from 'msw';
 import { apiUrl, mockApi, type Role } from '../mock-api';
-import { homeNow, ironWake2, mainServer, scheduleHandlers } from './home-fixtures';
+import { homeNow, ironWake2, liveIronWake2, liveNow, mainServer, scheduleHandlers } from './home-fixtures';
 
 const early = { ...ironWake2, launchedAt: '2026-11-04T19:00:00Z', launchedServerId: 's-main' };
 
@@ -47,4 +47,39 @@ test('an early launch is live only once its server is confirmed running', async 
 test('members, who cannot read server state, see an early launch as upcoming', async ({ page }) => {
     await open(page, 'member', () => HttpResponse.json({ servers: [mainServer] }));
     await expectUpcoming(page);
+});
+
+test('a live label requires a matching mission stem, not a running server id', async ({ page }) => {
+    const other = { ...mainServer, status: { ...mainServer.status, mission: 'other_mission.Altis' } };
+    const matching = { ...mainServer, status: { ...mainServer.status, mission: 'kr_iron_wake_2.Altis.pbo' } };
+    const openLive = async (servers: typeof mainServer[] | 'hold') => {
+        await page.unrouteAll({ behavior: 'ignoreErrors' });
+        await page.clock.setFixedTime(liveNow);
+        let release = () => undefined;
+        const held = new Promise<void>(resolve => { release = resolve; });
+        await mockApi(page, {
+            role: 'admin',
+            extra: [
+                http.get(`${apiUrl}/gameservers`, async () => {
+                    if (servers === 'hold') await held;
+                    return HttpResponse.json({ servers: servers === 'hold' ? [] : servers });
+                }),
+                ...scheduleHandlers([liveIronWake2])
+            ]
+        });
+        await page.goto('/home');
+        return release;
+    };
+    await openLive([other]);
+    await expect(page.getByRole('region', { name: 'Live operation' })).not.toContainText('Iron Wake 2 is live');
+    await expect(page.getByTestId('hero').locator('h1')).not.toHaveText('Iron Wake 2');
+    await expect(page.getByTestId('week')).not.toContainText('Iron Wake 2');
+    await openLive([matching]);
+    await expect(page.getByRole('region', { name: 'Live operation' })).toContainText('Iron Wake 2 is live');
+    await expect(page.getByTestId('hero').locator('.k').first()).toHaveText('Live now · Operation Iron Wake');
+    await expect(page.getByTestId('week')).toContainText('Iron Wake 2');
+    const release = await openLive('hold');
+    await expect(page.getByRole('region', { name: 'Live operation' })).toHaveCount(0);
+    await expect(page.getByTestId('hero').locator('.k').first()).not.toHaveText(/Live now/);
+    release();
 });

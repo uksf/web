@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../core/auth-context';
-import type { PasskeyCredential } from '../../../core/auth';
+import { isAbort, type PasskeyCredential } from '../../../core/auth';
 import { conditionalMediationAvailable, getPasskeyAssertion, isPasskeyCancelled, signalUnknownCredential, upgradeAfterPasswordSignIn } from '../../../core/passkey';
 import { takeRedirect } from '../../../core/routes';
 import { EmailField, PasswordField, StaySignedIn } from '../../../auth-fields';
@@ -33,11 +33,15 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
     const fail = (text: string) => { busy.current = false; setPending(false); setError(text); };
     const start = () => { autofill.current?.abort(); busy.current = true; setPending(true); setError(''); setPasswordRejected(false); };
 
-    const completePasskey = (passkey: PasskeyCredential) => auth.loginWithPasskey(passkey, stay.current).then(finish, (failure: Failure) => {
+    const completePasskey = (passkey: PasskeyCredential) => auth.loginWithPasskey(passkey, stay.current, lifetime.current?.signal).then(() => {
+        if (lifetime.current?.signal.aborted) return;
+        finish();
+    }, (failure: Failure) => {
+        if (isAbort(failure) || lifetime.current?.signal.aborted) return;
         if (failure?.statusCode === 404) signalUnknownCredential(passkey.credential['id'] as string);
         passkeyFailed(failure);
         void offerAutofill();
-    });
+    }).finally(() => { if (lifetime.current?.signal.aborted) { busy.current = false; setPending(false); } });
     const passkeyFailed = (failure: unknown) => {
         busy.current = false;
         setPending(false);
@@ -72,14 +76,17 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
         event.preventDefault();
         if (values.name || !values.email || !values.password || busy.current) return;
         start();
-        auth.login(values.email, values.password, values.stay).then(() => {
+        const signal = lifetime.current?.signal;
+        auth.login(values.email, values.password, values.stay, signal).then(() => {
+            if (signal?.aborted) return;
             void upgradeAfterPasswordSignIn(api);
             return finish();
         }, (failure: Failure) => {
+            if (isAbort(failure) || signal?.aborted) return;
             fail(message(failure, 'Sign-in failed'));
             setPasswordRejected(clientError(failure));
             void offerAutofill();
-        });
+        }).finally(() => { if (signal?.aborted) { busy.current = false; setPending(false); } });
     };
     const passkey = async () => {
         if (busy.current) return;
