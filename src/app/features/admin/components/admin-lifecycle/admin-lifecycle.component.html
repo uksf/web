@@ -1,0 +1,65 @@
+<app-default-content-areas>
+    <app-full-content-area>
+        <div class="lifecycle">
+            <div class="header">
+                <span>Live from server pushes, refreshed every 10 s.</span>
+                @if (updatedAt(); as updated) {
+                <span>Updated {{ updated | date: 'HH:mm:ss' }}</span>
+                }
+                @if (error(); as message) {
+                <span class="error">{{ message }}</span>
+                }
+            </div>
+            @if (rows(); as rows) {
+            <table>
+                <thead>
+                    <tr>
+                        <th>Server</th>
+                        <th>Process</th>
+                        <th>Phase</th>
+                        <th>Goal</th>
+                        <th>Last transition</th>
+                        <th>Session</th>
+                        <th>Producers</th>
+                        <th>Last save outcome</th>
+                        <th>Last stored save</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (row of rows; track row.serverId) {
+                    <tr>
+                        <td>{{ row.name }}</td>
+                        <td>
+                            <div class="process" [class.running]="row.process === 'running'" [class.launching]="row.process === 'launching'" [class.stopping]="row.process === 'stopping'">{{ row.process }}</div>
+                            <div class="detail">{{ row.processDetail }}</div>
+                        </td>
+                        <td>{{ row.phase }}</td>
+                        <td>{{ row.goal }}</td>
+                        <td>
+                            @if (row.lastTransition; as transition) {
+                            <div>{{ transition.label }}</div>
+                            <div class="detail">{{ transition.at | date: 'dd MMM HH:mm:ss' }}</div>
+                            } @else { none }
+                        </td>
+                        <td>{{ row.session }}</td>
+                        <td>
+                            @for (producer of row.producers; track producer) {
+                            <div>{{ producer }}</div>
+                            } @empty { none known }
+                        </td>
+                        <td>{{ row.saveReport }}</td>
+                        <td>{{ row.storedSave }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+            <p class="detail">
+                Phase and goal come from the shutdown events the server sends; end and restart goals and the capture and drain phases are not reported to the API. A
+                producer is known once it has a token or has uploaded a segment; seals are not reported to the API.
+            </p>
+            } @else if (!error()) {
+            <span>Loading…</span>
+            }
+        </div>
+    </app-full-content-area>
+</app-default-content-areas>

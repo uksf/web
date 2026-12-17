@@ -398,6 +398,7 @@
 - `web:/admin/discord`
 - `web:/admin/errors`
 - `web:/admin/launcher`
+- `web:/admin/lifecycle`
 - `web:/admin/logs`
 - `web:/admin/resources`
 - `web:/admin/servers`
