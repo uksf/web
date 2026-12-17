@@ -8,6 +8,8 @@ This map lists what a user or the game does with UKSF, how they reach it, and ho
 - Shared `devLocal` data: real units, ranks, and accounts, read as-is.
 - Run data: the account `verify+<run-id>@uksf-verify.invalid` (password `Verify-<run-id>-pw`, name Verify Agent, display name `Agent.V`, `Cdt.Agent.V` after the Details submit), the application funnel events with `visitorId` `verify-<run-id>`, the application's comment threads and notifications by recorded id, and the mission session `verify-<run-id>`. `down` removes them all.
 
+Surface check on 2026-12-17: web base `a5ebfc7f` (origin/main and the merge base) with API origin/main `a7e16d61`. `surface.mjs` listed 502 ids, 18 of them `api:` ids under `/gameservers`. `surface-check.mjs` exited 0 on this branch's feature files and on the base's, with 0 unclaimed, stale, or unparsed ids on both. The API changes from `b0336e31` to `a7e16d61`, including the `GameServersController` audit wording, add or remove no id. The table tests passed: `surface-lib.test.mjs` 7 of 7, `surface-api.test.mjs` 4 of 4, `pin-api-sdk.test.mjs` 9 of 9, and `verify-lib.test.mjs` 5 of 5. The scripts did not change from the base. The commands and their output are in [../verification-transcript.md](../verification-transcript.md). A maintainer pass replaces that file with its own run.
+
 Last clean pass: web `4bbf2e8e` with API `f09f386d`, 2026-12-09. Not exercised live: the Teamspeak stored-true path, `down` exiting 7 after a failed submit, a passkey saved by the automatic attempt (`POST /passkeys`), the `comms_linked` event, the `mission_started` paths without `mission` or `map` or on a configured game server, and the 409 answer to a persistence slot conflict.
 
 ## Driving conventions
