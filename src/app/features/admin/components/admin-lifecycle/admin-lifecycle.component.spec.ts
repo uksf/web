@@ -98,8 +98,10 @@ describe('AdminLifecycleComponent', () => {
                 phase: 'saving',
                 goal: 'shutdown',
                 session: 'op.Altis (run-a)',
-                producers: ['#1 server: 3 segments uploaded (last #2, 2.0 KB)', '#2 client: open, nothing uploaded, token issued'],
+                producers: [],
                 departed: [],
+                diagnostics: ['#1 server: 3 segments uploaded (last #2, 2.0 KB)', '#2 client: nothing uploaded, token issued'],
+                phases: [],
                 saveReport: 'saved (mission_ended)',
                 storedSave: 'campaign, this session',
                 lastTransition: { label: 'entered saving', at: '2026-12-17T18:31:00Z' }
@@ -114,6 +116,8 @@ describe('AdminLifecycleComponent', () => {
                 session: 'none',
                 producers: [],
                 departed: [],
+                diagnostics: [],
+                phases: [],
                 saveReport: 'none reported',
                 storedSave: 'none stored',
                 lastTransition: null

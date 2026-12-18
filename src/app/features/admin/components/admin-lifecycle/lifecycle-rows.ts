@@ -16,6 +16,8 @@ export interface LifecycleRow {
     session: string;
     producers: string[];
     departed: string[];
+    diagnostics: string[];
+    phases: Transition[];
     saveReport: string;
     storedSave: string;
     lastTransition: Transition | null;
@@ -71,18 +73,30 @@ export function reportedProducerText(producer: ReportedProducer, upload: Lifecyc
     return upload ? `${seal}, ${uploadText(upload)}` : seal;
 }
 
-function producerLines(server: GameServerLifecycle): { active: string[]; departed: string[] } {
+function diagnosticText(producer: LifecycleProducer): string {
+    return `#${producer.producerId} ${producer.role}: ${uploadText(producer)}`;
+}
+
+function producerLines(server: GameServerLifecycle): { active: string[]; departed: string[]; diagnostics: string[] } {
     const reported = server.reportedProducers ?? [];
     const uploads = new Map(server.producers.map((producer) => [producer.producerId, producer]));
     const reportedIds = new Set(reported.map((producer) => producer.id));
-    const lines = [
-        ...reported.map((producer) => ({ id: producer.id, departed: producer.departed, text: reportedProducerText(producer, uploads.get(producer.id)) })),
-        ...server.producers.filter((producer) => !reportedIds.has(producer.producerId)).map((producer) => ({ id: producer.producerId, departed: false, text: producerText(producer) }))
-    ].sort((left, right) => left.id - right.id);
+    const lines = reported
+        .map((producer) => ({ id: producer.id, departed: producer.departed, text: reportedProducerText(producer, uploads.get(producer.id)) }))
+        .sort((left, right) => left.id - right.id);
+    const diagnostics = server.producers
+        .filter((producer) => !reportedIds.has(producer.producerId))
+        .map((producer) => ({ id: producer.producerId, text: diagnosticText(producer) }))
+        .sort((left, right) => left.id - right.id);
     return {
         active: lines.filter((line) => !line.departed).map((line) => line.text),
-        departed: lines.filter((line) => line.departed).map((line) => line.text)
+        departed: lines.filter((line) => line.departed).map((line) => line.text),
+        diagnostics: diagnostics.map((line) => line.text)
     };
+}
+
+function phaseHistory(server: GameServerLifecycle): Transition[] {
+    return (server.phases ?? []).map((phase) => ({ label: `${phase.goal}:${phase.phase}`, at: phase.at }));
 }
 
 function formatBytes(bytes: number): string {
@@ -121,6 +135,8 @@ export function lifecycleRow(server: GameServerLifecycle, now: number): Lifecycl
         session: server.session ? `${server.session.mission} (${server.session.sessionId})${server.session.ended ? ', ended' : ''}` : 'none',
         producers: producers.active,
         departed: producers.departed,
+        diagnostics: producers.diagnostics,
+        phases: phaseHistory(server),
         saveReport: report ? `${report.outcome} (${report.event})` : 'none reported',
         storedSave: save ? `${save.key}${save.inSession ? ', this session' : ', earlier session'}` : 'none stored',
         lastTransition: lastTransition(server)

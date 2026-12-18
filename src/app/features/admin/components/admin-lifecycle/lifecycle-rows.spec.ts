@@ -64,7 +64,8 @@ describe('lifecycleRow', () => {
             now
         );
 
-        expect(row.producers).toEqual(['#2 client: 1 segment uploaded (last #1, 512 B), token issued', '#3 hc: open']);
+        expect(row.producers).toEqual(['#3 hc: open']);
+        expect(row.diagnostics).toEqual(['#2 client: 1 segment uploaded (last #1, 512 B), token issued']);
     });
 
     it('lists a departed producer apart from the active ones with its seal still open', () => {
@@ -96,7 +97,61 @@ describe('lifecycleRow', () => {
 
         expect(row.phase).toBe('saving');
         expect(row.goal).toBe('shutdown');
-        expect(row.producers).toEqual(['#1 server: 3 segments uploaded (last #2, 2.0 KB)']);
+        expect(row.producers).toEqual([]);
         expect(row.departed).toEqual([]);
+        expect(row.diagnostics).toEqual(['#1 server: 3 segments uploaded (last #2, 2.0 KB)']);
+    });
+
+    it('does not mark an evicted token or stored segments active when departure history is capped', () => {
+        const departed = Array.from({ length: 20 }, (_, index) => ({ id: index + 7, role: 'client', seal: '', departed: true }));
+        const row = lifecycleRow(
+            server({
+                reportedProducers: [{ id: 1, role: 'server', seal: '', departed: false }, ...departed, { id: 27, role: 'client', seal: '', departed: false }],
+                producers: [
+                    { producerId: 2, role: 'client', tokenIssued: true, segments: 0, lastSegNo: 0, bytes: 0, lastUploadAt: null },
+                    { producerId: 3, role: 'client', tokenIssued: false, segments: 2, lastSegNo: 1, bytes: 400, lastUploadAt: null }
+                ]
+            }),
+            now
+        );
+
+        expect(row.producers.filter((line) => line.startsWith('#2 ') || line.startsWith('#3 '))).toEqual([]);
+        expect(row.departed).toHaveLength(20);
+        expect(row.producers).toContain('#27 client: open');
+        expect(row.diagnostics).toEqual(['#2 client: nothing uploaded, token issued', '#3 client: 2 segments uploaded (last #1, 400 B)']);
+        expect(row.diagnostics.join(' ')).not.toContain('open');
+    });
+
+    it('exposes a released-modpack upload without claiming presence', () => {
+        const row = lifecycleRow(
+            server({
+                reportedProducers: [],
+                producers: [{ producerId: 4, role: 'client', tokenIssued: true, segments: 1, lastSegNo: 1, bytes: 128, lastUploadAt: null }]
+            }),
+            now
+        );
+
+        expect(row.producers).toEqual([]);
+        expect(row.departed).toEqual([]);
+        expect(row.diagnostics).toEqual(['#4 client: 1 segment uploaded (last #1, 128 B), token issued']);
+        expect(row.diagnostics.join(' ')).not.toContain('open');
+    });
+
+    it('keeps restart:shutdown before shutdown:drain and invents no history for a legacy row', () => {
+        const row = lifecycleRow(
+            server({
+                phases: [
+                    { goal: 'restart', phase: 'shutdown', at: '2026-12-18T18:00:01.000Z' },
+                    { goal: 'shutdown', phase: 'drain', at: '2026-12-18T18:00:09.000Z' }
+                ]
+            }),
+            now
+        );
+
+        expect(row.phases).toEqual([
+            { label: 'restart:shutdown', at: '2026-12-18T18:00:01.000Z' },
+            { label: 'shutdown:drain', at: '2026-12-18T18:00:09.000Z' }
+        ]);
+        expect(lifecycleRow(server(), now).phases).toEqual([]);
     });
 });
