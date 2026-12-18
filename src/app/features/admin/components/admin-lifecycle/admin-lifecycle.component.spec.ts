@@ -99,6 +99,7 @@ describe('AdminLifecycleComponent', () => {
                 goal: 'shutdown',
                 session: 'op.Altis (run-a)',
                 producers: ['#1 server: 3 segments uploaded (last #2, 2.0 KB)', '#2 client: open, nothing uploaded, token issued'],
+                departed: [],
                 saveReport: 'saved (mission_ended)',
                 storedSave: 'campaign, this session',
                 lastTransition: { label: 'entered saving', at: '2026-12-17T18:31:00Z' }
@@ -112,6 +113,7 @@ describe('AdminLifecycleComponent', () => {
                 goal: 'none reported',
                 session: 'none',
                 producers: [],
+                departed: [],
                 saveReport: 'none reported',
                 storedSave: 'none stored',
                 lastTransition: null
@@ -119,27 +121,40 @@ describe('AdminLifecycleComponent', () => {
         ]);
     });
 
-    it('shows the reported goal, phase age, and producer seals', () => {
+    it('ages each reported phase from the refresh time', () => {
         http.get.mockReturnValue(
             of([
                 server({
                     goal: 'end',
                     phase: 'capture',
-                    phaseAt: '2026-12-18T18:00:00.000Z',
+                    phaseAt: '2026-12-18T18:00:18.000Z',
                     reportedProducers: [
-                        { id: 1, role: 'server', seal: 'done' },
-                        { id: 2, role: 'client', seal: '' }
+                        { id: 1, role: 'server', seal: 'done', departed: false },
+                        { id: 2, role: 'client', seal: '', departed: false }
                     ]
-                })
+                }),
+                server({ serverId: 'second', name: 'Second', goal: 'shutdown', phase: 'drain', phaseAt: '2026-12-18T17:59:55.000Z' })
             ])
         );
+        vi.setSystemTime(Date.parse('2026-12-18T18:01:00.000Z') - LIFECYCLE_POLL_MS);
 
         vi.advanceTimersByTime(LIFECYCLE_POLL_MS);
 
-        const row = component.rows()![0];
-        expect(row.goal).toBe('end');
-        expect(row.phase).toMatch(/^capture, \d+s$/);
-        expect(row.producers).toEqual(['#1 server: done', '#2 client: open']);
+        expect(component.rows()!.map((row) => [row.goal, row.phase])).toEqual([
+            ['end', 'capture, 42s'],
+            ['shutdown', 'drain, 1m 5s']
+        ]);
+        expect(component.rows()![0].producers).toEqual(['#1 server: done', '#2 client: open']);
+        expect(component.updatedAt()).toEqual(new Date('2026-12-18T18:01:00.000Z'));
+    });
+
+    it('refetches after a lifecycle change signal settles', () => {
+        http.get.mockClear();
+
+        handlers['ReceiveLifecycleChanged']();
+        vi.advanceTimersByTime(LIFECYCLE_PUSH_SETTLE_MS);
+
+        expect(http.get).toHaveBeenCalledTimes(1);
     });
 
     it('labels launching, running and a process without status', () => {
@@ -195,6 +210,7 @@ describe('AdminLifecycleComponent', () => {
 
         expect(hub.off).toHaveBeenCalledWith('ReceiveServersUpdate', handlers['ReceiveServersUpdate']);
         expect(hub.off).toHaveBeenCalledWith('ReceiveServerUpdate', handlers['ReceiveServerUpdate']);
+        expect(hub.off).toHaveBeenCalledWith('ReceiveLifecycleChanged', handlers['ReceiveLifecycleChanged']);
         expect(hub.disconnect).toHaveBeenCalled();
     });
 });

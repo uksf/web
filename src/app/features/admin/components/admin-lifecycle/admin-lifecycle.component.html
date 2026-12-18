@@ -46,6 +46,12 @@
                             @for (producer of row.producers; track producer) {
                             <div>{{ producer }}</div>
                             } @empty { none known }
+                            @if (row.departed.length > 0) {
+                            <div class="detail">departed</div>
+                            @for (producer of row.departed; track producer) {
+                            <div class="detail">{{ producer }}</div>
+                            }
+                            }
                         </td>
                         <td>{{ row.saveReport }}</td>
                         <td>{{ row.storedSave }}</td>
@@ -54,7 +60,7 @@
                 </tbody>
             </table>
             <p class="detail">
-                Goal and phase are the lifecycle the server last reported, with how long it has been in that phase. A producer line is its role and seal; open means it has not sealed. When the server has not reported those, the shutdown phase and uploaded segments are shown instead.
+                Goal and phase are the lifecycle the server last reported, with how long it has been in that phase. A producer line is its role, its seal (open means it has not sealed) and what it uploaded. Producers whose connection left are listed under departed. When the server has not reported those, the shutdown phase and uploaded segments are shown instead.
             </p>
             } @else if (!error()) {
             <span>Loading…</span>

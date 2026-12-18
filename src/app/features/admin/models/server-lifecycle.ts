@@ -47,6 +47,7 @@ export interface ReportedProducer {
     id: number;
     role: string;
     seal: string;
+    departed: boolean;
 }
 
 export interface GameServerLifecycle {
@@ -60,6 +61,7 @@ export interface GameServerLifecycle {
     session: LifecycleSession | null;
     lastSave: LifecycleSave | null;
     producers: LifecycleProducer[];
+    run?: string | null;
     goal?: string | null;
     phase?: string | null;
     phaseAt?: string | null;

@@ -38,24 +38,50 @@ function server(overrides: Partial<GameServerLifecycle> = {}, status: Partial<Ga
 }
 
 describe('lifecycleRow', () => {
-    it('shows the reported goal, phase age, and each producer role and seal', () => {
+    it('merges a reported seal with the uploads of the same producer', () => {
         const row = lifecycleRow(
             server({
                 goal: 'end',
                 phase: 'capture',
                 phaseAt: '2026-12-18T18:00:00.000Z',
-                reportedProducers: [
-                    { id: 1, role: 'server', seal: 'done' },
-                    { id: 2, role: 'client', seal: '' },
-                    { id: 3, role: 'hc', seal: 'failed' }
-                ]
+                reportedProducers: [{ id: 1, role: 'server', seal: 'done', departed: false }]
             }),
             now
         );
 
         expect(row.goal).toBe('end');
         expect(row.phase).toBe('capture, 12s');
-        expect(row.producers).toEqual(['#1 server: done', '#2 client: open', '#3 hc: failed']);
+        expect(row.producers).toEqual(['#1 server: done, 3 segments uploaded (last #2, 2.0 KB)']);
+        expect(row.departed).toEqual([]);
+    });
+
+    it('keeps an upload-only producer beside a reported-only headless client', () => {
+        const row = lifecycleRow(
+            server({
+                producers: [{ producerId: 2, role: 'client', tokenIssued: true, segments: 1, lastSegNo: 1, bytes: 512, lastUploadAt: null }],
+                reportedProducers: [{ id: 3, role: 'hc', seal: '', departed: false }]
+            }),
+            now
+        );
+
+        expect(row.producers).toEqual(['#2 client: 1 segment uploaded (last #1, 512 B), token issued', '#3 hc: open']);
+    });
+
+    it('lists a departed producer apart from the active ones with its seal still open', () => {
+        const row = lifecycleRow(
+            server({
+                reportedProducers: [
+                    { id: 1, role: 'server', seal: '', departed: false },
+                    { id: 2, role: 'client', seal: '', departed: true },
+                    { id: 3, role: 'client', seal: '', departed: false },
+                    { id: 4, role: 'hc', seal: '', departed: true }
+                ]
+            }),
+            now
+        );
+
+        expect(row.producers).toEqual(['#1 server: open, 3 segments uploaded (last #2, 2.0 KB)', '#3 client: open']);
+        expect(row.departed).toEqual(['#2 client: open', '#4 hc: open']);
     });
 
     it('shows minutes when the phase is older than a minute', () => {
@@ -71,5 +97,6 @@ describe('lifecycleRow', () => {
         expect(row.phase).toBe('saving');
         expect(row.goal).toBe('shutdown');
         expect(row.producers).toEqual(['#1 server: 3 segments uploaded (last #2, 2.0 KB)']);
+        expect(row.departed).toEqual([]);
     });
 });
