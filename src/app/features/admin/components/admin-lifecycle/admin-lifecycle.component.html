@@ -54,8 +54,7 @@
                 </tbody>
             </table>
             <p class="detail">
-                Phase and goal come from the shutdown events the server sends; end and restart goals and the capture and drain phases are not reported to the API. A
-                producer is known once it has a token or has uploaded a segment; seals are not reported to the API.
+                Goal and phase are the lifecycle the server last reported, with how long it has been in that phase. A producer line is its role and seal; open means it has not sealed. When the server has not reported those, the shutdown phase and uploaded segments are shown instead.
             </p>
             } @else if (!error()) {
             <span>Loading…</span>

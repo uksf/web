@@ -37,6 +37,18 @@ export interface LifecycleProducer {
     lastUploadAt: string | null;
 }
 
+export interface ReportedPhase {
+    goal: string;
+    phase: string;
+    at: string;
+}
+
+export interface ReportedProducer {
+    id: number;
+    role: string;
+    seal: string;
+}
+
 export interface GameServerLifecycle {
     serverId: string;
     name: string;
@@ -48,4 +60,9 @@ export interface GameServerLifecycle {
     session: LifecycleSession | null;
     lastSave: LifecycleSave | null;
     producers: LifecycleProducer[];
+    goal?: string | null;
+    phase?: string | null;
+    phaseAt?: string | null;
+    phases?: ReportedPhase[] | null;
+    reportedProducers?: ReportedProducer[] | null;
 }

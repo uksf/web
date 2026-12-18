@@ -1,0 +1,75 @@
+import { describe, it, expect } from 'vitest';
+import { StopPhase } from '@app/features/operations/models/game-server';
+import { GameServerLifecycle } from '../../models/server-lifecycle';
+import { lifecycleRow } from './lifecycle-rows';
+
+const now = Date.parse('2026-12-18T18:00:12.000Z');
+
+function server(overrides: Partial<GameServerLifecycle> = {}, status: Partial<GameServerLifecycle['status']> = {}): GameServerLifecycle {
+    return {
+        serverId: 'main',
+        name: 'Main',
+        processId: 4100,
+        processStartedAt: '2026-12-18T17:00:00Z',
+        headlessClientProcesses: 1,
+        status: {
+            map: '',
+            maxPlayers: '',
+            parsedUptime: '',
+            launching: false,
+            stopPhase: StopPhase.None,
+            killAllowedAt: null,
+            running: true,
+            mission: '',
+            players: [],
+            startedAt: null,
+            stopRequestedAt: null,
+            stopPhaseEnteredAt: null,
+            lastEventReceived: null,
+            currentMissionSessionId: null,
+            ...status
+        },
+        lastSaveReport: null,
+        session: null,
+        lastSave: null,
+        producers: [{ producerId: 1, role: 'server', tokenIssued: false, segments: 3, lastSegNo: 2, bytes: 2048, lastUploadAt: null }],
+        ...overrides
+    };
+}
+
+describe('lifecycleRow', () => {
+    it('shows the reported goal, phase age, and each producer role and seal', () => {
+        const row = lifecycleRow(
+            server({
+                goal: 'end',
+                phase: 'capture',
+                phaseAt: '2026-12-18T18:00:00.000Z',
+                reportedProducers: [
+                    { id: 1, role: 'server', seal: 'done' },
+                    { id: 2, role: 'client', seal: '' },
+                    { id: 3, role: 'hc', seal: 'failed' }
+                ]
+            }),
+            now
+        );
+
+        expect(row.goal).toBe('end');
+        expect(row.phase).toBe('capture, 12s');
+        expect(row.producers).toEqual(['#1 server: done', '#2 client: open', '#3 hc: failed']);
+    });
+
+    it('shows minutes when the phase is older than a minute', () => {
+        const row = lifecycleRow(server({ goal: 'shutdown', phase: 'drain', phaseAt: '2026-12-18T17:58:40.000Z' }), now);
+
+        expect(row.phase).toBe('drain, 1m 32s');
+        expect(row.goal).toBe('shutdown');
+    });
+
+    it('keeps the shutdown phase and uploaded producers when the modpack reports none', () => {
+        const row = lifecycleRow(server({}, { stopPhase: StopPhase.Saving, stopRequestedAt: '2026-12-18T17:59:00Z' }), now);
+
+        expect(row.phase).toBe('saving');
+        expect(row.goal).toBe('shutdown');
+        expect(row.producers).toEqual(['#1 server: 3 segments uploaded (last #2, 2.0 KB)']);
+    });
+});
