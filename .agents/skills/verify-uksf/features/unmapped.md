@@ -75,6 +75,7 @@
 - `api:GET /gameservers`
 - `api:GET /gameservers/disabled`
 - `api:GET /gameservers/killall`
+- `api:GET /gameservers/lifecycle`
 - `api:GET /gameservers/{id}/log/download`
 - `api:GET /gameservers/{id}/mods`
 - `api:GET /gameservers/{id}/mods/reset`
@@ -141,6 +142,7 @@
 - `api:GET /teamspeak/reload`
 - `api:GET /teamspeak/{accountId}/onlineUserDetails`
 - `api:GET /teamspeak/{teamspeakId}`
+- `api:GET /telemetry/statistics`
 - `api:GET /telemetry/time`
 - `api:GET /training-categories`
 - `api:GET /trainings`
