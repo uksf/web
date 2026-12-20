@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 const drawn: Record<string, { code: string; name: string }> = {
     GBR: { code: 'gb', name: 'United Kingdom' }, IRL: { code: 'ie', name: 'Ireland' }, CAN: { code: 'ca', name: 'Canada' },
     NLD: { code: 'nl', name: 'Netherlands' }, DEU: { code: 'de', name: 'Germany' }
@@ -12,7 +14,8 @@ function Stripes({ code }: { code: string }) {
 }
 
 export function Flag({ nation }: { nation?: string }) {
+    const clipId = useId();
     const known = nation ? drawn[nation.toUpperCase()] : undefined;
     if (!known) return <svg className="fl" width="22" height="22" viewBox="0 0 22 22" role="img" aria-label={nation || 'Nation not set'}><circle cx="11" cy="11" r="10" fill="var(--avatar)" /><text x="11" y="14.5" textAnchor="middle" fontSize="8" fontWeight="700" fill="var(--quiet)">{(nation ?? '').slice(0, 2)}</text></svg>;
-    return <svg className="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" role="img" aria-label={known.name}><clipPath id={`flag-${known.code}`}><circle cx="15" cy="10" r="10" /></clipPath><g clipPath={`url(#flag-${known.code})`}><Stripes code={known.code} /></g></svg>;
+    return <svg className="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" role="img" aria-label={known.name}><clipPath id={clipId}><circle cx="15" cy="10" r="10" /></clipPath><g clipPath={`url(#${clipId})`}><Stripes code={known.code} /></g></svg>;
 }

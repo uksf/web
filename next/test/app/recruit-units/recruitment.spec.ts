@@ -233,3 +233,17 @@ test('phone recruitment switches between applications, history and statistics ta
     await expect(page.getByTestId('statistics')).toContainText('Funnel');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 });
+
+test('flag SVGs use unique clipPath ids and never render empty', async ({ page }) => {
+    const { mock } = recruiterOptions();
+    await mockApi(page, mock);
+    await page.goto('/recruitment');
+    await expect(page.getByTestId('applicant-card')).toHaveCount(4);
+    const result = await page.locator('svg.fl').evaluateAll(svgs => {
+        const ids = svgs.flatMap(svg => [...svg.querySelectorAll('clipPath[id]')].map(node => node.id));
+        const empty = svgs.filter(svg => svg.childElementCount === 0).length;
+        return { ids, unique: new Set(ids).size, empty };
+    });
+    expect(result.empty).toBe(0);
+    expect(result.unique).toBe(result.ids.length);
+});
