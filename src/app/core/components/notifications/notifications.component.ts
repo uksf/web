@@ -4,7 +4,6 @@ import { first, takeUntil } from 'rxjs/operators';
 import { Router, NavigationEnd } from '@angular/router';
 import { HubConnectionFactory } from '@app/core/services/hub-connection-factory';
 import { HubConnectionHandle } from '@app/core/services/hub-connection-handle';
-import { AccountService } from '@app/core/services/account.service';
 import { Notification, NotificationsService } from '@app/core/services/notifications.service';
 import { DestroyableComponent } from '@app/shared/components';
 import { MatIcon } from '@angular/material/icon';
@@ -24,7 +23,6 @@ export class NotificationsComponent extends DestroyableComponent implements OnIn
     private elementRef = inject(ElementRef);
     private notificationsService = inject(NotificationsService);
     private hubFactory = inject(HubConnectionFactory);
-    private accountService = inject(AccountService);
 
     panel = false;
     notifications: Notification[] = [];
@@ -75,16 +73,14 @@ export class NotificationsComponent extends DestroyableComponent implements OnIn
 
     ngOnInit() {
         this.getNotifications();
-        this.waitForId().then((id) => {
-            this.hubConnection = this.hubFactory.connect(`notifications?userId=${id}`);
-            this.hubConnection.on('ReceiveNotification', this.onReceiveNotification);
-            this.hubConnection.on('ReceiveRead', this.onReceiveRead);
-            this.hubConnection.on('ReceiveClear', this.onReceiveClear);
-            this.hubConnection.reconnected$.pipe(takeUntil(this.destroy$)).subscribe({
-                next: () => {
-                    this.getNotifications();
-                }
-            });
+        this.hubConnection = this.hubFactory.connect('notifications');
+        this.hubConnection.on('ReceiveNotification', this.onReceiveNotification);
+        this.hubConnection.on('ReceiveRead', this.onReceiveRead);
+        this.hubConnection.on('ReceiveClear', this.onReceiveClear);
+        this.hubConnection.reconnected$.pipe(takeUntil(this.destroy$)).subscribe({
+            next: () => {
+                this.getNotifications();
+            }
         });
     }
 
@@ -147,6 +143,8 @@ export class NotificationsComponent extends DestroyableComponent implements OnIn
     }
 
     onClose() {
+        clearTimeout(this.unreadTimeout);
+        this.unreadTimeout = null;
         this.unblockScrolling();
     }
 
@@ -173,23 +171,6 @@ export class NotificationsComponent extends DestroyableComponent implements OnIn
 
     scroll() {
         window.scrollTo(0, 0);
-    }
-
-    private waitForId(): Promise<string> {
-        if (this.accountService.account?.id) {
-            return Promise.resolve(this.accountService.account.id);
-        }
-
-        return new Promise<string>((resolve) => {
-            const subscription = this.accountService.accountChange$.subscribe({
-                next: (account) => {
-                    if (account?.id) {
-                        subscription.unsubscribe();
-                        resolve(account.id);
-                    }
-                }
-            });
-        });
     }
 
     trackById(index: number, item: Notification): string {

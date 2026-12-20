@@ -5,8 +5,7 @@ import { ElementRef } from '@angular/core';
 import { NotificationsComponent } from './notifications.component';
 import { Notification, NotificationsService } from '@app/core/services/notifications.service';
 import { HubConnectionFactory } from '@app/core/services/hub-connection-factory';
-import { AccountService } from '@app/core/services/account.service';
-import { of, Subject, BehaviorSubject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
 describe('NotificationsComponent', () => {
     let component: NotificationsComponent;
@@ -14,7 +13,6 @@ describe('NotificationsComponent', () => {
     let mockElementRef: any;
     let mockNotificationsService: any;
     let mockHubFactory: any;
-    let mockAccountService: any;
     let routerEvents$: Subject<any>;
 
     const makeNotification = (overrides: Partial<Notification> = {}): Notification => ({
@@ -52,10 +50,6 @@ describe('NotificationsComponent', () => {
                 reconnected$: new Subject<void>().asObservable()
             })
         };
-        mockAccountService = {
-            account: { id: 'user1' },
-            accountChange$: new BehaviorSubject({ id: 'user1' })
-        };
 
         TestBed.configureTestingModule({
             providers: [
@@ -63,8 +57,7 @@ describe('NotificationsComponent', () => {
                 { provide: Router, useValue: mockRouter },
                 { provide: ElementRef, useValue: mockElementRef },
                 { provide: NotificationsService, useValue: mockNotificationsService },
-                { provide: HubConnectionFactory, useValue: mockHubFactory },
-                { provide: AccountService, useValue: mockAccountService },
+                { provide: HubConnectionFactory, useValue: mockHubFactory }
             ]
         });
         component = TestBed.inject(NotificationsComponent);
@@ -219,6 +212,28 @@ describe('NotificationsComponent', () => {
             component.togglePanel();
             expect(component.panel).toBe(false);
         });
+        it('cancels markRead when panel closes before 2 seconds', () => {
+            vi.useFakeTimers();
+            try {
+                component.notifications = [makeNotification({ id: '1', read: false })];
+                component.unreadNotifications = [...component.notifications];
+
+                component.togglePanel();
+                vi.advanceTimersByTime(1000);
+                component.togglePanel();
+                vi.advanceTimersByTime(2000);
+
+                expect(mockNotificationsService.markRead).not.toHaveBeenCalled();
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+
+        it('connects to notifications hub without userId query parameter', () => {
+            component.ngOnInit();
+
+            expect(mockHubFactory.connect).toHaveBeenCalledWith('notifications');
+        });
     });
 
     describe('clear', () => {
@@ -239,28 +254,6 @@ describe('NotificationsComponent', () => {
             component.clear();
 
             expect(mockNotificationsService.clear).toHaveBeenCalledWith(component.notifications);
-        });
-    });
-
-    describe('waitForId', () => {
-        it('resolves immediately when account id is available', async () => {
-            mockAccountService.account = { id: 'user1' };
-
-            const id = await (component as any).waitForId();
-
-            expect(id).toBe('user1');
-        });
-
-        it('waits for accountChange$ when account is not yet available', async () => {
-            mockAccountService.account = null;
-            const accountChange$ = new Subject<any>();
-            mockAccountService.accountChange$ = accountChange$;
-
-            const idPromise = (component as any).waitForId();
-            accountChange$.next({ id: 'user2' });
-
-            const id = await idPromise;
-            expect(id).toBe('user2');
         });
     });
 

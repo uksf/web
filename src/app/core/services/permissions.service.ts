@@ -29,6 +29,7 @@ export class PermissionsService {
     private jwtRolesKey = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role';
     private refreshPromise: Promise<void> | null = null;
     private revoked = false;
+    private hubConnected = false;
     private debouncedUpdate = new DebouncedCallback();
     private reconnectSubscription: Subscription | null = null;
     private onAccountUpdate = () => {
@@ -41,6 +42,7 @@ export class PermissionsService {
     connect() {
         this.disconnect();
         this.accountHub.connect();
+        this.hubConnected = true;
         this.accountHub.on('ReceiveAccountUpdate', this.onAccountUpdate);
         this.reconnectSubscription = this.accountHub.reconnected$.subscribe({
             next: () => {
@@ -52,6 +54,7 @@ export class PermissionsService {
     }
 
     disconnect() {
+        this.hubConnected = false;
         this.debouncedUpdate.cancel();
         this.reconnectSubscription?.unsubscribe();
         this.reconnectSubscription = null;
@@ -143,7 +146,9 @@ export class PermissionsService {
                 return;
             }
             this.setPermissions(account);
-            this.connect();
+            if (!this.hubConnected) {
+                this.connect();
+            }
             this.accountUpdateEvent.next();
         } catch (accountError: unknown) {
             this.logger.warn('PermissionsService', 'Account fetch failed', accountError);
