@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { forkJoin, Observable, timer } from 'rxjs';
+import { forkJoin, Observable, Subject, timer } from 'rxjs';
 import { first, switchMap, takeUntil } from 'rxjs/operators';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -43,6 +43,8 @@ const POLL_INTERVAL_MS = 5000;
 export class AdminBackupsComponent extends DestroyableComponent implements OnInit {
     private backupsService = inject(BackupsService);
     private dialog = inject(MatDialog);
+    private stopPoll$ = new Subject<void>();
+    private polling = false;
 
     entries: BackupEntry[] = [];
     runs: BackupRun[] = [];
@@ -88,7 +90,15 @@ export class AdminBackupsComponent extends DestroyableComponent implements OnIni
         this.backupsService
             .getRuns()
             .pipe(first())
-            .subscribe({ next: (runs) => (this.runs = runs) });
+            .subscribe({
+                next: (runs) => {
+                    this.runs = runs;
+                    if (this.activeRun) {
+                        this.running = true;
+                        this.pollRun();
+                    }
+                }
+            });
     }
 
     include(node: BackupTreeNode): void {
@@ -209,11 +219,15 @@ export class AdminBackupsComponent extends DestroyableComponent implements OnIni
             });
     }
 
-    /** The run happens on the server, so the page follows it through the history rather than holding a request open. */
     private pollRun(): void {
+        if (this.polling) {
+            return;
+        }
+        this.polling = true;
         timer(POLL_INTERVAL_MS, POLL_INTERVAL_MS)
             .pipe(
                 switchMap(() => this.backupsService.getRuns()),
+                takeUntil(this.stopPoll$),
                 takeUntil(this.destroy$)
             )
             .subscribe({
@@ -221,10 +235,14 @@ export class AdminBackupsComponent extends DestroyableComponent implements OnIni
                     this.runs = runs;
                     if (!this.activeRun) {
                         this.running = false;
-                        this.destroy$.next();
+                        this.polling = false;
+                        this.stopPoll$.next();
                     }
                 },
-                error: () => (this.running = false)
+                error: () => {
+                    this.running = false;
+                    this.polling = false;
+                }
             });
     }
 

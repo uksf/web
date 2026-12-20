@@ -231,4 +231,20 @@ describe('AdminBackupsComponent', () => {
         expect(component.running).toBe(false);
         expect(mockBackupsService.getRuns).toHaveBeenCalled();
     });
+
+    it('starts polling immediately when an in-progress run is already loaded', () => {
+        vi.useFakeTimers();
+        try {
+            mockBackupsService.getRuns
+                .mockReturnValueOnce(of([{ id: 'run-1', state: BackupRunState.Running }]))
+                .mockReturnValueOnce(of([{ id: 'run-1', state: BackupRunState.Success }]));
+            build();
+
+            expect(component.running).toBe(true);
+            vi.advanceTimersByTime(5000);
+            expect(component.running).toBe(false);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
 });
