@@ -50,7 +50,7 @@ export function useDownload() {
 }
 
 export function nextVersions(previous: string): { version: string; label: string }[] {
-    const [major, minor, patch] = previous.split('.').map(part => parseInt(part, 10));
+    const [major = 0, minor = 0, patch = 0] = previous.split('.').map(part => Number.parseInt(part, 10) || 0);
     return [{ version: `${major + 1}.0.0`, label: 'Major' }, { version: `${major}.${minor + 1}.0`, label: 'Minor' }, { version: `${major}.${minor}.${patch + 1}`, label: 'Patch' }];
 }
 

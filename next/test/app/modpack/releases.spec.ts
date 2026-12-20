@@ -176,3 +176,13 @@ for (const action of ['save', 'regenerate', 'release'] as const) {
         else await expect(detail).toContainText('Typhoon - New textures');
     });
 }
+
+test('a short previous version offers valid next versions without NaN', async ({ page }) => {
+    await mockModpack(page, 'admin', data => { data.releases = [{ ...releases(false)[0], version: '5.24' }]; });
+    await page.goto('/modpack/releases');
+    await page.getByRole('button', { name: 'New release' }).click();
+    const dialog = page.getByRole('dialog', { name: 'New release' });
+    await expect(dialog.getByRole('radio', { name: /6\.0\.0 Major/ })).toBeVisible();
+    await expect(dialog.getByRole('radio', { name: /5\.25\.0 Minor/ })).toBeVisible();
+    await expect(dialog.getByRole('radio', { name: /5\.24\.1 Patch/ })).toBeChecked();
+});
