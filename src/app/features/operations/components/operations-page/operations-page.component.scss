@@ -1,32 +1,9 @@
 @use 'styles/theme-helpers' as th;
+@use 'styles/tab-nav-page' as tabNav;
 
-:host {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
-}
-
-.nav-bar {
-    flex: 0 0 auto;
-    padding: 0;
-    position: relative;
-    z-index: 1;
-    box-shadow: 0 0 5px 0 #000;
-
-    ::ng-deep .mat-mdc-tab-header {
-        border-bottom-color: rgba(255, 255, 255, 0.04);
-    }
-}
+@include tabNav.tab-nav-page;
 
 mat-tab-nav-panel {
-    display: block;
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: auto;
-
-    // AAR hosts an iframe that must fill the panel — switch to a flex
-    // container (and kill scroll) so the iframe can stretch to 100%.
     &:has(app-operations-aar) {
         display: flex;
         flex-direction: column;

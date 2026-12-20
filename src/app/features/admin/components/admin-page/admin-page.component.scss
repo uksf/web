@@ -1,34 +1,6 @@
-:host {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
-}
+@use 'styles/tab-nav-page' as tabNav;
 
-.nav-bar {
-    flex: 0 0 auto;
-    // Override global .nav-bar rule (styles.scss) — page provides its own
-    // top padding so the scrollbar starts flush against the nav.
-    padding: 0;
-    // Sit above the scrolling tab panel so the shadow overlays the content.
-    position: relative;
-    z-index: 1;
-    // Match the side bar shadow style for consistency.
-    box-shadow: 0 0 5px 0 #000;
-
-    // Soften the Material tab header bottom border so it doesn't double up
-    // with the shadow.
-    ::ng-deep .mat-mdc-tab-header {
-        border-bottom-color: rgba(255, 255, 255, 0.04);
-    }
-}
-
-mat-tab-nav-panel {
-    display: block;
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: auto;
-}
+@include tabNav.tab-nav-page;
 
 a {
     text-decoration: none;
