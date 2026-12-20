@@ -30,6 +30,7 @@ export class PermissionsService {
     private refreshPromise: Promise<void> | null = null;
     private revoked = false;
     private hubConnected = false;
+    private hubAccountId: string | null = null;
     private debouncedUpdate = new DebouncedCallback();
     private reconnectSubscription: Subscription | null = null;
     private onAccountUpdate = () => {
@@ -55,6 +56,7 @@ export class PermissionsService {
 
     disconnect() {
         this.hubConnected = false;
+        this.hubAccountId = null;
         this.debouncedUpdate.cancel();
         this.reconnectSubscription?.unsubscribe();
         this.reconnectSubscription = null;
@@ -138,8 +140,9 @@ export class PermissionsService {
                 return;
             }
             this.setPermissions(account);
-            if (!this.hubConnected) {
+            if (this.hubAccountId !== account.id) {
                 this.connect();
+                this.hubAccountId = account.id;
             }
             this.accountUpdateEvent.next();
         } catch (accountError: unknown) {

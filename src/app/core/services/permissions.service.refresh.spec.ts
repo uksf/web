@@ -105,6 +105,27 @@ describe('PermissionsService refresh', () => {
         expect(mockAccountHub.disconnect).toHaveBeenCalledTimes(1);
     });
 
+    it('reconnects the account hub when refresh returns a different account', async () => {
+        const accountA = { id: 'account-a', membershipState: MembershipState.MEMBER } as Account;
+        const accountB = { id: 'account-b', membershipState: MembershipState.MEMBER } as Account;
+
+        mockAccountService.getAccount.mockReturnValue(of(accountA));
+        await service.refresh();
+        expect(mockAccountHub.connect).toHaveBeenCalledTimes(1);
+
+        mockAccountService.getAccount.mockReturnValue(of(accountB));
+        await service.refresh();
+        expect(mockAccountHub.connect).toHaveBeenCalledTimes(2);
+        expect(mockAccountHub.disconnect).toHaveBeenCalledTimes(2);
+
+        await service.refresh();
+        expect(mockAccountHub.connect).toHaveBeenCalledTimes(2);
+
+        mockAccountService.getAccount.mockReturnValue(of(accountA));
+        await service.refresh();
+        expect(mockAccountHub.connect).toHaveBeenCalledTimes(3);
+    });
+
     it('redirects to login when interceptor revokes tokens during refresh', async () => {
         mockAuthenticationService.refresh.mockReturnValue(throwError(() => new Error('EmptyError')));
         mockSessionService.hasToken.mockReturnValueOnce(true).mockReturnValueOnce(false);
