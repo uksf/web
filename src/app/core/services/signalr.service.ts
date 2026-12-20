@@ -37,8 +37,19 @@ export class SignalRService {
         });
         container.connected = this.startConnection(container);
         container.connected.then(() => {
+            if (container.disposed) {
+                return;
+            }
             connection.onclose(() => {
+                if (container.disposed) {
+                    return;
+                }
                 container.reconnectIntervalId = setInterval(() => {
+                    if (container.disposed) {
+                        clearInterval(container.reconnectIntervalId);
+                        container.reconnectIntervalId = undefined;
+                        return;
+                    }
                     if (connection.state === HubConnectionState.Connected) {
                         clearInterval(container.reconnectIntervalId);
                         container.reconnectIntervalId = undefined;
@@ -48,6 +59,10 @@ export class SignalRService {
                     connection
                         .start()
                         .then(() => {
+                            if (container.disposed) {
+                                connection.stop();
+                                return;
+                            }
                             clearInterval(container.reconnectIntervalId);
                             container.reconnectIntervalId = undefined;
                             reconnectEvent.next();
@@ -62,14 +77,25 @@ export class SignalRService {
     private startConnection(container: ConnectionContainer): Promise<void> {
         return new Promise<void>((resolve) => {
             const connectFunction = () => {
+                if (container.disposed) {
+                    resolve();
+                    return;
+                }
                 container.connection
                     .start()
                     .then(() => {
                         clearTimeout(container.connectTimeoutId as ReturnType<typeof setTimeout>);
                         container.connectTimeoutId = undefined;
+                        if (container.disposed) {
+                            container.connection.stop();
+                        }
                         resolve();
                     })
                     .catch(() => {
+                        if (container.disposed) {
+                            resolve();
+                            return;
+                        }
                         container.connectTimeoutId = setTimeout(connectFunction, FALLBACK_RECONNECT_INTERVAL_MS);
                     });
             };
@@ -84,6 +110,7 @@ export class ConnectionContainer {
     reconnectIntervalId: ReturnType<typeof setInterval> | undefined;
     connectTimeoutId: ReturnType<typeof setTimeout> | undefined;
     connected: Promise<void> = Promise.resolve();
+    disposed = false;
 
     constructor(connection: HubConnection, reconnectEvent: Subject<void>) {
         this.connection = connection;
@@ -91,6 +118,7 @@ export class ConnectionContainer {
     }
 
     dispose() {
+        this.disposed = true;
         if (this.reconnectIntervalId !== undefined) {
             clearInterval(this.reconnectIntervalId);
             this.reconnectIntervalId = undefined;

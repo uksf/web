@@ -48,8 +48,8 @@ export class HubConnectionHandle {
         this._destroy$.next();
         this._destroy$.complete();
         this._reconnected$.complete();
-        this.container.connection.stop();
         this.container.dispose();
+        this.container.connection.stop();
         this.container = null;
     }
 }
