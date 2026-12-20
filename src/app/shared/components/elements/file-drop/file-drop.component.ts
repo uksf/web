@@ -19,7 +19,6 @@ export class FileDropComponent implements OnDestroy {
     @Output() onFileDrop = new EventEmitter();
     @Output() onFileOver = new EventEmitter();
     @Output() onFileLeave = new EventEmitter();
-    stack = [];
     files = [];
     subscription: Subscription;
     dragoverflag = false;
@@ -121,12 +120,15 @@ export class FileDropComponent implements OnDestroy {
                 loop(i);
             }
             this.preventAndStop(event);
+            this.subscription?.unsubscribe();
             const timerObservable = timer(200, 200);
             this.subscription = timerObservable.subscribe({
                 next: () => {
                     if (this.files.length > 0 && this.numOfActiveReadEntries === 0) {
                         this.onFileDrop.emit(new UploadEvent(this.files));
                         this.files = [];
+                        this.subscription?.unsubscribe();
+                        this.subscription = undefined;
                     }
                 }
             });
@@ -137,11 +139,7 @@ export class FileDropComponent implements OnDestroy {
         if (item.isFile) {
             const toUpload = new UploadFile(path, item);
             this.files.push(toUpload);
-            this.zone.run(() => {
-                this.popToStack();
-            });
         } else {
-            this.pushToStack(path);
             path = path + '/';
             const dirReader = item.createReader();
             let entries = [];
@@ -164,9 +162,6 @@ export class FileDropComponent implements OnDestroy {
                                 loop(i);
                             }
                         }
-                        this.zone.run(() => {
-                            this.popToStack();
-                        });
                     } else {
                         entries = entries.concat(res);
                         readEntries();
@@ -180,18 +175,6 @@ export class FileDropComponent implements OnDestroy {
 
     addToQueue(item) {
         this.files.push(item);
-    }
-
-    pushToStack(str) {
-        this.stack.push(str);
-    }
-
-    popToStack() {
-        return this.stack.pop();
-    }
-
-    clearQueue() {
-        this.files = [];
     }
 
     preventAndStop(event) {
