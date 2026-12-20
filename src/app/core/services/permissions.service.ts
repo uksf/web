@@ -66,18 +66,10 @@ export class PermissionsService {
         return this.ngxPermissionsService.getPermissions()[permission] !== undefined;
     }
 
-    doesNotHavePermission(permission: string) {
-        return !this.hasPermission(permission);
-    }
-
     hasAnyPermissionOf(permissions: string[]) {
         return permissions.some((permission) => {
             return this.hasPermission(permission);
         });
-    }
-
-    hasAllPermissionsOf(permissions: string[]) {
-        return this.ngxPermissionsService.hasPermission(permissions);
     }
 
     getPermissions() {

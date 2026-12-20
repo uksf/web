@@ -1,7 +1,6 @@
 // Shared services
 export * from './animations.service';
 export * from './comment-thread.service';
-export * from './constants';
 export * from './country-picker';
 export * from './display-name.service';
 export * from './file-upload-types.service';

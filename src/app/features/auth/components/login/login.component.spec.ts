@@ -38,8 +38,7 @@ describe('LoginComponent', () => {
         };
         mockRedirectService = {
             getAndClearRedirectUrl: vi.fn().mockReturnValue(null),
-            setRedirectUrl: vi.fn(),
-            clearRedirectUrl: vi.fn()
+            setRedirectUrl: vi.fn()
         };
 
         TestBed.configureTestingModule({

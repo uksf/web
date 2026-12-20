@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { InstantErrorStateMatcher, ConfirmValidParentMatcher } from './form-helper.service';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { InstantErrorStateMatcher } from './form-helper.service';
+import { FormControl, Validators } from '@angular/forms';
 
 describe('InstantErrorStateMatcher', () => {
     const matcher = new InstantErrorStateMatcher();
@@ -34,39 +34,6 @@ describe('InstantErrorStateMatcher', () => {
     it('should return false for valid and dirty control', () => {
         const control = new FormControl('value', Validators.required);
         control.markAsDirty();
-        expect(matcher.isErrorState(control, null)).toBe(false);
-    });
-});
-
-describe('ConfirmValidParentMatcher', () => {
-    const matcher = new ConfirmValidParentMatcher();
-
-    it('should return false when parent is valid', () => {
-        const group = new FormGroup({
-            password: new FormControl('abc'),
-            confirm: new FormControl('abc')
-        });
-        const control = group.controls.confirm;
-        control.markAsDirty();
-        expect(matcher.isErrorState(control, null)).toBe(false);
-    });
-
-    it('should return true when parent is invalid and control is dirty', () => {
-        const group = new FormGroup({
-            password: new FormControl('', Validators.required),
-            confirm: new FormControl('')
-        });
-        const control = group.controls.confirm;
-        control.markAsDirty();
-        expect(matcher.isErrorState(control, null)).toBe(true);
-    });
-
-    it('should return false when parent is invalid but control is pristine and untouched', () => {
-        const group = new FormGroup({
-            password: new FormControl('', Validators.required),
-            confirm: new FormControl('')
-        });
-        const control = group.controls.confirm;
         expect(matcher.isErrorState(control, null)).toBe(false);
     });
 });

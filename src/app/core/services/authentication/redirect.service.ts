@@ -16,8 +16,4 @@ export class RedirectService {
         localStorage.removeItem(REDIRECT_KEY);
         return url;
     }
-
-    clearRedirectUrl(): void {
-        localStorage.removeItem(REDIRECT_KEY);
-    }
 }

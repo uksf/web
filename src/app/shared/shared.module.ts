@@ -30,15 +30,13 @@ import { ButtonHiddenSubmitComponent } from './components/elements/button-submit
 import { LoadingPlaceholderComponent } from './components/elements/loading-placeholder/loading-placeholder.component';
 import { CentreWrapperComponent } from './components/elements/centre-wrapper/centre-wrapper.component';
 import { InlineEditComponent } from './components/elements/inline-edit/inline-edit.component';
-import { InlineDropdownComponent } from './components/elements/inline-dropdown/inline-dropdown.component';
 import { PaginatorComponent } from './components/elements/paginator/paginator.component';
 import { DropdownComponent } from './components/elements/dropdown/dropdown.component';
 import { DropdownBaseComponent } from './components/elements/dropdown-base/dropdown-base.component';
 import { SelectionListComponent } from './components/elements/selection-list/selection-list.component';
-import { MaintenanceComponent } from './components/elements/maintenance/maintenance.component';
 import { FileDropComponent } from './components/elements/file-drop/file-drop.component';
 import { AutofocusStopComponent } from './components/elements/autofocus-stop/autofocus-stop.component';
-import { ModelValueDebugComponent, ReactiveFormValueDebugComponent, TemplateFormValueDebugComponent } from './components/elements/form-value-debug/form-value-debug.component';
+import { TemplateFormValueDebugComponent } from './components/elements/form-value-debug/form-value-debug.component';
 import { TextInputComponent } from './components/elements/text-input/text-input.component';
 import { ThemeEmitterComponent } from './components/elements/theme-emitter/theme-emitter.component';
 
@@ -51,7 +49,6 @@ import { DefaultContentAreasComponent } from './components/content-areas/default
 // Shared Components - Other
 import { CommentDisplayComponent } from './components/comment-display/comment-display.component';
 import { ConnectTeamspeakComponent } from './components/teamspeak-connect/teamspeak-connect.component';
-import { TocList } from './components/toc-list/toc-list.component';
 
 // Shared Modals
 import { MessageModalComponent } from './modals/message-modal/message-modal.component';
@@ -67,7 +64,6 @@ import { AnsiToHtmlPipe } from './pipes/ansi-to-html.pipe';
 
 // Shared Directives
 import { MustSelectFromDropdownValidatorDirective } from './directives/dropdown-validator.directive';
-import { CharacterBlockDirective } from './directives/character-block.directive';
 import { MustMatchDirective } from './directives/must-match.directive';
 import { SpotlightDirective } from './directives/spotlight.directive';
 
@@ -111,16 +107,12 @@ const SHARED_COMPONENTS = [
     LoadingPlaceholderComponent,
     CentreWrapperComponent,
     InlineEditComponent,
-    InlineDropdownComponent,
     PaginatorComponent,
     DropdownComponent,
     DropdownBaseComponent,
     SelectionListComponent,
-    MaintenanceComponent,
     FileDropComponent,
     AutofocusStopComponent,
-    ModelValueDebugComponent,
-    ReactiveFormValueDebugComponent,
     TemplateFormValueDebugComponent,
     TextInputComponent,
     ThemeEmitterComponent,
@@ -131,8 +123,7 @@ const SHARED_COMPONENTS = [
     DefaultContentAreasComponent,
     // Other
     CommentDisplayComponent,
-    ConnectTeamspeakComponent,
-    TocList
+    ConnectTeamspeakComponent
 ];
 
 // Shared modals
@@ -142,7 +133,7 @@ const SHARED_MODALS = [MessageModalComponent, ConfirmationModalComponent, TextIn
 const SHARED_PIPES = [CountryImage, CountryName, ZonedTime, TimeAgoPipe, AnsiToHtmlPipe];
 
 // Shared directives
-const SHARED_DIRECTIVES = [MustSelectFromDropdownValidatorDirective, CharacterBlockDirective, MustMatchDirective, SpotlightDirective];
+const SHARED_DIRECTIVES = [MustSelectFromDropdownValidatorDirective, MustMatchDirective, SpotlightDirective];
 
 @NgModule({
     imports: [...ANGULAR_MODULES, ...MATERIAL_MODULES, ...SHARED_COMPONENTS, ...SHARED_MODALS, ...SHARED_PIPES, ...SHARED_DIRECTIVES],

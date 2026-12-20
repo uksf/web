@@ -58,14 +58,4 @@ describe('RedirectService', () => {
             expect(service.getAndClearRedirectUrl()).toBeNull();
         });
     });
-
-    describe('clearRedirectUrl', () => {
-        it('removes the stored URL', () => {
-            store['auth_redirect_url'] = '/admin';
-
-            service.clearRedirectUrl();
-
-            expect(store['auth_redirect_url']).toBeUndefined();
-        });
-    });
 });

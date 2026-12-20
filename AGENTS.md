@@ -232,9 +232,7 @@ form = this.fb.group({
 
 ### Form Debug Components
 
-All forms include debug components that display form values when `debugForms` app setting is enabled:
-- **Reactive forms:** `<app-form-value-debug-reactive [form]="formGroup">` before `</form>`
-- **Template-driven forms:** `<app-form-value-debug-template>` before `</form>` (injects NgForm automatically)
+Template-driven forms can include `<app-form-value-debug-template>` before `</form>` (injects NgForm automatically) to display form values when `debugForms` app setting is enabled.
 - Import from `@app/shared/components/elements/form-value-debug/form-value-debug.component`
 
 ## Routing & Permissions
