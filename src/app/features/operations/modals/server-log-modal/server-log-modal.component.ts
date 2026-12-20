@@ -145,7 +145,7 @@ export class ServerLogModalComponent extends DestroyableComponent implements OnI
         this.serversHub.on('ReceiveLogAppend', this.onReceiveLogAppend);
         const generation = this.subscribeGeneration;
         this.serversHub.connected.then(() => {
-            if (this.destroy$.closed || generation !== this.subscribeGeneration) {
+            if (generation !== this.subscribeGeneration) {
                 return;
             }
             this.serversHub.invoke('SubscribeToLog', this.server.id, this.activeSource);
@@ -276,12 +276,12 @@ export class ServerLogModalComponent extends DestroyableComponent implements OnI
     trackByIndex(index: number): number {
         return index;
     }
-
     scrollToBottom(): void {
         scrollViewportToBottom(this);
     }
 
     override ngOnDestroy(): void {
+        this.subscribeGeneration++;
         this.searchDebounce.cancel();
         if (this.metricsRafId !== null) {
             cancelAnimationFrame(this.metricsRafId);

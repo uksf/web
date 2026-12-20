@@ -68,6 +68,7 @@ export interface ServerLogHost {
     ngZone: NgZone;
     serversHub: ServersHubService;
     onWheel: (event: WheelEvent) => void;
+    search(): void;
 }
 
 export function rawLineToDisplayedIndex(displayedIndices: number[], rawLineNumber: number): number {

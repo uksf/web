@@ -31,7 +31,7 @@ export function receiveLogContent(host: ServerLogHost, serverId: string, source:
     if (isComplete) {
         host.isLoading = false;
         if (host.searchQuery.trim()) {
-            searchLog(host);
+            host.search();
         }
         const shouldScrollToBottom = host.tailEnabled || host.scrollToBottomOnLoad;
         host.scrollToBottomOnLoad = false;
