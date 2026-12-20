@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { UnitsOrbatComponent } from './units-orbat.component';
 import { UnitsService } from '@app/features/command/services/units.service';
@@ -20,6 +20,7 @@ describe('UnitsOrbatComponent', () => {
             providers: [
                 UnitsOrbatComponent,
                 { provide: Router, useValue: mockRouter },
+                { provide: ActivatedRoute, useValue: { snapshot: { data: {} } } },
                 { provide: UnitsService, useValue: mockUnitsService }
             ]
         });

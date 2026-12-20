@@ -97,7 +97,7 @@ describe('HubConnectionHandle', () => {
     });
 
     describe('disconnect', () => {
-        it('should stop then dispose the container', () => {
+        it('should dispose then stop so close does not reconnect', () => {
             const callOrder: string[] = [];
             mockContainer.connection.stop.mockImplementation(() => callOrder.push('stop'));
             mockContainer.dispose.mockImplementation(() => callOrder.push('dispose'));
@@ -106,7 +106,7 @@ describe('HubConnectionHandle', () => {
 
             expect(mockContainer.connection.stop).toHaveBeenCalled();
             expect(mockContainer.dispose).toHaveBeenCalled();
-            expect(callOrder).toEqual(['stop', 'dispose']);
+            expect(callOrder).toEqual(['dispose', 'stop']);
         });
 
         it('should be idempotent', () => {
