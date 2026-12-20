@@ -88,3 +88,29 @@ export function missionName(element: IDropdownElement): string {
     const mission = mapMission(element);
     return `${mission.map}, ${mission.name}`;
 }
+
+export function formatMission(missionName: string, missionMap: string): string {
+    return `${missionName}.${missionMap}`;
+}
+
+export function displayMission(element: IDropdownElement): string {
+    if (!element) {
+        return '';
+    }
+    const mission = mapMission(element);
+    return formatMission(mission.name, mission.map);
+}
+
+export function missionMatchesFilter(element: IDropdownElement, filter: string): boolean {
+    const mission = mapMission(element);
+    return mission.name.toLowerCase().includes(filter) || mission.path.toLowerCase().includes(filter);
+}
+
+export function missionMatchesExact(element: IDropdownElement, match: string): boolean {
+    const mission = mapMission(element);
+    return formatMission(mission.name.toLowerCase(), mission.map.toLowerCase()) === match;
+}
+
+export function missionTooltip(element: IDropdownElement): string {
+    return mapMission(element).path;
+}

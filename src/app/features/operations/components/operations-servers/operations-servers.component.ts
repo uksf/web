@@ -1,35 +1,43 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
-import { AddServerModalComponent } from '../../modals/add-server-modal/add-server-modal.component';
-import { EditServerModsModalComponent } from '../../modals/edit-server-mods-modal/edit-server-mods-modal.component';
-import { ServerLogModalComponent } from '../../modals/server-log-modal/server-log-modal.component';
-import { ConfirmationModalComponent } from '@app/shared/modals/confirmation-modal/confirmation-modal.component';
-import { CdkDragDrop, moveItemInArray, CdkDropList, CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
-import { MessageModalComponent } from '@app/shared/modals/message-modal/message-modal.component';
-import { ValidationReportModalComponent } from '@app/shared/modals/validation-report-modal/validation-report-modal.component';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { CdkDragDrop, CdkDropList, CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
+import { BehaviorSubject } from 'rxjs';
 import { first, takeUntil } from 'rxjs/operators';
 import { ServersHubService } from '../../services/servers-hub.service';
 import { Permissions } from '@app/core/services/permissions';
 import { PermissionsService } from '@app/core/services/permissions.service';
-import { UksfError } from '@app/shared/models/response';
 import { IDropdownElement } from '@app/shared/components/elements/dropdown-base/dropdown-base.component';
-import { OrderUpdateRequest } from '@app/shared/models/order-update-request';
-import { GameServer, GameServersUpdate, GameServerUpdate, Mission, MissionReport } from '../../models/game-server';
+import { GameServer, Mission, MissionReport } from '../../models/game-server';
 import {
     applyUptimes,
+    displayMission,
+    formatMission,
     isServerKillAllowed,
-    isServerSaving,
-    killConfirmationMessage,
     isServerStopping,
-    mapMission,
-    mapMissionElement,
-    missionName,
+    mapMission as toMission,
+    mapMissionElement as toMissionElement,
+    missionMatchesExact,
+    missionMatchesFilter,
+    missionName as missionLabel,
+    missionTooltip,
     serverStatusLabel
 } from './operations-servers.helpers';
 import { GameServersService } from '../../services/game-servers.service';
 import { killAllAfterConfirmation } from './operations-servers.kill-all';
+import {
+    finishMissionFileDrop,
+    onMissionFileDrop,
+    onMissionFileLeave,
+    onMissionFileOver,
+    resetMissionDropZone,
+    showMissionReport as openMissionReport,
+    showUploadError,
+    uploadMissions
+} from './operations-servers-upload';
+import { editServerMods as openServerMods, killServer, launchServer, runKillServer, runStopServer, stopServer } from './operations-servers-controls';
+import { addServerDialog, deleteServerDialog, editServerDialog, moveServer, openLogDeepLink, openServerLogDialog } from './operations-servers-catalog';
+import { bindServersHub } from './operations-servers-session';
 import { DestroyableComponent } from '@app/shared/components';
 import { DefaultContentAreasComponent } from '../../../../shared/components/content-areas/default-content-areas/default-content-areas.component';
 import { MainContentAreaComponent } from '../../../../shared/components/content-areas/main-content-area/main-content-area.component';
@@ -73,8 +81,8 @@ import { DisplayName } from '../../../../shared/pipes/displayName.pipe';
     ]
 })
 export class OperationsServersComponent extends DestroyableComponent implements OnInit, OnDestroy {
-    private gameServersService = inject(GameServersService);
-    private dialog = inject(MatDialog);
+    gameServersService = inject(GameServersService);
+    dialog = inject(MatDialog);
     private route = inject(ActivatedRoute);
     private serversHub = inject(ServersHubService);
     private permissions = inject(PermissionsService);
@@ -95,58 +103,19 @@ export class OperationsServersComponent extends DestroyableComponent implements 
     dropZoneHeight = 0;
     dropZoneWidth = 0;
     private uptimeInterval: number;
-
-    private onReceiveDisabledState = (state: boolean) => {
-        this.disabled = state;
-    };
-
-    private onReceiveServersUpdate = (update: GameServersUpdate) => {
-        this.servers = update.servers;
-        this.instanceCount = update.instanceCount;
-        this.missions.next(update.missions.map(this.mapMissionElement));
-        this.tickUptimes();
-        this.updateServerStatusTexts();
-    };
-
-    private onReceiveServerUpdate = (update: GameServerUpdate) => {
-        if (!this.servers) return;
-        const index = this.servers.findIndex((s) => s.id === update.server.id);
-        if (index >= 0) {
-            this.servers[index] = update.server;
-        }
-        this.instanceCount = update.instanceCount;
-        this.tickUptimes();
-        this.updateServerStatusTexts();
-    };
-
-    private onReceiveInstanceCount = (instanceCount: number) => {
-        this.instanceCount = instanceCount;
-    };
-
-    private onReceiveMissionsUpdate = (missions: Mission[]) => {
-        this.missions.next(missions.map(this.mapMissionElement));
-    };
+    private unbindServers = () => {};
 
     ngOnInit() {
         this.admin = this.permissions.hasPermission(Permissions.ADMIN);
-
-        this.serversHub.connect();
-
-        this.serversHub.on('ReceiveDisabledState', this.onReceiveDisabledState);
-        this.serversHub.on('ReceiveServersUpdate', this.onReceiveServersUpdate);
-        this.serversHub.on('ReceiveServerUpdate', this.onReceiveServerUpdate);
-        this.serversHub.on('ReceiveInstanceCount', this.onReceiveInstanceCount);
-        this.serversHub.on('ReceiveMissionsUpdate', this.onReceiveMissionsUpdate);
+        this.unbindServers = bindServersHub(this, this.serversHub);
         this.serversHub.reconnected$.pipe(takeUntil(this.destroy$)).subscribe({
             next: () => {
                 this.getServers();
                 this.getDisabledState();
             }
         });
-
         this.getServers();
         this.getDisabledState();
-
         this.uptimeInterval = window.setInterval(() => this.tickUptimes(), 1000);
     }
 
@@ -155,12 +124,7 @@ export class OperationsServersComponent extends DestroyableComponent implements 
         if (this.uptimeInterval) {
             clearInterval(this.uptimeInterval);
         }
-        this.serversHub.off('ReceiveDisabledState', this.onReceiveDisabledState);
-        this.serversHub.off('ReceiveServersUpdate', this.onReceiveServersUpdate);
-        this.serversHub.off('ReceiveServerUpdate', this.onReceiveServerUpdate);
-        this.serversHub.off('ReceiveInstanceCount', this.onReceiveInstanceCount);
-        this.serversHub.off('ReceiveMissionsUpdate', this.onReceiveMissionsUpdate);
-        this.serversHub.disconnect();
+        this.unbindServers();
     }
 
     getServers() {
@@ -179,7 +143,7 @@ export class OperationsServersComponent extends DestroyableComponent implements 
             });
     }
 
-    private tickUptimes() {
+    tickUptimes() {
         if (!this.servers) return;
 
         if (applyUptimes(this.servers, Date.now())) {
@@ -223,26 +187,11 @@ export class OperationsServersComponent extends DestroyableComponent implements 
     }
 
     openServerLog(server: GameServer, scrollToLine?: number): void {
-        this.dialog.open(ServerLogModalComponent, {
-            data: { server, scrollToLine },
-            panelClass: 'rpt-log-dialog',
-            backdropClass: 'rpt-log-backdrop',
-            width: '95vw',
-            maxWidth: '95vw',
-            height: '90vh',
-            autoFocus: false
-        });
+        openServerLogDialog(this, server, scrollToLine);
     }
 
     private checkDeepLink(): void {
-        const params = this.route.snapshot.queryParams;
-        if (params['log'] && this.servers) {
-            const server = this.servers.find((s) => s.id === params['log']);
-            if (server) {
-                const line = params['line'] ? parseInt(params['line'], 10) : undefined;
-                this.openServerLog(server, line);
-            }
-        }
+        openLogDeepLink(this, this.route.snapshot.queryParams);
     }
 
     get isDisabled() {
@@ -250,7 +199,7 @@ export class OperationsServersComponent extends DestroyableComponent implements 
     }
 
     addServer() {
-        this.dialog.open(AddServerModalComponent, { panelClass: 'no-max-height-dialog' }).afterClosed().pipe(first()).subscribe();
+        addServerDialog(this);
     }
 
     toggleDisabledState() {
@@ -258,343 +207,84 @@ export class OperationsServersComponent extends DestroyableComponent implements 
     }
 
     editServer(event: Event, server: GameServer) {
-        event.stopPropagation();
-        this.dialog
-            .open(AddServerModalComponent, { data: { server }, panelClass: 'no-max-height-dialog' })
-            .afterClosed()
-            .pipe(first())
-            .subscribe({
-                next: (environmentChanged: boolean) => {
-                    if (environmentChanged) {
-                        this.dialog.open(MessageModalComponent, { data: { message: 'Server environment was changed. Selected mods for the server have been reset' } });
-                    }
-                }
-            });
+        editServerDialog(this, event, server);
     }
 
     deleteServer(event: Event, server: GameServer) {
-        event.stopPropagation();
-        this.dialog
-            .open(ConfirmationModalComponent, { data: { message: `Are you sure you want to delete '${server.name}'?` } })
-            .afterClosed()
-            .pipe(first())
-            .subscribe({
-                next: (result) => {
-                    if (result) {
-                        this.gameServersService.deleteServer(server.id).pipe(first()).subscribe();
-                    }
-                }
-            });
+        deleteServerDialog(this, event, server);
     }
 
     onMove(event: CdkDragDrop<string[]>) {
-        if (event.previousIndex === event.currentIndex) return;
-        this.updatingOrder = true;
-        moveItemInArray(this.servers, event.previousIndex, event.currentIndex);
-        const body: OrderUpdateRequest = { previousIndex: event.previousIndex, newIndex: event.currentIndex };
-        this.gameServersService
-            .updateServerOrder(body)
-            .pipe(first())
-            .subscribe({
-                next: () => {
-                    this.updatingOrder = false;
-                },
-                error: () => {
-                    this.updatingOrder = false;
-                }
-            });
+        moveServer(this, event);
     }
 
     showMissionReport(missionReports: MissionReport[]) {
-        const missionReport = missionReports.shift();
-        let reportDialogClose: Observable<boolean>;
-        if (missionReport.reports.length > 0) {
-            reportDialogClose = this.dialog
-                .open(ValidationReportModalComponent, {
-                    data: { title: `Mission file: ${missionReport.mission}`, messages: missionReport.reports }
-                })
-                .afterClosed();
-        } else {
-            reportDialogClose = this.dialog
-                .open(MessageModalComponent, {
-                    data: { message: `Successfully uploaded '${missionReport.mission}'` }
-                })
-                .afterClosed();
-        }
-        reportDialogClose.pipe(first()).subscribe({
-            next: () => {
-                if (missionReports.length > 0) {
-                    this.showMissionReport(missionReports);
-                }
-            }
-        });
+        openMissionReport(this, missionReports);
     }
-
     upload(files) {
-        if (files.length === 0) {
-            return;
-        }
-
-        const formData = new FormData();
-        for (const file of files) {
-            formData.append(file.name, file);
-        }
-
-        this.uploadingFile = true;
-        this.gameServersService
-            .uploadMission(formData)
-            .pipe(first())
-            .subscribe({
-                next: (response) => {
-                    this.missions.next(response.missions.map(this.mapMissionElement));
-                    const missionReports = response.missionReports;
-                    this.uploadingFile = false;
-                    this.uploader.nativeElement.value = '';
-                    this.showMissionReport(missionReports);
-                },
-                error: (error: UksfError) => {
-                    this.uploadingFile = false;
-                    this.uploader.nativeElement.value = '';
-                    this.showError(error, 'Max size for all selected files is 50MB');
-                }
-            });
+        uploadMissions(this, files);
     }
-
     showError(error, fallbackMessage = '') {
-        let message = 'An error occurred';
-        if (error.error && typeof error.error === 'string') {
-            message = error.error;
-        } else if (error.message) {
-            message = error.message;
-        } else if (fallbackMessage) {
-            message = fallbackMessage;
-        }
-        this.dialog.open(MessageModalComponent, {
-            data: { message: message }
-        });
+        showUploadError(this, error, fallbackMessage);
     }
-
     stop(server: GameServer) {
-        if (server.status.players.length > 0) {
-            this.dialog
-                .open(ConfirmationModalComponent, {
-                    data: { message: `There are still ${server.status.players.length} players on '${server.name}'. Are you sure you want to stop the server?` }
-                })
-                .afterClosed()
-                .pipe(first())
-                .subscribe({
-                    next: (result) => {
-                        if (result) {
-                            this.runStop(server);
-                        }
-                    }
-                });
-        } else {
-            this.runStop(server);
-        }
+        stopServer(this, server);
     }
-
     launch(server: GameServer) {
-        this.pendingActions.add(server.id);
-        this.gameServersService
-            .launchServer(server.id, server.missionSelection.value)
-            .pipe(first())
-            .subscribe({
-                next: () => {
-                    this.pendingActions.delete(server.id);
-                },
-                error: (error: UksfError) => {
-                    this.pendingActions.delete(server.id);
-                    if (error.statusCode === 400 && error.detailCode === 1 && error.validation != null) {
-                        this.dialog.open(ValidationReportModalComponent, { data: { title: error.error, messages: error.validation.reports } });
-                    } else {
-                        this.dialog.open(MessageModalComponent, { data: { message: error.error } });
-                    }
-                }
-            });
+        launchServer(this, server);
     }
-
     kill(server: GameServer) {
-        const confirmDataLoss = isServerSaving(server);
-        this.dialog
-            .open(ConfirmationModalComponent, { data: { message: killConfirmationMessage(server) } })
-            .afterClosed()
-            .pipe(first())
-            .subscribe({
-                next: (result) => {
-                    if (result) {
-                        this.runKill(server, confirmDataLoss);
-                    }
-                }
-            });
+        killServer(this, server);
     }
-
     runStop(server: GameServer) {
-        this.pendingActions.add(server.id);
-        this.gameServersService
-            .stopServer(server.id)
-            .pipe(first())
-            .subscribe({
-                next: () => {
-                    this.pendingActions.delete(server.id);
-                },
-                error: (error) => {
-                    this.pendingActions.delete(server.id);
-                    this.showError(error);
-                }
-            });
+        runStopServer(this, server);
     }
-
     runKill(server: GameServer, confirmDataLoss: boolean) {
-        this.pendingActions.add(server.id);
-        this.gameServersService
-            .killServer(server.id, confirmDataLoss)
-            .pipe(first())
-            .subscribe({
-                next: () => {
-                    this.pendingActions.delete(server.id);
-                },
-                error: (error) => {
-                    this.pendingActions.delete(server.id);
-                    this.showError(error);
-                }
-            });
+        runKillServer(this, server, confirmDataLoss);
     }
-
     editServerMods(event: Event, server: GameServer) {
-        event.stopPropagation();
-        this.dialog.open(EditServerModsModalComponent, { data: { server }, panelClass: 'overflow-hidden-dialog' }).afterClosed().pipe(first()).subscribe();
+        openServerMods(this, event, server);
     }
-
     onFileOver() {
-        if (!this.fileDragging) {
-            const rect: DOMRect = this.serversContainer.nativeElement.getBoundingClientRect();
-            const viewportBottomPadding = 16;
-            this.dropZoneHeight = Math.min(rect.height, window.innerHeight - rect.top - viewportBottomPadding);
-            this.dropZoneWidth = rect.width;
-            this.fileDragging = true;
-        }
+        onMissionFileOver(this);
     }
-
     onFileLeave() {
-        if (this.fileDragging) {
-            this.resetDropZone();
-        }
+        onMissionFileLeave(this);
     }
-
     onFileDrop(event) {
-        this.resetDropZone();
-        const files = event.files;
-        const lastIndex = files.length - 1;
-        const pboFiles = [];
-        const invalidFiles = [];
-        const regex = /(?:\.([^.]+))?$/;
-        files.forEach((file, index) => {
-            file.fileEntry.file((resolvedFile) => {
-                const path = file.relativePath;
-                const ext = regex.exec(path)[1];
-                if (ext === 'pbo') {
-                    pboFiles.push(resolvedFile);
-                } else {
-                    invalidFiles.push(resolvedFile);
-                }
-                if (index === lastIndex) {
-                    this.fileDropFinished(pboFiles, invalidFiles);
-                }
-            });
-        });
+        onMissionFileDrop(this, event);
     }
-
     fileDropFinished(pboFiles, invalidFiles) {
-        if (pboFiles.length === 0 && invalidFiles.length === 0) {
-            return;
-        }
-        if (pboFiles.length === 0) {
-            this.dialog.open(MessageModalComponent, {
-                data: { message: 'None of those files are PBOs files' }
-            });
-        } else {
-            if (invalidFiles.length > 0) {
-                let message = `Some of those files are not PBOs. Would you like to continue uploading the following files:\n`;
-                pboFiles.forEach((file) => {
-                    message += `\n${file.name}`;
-                });
-                this.dialog
-                    .open(ConfirmationModalComponent, {
-                        data: { message: message }
-                    })
-                    .afterClosed()
-                    .pipe(first())
-                    .subscribe({
-                        next: (result) => {
-                            if (result) {
-                                this.uploadFromDrop(pboFiles);
-                            }
-                        }
-                    });
-            } else {
-                this.uploadFromDrop(pboFiles);
-            }
-        }
+        finishMissionFileDrop(this, pboFiles, invalidFiles);
     }
-
     uploadFromDrop(files) {
-        this.upload(files);
+        uploadMissions(this, files);
     }
-
     resetDropZone() {
-        this.fileDragging = false;
-        this.dropZoneHeight = 0;
-        this.dropZoneWidth = 0;
+        resetMissionDropZone(this);
     }
-
     killAll() {
         killAllAfterConfirmation(this.gameServersService, this.dialog, this.servers, (error) => this.showError(error));
     }
-
-    displayWithMission = (element: IDropdownElement): string => {
-        if (!element) {
-            return '';
-        }
-
-        const mission = this.mapMission(element);
-        return this.missionFormatter(mission.name, mission.map);
-    };
-
-    missionFilter = (element: IDropdownElement, filter: string): boolean => {
-        const mission = this.mapMission(element);
-        return mission.name.toLowerCase().includes(filter) || mission.path.toLowerCase().includes(filter);
-    };
-
-    missionMatcher = (element: IDropdownElement, match: string): boolean => {
-        const mission = this.mapMission(element);
-        return this.missionFormatter(mission.name.toLowerCase(), mission.map.toLowerCase()) === match;
-    };
-
+    displayWithMission = (element: IDropdownElement): string => displayMission(element);
+    missionFilter = (element: IDropdownElement, filter: string): boolean => missionMatchesFilter(element, filter);
+    missionMatcher = (element: IDropdownElement, match: string): boolean => missionMatchesExact(element, match);
     mapMission(dropdownElement: IDropdownElement): Mission {
-        return mapMission(dropdownElement);
+        return toMission(dropdownElement);
     }
-
     mapMissionElement(mission: Mission): IDropdownElement {
-        return mapMissionElement(mission);
+        return toMissionElement(mission);
     }
-
-    missionFormatter(missionName: string, missionMap: string): string {
-        return `${missionName}.${missionMap}`;
+    missionFormatter(missionNameText: string, missionMap: string): string {
+        return formatMission(missionNameText, missionMap);
     }
-
     getMissionName(element: IDropdownElement): string {
-        return missionName(element);
+        return missionLabel(element);
     }
-
     trackByServerId(index: number, server: GameServer): string {
         return server.id;
     }
-
-    getMissionTooltip = (element: IDropdownElement): string => {
-        const mission = this.mapMission(element);
-        return `${mission.path}`;
-    };
+    getMissionTooltip = (element: IDropdownElement): string => missionTooltip(element);
 
     isSchedulerLaunch(server: GameServer): boolean {
         return server.launchedBy === 'Scheduler';
