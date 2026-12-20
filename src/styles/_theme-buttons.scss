@@ -1,0 +1,227 @@
+@use '@angular/material' as mat;
+@use 'styles/custom-theme-vars' as custom-vars;
+@use 'styles/form-field-theme' as fft;
+@use 'styles/theme-helpers' as th;
+
+.uksf-theme {
+
+    @include mat.theme((
+        color: (theme-type: dark, primary: mat.$orange-palette),
+    ));
+
+    @include custom-vars.uksf-theme-custom-vars();
+
+    @include fft.form-field-theme('app-text-input');
+    @include fft.form-field-theme('app-dropdown');
+    @include fft.form-field-theme('app-selection-list');
+    @include fft.form-field-theme('app-date-input');
+
+    & {
+        --mat-sys-primary: #fec400;
+        --mat-sys-on-primary: #000000;
+        --mat-sys-primary-container: #fec400;
+        --mat-sys-on-primary-container: #000000;
+    }
+
+    & {
+        --mat-sys-on-surface: #ffffff;
+        --mat-sys-on-surface-variant: rgba(255, 255, 255, 0.7);
+        --mat-sys-inverse-surface: #ffffff;
+        --mat-sys-inverse-on-surface: rgba(0, 0, 0, 0.87);
+        --mat-sys-outline: rgba(255, 255, 255, 0.3);
+        --mat-sys-outline-variant: rgba(255, 255, 255, 0.12);
+        --mat-sys-surface-variant: #303030;
+    }
+
+    & {
+        --mat-sys-secondary: rgba(255, 255, 255, 0.7);
+        --mat-sys-on-secondary: rgba(0, 0, 0, 0.87);
+        --mat-sys-secondary-container: #303030;
+        --mat-sys-on-secondary-container: #ffffff;
+    }
+
+    & {
+        --mat-sys-error: #c62828;
+        --mat-sys-on-error: #ffffff;
+        --mat-sys-error-container: #93000a;
+        --mat-sys-on-error-container: #ffdad6;
+    }
+
+    & {
+        --mat-sys-surface: var(--uksf-background);
+        --mat-sys-surface-dim: var(--uksf-background);
+        --mat-sys-surface-bright: #3f3834;
+        --mat-sys-surface-container: var(--uksf-card);
+        --mat-sys-surface-container-low: var(--uksf-dark-card);
+        --mat-sys-surface-container-high: var(--uksf-hover);
+        --mat-sys-surface-container-highest: #545454;
+    }
+
+    & {
+        --mat-sys-corner-extra-small: 4px;
+        --mat-sys-corner-small: 4px;
+        --mat-sys-corner-medium: 4px;
+        --mat-sys-corner-large: 4px;
+        --mat-sys-corner-extra-large: 4px;
+        --mat-sys-corner-full: 9999px;
+    }
+
+    & {
+        --mat-sys-label-large-size: 14px;
+        --mat-sys-label-large-weight: 500;
+        --mat-sys-label-large-tracking: normal;
+        --mat-sys-label-medium-size: 12px;
+        --mat-sys-label-small-size: 11px;
+        --mat-sys-body-large-size: 14px;
+        --mat-sys-body-medium-size: 14px;
+        --mat-sys-body-small-size: 12px;
+        --mat-sys-title-large-size: 20px;
+        --mat-sys-title-medium-size: 16px;
+        --mat-sys-title-small-size: 14px;
+        --mat-sys-headline-large-size: 32px;
+        --mat-sys-headline-medium-size: 28px;
+        --mat-sys-headline-small-size: 24px;
+    }
+
+    & {
+        --mat-button-protected-container-shape: 4px;
+        --mat-button-protected-container-height: 36px;
+        --mat-button-filled-container-shape: 4px;
+        --mat-button-filled-container-height: 36px;
+        --mat-button-outlined-container-shape: 4px;
+        --mat-button-outlined-container-height: 36px;
+        --mat-button-text-container-shape: 4px;
+        --mat-button-text-container-height: 36px;
+    }
+
+    .mat-mdc-raised-button,
+    .mat-mdc-unelevated-button,
+    .mat-mdc-outlined-button {
+        padding: 0 16px;
+    }
+
+    & {
+        --mat-card-elevated-container-shape: 4px;
+        --mat-card-filled-container-shape: 4px;
+        --mat-card-outlined-container-shape: 4px;
+    }
+
+    & {
+        --mat-dialog-container-shape: 4px;
+        --mat-dialog-container-max-width: 80vw;
+    }
+
+    & {
+        --mat-card-elevated-container-color: var(--uksf-card);
+        --mat-card-outlined-container-color: var(--uksf-card);
+        --mat-dialog-container-color: var(--uksf-dialog);
+        --mat-menu-container-color: var(--uksf-card);
+        --mat-menu-container-shape: 4px;
+        --mat-select-panel-background-color: var(--uksf-card);
+        --mat-autocomplete-background-color: var(--uksf-card);
+        --mat-autocomplete-container-shape: 4px;
+        --mat-table-background-color: var(--uksf-card);
+        --mat-table-row-item-outline-color: var(--mat-sys-outline-variant);
+        --mat-paginator-container-background-color: var(--uksf-card);
+        --mat-expansion-container-background-color: var(--uksf-card);
+        --mat-expansion-container-shape: 4px;
+        --mat-toolbar-container-background-color: var(--uksf-app-bar);
+        --mat-sidenav-content-background-color: var(--uksf-background);
+        --mat-app-background-color: var(--uksf-background);
+        --mat-stepper-container-color: var(--uksf-card);
+        --mat-stepper-container-shape: 4px;
+        --mat-select-container-shape: 4px;
+        --mat-datepicker-calendar-container-shape: 4px;
+        --mat-datepicker-calendar-container-background-color: var(--uksf-card);
+        --mat-snack-bar-button-color: #fec400;
+    }
+
+    & {
+        --mat-form-field-filled-label-text-size: 16px;
+        --mat-form-field-outlined-label-text-size: 16px;
+        --mat-form-field-container-text-size: 16px;
+        --mat-form-field-container-text-weight: 400;
+        --mat-form-field-filled-label-text-color: rgba(255, 255, 255, 0.7);
+        --mat-form-field-outlined-label-text-color: rgba(255, 255, 255, 0.7);
+    }
+
+    .mat-mdc-raised-button.mat-primary:not(:disabled) {
+        background-color: var(--mat-sys-primary);
+        color: var(--mat-sys-on-primary);
+
+        &:hover {
+            background-color: color-mix(in srgb, var(--mat-sys-primary) 85%, black);
+        }
+    }
+
+    .mat-mdc-raised-button.mat-warn:not(:disabled) {
+        background-color: var(--mat-sys-error);
+        color: var(--mat-sys-on-error);
+
+        &:hover {
+            background-color: color-mix(in srgb, var(--mat-sys-error) 85%, black);
+        }
+    }
+
+    .mat-mdc-raised-button:not(.mat-primary):not(.mat-warn):not(.mat-accent):not(:disabled) {
+        background-color: var(--uksf-raised-button);
+        color: white;
+        --mat-button-protected-state-layer-color: white;
+        --mat-button-protected-ripple-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .mat-mdc-unelevated-button.mat-primary:not(:disabled) {
+        background-color: var(--mat-sys-primary);
+        color: var(--mat-sys-on-primary);
+
+        &:hover {
+            background-color: color-mix(in srgb, var(--mat-sys-primary) 85%, black);
+        }
+    }
+
+    .mat-mdc-unelevated-button.mat-warn:not(:disabled) {
+        background-color: var(--mat-sys-error);
+        color: var(--mat-sys-on-error);
+    }
+
+    .mat-mdc-raised-button:disabled,
+    .mat-mdc-unelevated-button:disabled {
+        background-color: rgba(255, 255, 255, 0.12);
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .mat-icon.mat-primary {
+        --mat-icon-color: var(--mat-sys-primary);
+    }
+
+    .mat-icon.mat-warn {
+        --mat-icon-color: var(--mat-sys-error);
+    }
+
+    ::-webkit-scrollbar-track {
+        background-color: var(--uksf-side-bar);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background-color: var(--uksf-scroll-thumb);
+    }
+
+    .mat-impersonated {
+        color: #eee !important;
+        background-color: #09c900 !important;
+    }
+    .mat-impersonated[disabled] {
+        background-color: rgba(0, 0, 0, 0.12) !important;
+    }
+
+    & {
+        --mat-tab-inactive-label-text-color: rgba(255, 255, 255, 0.6);
+        --mat-tab-inactive-hover-label-text-color: rgba(255, 255, 255, 0.6);
+        --mat-tab-inactive-focus-label-text-color: rgba(255, 255, 255, 0.6);
+        --mat-tab-active-label-text-color: #{th.primary()};
+        --mat-tab-active-hover-label-text-color: #{th.primary()};
+        --mat-tab-active-focus-label-text-color: #{th.primary()};
+        --mat-tab-active-indicator-color: #{th.primary()};
+        --mat-tab-label-text-weight: 500;
+    }
+}
