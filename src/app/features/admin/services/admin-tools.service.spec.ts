@@ -77,11 +77,11 @@ describe('AdminToolsService', () => {
     });
 
     it('should test notification', () => {
-        httpClient.get.mockReturnValue(of(null));
+        httpClient.post.mockReturnValue(of(null));
 
         service.testNotification().subscribe();
 
-        expect(httpClient.get).toHaveBeenCalledWith('http://localhost:5500/debug/notifications-test');
+        expect(httpClient.post).toHaveBeenCalledWith('http://localhost:5500/notifications/test', {});
     });
 
     it('should emergency cleanup stuck builds', () => {

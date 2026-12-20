@@ -34,7 +34,7 @@ export class AdminToolsService {
     }
 
     testNotification(): Observable<unknown> {
-        return this.httpClient.get(`${this.urls.apiUrl}/debug/notifications-test`);
+        return this.httpClient.post(`${this.urls.apiUrl}/notifications/test`, {});
     }
 
     emergencyCleanupStuckBuilds(): Observable<{ message: string }> {
