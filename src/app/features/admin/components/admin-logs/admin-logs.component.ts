@@ -11,7 +11,7 @@ import { BasicLog, LogLevel } from '@app/features/admin/models/logging';
 import { PagedResult } from '@app/shared/models/paged-result';
 import { SortDirection } from '@app/shared/models/sort-direction';
 import { DestroyableComponent } from '@app/shared/components';
-import { Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { debounceTime, distinctUntilChanged, first, takeUntil } from 'rxjs/operators';
 import { LogsService } from '../../services/logs.service';
@@ -24,36 +24,35 @@ import { FlexFillerComponent } from '../../../../shared/components/elements/flex
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { NgClass, DatePipe } from '@angular/common';
 
+export const ADMIN_LOG_TABLE_IMPORTS = [
+    DefaultContentAreasComponent,
+    MainContentAreaComponent,
+    TextInputBoxedComponent,
+    FormsModule,
+    FlexFillerComponent,
+    MatProgressSpinner,
+    MatTable,
+    MatSort,
+    MatColumnDef,
+    MatHeaderCellDef,
+    MatHeaderCell,
+    MatSortHeader,
+    MatCellDef,
+    MatCell,
+    MatHeaderRowDef,
+    MatHeaderRow,
+    MatRowDef,
+    MatRow,
+    MatPaginator,
+    DatePipe
+];
+
 @Component({
     selector: 'app-admin-logs',
     templateUrl: './admin-logs.component.html',
     styleUrls: ['./admin-logs.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [
-        DefaultContentAreasComponent,
-        MainContentAreaComponent,
-        TextInputBoxedComponent,
-        FormsModule,
-        FlexFillerComponent,
-        MatChipListbox,
-        MatChipOption,
-        MatProgressSpinner,
-        MatTable,
-        MatSort,
-        MatColumnDef,
-        MatHeaderCellDef,
-        MatHeaderCell,
-        MatSortHeader,
-        MatCellDef,
-        MatCell,
-        NgClass,
-        MatHeaderRowDef,
-        MatHeaderRow,
-        MatRowDef,
-        MatRow,
-        MatPaginator,
-        DatePipe
-    ]
+    imports: [ADMIN_LOG_TABLE_IMPORTS, MatChipListbox, MatChipOption, NgClass]
 })
 export class AdminLogsComponent extends DestroyableComponent implements OnInit, AfterViewInit {
     private clipboard = inject(Clipboard);
@@ -123,10 +122,13 @@ export class AdminLogsComponent extends DestroyableComponent implements OnInit, 
         this.adminHub.disconnect();
     }
 
+    protected fetchLogs(params: HttpParams): Observable<PagedResult<BasicLog>> {
+        return this.logsService.getBasicLogs(params);
+    }
+
     refreshData() {
         const params = this.buildParams();
-        this.logsService
-            .getBasicLogs(params)
+        this.fetchLogs(params)
             .pipe(first())
             .subscribe({
                 next: (pagedResult: PagedResult<BasicLog>) => {

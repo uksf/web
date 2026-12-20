@@ -1,72 +1,27 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
+import { MatTableDataSource } from '@angular/material/table';
 import { MatChipListbox, MatChipOption, MatChipListboxChange } from '@angular/material/chips';
+import { Observable } from 'rxjs';
 import { DiscordLog, DiscordUserEventType } from '@app/features/admin/models/logging';
-import { AdminLogsComponent } from '../admin-logs/admin-logs.component';
 import { PagedResult } from '@app/shared/models/paged-result';
-import { first } from 'rxjs/operators';
-import { DefaultContentAreasComponent } from '../../../../shared/components/content-areas/default-content-areas/default-content-areas.component';
-import { MainContentAreaComponent } from '../../../../shared/components/content-areas/main-content-area/main-content-area.component';
-import { TextInputBoxedComponent } from '../../../../shared/components/elements/text-input-boxed/text-input-boxed.component';
-import { FormsModule } from '@angular/forms';
-import { FlexFillerComponent } from '../../../../shared/components/elements/flex-filler/flex-filler.component';
-import { MatProgressSpinner } from '@angular/material/progress-spinner';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import { MatPaginator } from '@angular/material/paginator';
-import { DatePipe } from '@angular/common';
+import { ADMIN_LOG_TABLE_IMPORTS, AdminLogsComponent } from '../admin-logs/admin-logs.component';
 
 @Component({
     selector: 'app-admin-discord-logs',
     templateUrl: './admin-discord-logs.component.html',
     styleUrls: ['./admin-discord-logs.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [
-        DefaultContentAreasComponent,
-        MainContentAreaComponent,
-        TextInputBoxedComponent,
-        FormsModule,
-        FlexFillerComponent,
-        MatChipListbox,
-        MatChipOption,
-        MatProgressSpinner,
-        MatTable,
-        MatSort,
-        MatColumnDef,
-        MatHeaderCellDef,
-        MatHeaderCell,
-        MatSortHeader,
-        MatCellDef,
-        MatCell,
-        MatHeaderRowDef,
-        MatHeaderRow,
-        MatRowDef,
-        MatRow,
-        MatPaginator,
-        DatePipe
-    ]
+    imports: [ADMIN_LOG_TABLE_IMPORTS, MatChipListbox, MatChipOption]
 })
-export class AdminDiscordLogsComponent extends AdminLogsComponent implements OnInit, OnDestroy {
-    launcherLogDisplayedColumns = ['timestamp', 'discordUserEventType', 'instigatorId', 'instigatorName', 'channelName', 'name', 'message'];
-    datasource: MatTableDataSource<DiscordLog> = new MatTableDataSource<DiscordLog>();
+export class AdminDiscordLogsComponent extends AdminLogsComponent {
+    discordLogDisplayedColumns = ['timestamp', 'discordUserEventType', 'instigatorId', 'instigatorName', 'channelName', 'name', 'message'];
+    override datasource: MatTableDataSource<DiscordLog> = new MatTableDataSource<DiscordLog>();
     allEventTypes = [DiscordUserEventType.JOINED, DiscordUserEventType.LEFT, DiscordUserEventType.BANNED, DiscordUserEventType.UNBANNED, DiscordUserEventType.MESSAGE_DELETED];
     selectedEventTypes: DiscordUserEventType[] = [];
 
-    constructor() {
-        super();
-    }
-
-    refreshData() {
-        const params = this.buildParams();
-        this.logsService
-            .getDiscordLogs(params)
-            .pipe(first())
-            .subscribe({
-                next: (pagedResult: PagedResult<DiscordLog>) => {
-                    this.dataLoaded = true;
-                    this.paginator.length = pagedResult.totalCount;
-                    this.datasource.data = pagedResult.data;
-                }
-            });
+    protected override fetchLogs(params: HttpParams): Observable<PagedResult<DiscordLog>> {
+        return this.logsService.getDiscordLogs(params);
     }
 
     onEventTypeSelectionChange(change: MatChipListboxChange) {
