@@ -66,7 +66,6 @@ export function extractRolePreferences(formGroup: UntypedFormGroup): Record<stri
         }
     }
     formObj.rolePreferences = rolePreferences;
-    // Extract raw value from IDropdownElement if reference is an object
     if (formObj.reference && typeof formObj.reference === 'object') {
         formObj.reference = (formObj.reference as IDropdownElement).value;
     }

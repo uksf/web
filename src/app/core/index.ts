@@ -1,7 +1,5 @@
-// Services
 export * from './services';
 
-// Components
 export * from './components/header-bar/header-bar.component';
 export * from './components/footer-bar/footer-bar.component';
 export * from './components/side-bar/side-bar.component';

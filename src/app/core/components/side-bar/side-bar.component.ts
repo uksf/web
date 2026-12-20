@@ -34,8 +34,6 @@ export class SideBarComponent extends DestroyableComponent implements OnInit {
     };
     private guestMenu = [
         { text: 'Home', link: 'home', icon: 'home' },
-        // { text: 'Docs', link: 'admin', icon: 'book' },
-        // { text: 'Policy', link: 'policy', icon: 'gavel' },
         { text: 'Units', link: 'units', icon: 'memory' },
         { text: 'Application', link: 'application', icon: 'contact_mail' }
     ];
@@ -44,17 +42,13 @@ export class SideBarComponent extends DestroyableComponent implements OnInit {
         { text: 'Units', link: 'units', icon: 'memory' },
         { text: 'Operations', link: 'operations', icon: 'public' },
         { text: 'Personnel', link: 'personnel', icon: 'group' }
-        // { text: "Training", link: 'admin', icon: "explore" } disabled until implemented
     ];
     private memberMenuEnd = [
         { text: 'Modpack', link: 'modpack', icon: 'build' },
         { text: 'Information', link: 'information', icon: 'layers' }
-        // { text: "Statistics", link: 'admin', icon: "equalizer" }, disabled until implemented
     ];
     private notLoggedMenu = [
         { text: 'Home', link: 'home', icon: 'home' },
-        // { text: 'Docs', link: 'admin', icon: 'book' },
-        // { text: 'Policy', link: 'policy', icon: 'gavel' },
         { text: 'About', link: 'information/about', icon: 'layers' },
         { text: 'Application', link: 'application', icon: 'contact_mail' }
     ];

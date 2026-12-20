@@ -1,4 +1,3 @@
-// Shared services
 export * from './animations.service';
 export * from './comment-thread.service';
 export * from './country-picker';

@@ -1,13 +1,3 @@
-/**
- * VS Code-style minimap character bitmap renderer.
- *
- * Pre-computes pixel alpha bitmaps for printable ASCII (32–126),
- * then renders lines by blending foreground color × alpha onto a background
- * directly into an ImageData pixel buffer.
- *
- * At scale 1: each character is 1×2 pixels.
- * At scale 2: each character is 2×4 pixels (for high-DPI / retina displays).
- */
 
 const CHAR_WIDTH = 1;
 const CHAR_HEIGHT = 2;
@@ -15,23 +5,12 @@ const SAMPLE_FONT_SIZE = 16;
 const PRINTABLE_START = 32;
 const PRINTABLE_END = 126;
 
-/** Alpha values for a single character at a given scale.
- *  Scale 1: 2 values (1×2). Scale 2: 8 values (2×4), stored row-major. */
 export interface CharBitmap {
-    alphas: number[]; // length = charWidth * charHeight
+    alphas: number[];
 }
 
-/** Pre-computed bitmap atlas for ASCII 32–126 */
 export type CharAtlas = Map<number, CharBitmap>;
 
-/**
- * Generate character bitmaps by rendering each printable ASCII character
- * on a hidden canvas, downsampling to charW×charH pixels with area averaging,
- * and normalizing brightness.
- *
- * @param canvas - offscreen canvas for rendering
- * @param scale - DPI scale factor (default 1). Character dimensions = (1*scale) × (2*scale)
- */
 export function generateCharBitmaps(canvas: HTMLCanvasElement, scale: number = 1): CharAtlas {
     const atlas: CharAtlas = new Map();
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -59,7 +38,6 @@ export function generateCharBitmaps(canvas: HTMLCanvasElement, scale: number = 1
         const imageData = ctx.getImageData(0, 0, cellW, cellH);
         const pixels = imageData.data;
 
-        // Area-average downsample: divide the cellW×cellH source into charW×charH destination pixels
         const alphas: number[] = [];
         for (let dy = 0; dy < charH; dy++) {
             const srcYStart = Math.floor((dy * cellH) / charH);
@@ -72,7 +50,7 @@ export function generateCharBitmaps(canvas: HTMLCanvasElement, scale: number = 1
                 let count = 0;
                 for (let y = srcYStart; y < srcYEnd; y++) {
                     for (let x = srcXStart; x < srcXEnd; x++) {
-                        sum += pixels[(y * cellW + x) * 4 + 3]; // alpha channel
+                        sum += pixels[(y * cellW + x) * 4 + 3];
                         count++;
                     }
                 }
@@ -85,7 +63,6 @@ export function generateCharBitmaps(canvas: HTMLCanvasElement, scale: number = 1
         rawValues.push({ code, alphas });
     }
 
-    // Normalize so brightest pixel = 255
     const normScale = globalMax > 0 ? 255 / globalMax : 0;
     for (const { code, alphas } of rawValues) {
         atlas.set(code, {
@@ -93,16 +70,13 @@ export function generateCharBitmaps(canvas: HTMLCanvasElement, scale: number = 1
         });
     }
 
-    // Space gets zero alpha
     atlas.set(32, { alphas: new Array(charW * charH).fill(0) });
 
     return atlas;
 }
 
-/** Parse a CSS hex color (#rrggbb or #rgb) into [r, g, b] */
 export function parseHexColor(hex: string): [number, number, number] {
     if (hex.startsWith('rgba')) {
-        // Handle rgba() format — extract r,g,b ignoring alpha
         const match = hex.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
         if (match) {
             return [parseInt(match[1]), parseInt(match[2]), parseInt(match[3])];
@@ -123,7 +97,6 @@ export function parseHexColor(hex: string): [number, number, number] {
     ];
 }
 
-/** Parsed color cache to avoid re-parsing on every character */
 const colorCache = new Map<string, [number, number, number]>();
 
 function getCachedColor(color: string): [number, number, number] {
@@ -135,21 +108,6 @@ function getCachedColor(color: string): [number, number, number] {
     return rgb;
 }
 
-/**
- * Render a single line of text into an ImageData buffer at the given Y offset.
- *
- * @param line - raw text of the line
- * @param segments - classified color segments from classifyRptLine()
- * @param atlas - pre-computed character bitmaps
- * @param data - ImageData.data (Uint8ClampedArray) to write into
- * @param canvasWidth - width of the ImageData in pixels
- * @param yOffset - Y pixel offset (top row of this line's pixel height)
- * @param bgR - background red component
- * @param bgG - background green component
- * @param bgB - background blue component
- * @param maxChars - maximum characters to render per line
- * @param scale - DPI scale factor (default 1)
- */
 export function renderLineToImageData(
     line: string,
     segments: { color: string; start: number; end: number }[],
@@ -170,7 +128,6 @@ export function renderLineToImageData(
     const charH = CHAR_HEIGHT * scale;
     const charsToRender = Math.min(len, maxChars, Math.floor(canvasWidth / charW));
 
-    // Build a per-character color lookup from segments
     for (const seg of segments) {
         const startChar = Math.round(seg.start * len);
         const endChar = Math.min(Math.round(seg.end * len), charsToRender);
@@ -188,7 +145,6 @@ export function renderLineToImageData(
             const x = col * charW;
             if (x >= canvasWidth) break;
 
-            // Render charW × charH pixel block
             for (let dy = 0; dy < charH; dy++) {
                 for (let dx = 0; dx < charW; dx++) {
                     const alphaVal = bitmap.alphas[dy * charW + dx];
@@ -206,10 +162,6 @@ export function renderLineToImageData(
     }
 }
 
-/**
- * Fill an ImageData buffer region with a solid color.
- * Used for background initialization.
- */
 export function fillBackground(
     data: Uint8ClampedArray,
     width: number,
@@ -219,7 +171,6 @@ export function fillBackground(
     g: number,
     b: number
 ): void {
-    // Create one row of pixels
     const rowBytes = width * 4;
     const row = new Uint8Array(rowBytes);
     for (let x = 0; x < width; x++) {
@@ -230,7 +181,6 @@ export function fillBackground(
         row[idx + 3] = 255;
     }
 
-    // Bulk-copy the row for each Y
     const u8 = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
     for (let y = startY; y < endY; y++) {
         u8.set(row, y * rowBytes);

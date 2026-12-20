@@ -1,4 +1,3 @@
-// Shared models
 export * from './account';
 export * from './dictionary';
 export * from './game-environment';

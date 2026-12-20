@@ -1,8 +1,6 @@
 import Quill from 'quill';
 import TableUp, { TableMenuSelect, TableResizeLine, TableSelection, defaultCustomSelect } from 'quill-table-up';
 
-// quill-table-up replaces Quill 2's one-line table cells, so a cell can hold several lines, lists and headers.
-// It overrides core blots, so it registers before any editor or viewer is created.
 Quill.register({ [`modules/${TableUp.moduleName}`]: TableUp }, true);
 
 const tableOptions = { full: true, fullSwitch: false };

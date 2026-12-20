@@ -61,7 +61,6 @@ function processChunk(string: string, isFirstChunk: boolean) {
         return string.toLowerCase();
     }
 
-    // Ordinal suffixes (I - VIII only)
     if (string.match(/^(i{3}|i{1,2}v?|v?i{1,2})[\s,]*$/i)) {
         return string.toUpperCase();
     }
@@ -69,12 +68,10 @@ function processChunk(string: string, isFirstChunk: boolean) {
     string = string.toLowerCase();
     string = toUpperCaseAt(string, 0);
 
-    // Third character capitalized, like D'Angelo, McDonald, St. John, 0'Neil
     if (string.match(/(^|\s)+(Mc|[DO]'|St\.|St[.]?[\s]|Dewolf)/i)) {
         string = toUpperCaseAt(string, 2);
     }
 
-    // Fourth character capitalized, like MacDonald, MacRae
     if (string.match(/(^|\s*)(Mac)(allist|arth|b|c(allu|art|ask|l|r|ull)|d|f|g|i(nn|nty|saa|v)|kinn|kn|l(a|ea|eo)|m|na[mu]|n[ei]|ph|q|ra|sw|ta|w)/i)) {
         string = toUpperCaseAt(string, 3);
     }

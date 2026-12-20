@@ -16,7 +16,6 @@ export class PersonnelPageComponent {
 
     tabLinks = [
         { label: 'LOAs', link: 'loas' }
-        // { label: 'Activity', link: 'activity' }
     ];
 
     trackByLink(index: number, item: { link: string }): string {
@@ -28,7 +27,6 @@ export class PersonnelPageComponent {
             this.tabLinks = [
                 { label: 'Roster', link: 'roster' },
                 { label: 'LOAs', link: 'loas' },
-                // { label: 'Activity', link: 'activity' },
                 { label: 'Discharges', link: 'discharges' }
             ];
         }

@@ -17,9 +17,9 @@ export const RPT_COLORS = {
 
 export interface RptColorSegment {
     color: string;
-    cssClass: string; // CSS class name, empty for default text
-    start: number;    // 0..1 proportion of line length
-    end: number;      // 0..1 proportion of line length
+    cssClass: string;
+    start: number;
+    end: number;
 }
 
 function seg(cssClass: string, color: string, start: number, end: number): RptColorSegment {
@@ -30,7 +30,6 @@ export function classifyRptLine(line: string): RptColorSegment[] {
     if (!line.length) return [];
     const len = line.length;
 
-    // Full-line patterns
     if (line.includes('Skipped loading of addon') || line.includes('Updating base class')) {
         return [seg('rpt-noise', RPT_COLORS.noise, 0, 1)];
     }
@@ -44,18 +43,15 @@ export function classifyRptLine(line: string): RptColorSegment[] {
         return [seg('rpt-mission', RPT_COLORS.mission, 0, 1)];
     }
 
-    // Inline patterns — collect segments
     const segments: RptColorSegment[] = [];
     let hasInlineMatch = false;
 
-    // Timestamp at start
     const tsMatch = line.match(/^(\d{2}:\d{2}:\d{2})/);
     if (tsMatch) {
         segments.push(seg('rpt-timestamp', RPT_COLORS.timestamp, 0, tsMatch[1].length / len));
         hasInlineMatch = true;
     }
 
-    // Mod tag + component: [ACE] (medical)
     const tagCompRegex = /\[(\w+)\]\s*\((\w+)\)/g;
     let m: RegExpExecArray | null;
     while ((m = tagCompRegex.exec(line)) !== null) {
@@ -68,7 +64,6 @@ export function classifyRptLine(line: string): RptColorSegment[] {
         hasInlineMatch = true;
     }
 
-    // Standalone mod tags (not already matched as tag+component)
     const tagRegex = /\[(\w+)\]/g;
     while ((m = tagRegex.exec(line)) !== null) {
         const alreadyMatched = segments.some(s =>
@@ -80,7 +75,6 @@ export function classifyRptLine(line: string): RptColorSegment[] {
         }
     }
 
-    // Keywords
     const keywords: { pattern: RegExp; cssClass: string; color: string }[] = [
         { pattern: /\bERROR\b/g, cssClass: 'rpt-error', color: RPT_COLORS.error },
         { pattern: /\bError\b/g, cssClass: 'rpt-error', color: RPT_COLORS.error },
@@ -96,7 +90,6 @@ export function classifyRptLine(line: string): RptColorSegment[] {
         }
     }
 
-    // Quoted strings
     const strRegex = /"[^"]*"/g;
     while ((m = strRegex.exec(line)) !== null) {
         segments.push(seg('rpt-string', RPT_COLORS.string, m.index / len, (m.index + m[0].length) / len));
@@ -107,7 +100,6 @@ export function classifyRptLine(line: string): RptColorSegment[] {
         return [seg('', RPT_COLORS.defaultText, 0, 1)];
     }
 
-    // Fill gaps with default text
     segments.sort((a, b) => a.start - b.start);
     const filled: RptColorSegment[] = [];
     let cursor = 0;
@@ -143,15 +135,6 @@ export interface RptLineTags {
     level: RptLogLevel | null;
 }
 
-/**
- * Extracts mod+component pairs from an RPT log line, matching the canonical
- * mod logging pattern `[MOD] (COMPONENT)` (e.g. `[UKSF] (api)`, `[ACE] (medical)`).
- *
- * Only paired occurrences qualify — standalone `[TEXT]` or `(TEXT)` is ignored
- * because raw RPT logs include unrelated bracketed content (DLL versions,
- * timestamps, error tags, etc.) that would create false-positive filter options.
- * Returns unique values per line in order of first occurrence.
- */
 export function extractRptTags(line: string): RptLineTags {
     const mods: string[] = [];
     const components: string[] = [];

@@ -1,25 +1,10 @@
-/**
- * Preserves native text selection across virtual scroll DOM mutations.
- *
- * Modelled after Chrome DevTools' ConsoleViewport: before the virtual scroll
- * recycler adds/removes DOM nodes, we snapshot the native Selection as logical
- * view-line indices. After the DOM settles, we restore the Selection —
- * clamping to invisible gap elements when the original nodes are gone.
- *
- * Gap elements contain a \uFEFF (zero-width no-break space) so the browser
- * has a text node to anchor the selection to.
- */
 
 const GAP_CHAR = '\uFEFF';
 
 interface SelectionEndpoint {
-    /** Index into the viewLineEntries array */
     viewLineIndex: number;
-    /** The DOM node the selection was anchored to */
     node: Node;
-    /** Offset within that node */
     offset: number;
-    /** Character offset within the full line text */
     charOffset: number;
 }
 
@@ -81,7 +66,6 @@ export class VirtualScrollSelection {
         this.savedSelection = null;
     }
 
-    /** Returns the saved anchor/focus view-line indices and char offsets, or null if no selection */
     getSelectionRange(): { anchor: { viewLineIndex: number; charOffset: number }; focus: { viewLineIndex: number; charOffset: number } } | null {
         if (!this.savedSelection) return null;
         return {
@@ -90,22 +74,14 @@ export class VirtualScrollSelection {
         };
     }
 
-    /** Call before any programmatic data change that will cause CDK to re-render */
     saveBeforeUpdate(): void {
         this.updateSavedSelection();
     }
 
-    /** User clicked — clear stale selection so it doesn't resurrect on scroll. */
     private onMouseDown = (): void => {
         this.savedSelection = null;
     };
 
-    /**
-     * Track selection changes continuously. This fires as the user drags to
-     * select, keeping savedSelection up-to-date BEFORE any scroll event can
-     * trigger CDK recycling. Solves the race where CDK's scroll handler runs
-     * before ours and collapses the native selection.
-     */
     private onSelectionChange = (): void => {
         if (this.isRestoring) return;
         this.updateSavedSelection();
@@ -116,17 +92,10 @@ export class VirtualScrollSelection {
         this.restoreSelection(this.savedSelection);
     }
 
-    /**
-     * Capture the current native selection. If an endpoint is in a gap element
-     * (because we previously clamped it there), keep the saved logical position.
-     */
     private updateSavedSelection(): void {
         if (typeof document.getSelection !== 'function') return;
         const selection = document.getSelection();
         if (!selection || selection.isCollapsed || !selection.anchorNode || !selection.focusNode) {
-            // Don't null savedSelection — CDK may have recycled DOM nodes during this
-            // scroll event (its handler can run before ours), collapsing the native
-            // selection. The previously saved logical positions are still valid.
             return;
         }
 
@@ -138,7 +107,6 @@ export class VirtualScrollSelection {
         const anchor = this.resolveEndpoint(selection.anchorNode, selection.anchorOffset);
         const focus = this.resolveEndpoint(selection.focusNode, selection.focusOffset);
 
-        // If both are in gaps or unresolvable, keep previous saved selection
         if (!anchor && !focus) return;
 
         this.savedSelection = {
@@ -148,7 +116,6 @@ export class VirtualScrollSelection {
     }
 
     private resolveEndpoint(node: Node, offset: number): SelectionEndpoint | null {
-        // If in a gap element, return null to keep the previous saved position
         if (this.topGap?.contains(node) || this.bottomGap?.contains(node)) {
             return null;
         }
@@ -162,11 +129,6 @@ export class VirtualScrollSelection {
         return { viewLineIndex, node, offset, charOffset };
     }
 
-    /**
-     * Compute the character offset within the full line text by using a Range.
-     * This handles all node types correctly: Text nodes (offset = char position)
-     * and Element nodes (offset = child index).
-     */
     private computeCharOffset(logLineEl: Element, targetNode: Node, targetOffset: number): number {
         const contentEl = logLineEl.querySelector('.line-content');
         if (!contentEl) return 0;
@@ -196,17 +158,11 @@ export class VirtualScrollSelection {
                 focusResolved.node, focusResolved.offset
             );
         } catch {
-            // Node may have been removed between capture and restore
         }
-        // Clear after a macrotask so the selectionchange event (fired async)
-        // from our setBaseAndExtent is suppressed.
         setTimeout(() => { this.isRestoring = false; });
     }
 
     private resolveForRestore(endpoint: SelectionEndpoint): { node: Node; offset: number } | null {
-        // Check the node is still connected AND still inside the correct view-line
-        // element. CDK recycles DOM elements for different items, so a connected node
-        // might now represent a completely different line.
         if (endpoint.node.isConnected) {
             const el = endpoint.node instanceof Element ? endpoint.node : endpoint.node.parentElement;
             const logLineEl = el?.closest?.('.log-line[data-view-index]');
@@ -217,23 +173,19 @@ export class VirtualScrollSelection {
 
         if (!this.contentWrapper) return null;
 
-        // Node was removed — try to find the re-rendered element by view-line index
         const logLineEl = this.contentWrapper.querySelector(
             `.log-line[data-view-index="${endpoint.viewLineIndex}"]`
         );
         if (logLineEl) {
-            // Restore character-precise position within the re-rendered element
             const restored = this.findPositionAtCharOffset(logLineEl, endpoint.charOffset);
             if (restored) return restored;
 
-            // Fallback to first text node if char offset resolution fails
             const textNode = this.findFirstTextNode(logLineEl);
             if (textNode) {
                 return { node: textNode, offset: 0 };
             }
         }
 
-        // Element not rendered — clamp to the appropriate gap
         const renderedIndices = this.getRenderedIndexRange();
         const gapEl = (renderedIndices && endpoint.viewLineIndex < renderedIndices.first)
             ? this.topGap
@@ -262,7 +214,6 @@ export class VirtualScrollSelection {
             remaining -= len;
         }
 
-        // charOffset past end — clamp to last text node
         const lastNode = this.findLastTextNode(contentEl);
         if (lastNode) {
             return { node: lastNode, offset: lastNode.textContent?.length ?? 0 };

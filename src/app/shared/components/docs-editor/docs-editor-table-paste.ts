@@ -1,6 +1,5 @@
 import type Quill from 'quill';
 
-// rows → cells → lines
 export type TextTable = string[][][];
 
 const MARKDOWN_DIVIDER = /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$/;
@@ -52,7 +51,6 @@ function parseGrid(lines: string[]): TextTable | null {
     return rows;
 }
 
-// Reads a Markdown table, or a box-drawing / ASCII grid table where a cell may span several text lines
 export function parseTextTable(text: string): TextTable | null {
     const lines = text
         .replace(/\r\n?/g, '\n')
@@ -74,7 +72,6 @@ const BULLET = /^[•▪◦‣*-]\s+/;
 
 const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-// Lines that start with a bullet become a list; the others become paragraphs
 function cellHtml(lines: string[]) {
     let html = '';
     let list = '';
@@ -94,7 +91,6 @@ function cellHtml(lines: string[]) {
     return html || '<p><br></p>';
 }
 
-// The first row is the header
 export function textTableHtml(table: TextTable): string {
     const rows = table.map((row, rowIndex) => {
         const tag = rowIndex === 0 ? 'th' : 'td';
@@ -113,7 +109,6 @@ export function pasteTextTables(quill: Quill) {
             if (!table || !range) {
                 return;
             }
-            // Inside a table or a code block the text is kept as typed
             const [line, offset] = quill.getLine(range.index);
             if (quill.getFormat(range)['code-block'] || (line?.domNode as HTMLElement | undefined)?.closest('table')) {
                 return;

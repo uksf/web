@@ -1,10 +1,8 @@
 export class Permissions {
-    // Member state
     public static readonly CONFIRMED = 'CONFIRMED';
     public static readonly MEMBER = 'MEMBER';
     public static readonly UNCONFIRMED = 'UNCONFIRMED';
 
-    // API
     public static readonly SUPERADMIN = 'SUPERADMIN';
     public static readonly ADMIN = 'ADMIN';
     public static readonly COMMAND = 'COMMAND';
@@ -15,7 +13,6 @@ export class Permissions {
     public static readonly SERVERS = 'SERVERS';
     public static readonly TESTER = 'TESTER';
 
-    // Frontend only
     public static readonly ACTIVITY = 'ACTIVITY';
     public static readonly DISCHARGES = 'DISCHARGES';
     public static readonly SR5 = 'SR5';

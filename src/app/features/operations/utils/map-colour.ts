@@ -48,7 +48,6 @@ export function capitaliseMapName(mapName: string): string {
 }
 
 export function mapTokenFromMission(missionName: string | undefined): string {
-    // mission file name is `name.Map.pbo` — pull the map token for colour/label.
     const withoutExt = missionName?.replace(/\.pbo$/i, '') ?? '';
     const lastDot = withoutExt.lastIndexOf('.');
     return lastDot > 0 ? withoutExt.slice(lastDot + 1) : '';
