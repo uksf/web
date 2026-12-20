@@ -10,7 +10,7 @@ export type Application = { state: number; dateCreated?: string };
 
 export const applicationStates = { accepted: 0, rejected: 1, waiting: 2 } as const;
 export const teamspeakUrl = 'ts3server://uk-sf.co.uk';
-export const discordUrl = 'http://discord.uk-sf.co.uk';
+export const discordUrl = 'https://discord.uk-sf.co.uk';
 
 export function teamspeakGroups(data: OnlineAccounts | undefined): { title: string; names: string[] }[] {
     if (!data) return [];

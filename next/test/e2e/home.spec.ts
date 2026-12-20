@@ -59,7 +59,7 @@ test('a devLocal member signs in and Home shows the next main op, the week ahead
     await expect(page.getByTestId('week').locator('.tl.today')).toHaveCount(1);
     await expect(page.getByTestId('action-needed')).toHaveCount(0);
     await expect(page.getByTestId('funding')).toHaveCount(seen.statuses.get('GET /funding') === 200 ? 1 : 0);
-    await expect(page.getByTestId('discord').getByRole('link', { name: 'Open' })).toHaveAttribute('href', 'http://discord.uk-sf.co.uk');
+    await expect(page.getByTestId('discord').getByRole('link', { name: 'Open' })).toHaveAttribute('href', 'https://discord.uk-sf.co.uk');
     await expect(page.getByTestId('teamspeak').getByRole('link', { name: 'Join' })).toHaveAttribute('href', 'ts3server://uk-sf.co.uk');
     expect(seen.errors).toEqual([]);
 

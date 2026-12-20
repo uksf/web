@@ -13,7 +13,7 @@ test('member Home shows the clocks, TeamSpeak and Discord from the API', async (
     await expect(home).toContainText('CET · 13:00');
     await expect(home).toContainText('EST · 07:00');
     await expect(page.getByTestId('discord')).toContainText('23 online');
-    await expect(page.getByTestId('discord').getByRole('link', { name: 'Open' })).toHaveAttribute('href', 'http://discord.uk-sf.co.uk');
+    await expect(page.getByTestId('discord').getByRole('link', { name: 'Open' })).toHaveAttribute('href', 'https://discord.uk-sf.co.uk');
     await expect(page.getByTestId('teamspeak')).toContainText('8 online');
     await expect(page.getByTestId('teamspeak').getByRole('link', { name: 'Join' })).toHaveAttribute('href', 'ts3server://uk-sf.co.uk');
     await expect(page.getByTestId('teamspeak').locator('.tg small')).toHaveText(['Command Staff', 'Recruitment Staff', 'Members', 'Guests']);
