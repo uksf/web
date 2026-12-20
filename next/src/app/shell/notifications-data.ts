@@ -29,9 +29,10 @@ export function useNotifications() {
     const query = useApiQuery<AppNotification[]>(account ? notificationsPath : null);
     const setData = useSetApiData();
     const [open, setOpen] = useState(false);
-    const readTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const notifications = query.data ?? [];
     const unread = notifications.filter(item => !item.read);
+    const unreadRef = useRef(unread);
+    unreadRef.current = unread;
     const update = (change: (list: AppNotification[]) => AppNotification[]) => setData<AppNotification[]>(notificationsPath, current => change(current ?? []));
 
     useHub(account ? `notifications?userId=${encodeURIComponent(account.id)}` : null, {
@@ -54,19 +55,17 @@ export function useNotifications() {
         if (matching.length) clear(matching);
     }, [location.pathname, location.search, query.data]);
 
-    useEffect(() => () => clearTimeout(readTimer.current), []);
+    useEffect(() => {
+        if (!open) return;
+        const targets = unreadRef.current;
+        if (!targets.length) return;
+        const timer = setTimeout(() => {
+            api.request('POST', '/notifications/read', { notifications: targets }).then(() => update(list => markRead(list, targets.map(item => item.id))), () => undefined);
+        }, 2000);
+        return () => clearTimeout(timer);
+    }, [open]);
 
-    const toggle = () => {
-        const next = !open;
-        setOpen(next);
-        clearTimeout(readTimer.current);
-        if (next && unread.length) {
-            const targets = unread;
-            readTimer.current = setTimeout(() => {
-                api.request('POST', '/notifications/read', { notifications: targets }).then(() => update(list => markRead(list, targets.map(item => item.id))), () => undefined);
-            }, 2000);
-        }
-    };
+    const toggle = () => setOpen(value => !value);
 
     const openNotification = (notification: AppNotification) => {
         if (!notification.link) return;

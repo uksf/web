@@ -50,3 +50,16 @@ test('each hub has one shared connection that reconnects, resubscribes and reloa
     hubs.send('notifications', 'ReceiveNotification', { id: 'n7', icon: 'event', message: 'Reconnected message', link: null, read: false, timestamp: new Date().toISOString() });
     await expect(bell(page)).toHaveAccessibleName('Notifications, 3 new');
 });
+
+test('dismissing the bell with Escape before two seconds cancels mark-read', async ({ page }) => {
+    const { calls } = await mockApi(page, { role: 'member' });
+    await page.goto('/home');
+    await expect(bell(page)).toHaveAccessibleName('Notifications, 2 new');
+    await bell(page).click();
+    await expect(panel(page).getByTestId('notification')).toHaveCount(5);
+    await page.keyboard.press('Escape');
+    await expect(panel(page)).toHaveCount(0);
+    await page.waitForTimeout(2300);
+    expect(calls.filter(call => call === 'POST /notifications/read')).toEqual([]);
+    await expect(bell(page)).toHaveAccessibleName('Notifications, 2 new');
+});
