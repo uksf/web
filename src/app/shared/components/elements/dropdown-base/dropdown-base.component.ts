@@ -5,6 +5,9 @@ import { nextFrame } from '@app/shared/services/helper.service';
 import { map, startWith, takeUntil } from 'rxjs/operators';
 import { MatAutocompleteSelectedEvent, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { DestroyableComponent } from '../../destroyable/destroyable.component';
+import { IDropdownElement, mapFromElement } from './dropdown-element';
+
+export { IDropdownElement, mapFromElement };
 
 let nextDropdownId = 0;
 
@@ -289,13 +292,3 @@ export class DropdownBaseComponent extends DestroyableComponent implements OnIni
     }
 }
 
-export interface IDropdownElement {
-    value: string;
-    displayValue: string;
-    data?: unknown;
-    disabled?: boolean;
-}
-
-export function mapFromElement<T>(type: new (...args: unknown[]) => T, element: IDropdownElement): T {
-    return element === null ? null : new type(element);
-}

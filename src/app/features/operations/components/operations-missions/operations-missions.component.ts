@@ -22,7 +22,6 @@ import { FileSizePipe } from '@app/shared/pipes/file-size.pipe';
 import { SpotlightDirective } from '@app/shared/directives/spotlight.directive';
 import { TextInputBoxedComponent } from '@app/shared/components/elements/text-input-boxed/text-input-boxed.component';
 import { FormsModule } from '@angular/forms';
-import { UksfError } from '@app/shared/models/response';
 import { UrlQueryState } from '@app/shared/utils/url-query-state';
 import { mapBorderColour as getMapBorderColour, capitaliseMapName } from '../../utils/map-colour';
 import {
@@ -36,7 +35,8 @@ import {
     MissionSortField,
     sortMissions
 } from '../../utils/mission-list';
-import { confirmDroppedPbos, DroppedFile, saveBlob, showMissionError, showMissionReports, splitDroppedPbos } from '../../utils/mission-upload-dialogs';
+import { confirmDroppedPbos, DroppedFile, saveBlob, splitDroppedPbos } from '../../utils/mission-upload-dialogs';
+import { showMissionDropZone, uploadMissionFiles } from './operations-missions-upload';
 
 export type { MissionGroup } from '../../utils/mission-list';
 
@@ -71,9 +71,9 @@ export type { MissionGroup } from '../../utils/mission-list';
     ]
 })
 export class OperationsMissionsComponent extends DestroyableComponent implements OnInit {
-    private missionsService = inject(MissionsService);
-    private serversHub = inject(ServersHubService);
-    private dialog = inject(MatDialog);
+    missionsService = inject(MissionsService);
+    serversHub = inject(ServersHubService);
+    dialog = inject(MatDialog);
 
     @ViewChild('uploader') uploader!: ElementRef;
     @ViewChild('missionsContainer') missionsContainer!: ElementRef<HTMLElement>;
@@ -176,13 +176,7 @@ export class OperationsMissionsComponent extends DestroyableComponent implements
     }
 
     onFileOver() {
-        if (!this.fileDragging) {
-            const rect = this.missionsContainer.nativeElement.getBoundingClientRect();
-            const viewportBottomPadding = 16;
-            this.dropZoneHeight = Math.min(rect.height, window.innerHeight - rect.top - viewportBottomPadding);
-            this.dropZoneWidth = rect.width;
-            this.fileDragging = true;
-        }
+        showMissionDropZone(this);
     }
 
     onFileLeave() {
@@ -294,35 +288,6 @@ export class OperationsMissionsComponent extends DestroyableComponent implements
     }
 
     private upload(files: FileList | File[]) {
-        if (files.length === 0) return;
-
-        const formData = new FormData();
-        for (const file of Array.from(files)) {
-            formData.append(file.name, file, file.name);
-        }
-
-        this.uploading = true;
-        this.missionsService
-            .uploadMission(formData, this.serversHub.connectionId ?? '')
-            .pipe(first())
-            .subscribe({
-                next: (response) => {
-                    this.uploading = false;
-                    if (this.uploader) {
-                        this.uploader.nativeElement.value = '';
-                    }
-                    if (response.missionReports?.length > 0) {
-                        showMissionReports(this.dialog, [...response.missionReports]);
-                    }
-                    this.loadMissions();
-                },
-                error: (error: UksfError) => {
-                    this.uploading = false;
-                    if (this.uploader) {
-                        this.uploader.nativeElement.value = '';
-                    }
-                    showMissionError(this.dialog, error, 'Max size for all selected files is 50MB');
-                }
-            });
+        uploadMissionFiles(this, files);
     }
 }
