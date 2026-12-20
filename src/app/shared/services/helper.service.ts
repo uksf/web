@@ -4,17 +4,6 @@ export function nextFrame(callback: () => void) {
     }, 1);
 }
 
-export function debounce<T extends unknown[], U>(callback: (...args: T) => PromiseLike<U> | U, wait: number) {
-    let timer: ReturnType<typeof setTimeout>;
-
-    return (...args: T): Promise<U> => {
-        clearTimeout(timer);
-        return new Promise((resolve) => {
-            timer = setTimeout(() => resolve(callback(...args)), wait);
-        });
-    };
-}
-
 export function any<T = unknown>(arr: T[] | null | undefined, predicate: (t: T) => boolean = Boolean) {
     return !!arr && arr.some(predicate);
 }
