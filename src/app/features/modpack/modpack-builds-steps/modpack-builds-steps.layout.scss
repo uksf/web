@@ -1,4 +1,6 @@
 
+@use 'styles/theme-helpers' as th;
+
 @media only screen and (max-width: 1150px) {
     .log-container {
         .log-output {

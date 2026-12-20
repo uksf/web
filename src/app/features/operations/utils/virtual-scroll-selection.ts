@@ -157,7 +157,8 @@ export class VirtualScrollSelection {
                 anchorResolved.node, anchorResolved.offset,
                 focusResolved.node, focusResolved.offset
             );
-        } catch {
+        } catch (error) {
+            void error;
         }
         setTimeout(() => { this.isRestoring = false; });
     }

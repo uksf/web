@@ -1,4 +1,6 @@
 
+@use 'styles/theme-helpers' as th;
+
 .activity-row {
     display: flex;
     flex-direction: row;

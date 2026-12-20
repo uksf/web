@@ -3,7 +3,7 @@ import { SafeHtml, DomSanitizer } from '@angular/platform-browser';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { Subscription } from 'rxjs';
 import { DebouncedCallback } from '@app/shared/utils/debounce-callback';
-import { GameServer, RptLogSource, RptLogSearchResult } from '../../models/game-server';
+import { GameServer, RptLogSearchResult } from '../../models/game-server';
 import { RptLineTags, RptLogLevel } from '../../utils/rpt-syntax-highlighter';
 import { LineProjection } from '../../components/log-minimap/line-projection';
 import { VirtualScrollSelection } from '../../utils/virtual-scroll-selection';

@@ -1,4 +1,7 @@
 
+@use 'styles/variables' as v;
+@use 'styles/theme-helpers' as th;
+
 .tab-icon {
     font-size: 18px;
     height: 18px;

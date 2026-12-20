@@ -3,7 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { first } from 'rxjs/operators';
 import { UksfError } from '@app/shared/models/response';
 import { MissionsService } from '../../services/missions.service';
-import { showMissionError, showMissionReports } from './operations-missions.helpers';
+import { showMissionError, showMissionReports } from '../../utils/mission-upload-dialogs';
 
 export interface MissionUploadHost {
     uploading: boolean;
