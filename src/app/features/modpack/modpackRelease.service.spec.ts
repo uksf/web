@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { HttpClient } from '@angular/common/http';
-import { Subject } from 'rxjs';
+import { Subject, throwError } from 'rxjs';
 import { ModpackReleaseService } from './modpackRelease.service';
 import { ModpackHubService } from './services/modpack-hub.service';
 import { UrlService } from '@app/core/services/url.service';
@@ -99,5 +99,20 @@ describe('ModpackReleaseService', () => {
 
         service.disconnect();
         expect(modpackHub.off).toHaveBeenCalledWith('ReceiveRelease', expect.any(Function));
+    });
+
+    it('should invoke errorCallback and open modal when release, save, or regenerate fails', () => {
+        const error$ = throwError(() => ({ error: 'Boom' }));
+        httpClient.put.mockReturnValue(error$);
+        httpClient.patch.mockReturnValue(error$);
+        const dialog = TestBed.inject(MatDialog);
+        const onError = vi.fn();
+
+        service.release('1.0.0', vi.fn(), onError);
+        service.saveReleaseChanges({ version: '1.0.0' } as ModpackRelease, vi.fn(), onError);
+        service.regenerateChangelog('1.0.0', vi.fn(), onError);
+
+        expect(onError).toHaveBeenCalledTimes(3);
+        expect(dialog.open).toHaveBeenCalledTimes(3);
     });
 });

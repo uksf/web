@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { DisplayNameService } from '@app/shared/services/display-name.service';
-import moment from 'moment';
 import { HttpClient } from '@angular/common/http';
+import { first } from 'rxjs/operators';
 import { UrlService } from '@app/core/services/url.service';
 import { MatDialog } from '@angular/material/dialog';
 import { NewBuild } from './models/new-build';
@@ -28,8 +28,10 @@ export class ModpackBuildProcessService {
     }
 
     duration(startTime: Date, endTime: Date): string {
-        const diff = moment(endTime).diff(moment(startTime));
-        return moment(diff).format('m[m] ss[s]');
+        const totalSeconds = Math.max(0, Math.floor((new Date(endTime).getTime() - new Date(startTime).getTime()) / 1000));
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        return `${minutes}m ${String(seconds).padStart(2, '0')}s`;
     }
 
     branch(branch: string): string {
@@ -76,20 +78,34 @@ export class ModpackBuildProcessService {
             });
     }
 
-    rebuild(build: { id: string }, callback: () => void) {
-        this.httpClient.post(this.urls.apiUrl + `/modpack/builds/${build.id}/rebuild`, null).subscribe({
-            next: () => {
-                callback();
-            }
-        });
+    rebuild(build: { id: string }, callback: () => void, errorCallback?: () => void) {
+        this.httpClient
+            .post(this.urls.apiUrl + `/modpack/builds/${build.id}/rebuild`, null)
+            .pipe(first())
+            .subscribe({
+                next: () => {
+                    callback();
+                },
+                error: (error) => {
+                    errorCallback?.();
+                    if (error?.error) {
+                        this.dialog.open(MessageModalComponent, {
+                            data: { message: error.error }
+                        });
+                    }
+                }
+            });
     }
 
     cancel(build: { id: string }, errorCallback: () => void) {
-        this.httpClient.post(this.urls.apiUrl + `/modpack/builds/${build.id}/cancel`, null).subscribe({
-            next: () => {},
-            error: () => {
-                errorCallback();
-            }
-        });
+        this.httpClient
+            .post(this.urls.apiUrl + `/modpack/builds/${build.id}/cancel`, null)
+            .pipe(first())
+            .subscribe({
+                next: () => {},
+                error: () => {
+                    errorCallback();
+                }
+            });
     }
 }

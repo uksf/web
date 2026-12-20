@@ -182,23 +182,35 @@ export class ModpackReleasesComponent implements OnInit, OnDestroy {
 
     release() {
         this.releasing = true;
-        this.modpackReleaseService.release(this.selectedRelease.version, () => {
-            this.router.navigate(['/modpack/builds-rc'], {
-                queryParams: {
-                    version: this.selectedRelease.version,
-                    log: true
-                }
-            });
-            this.releasing = false;
-        });
+        this.modpackReleaseService.release(
+            this.selectedRelease.version,
+            () => {
+                this.router.navigate(['/modpack/builds-rc'], {
+                    queryParams: {
+                        version: this.selectedRelease.version,
+                        log: true
+                    }
+                });
+                this.releasing = false;
+            },
+            () => {
+                this.releasing = false;
+            }
+        );
     }
 
     regenerateChangelog() {
         this.savingChangelog = true;
-        this.modpackReleaseService.regenerateChangelog(this.selectedReleaseVersion, (changelog: string) => {
-            this.changelogMarkdown = parseMarkdownSync(changelog);
-            this.savingChangelog = false;
-        });
+        this.modpackReleaseService.regenerateChangelog(
+            this.selectedReleaseVersion,
+            (changelog: string) => {
+                this.changelogMarkdown = parseMarkdownSync(changelog);
+                this.savingChangelog = false;
+            },
+            () => {
+                this.savingChangelog = false;
+            }
+        );
     }
 
     edit() {
@@ -221,10 +233,16 @@ export class ModpackReleasesComponent implements OnInit, OnDestroy {
         this.savingChangelog = true;
         this.formatChangelog(this.editing);
         this.selectedRelease.changelog = this.changelogStaging;
-        this.modpackReleaseService.saveReleaseChanges(this.selectedRelease, () => {
-            this.changelogMarkdown = parseMarkdownSync(this.selectedRelease.changelog);
-            this.savingChangelog = false;
-        });
+        this.modpackReleaseService.saveReleaseChanges(
+            this.selectedRelease,
+            () => {
+                this.changelogMarkdown = parseMarkdownSync(this.selectedRelease.changelog);
+                this.savingChangelog = false;
+            },
+            () => {
+                this.savingChangelog = false;
+            }
+        );
     }
 
     discard() {

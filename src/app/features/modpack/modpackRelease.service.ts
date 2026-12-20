@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { merge, of, Subject, switchMap, takeUntil } from 'rxjs';
+import { first, merge, of, Subject, switchMap, takeUntil } from 'rxjs';
 import { UrlService } from '@app/core/services/url.service';
 import { ModpackHubService } from './services/modpack-hub.service';
 import { ModpackRelease } from './models/modpack-release';
@@ -101,29 +101,62 @@ export class ModpackReleaseService implements OnDestroy {
         });
     }
 
-    release(version: string, callback: () => void) {
-        this.httpClient.put(this.urls.apiUrl + `/modpack/releases/${version}`, {}).subscribe({
-            next: () => {
-                callback();
-            }
-        });
+    release(version: string, callback: () => void, errorCallback?: () => void) {
+        this.httpClient
+            .put(this.urls.apiUrl + `/modpack/releases/${version}`, {})
+            .pipe(first())
+            .subscribe({
+                next: () => {
+                    callback();
+                },
+                error: (error: UksfError) => {
+                    errorCallback?.();
+                    if (error?.error) {
+                        this.dialog.open(MessageModalComponent, {
+                            data: { message: error.error }
+                        });
+                    }
+                }
+            });
     }
 
-    saveReleaseChanges(release: ModpackRelease, callback: () => void) {
-        this.httpClient.patch(this.urls.apiUrl + `/modpack/releases/${release.version}`, release).subscribe({
-            next: (release: ModpackRelease) => {
-                this.patchRelease(release);
-                callback();
-            }
-        });
+    saveReleaseChanges(release: ModpackRelease, callback: () => void, errorCallback?: () => void) {
+        this.httpClient
+            .patch(this.urls.apiUrl + `/modpack/releases/${release.version}`, release)
+            .pipe(first())
+            .subscribe({
+                next: (updated: ModpackRelease) => {
+                    this.patchRelease(updated);
+                    callback();
+                },
+                error: (error: UksfError) => {
+                    errorCallback?.();
+                    if (error?.error) {
+                        this.dialog.open(MessageModalComponent, {
+                            data: { message: error.error }
+                        });
+                    }
+                }
+            });
     }
 
-    regenerateChangelog(version: string, callback: (changelog: string) => void) {
-        this.httpClient.put(this.urls.apiUrl + `/modpack/releases/${version}/changelog`, {}).subscribe({
-            next: (release: ModpackRelease) => {
-                this.patchRelease(release);
-                callback(release.changelog);
-            }
-        });
+    regenerateChangelog(version: string, callback: (changelog: string) => void, errorCallback?: () => void) {
+        this.httpClient
+            .put(this.urls.apiUrl + `/modpack/releases/${version}/changelog`, {})
+            .pipe(first())
+            .subscribe({
+                next: (updated: ModpackRelease) => {
+                    this.patchRelease(updated);
+                    callback(updated.changelog);
+                },
+                error: (error: UksfError) => {
+                    errorCallback?.();
+                    if (error?.error) {
+                        this.dialog.open(MessageModalComponent, {
+                            data: { message: error.error }
+                        });
+                    }
+                }
+            });
     }
 }
