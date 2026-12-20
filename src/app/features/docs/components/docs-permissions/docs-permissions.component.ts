@@ -1,8 +1,9 @@
 import { Component, forwardRef, Input, OnInit, Type, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { UrlService } from '@app/core/services/url.service';
 import { BehaviorSubject, forkJoin } from 'rxjs';
 import { first } from 'rxjs/operators';
+import { UnitsService } from '@app/features/command/services/units.service';
+import { RanksService } from '@app/features/command/services/ranks.service';
+import { MembersService } from '@app/shared/services/members.service';
 import { IDropdownElement, mapFromElement } from '@app/shared/components/elements/dropdown-base/dropdown-base.component';
 import { Rank } from '@app/shared/models/rank';
 import { Unit } from '@app/features/units/models/units';
@@ -43,8 +44,9 @@ interface FormModel {
     imports: [MatExpansionPanel, MatExpansionPanelHeader, SpotlightDirective, FormsModule, MatCheckbox, MatTooltip, DropdownComponent, SelectionListComponent, MatDivider]
 })
 export class DocsPermissionsComponent implements OnInit, ControlValueAccessor {
-    private httpClient = inject(HttpClient);
-    private urlService = inject(UrlService);
+    private unitsService = inject(UnitsService);
+    private ranksService = inject(RanksService);
+    private membersService = inject(MembersService);
 
     @ViewChild(NgForm) form!: NgForm;
     @Input('type') type: PermissionsType = 'viewers';
@@ -66,9 +68,9 @@ export class DocsPermissionsComponent implements OnInit, ControlValueAccessor {
 
     private loadDropdownData(): void {
         forkJoin({
-            units: this.httpClient.get<Unit[]>(`${this.urlService.apiUrl}/units`),
-            ranks: this.httpClient.get<Rank[]>(`${this.urlService.apiUrl}/ranks`),
-            members: this.httpClient.get<BasicAccount[]>(`${this.urlService.apiUrl}/accounts/members`)
+            units: this.unitsService.getUnits(),
+            ranks: this.ranksService.getRanks(),
+            members: this.membersService.getMembers()
         })
             .pipe(first())
             .subscribe({

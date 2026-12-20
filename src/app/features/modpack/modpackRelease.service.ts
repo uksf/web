@@ -9,7 +9,7 @@ import { NewModpackReleaseModalComponent } from './new-modpack-release-modal/new
 import { UksfError } from '@app/shared/models/response';
 import { MatDialog } from '@angular/material/dialog';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class ModpackReleaseService implements OnDestroy {
     private httpClient = inject(HttpClient);
     private urls = inject(UrlService);

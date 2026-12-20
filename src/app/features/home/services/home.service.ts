@@ -23,7 +23,7 @@ export interface InstagramImage {
     base64: string;
 }
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class HomeService {
     private httpClient = inject(HttpClient);
     private urls = inject(UrlService);

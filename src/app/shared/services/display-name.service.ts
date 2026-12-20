@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { first } from 'rxjs/operators';
 import { UrlService } from '@app/core/services/url.service';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class DisplayNameService {
     private httpClient = inject(HttpClient);
     private urls = inject(UrlService);

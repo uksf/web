@@ -9,7 +9,7 @@ interface AppSettings {
     debugForms?: boolean;
 }
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class AppSettingsService {
     private injector = inject(Injector);
 

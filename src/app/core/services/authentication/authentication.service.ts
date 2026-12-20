@@ -12,7 +12,7 @@ export interface TokenResponse {
     token: string;
 }
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class AuthenticationService {
     private httpClient = inject(HttpClient);
     private urls = inject(UrlService);

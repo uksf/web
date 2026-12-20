@@ -9,7 +9,7 @@ import { ModpackBuild } from './models/modpack-build';
 import { NewModpackBuildModalComponent } from './new-modpack-build-modal/new-modpack-build-modal.component';
 import { MessageModalComponent } from '@app/shared/modals/message-modal/message-modal.component';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class ModpackBuildProcessService {
     private displayNameService = inject(DisplayNameService);
     private httpClient = inject(HttpClient);

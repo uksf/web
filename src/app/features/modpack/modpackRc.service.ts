@@ -6,7 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { UrlService } from '@app/core/services/url.service';
 import { ModpackHubService } from './services/modpack-hub.service';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class ModpackRcService implements OnDestroy {
     private httpClient = inject(HttpClient);
     private urls = inject(UrlService);

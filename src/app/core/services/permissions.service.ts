@@ -14,7 +14,7 @@ import { AppSettingsService, Environments } from './app-settings.service';
 import { LoggingService } from './logging.service';
 import { DebouncedCallback } from '@app/shared/utils/debounce-callback';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class PermissionsService {
     private ngxPermissionsService = inject(NgxPermissionsService);
     private sessionService = inject(SessionService);

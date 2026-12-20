@@ -14,7 +14,7 @@ class IndefiniteRetryPolicy implements IRetryPolicy {
     }
 }
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class SignalRService {
     readonly urls = inject(UrlService);
     private sessionService = inject(SessionService);

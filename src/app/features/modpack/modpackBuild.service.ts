@@ -5,7 +5,7 @@ import { UrlService } from '@app/core/services/url.service';
 import { ModpackHubService } from './services/modpack-hub.service';
 import { ModpackBuildSummary } from './models/modpack-build-summary';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class ModpackBuildService implements OnDestroy {
     private httpClient = inject(HttpClient);
     private urls = inject(UrlService);

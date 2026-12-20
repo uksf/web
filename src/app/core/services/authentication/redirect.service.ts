@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 const REDIRECT_KEY = 'auth_redirect_url';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class RedirectService {
     setRedirectUrl(url: string): void {
         if (!url || url === '/login' || url.startsWith('/login')) {

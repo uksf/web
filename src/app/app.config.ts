@@ -14,30 +14,10 @@ import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import { appRoutes } from './app.routes';
 import { setAppInjector } from './login-redirect';
 import { jwtAllowedDomains } from '@app/core/services/authentication/jwt-allowed-domains';
-
-// Core Services (not providedIn: 'root')
 import { AppSettingsService } from '@app/core/services/app-settings.service';
-import { SessionService } from '@app/core/services/authentication/session.service';
-import { AuthenticationService } from '@app/core/services/authentication/authentication.service';
-import { AccountService } from '@app/core/services/account.service';
 import { PermissionsService } from '@app/core/services/permissions.service';
-import { RedirectService } from '@app/core/services/authentication/redirect.service';
-import { UrlService } from '@app/core/services/url.service';
-import { SignalRService } from '@app/core/services/signalr.service';
 import { authHttpInterceptor } from '@app/core/services/authentication/auth-http-interceptor';
-
-// Shared Services (not providedIn: 'root')
 import { CountryPickerService } from '@app/shared/services/country-picker/country-picker.service';
-import { DisplayNameService } from '@app/shared/services/display-name.service';
-
-// Modpack Services (not providedIn: 'root', used globally)
-import { ModpackBuildService } from './features/modpack/modpackBuild.service';
-import { ModpackRcService } from './features/modpack/modpackRc.service';
-import { ModpackBuildProcessService } from './features/modpack/modpackBuildProcess.service';
-import { ModpackReleaseService } from './features/modpack/modpackRelease.service';
-
-// Home Service (not providedIn: 'root')
-import { HomeService } from './features/home/services/home.service';
 
 export function initApp(appSettingsService: AppSettingsService, injector: Injector, countryPickerService: CountryPickerService) {
     return () => {
@@ -78,33 +58,12 @@ export const appConfig: ApplicationConfig = {
             MarkdownModule.forRoot()
         ),
         provideQuillConfig({}),
-        // Core services
-        AppSettingsService,
-        SessionService,
-        AuthenticationService,
-        AccountService,
-        PermissionsService,
-        RedirectService,
-        UrlService,
-        SignalRService,
-        // Shared services
-        CountryPickerService,
-        DisplayNameService,
-        // Modpack services (global singletons)
-        ModpackBuildService,
-        ModpackRcService,
-        ModpackBuildProcessService,
-        ModpackReleaseService,
-        // Home service
-        HomeService,
-        // App initializer
         {
             provide: APP_INITIALIZER,
             useFactory: initApp,
             deps: [AppSettingsService, Injector, CountryPickerService],
             multi: true
         },
-        // Set up the app injector for loginRedirect
         {
             provide: ENVIRONMENT_INITIALIZER,
             useFactory: () => {
@@ -113,11 +72,9 @@ export const appConfig: ApplicationConfig = {
             },
             multi: true
         },
-        // Material config
         { provide: MAT_DATE_LOCALE, useValue: 'en-GB' },
         { provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: { autoFocus: 'first-tabbable' } },
         { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { subscriptSizing: 'dynamic' } },
-        // URL serializer
         { provide: UrlSerializer, useClass: LowerCaseUrlSerializer }
     ]
 };

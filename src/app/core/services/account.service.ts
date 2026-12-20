@@ -10,7 +10,7 @@ import { SessionService } from './authentication/session.service';
 import { startSteamConnection } from './steam-connection';
 import { Account, MembershipState } from '@app/shared/models/account';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class AccountService {
     private httpClient = inject(HttpClient);
     private urls = inject(UrlService);
