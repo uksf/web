@@ -27,7 +27,7 @@ import { logItemColour } from './log-item-colour';
 @Component({
     selector: 'app-modpack-builds-steps',
     templateUrl: './modpack-builds-steps.component.html',
-    styleUrls: ['../modpack-page/modpack-page.component.scss', './modpack-builds-steps.component.scss'],
+    styleUrls: ['../modpack-page/modpack-page.component.scss', './modpack-builds-steps.component.scss', './modpack-builds-steps.layout.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ThemeEmitterComponent_1, NgClass, FlexFillerComponent, MatButton, MatTooltip, MatIcon, CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll, CdkVirtualForOf, AnsiToHtmlPipe]
 })

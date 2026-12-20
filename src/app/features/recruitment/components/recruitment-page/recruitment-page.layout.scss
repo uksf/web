@@ -1,0 +1,164 @@
+
+.activity-row {
+    display: flex;
+    flex-direction: row;
+    padding: 6px 0;
+
+    .item {
+        text-align: center;
+        flex-grow: 1;
+        flex-basis: 20%;
+        margin: auto;
+
+        &.state {
+            text-align: left;
+            margin: auto 5px auto 0;
+            flex-basis: 0;
+        }
+        &.recruiter { text-align: left; min-width: 100px; }
+        &.active { flex-basis: 15%; }
+        &.total { flex-basis: 10%; }
+    }
+}
+
+.statistics-container {
+    padding: 0px;
+
+    ::ng-deep .mat-mdc-tab {
+        flex-grow: 1 !important;
+        min-width: 0 !important;
+    }
+
+    .statistics-content {
+        padding: 0 16px 16px;
+    }
+
+    .stat-row {
+        display: flex;
+        align-items: center;
+        padding: 2px 0;
+    }
+
+    .stat-label {
+        flex: 1;
+    }
+
+    .stat-value {
+        text-align: right;
+        font-weight: 500;
+    }
+
+    .stat-divider {
+        border: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        margin: 8px 0;
+    }
+}
+
+
+.green { color: green; }
+.goldenrod { color: goldenrod; }
+.red { color: red; }
+
+
+@media screen and (max-width: 1450px) {
+    app-default-content-areas {
+        grid-template-areas: 'main' 'side';
+        grid-template-columns: auto;
+        grid-template-rows: auto auto;
+    }
+
+    .flex-container.stats {
+        flex-direction: row;
+        gap: 16px;
+        .stats-container { width: 50%; }
+    }
+}
+
+@media screen and (max-width: 850px) {
+    .application-card .name { flex-basis: 25%; }
+    .application-card .item {
+        &.teamspeak, &.applied, &.steam, &.processing { flex-basis: 20%; }
+    }
+    .history-header { flex-direction: column; }
+    .history-application .item.processed { display: none; }
+}
+
+@media screen and (max-width: 768px) {
+    app-default-content-areas { grid-template-columns: 1fr; }
+
+    .application-card {
+        .name { flex-basis: 35%; }
+        .item {
+            &.recruiter { flex-basis: 50%; }
+            &.teamspeak, &.steam { display: none; }
+            &.applied, &.processing { flex-basis: 30%; }
+            &.email { flex-basis: 50%; }
+        }
+    }
+
+    .flex-container.stats {
+        flex-direction: column;
+        gap: 16px;
+        .stats-container { width: 100%; }
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .application-card {
+        padding: 8px;
+        .name { flex-basis: 50%; padding: 5px; }
+        .details { flex-basis: 20%; }
+        .item { padding: 2px 5px; &.applied, &.email { display: none; } }
+    }
+
+    .history-header-part-container.actions { flex-wrap: wrap; }
+    .history-header-part.search { flex-basis: 100%; }
+    .history-header-part.sort button { margin-right: 8px; }
+
+    .history-application {
+        .name { flex-basis: 25%; }
+        .details { flex-basis: 60%; }
+        .item.accepted { display: none; }
+    }
+}
+
+@media screen and (max-width: 450px) {
+    app-side-content-area .enabled,
+    app-side-content-area .disabled { font-size: 16px; }
+
+    .application-card {
+        .name { flex-basis: 30%; padding: 0; h4 { font-size: 16px; } }
+        .details { flex-basis: 20%; }
+        .item { padding: 0; }
+    }
+
+    .history-header-part { margin: 5px; flex: 1; }
+
+    .history-application {
+        .name { flex-basis: 0; }
+        .details { flex-basis: 0; }
+        .item.applied { display: none; }
+    }
+
+    .stats-item.statistics .mat-mdc-card { padding: 8px; }
+}
+
+@media screen and (max-width: 425px) {
+
+    .stats-item.activity {
+        .mat-mdc-card { padding: 8px; }
+        .activity-row .item { font-size: 11px; &.recruiter { min-width: 80px; } }
+    }
+
+    .stats-item.statistics ::ng-deep .mat-mdc-tab { padding: 0 12px !important; }
+}
+
+a {
+    color: th.primary();
+}
+.applications-container {
+    .applicationCardOthers {
+        background-color: var(--uksf-dark-card);
+    }
+}

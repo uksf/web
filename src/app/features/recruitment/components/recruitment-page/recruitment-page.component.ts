@@ -37,7 +37,7 @@ import { ApplicationFunnelComponent } from '../application-funnel/application-fu
 @Component({
     selector: 'app-recruitment-page',
     templateUrl: './recruitment-page.component.html',
-    styleUrls: ['./recruitment-page.component.scss'],
+    styleUrls: ['./recruitment-page.component.scss', './recruitment-page.layout.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,

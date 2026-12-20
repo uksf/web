@@ -23,7 +23,7 @@ import { FormsModule } from '@angular/forms';
 @Component({
     selector: 'app-modpack-releases',
     templateUrl: './modpack-releases.component.html',
-    styleUrls: ['../modpack-page/modpack-page.component.scss', './modpack-releases.component.scss'],
+    styleUrls: ['../modpack-page/modpack-page.component.scss', './modpack-releases.component.scss', './modpack-releases.layout.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DefaultContentAreasComponent,

@@ -30,7 +30,7 @@ export interface BoardCardDetailModalData {
 @Component({
     selector: 'app-board-card-detail-modal',
     templateUrl: './board-card-detail-modal.component.html',
-    styleUrls: ['./board-card-detail-modal.component.scss'],
+    styleUrls: ['./board-card-detail-modal.component.scss', './board-card-detail-modal.layout.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         AutofocusStopComponent,
