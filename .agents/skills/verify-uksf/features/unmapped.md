@@ -282,6 +282,9 @@
 - `api:PUT /trainings/{trainingId}/category`
 - `api:PUT /units/{id}`
 - `api:PUT /variables`
+- `game:lifecycle_goal`
+- `game:lifecycle_phase`
+- `game:lifecycle_producer`
 - `game:mission_stats`
 - `game:npc_ack`
 - `game:npc_register`
