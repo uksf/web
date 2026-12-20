@@ -37,6 +37,7 @@ export class AdminLifecycleComponent implements OnInit, OnDestroy {
         this.serversHub.connect();
         this.serversHub.on('ReceiveServersUpdate', this.onPush);
         this.serversHub.on('ReceiveServerUpdate', this.onPush);
+        this.serversHub.on('ReceiveLifecycleChanged', this.onPush);
 
         merge(this.pushed$.pipe(auditTime(LIFECYCLE_PUSH_SETTLE_MS)), this.serversHub.reconnected$, interval(LIFECYCLE_POLL_MS))
             .pipe(
@@ -54,14 +55,16 @@ export class AdminLifecycleComponent implements OnInit, OnDestroy {
             .subscribe((servers) => {
                 if (!servers) return;
                 this.error.set(null);
-                this.rows.set(servers.map(lifecycleRow));
-                this.updatedAt.set(new Date());
+                const refreshedAt = new Date();
+                this.rows.set(servers.map((server) => lifecycleRow(server, refreshedAt.getTime())));
+                this.updatedAt.set(refreshedAt);
             });
     }
 
     ngOnDestroy(): void {
         this.serversHub.off('ReceiveServersUpdate', this.onPush);
         this.serversHub.off('ReceiveServerUpdate', this.onPush);
+        this.serversHub.off('ReceiveLifecycleChanged', this.onPush);
         this.serversHub.disconnect();
     }
 }

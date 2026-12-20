@@ -33,7 +33,15 @@
                             <div class="process" [class.running]="row.process === 'running'" [class.launching]="row.process === 'launching'" [class.stopping]="row.process === 'stopping'">{{ row.process }}</div>
                             <div class="detail">{{ row.processDetail }}</div>
                         </td>
-                        <td>{{ row.phase }}</td>
+                        <td>
+                            <div>{{ row.phase }}</div>
+                            @if (row.phases.length > 0) {
+                            <div class="detail">phase history</div>
+                            @for (phase of row.phases; track phase.label + phase.at) {
+                            <div class="detail">{{ phase.label }} {{ phase.at | date: 'HH:mm:ss' }}</div>
+                            }
+                            }
+                        </td>
                         <td>{{ row.goal }}</td>
                         <td>
                             @if (row.lastTransition; as transition) {
@@ -46,6 +54,18 @@
                             @for (producer of row.producers; track producer) {
                             <div>{{ producer }}</div>
                             } @empty { none known }
+                            @if (row.departed.length > 0) {
+                            <div class="detail">departed</div>
+                            @for (producer of row.departed; track producer) {
+                            <div class="detail">{{ producer }}</div>
+                            }
+                            }
+                            @if (row.diagnostics.length > 0) {
+                            <div class="detail">uploads, not reported present</div>
+                            @for (producer of row.diagnostics; track producer) {
+                            <div class="detail">{{ producer }}</div>
+                            }
+                            }
                         </td>
                         <td>{{ row.saveReport }}</td>
                         <td>{{ row.storedSave }}</td>
@@ -54,8 +74,7 @@
                 </tbody>
             </table>
             <p class="detail">
-                Phase and goal come from the shutdown events the server sends; end and restart goals and the capture and drain phases are not reported to the API. A
-                producer is known once it has a token or has uploaded a segment; seals are not reported to the API.
+                Goal and phase are the lifecycle the server last reported for this process and run, with how long it has been in that phase. The phase history is the ordered entries the server reported. A producer line is a reported producer: its role, its seal (open means it has not sealed) and what it uploaded. Producers whose connection left are listed under departed. Uploads without a reported producer are listed separately and are not treated as present.
             </p>
             } @else if (!error()) {
             <span>Loading…</span>
