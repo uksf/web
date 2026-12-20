@@ -159,7 +159,7 @@ export const appRoutes: Routes = [
             }
         }
     },
-    { path: 'policy', redirectTo: 'information/policy' },
-    { path: 'rules', redirectTo: 'information/rules' },
+    { path: 'policy', redirectTo: 'information' },
+    { path: 'rules', redirectTo: 'information' },
     { path: '**', redirectTo: 'home' }
 ];

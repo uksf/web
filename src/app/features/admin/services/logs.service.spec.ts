@@ -45,9 +45,4 @@ describe('LogsService', () => {
         service.getDiscordLogs(mockParams).subscribe();
         expect(mockHttpClient.get).toHaveBeenCalledWith('http://localhost:5500/logging/discord', { params: mockParams });
     });
-
-    it('getLauncherLogs calls correct endpoint', () => {
-        service.getLauncherLogs(mockParams).subscribe();
-        expect(mockHttpClient.get).toHaveBeenCalledWith('http://localhost:5500/logging/launcher', { params: mockParams });
-    });
 });

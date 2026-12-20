@@ -4,7 +4,6 @@ import { Permissions } from '@app/core/services/permissions';
 import { loginRedirect } from '@app/login-redirect';
 import { PersonnelPageComponent } from './components/personnel-page/personnel-page.component';
 import { PersonnelLoasComponent } from './components/personnel-loas/personnel-loas.component';
-import { PersonnelActivityComponent } from './components/personnel-activity/personnel-activity.component';
 import { PersonnelDischargesComponent } from './components/personnel-discharges/personnel-discharges.component';
 import { PersonnelRosterComponent } from './components/personnel-roster/personnel-roster.component';
 import { DischargesService } from './services/discharges.service';
@@ -48,9 +47,8 @@ export const PERSONNEL_ROUTES: Routes = [
             },
             {
                 path: 'activity',
-                component: PersonnelActivityComponent,
-                data: { permissions: memberPermissions },
-                canActivate: [NgxPermissionsGuard]
+                redirectTo: 'loas',
+                pathMatch: 'full'
             },
             {
                 path: 'discharges',

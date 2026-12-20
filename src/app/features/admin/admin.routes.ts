@@ -8,7 +8,6 @@ import { AdminLogsComponent } from './components/admin-logs/admin-logs.component
 import { AdminErrorLogsComponent } from './components/admin-error-logs/admin-error-logs.component';
 import { AdminAuditLogsComponent } from './components/admin-audit-logs/admin-audit-logs.component';
 import { AdminDiscordLogsComponent } from './components/admin-discord-logs/admin-discord-logs.component';
-import { AdminLauncherLogsComponent } from './components/admin-launcher-logs/admin-launcher-logs.component';
 import { AdminToolsComponent } from './components/admin-tools/admin-tools.component';
 import { AdminVariablesComponent } from './components/admin-variables/admin-variables.component';
 import { AdminServersComponent } from './components/admin-servers/admin-servers.component';
@@ -71,9 +70,8 @@ export const ADMIN_ROUTES: Routes = [
             },
             {
                 path: 'launcher',
-                component: AdminLauncherLogsComponent,
-                data: { permissions: adminPermissions },
-                canActivate: [NgxPermissionsGuard]
+                redirectTo: 'audit',
+                pathMatch: 'full'
             },
             {
                 path: 'tools',

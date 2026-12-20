@@ -35,12 +35,6 @@ export interface ErrorLog extends BasicLog {
     name: string;
 }
 
-export interface LauncherLog extends BasicLog {
-    version: string;
-    userId: string;
-    name: string;
-}
-
 export interface DiscordLog extends BasicLog {
     discordUserEventType: DiscordUserEventType;
     instigatorId: string;

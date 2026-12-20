@@ -1,9 +1,0 @@
-@use '../../admin-shared' as admin;
-
-@include admin.admin-table-base;
-@include admin.column-user-id;
-@include admin.column-name;
-
-.mat-column-version {
-    flex: 0 0 85px;
-}

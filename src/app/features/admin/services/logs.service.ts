@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { UrlService } from '@app/core/services/url.service';
-import { AuditLog, BasicLog, DiscordLog, ErrorLog, LauncherLog } from '@app/features/admin/models/logging';
+import { AuditLog, BasicLog, DiscordLog, ErrorLog } from '@app/features/admin/models/logging';
 import { PagedResult } from '@app/shared/models/paged-result';
 
 @Injectable()
@@ -24,9 +24,5 @@ export class LogsService {
 
     getDiscordLogs(params: HttpParams): Observable<PagedResult<DiscordLog>> {
         return this.httpClient.get<PagedResult<DiscordLog>>(`${this.urls.apiUrl}/logging/discord`, { params });
-    }
-
-    getLauncherLogs(params: HttpParams): Observable<PagedResult<LauncherLog>> {
-        return this.httpClient.get<PagedResult<LauncherLog>>(`${this.urls.apiUrl}/logging/launcher`, { params });
     }
 }
