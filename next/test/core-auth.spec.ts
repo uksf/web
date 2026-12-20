@@ -196,3 +196,27 @@ test('impersonate resolves only after the snapshot no longer holds ADMIN', async
     expect(settled).toBe(true);
     expect(auth.getSnapshot().permissions).not.toContain('ADMIN');
 });
+
+test('FormData uploads and blob downloads keep custom headers, omit JSON content type and trigger auth callbacks', async () => {
+    const fetch = new FetchDouble();
+    const session = new Session(new MemoryStorage(), new MemoryStorage());
+    session.set('abc');
+    let unauthorized = 0;
+    let forbidden = 0;
+    const api = new ApiClient('https://api.example', () => session.token, fetch.fetch, () => { unauthorized++; }, () => { forbidden++; });
+    const form = new FormData();
+    form.append('file', new Blob(['data']), 'a.pbo');
+    fetch.respond({ ok: true });
+    expect(await api.request('POST', '/missions/upload', form, { headers: { 'Hub-Connection-Id': 'hub-1' } })).toEqual({ ok: true });
+    expect(fetch.calls[0].init?.headers).toEqual({ Authorization: 'Bearer abc', 'Hub-Connection-Id': 'hub-1' });
+    expect(fetch.calls[0].init?.body).toBe(form);
+    fetch.responses.push(new Response('hello', { status: 200 }));
+    expect(await (await api.requestBlob('GET', '/missions/a/download', { headers: { 'Hub-Connection-Id': 'hub-2' } })).text()).toBe('hello');
+    expect(fetch.calls[1].init?.headers).toEqual({ Authorization: 'Bearer abc', 'Hub-Connection-Id': 'hub-2' });
+    fetch.respond({ error: 'expired', statusCode: 401 }, 401);
+    await expect(api.requestBlob('GET', '/missions/a/download')).rejects.toMatchObject({ statusCode: 401 });
+    expect(unauthorized).toBe(1);
+    fetch.respond({ error: 'denied', statusCode: 403 }, 403);
+    await expect(api.request('POST', '/missions/upload', form)).rejects.toMatchObject({ statusCode: 403 });
+    expect(forbidden).toBe(1);
+});

@@ -1,38 +1,11 @@
-import type { ApiError } from '../../../core/api';
 import { isApiError } from '../../query';
 import { useCore } from '../../core-context';
 
-async function failure(response: Response): Promise<ApiError> {
-    const text = await response.text();
-    try {
-        const data: unknown = JSON.parse(text);
-        if (isApiError(data)) return data;
-    } catch {
-        return { error: text || response.statusText || 'Unknown error', statusCode: response.status, detailCode: 0, validation: { reports: [] } };
-    }
-    return { error: response.statusText || 'Unknown error', statusCode: response.status, detailCode: 0, validation: { reports: [] } };
-}
-
 export function useTransfer() {
-    const { api, session } = useCore();
-    const send = async (method: string, path: string, body?: FormData): Promise<Response> => {
-        const token = session.token;
-        let response: Response;
-        try {
-            response = await fetch(`${api.apiUrl}${path}`, { method, body, headers: token ? { Authorization: `Bearer ${token}` } : {} });
-        } catch {
-            throw { error: 'Network error - unable to reach the server', statusCode: 0, detailCode: 0, validation: { reports: [] } } satisfies ApiError;
-        }
-        if (!response.ok) throw await failure(response);
-        return response;
-    };
+    const { api } = useCore();
     return {
-        upload: async <T>(path: string, form: FormData): Promise<T> => {
-            const response = await send('POST', path, form);
-            const text = await response.text();
-            return JSON.parse(text || 'null');
-        },
-        blob: async (path: string): Promise<Blob> => (await send('GET', path)).blob()
+        upload: <T>(path: string, form: FormData): Promise<T> => api.request<T>('POST', path, form),
+        blob: (path: string): Promise<Blob> => api.requestBlob('GET', path)
     };
 }
 

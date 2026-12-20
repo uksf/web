@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import type { Hub } from '../../../core/hub';
 import { useCore } from '../../core-context';
 import { apiKey, useApiQuery } from '../../query';
+import { saveBlob } from '../ops-servers/transfer';
 import { MissionStatus, errorText, useCampaigns, type MissionDto, type MissionFile, type UploadResponse } from './data';
 import { missionOpen } from './format';
 
@@ -101,36 +102,23 @@ export function useServersHub(onUpdate: (missions: MissionFile[]) => void, onRec
 }
 
 export function useFileRequests(connectionId: () => string) {
-    const { api, session } = useCore();
-    const call = async (method: string, path: string, body?: FormData): Promise<Response> => {
-        const headers: Record<string, string> = { 'Hub-Connection-Id': connectionId() };
-        if (session.token) headers.Authorization = `Bearer ${session.token}`;
-        const response = await fetch(`${api.apiUrl}${path}`, { method, headers, body });
-        if (!response.ok) {
-            const text = await response.text();
-            let error: unknown = text;
-            try { error = JSON.parse(text); } catch { error = { error: text || response.statusText }; }
-            throw new Error(errorText(error, response.status === 413 ? 'Max size for all selected files is 50MB' : 'The request failed'));
-        }
-        return response;
+    const { api } = useCore();
+    const headers = () => ({ 'Hub-Connection-Id': connectionId() });
+    const fail = (error: unknown): never => {
+        const status = typeof error === 'object' && error !== null && 'statusCode' in error ? error.statusCode : undefined;
+        throw new Error(errorText(error, status === 413 ? 'Max size for all selected files is 50MB' : 'The request failed'));
     };
+    const call = (method: string, path: string, body?: FormData) => api.request(method, path, body, { headers: headers() }).catch(fail);
     const file = (path: string) => `/missions/${encodeURIComponent(path)}`;
     return {
         upload: async (files: File[]): Promise<UploadResponse> => {
             const form = new FormData();
             for (const item of files) form.append(item.name, item, item.name);
-            return (await call('POST', '/missions/upload', form)).json() as Promise<UploadResponse>;
+            return api.request<UploadResponse>('POST', '/missions/upload', form, { headers: headers() }).catch(fail);
         },
         archive: (path: string) => call('POST', `${file(path)}/archive`),
         restore: (path: string) => call('POST', `${file(path)}/restore`),
         remove: (path: string) => call('DELETE', file(path)),
-        download: async (path: string) => {
-            const blob = await (await call('GET', `${file(path)}/download`)).blob();
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = path;
-            link.click();
-            URL.revokeObjectURL(link.href);
-        }
+        download: async (path: string) => saveBlob(await api.requestBlob('GET', `${file(path)}/download`, { headers: headers() }).catch(fail), path)
     };
 }

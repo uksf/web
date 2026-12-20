@@ -186,3 +186,11 @@ test('a short previous version offers valid next versions without NaN', async ({
     await expect(dialog.getByRole('radio', { name: /5\.25\.0 Minor/ })).toBeVisible();
     await expect(dialog.getByRole('radio', { name: /5\.24\.1 Patch/ })).toBeChecked();
 });
+
+test('a 401 while downloading game data revokes the session and goes to login', async ({ page }) => {
+    await mockModpack(page, 'admin', () => undefined, [http.get(`${apiUrl}/modpack/gamedata/:version/:file`, () => HttpResponse.json({ error: 'expired', statusCode: 401 }, { status: 401 }))]);
+    await page.goto('/modpack/releases?version=5.24.2');
+    await page.getByRole('button', { name: 'Data export' }).click();
+    await page.getByRole('menu', { name: 'Data export' }).getByRole('menuitem', { name: 'Config' }).click();
+    await expect(page).toHaveURL(/\/login$/);
+});

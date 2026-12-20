@@ -1,6 +1,7 @@
 import { useCore } from '../../core-context';
 import { useHub } from '../../hubs';
 import { useApiQuery, useSetApiData } from '../../query';
+import { saveBlob } from '../ops-servers/transfer';
 import type { GameDataExport, GameDataFile, Release } from './types';
 
 export const releasesPath = '/modpack/releases';
@@ -36,16 +37,13 @@ const fileNames: Record<GameDataFile, (version: string) => string> = {
 };
 
 export function useDownload() {
-    const { api, session, messages } = useCore();
+    const { api, messages } = useCore();
     return async (version: string, file: GameDataFile) => {
-        const response = await fetch(`${api.apiUrl}/modpack/gamedata/${encodeURIComponent(version)}/${file}`, { headers: session.token ? { Authorization: `Bearer ${session.token}` } : {} }).catch(() => null);
-        if (!response?.ok) { messages.show('The file could not be downloaded'); return; }
-        const url = URL.createObjectURL(await response.blob());
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = fileNames[file](version);
-        anchor.click();
-        URL.revokeObjectURL(url);
+        try {
+            saveBlob(await api.requestBlob('GET', `/modpack/gamedata/${encodeURIComponent(version)}/${file}`), fileNames[file](version));
+        } catch {
+            messages.show('The file could not be downloaded');
+        }
     };
 }
 
