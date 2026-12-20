@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page } from '@playwright/test';
+import { expect, type Browser, type Page, type Route } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { origin } from './origin';
 
@@ -38,15 +38,17 @@ export async function renderPage(browser: Browser, path: string, width: number, 
     await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: css }));
     await page.route('https://fonts.gstatic.com/**', route => route.abort());
     const vendor = {
-        'react.production.min.js': new URL('../public/vendor/react.production.min.js', import.meta.url),
-        'react-dom.production.min.js': new URL('../public/vendor/react-dom.production.min.js', import.meta.url),
-        'babel.min.js': new URL('../public/vendor/babel.min.js', import.meta.url),
+        'react.production.min.js': new URL('./vendor/react.production.min.js', import.meta.url),
+        'react-dom.production.min.js': new URL('./vendor/react-dom.production.min.js', import.meta.url),
+        'babel.min.js': new URL('./vendor/babel.min.js', import.meta.url),
     };
-    await page.route(/unpkg\.com/, async route => {
+    const serveVendor = async (route: Route) => {
         const file = Object.entries(vendor).find(([name]) => route.request().url().includes(name))?.[1];
         if (!file) return route.abort();
         await route.fulfill({ contentType: 'text/javascript', body: await readFile(file) });
-    });
+    };
+    await page.route(/unpkg\.com/, serveVendor);
+    await page.route(`${origin}/vendor/**`, serveVendor);
     await page.route('**/support.js', async route => {
         const response = await route.fetch();
         const body = (await response.text())
