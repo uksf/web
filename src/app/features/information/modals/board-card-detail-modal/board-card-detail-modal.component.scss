@@ -1,29 +1,7 @@
 @use 'styles/variables' as v;
 @use 'styles/form-field' as ff;
 @use 'styles/theme-helpers' as th;
-
-@mixin editable-field {
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 6px;
-    background: transparent;
-    transition: border-color v.$transition-fast v.$ease-standard,
-                box-shadow v.$transition-fast v.$ease-standard;
-
-    &:hover {
-        border-color: rgba(255, 255, 255, 0.15);
-    }
-
-    &:focus-within {
-        border-color: rgba(254, 196, 0, 0.5);
-        box-shadow: 0 0 0 3px rgba(254, 196, 0, 0.08);
-    }
-
-    ::ng-deep input,
-    ::ng-deep textarea {
-        padding-bottom: 0 !important;
-        border-bottom: none !important;
-    }
-}
+@use './board-card-detail-modal.mixins' as card;
 
 
 .card-title-bar {
@@ -64,7 +42,7 @@
 }
 
 .title-container {
-    @include editable-field;
+    @include card.editable-field;
     padding: v.$spacing-8px v.$spacing-16px;
 }
 
@@ -97,7 +75,7 @@ $description-content-height: 3 * $description-font-size * $description-line-heig
 $description-total-height: $description-content-height + $description-padding-y * 2;
 
 .description-container {
-    @include editable-field;
+    @include card.editable-field;
     padding: 0;
 
     ::ng-deep {

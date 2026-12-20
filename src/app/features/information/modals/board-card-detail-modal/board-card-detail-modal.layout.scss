@@ -1,6 +1,7 @@
 
 @use 'styles/variables' as v;
 @use 'styles/theme-helpers' as th;
+@use './board-card-detail-modal.mixins' as card;
 
 .tab-icon {
     font-size: 18px;
@@ -102,7 +103,7 @@
 }
 
 .assignee-field {
-    @include editable-field;
+    @include card.editable-field;
     padding: v.$spacing-8px v.$spacing-16px;
     cursor: pointer;
 
@@ -125,7 +126,7 @@
 }
 
 .label-input-field {
-    @include editable-field;
+    @include card.editable-field;
     padding: v.$spacing-8px v.$spacing-16px;
 
     ::ng-deep {

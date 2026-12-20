@@ -1,0 +1,24 @@
+@use 'styles/variables' as v;
+
+@mixin editable-field {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    background: transparent;
+    transition: border-color v.$transition-fast v.$ease-standard,
+                box-shadow v.$transition-fast v.$ease-standard;
+
+    &:hover {
+        border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    &:focus-within {
+        border-color: rgba(254, 196, 0, 0.5);
+        box-shadow: 0 0 0 3px rgba(254, 196, 0, 0.08);
+    }
+
+    ::ng-deep input,
+    ::ng-deep textarea {
+        padding-bottom: 0 !important;
+        border-bottom: none !important;
+    }
+}
