@@ -97,7 +97,7 @@ export class BoardComponent extends DestroyableComponent implements OnInit {
                     callback?.();
                 },
                 error: (err) => {
-                    if (err.status === 403 || err.status === 401) {
+                    if (err?.statusCode === 403 || err?.statusCode === 401) {
                         this.accessDenied = true;
                     }
                 }

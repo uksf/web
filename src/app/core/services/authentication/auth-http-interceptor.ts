@@ -2,17 +2,35 @@ import { inject, Injector } from '@angular/core';
 import { HttpErrorResponse, HttpHandlerFn, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { EMPTY, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { PermissionsService } from '../permissions.service';
 import { UksfError } from '@app/shared/models/response';
 import { MatDialog } from '@angular/material/dialog';
 import { MessageModalComponent } from '@app/shared/modals/message-modal/message-modal.component';
 import { RedirectService } from './redirect.service';
 
+function getParentPath(url: string): string {
+    const segments = url.split(/[?#]/)[0].split('/').filter(Boolean);
+    return segments.length > 1 ? `/${segments.slice(0, -1).join('/')}` : '/';
+}
+
+function toUksfError(httpError: HttpErrorResponse): UksfError {
+    const body = httpError.error;
+    if (body && typeof body === 'object' && 'statusCode' in body) {
+        return body as UksfError;
+    }
+
+    return {
+        error: httpError.message || 'Unknown error',
+        statusCode: httpError.status,
+        detailCode: 0,
+        validation: { reports: [] }
+    };
+}
+
 export const authHttpInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, next: HttpHandlerFn) => {
     const injector = inject(Injector);
     const router = inject(Router);
-    const activatedRoute = inject(ActivatedRoute);
     const dialog = inject(MatDialog);
     const redirectService = inject(RedirectService);
 
@@ -35,26 +53,15 @@ export const authHttpInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>
             }
 
             if (httpError.status === 403) {
-                router.navigate(['..'], { relativeTo: activatedRoute }).then(() => {
+                router.navigate([getParentPath(router.url)]).then(() => {
                     dialog.open(MessageModalComponent, {
                         data: { message: 'You do not have the permissions needed to view this page' }
                     });
                 });
-                return EMPTY;
+                return throwError(() => toUksfError(httpError));
             }
 
-            const body = httpError.error;
-            if (body && typeof body === 'object' && 'statusCode' in body) {
-                return throwError(() => body as UksfError);
-            }
-
-            const uksfError: UksfError = {
-                error: httpError.message || 'Unknown error',
-                statusCode: httpError.status,
-                detailCode: 0,
-                validation: { reports: [] }
-            };
-            return throwError(() => uksfError);
+            return throwError(() => toUksfError(httpError));
         })
     );
 };

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse, HttpRequest, HttpResponse, HttpHandlerFn, HttpEvent } from '@angular/common/http';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, of, throwError } from 'rxjs';
 import { authHttpInterceptor } from './auth-http-interceptor';
@@ -11,7 +11,6 @@ import { UksfError } from '@app/shared/models/response';
 
 describe('authHttpInterceptor', () => {
     let mockRouter: any;
-    let mockActivatedRoute: any;
     let mockDialog: any;
     let mockNext: HttpHandlerFn;
     let mockPermissionsService: any;
@@ -24,7 +23,6 @@ describe('authHttpInterceptor', () => {
             url: '/admin',
             navigate: vi.fn().mockResolvedValue(true)
         };
-        mockActivatedRoute = {};
         mockPermissionsService = { revoke: vi.fn() };
         mockRedirectService = { setRedirectUrl: vi.fn() };
         mockDialog = { open: vi.fn() };
@@ -32,7 +30,6 @@ describe('authHttpInterceptor', () => {
         TestBed.configureTestingModule({
             providers: [
                 { provide: Router, useValue: mockRouter },
-                { provide: ActivatedRoute, useValue: mockActivatedRoute },
                 { provide: MatDialog, useValue: mockDialog },
                 { provide: PermissionsService, useValue: mockPermissionsService },
                 { provide: RedirectService, useValue: mockRedirectService },
@@ -88,17 +85,28 @@ describe('authHttpInterceptor', () => {
         expect(errored).toBe(false);
     });
 
-    it('navigates back and shows modal on 403', () => {
+    it('navigates to parent path, shows modal, and throws UksfError on 403', () => {
+        mockRouter.url = '/information/boards/abc?card=1';
         const error403 = new HttpErrorResponse({ status: 403 });
         mockNext = () => throwError(() => error403);
 
-        let completed = false;
+        let receivedError: UksfError | undefined;
         runInterceptor(dummyRequest, mockNext).subscribe({
-            complete: () => { completed = true; }
+            error: (err) => { receivedError = err; }
         });
 
-        expect(mockRouter.navigate).toHaveBeenCalledWith(['..'], { relativeTo: mockActivatedRoute });
-        expect(completed).toBe(true);
+        expect(mockRouter.navigate).toHaveBeenCalledWith(['/information/boards']);
+        expect(receivedError?.statusCode).toBe(403);
+    });
+
+    it('navigates to root when 403 occurs on a top-level route', () => {
+        mockRouter.url = '/admin';
+        const error403 = new HttpErrorResponse({ status: 403 });
+        mockNext = () => throwError(() => error403);
+
+        runInterceptor(dummyRequest, mockNext).subscribe({ error: () => {} });
+
+        expect(mockRouter.navigate).toHaveBeenCalledWith(['/']);
     });
 
     it('extracts UksfError body from error responses', () => {
