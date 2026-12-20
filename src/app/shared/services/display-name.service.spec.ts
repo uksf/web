@@ -49,4 +49,18 @@ describe('DisplayNameService', () => {
         httpClient.get.mockReturnValue(throwError(() => new Error('Not found')));
         await expect(service.getName('abc123')).rejects.toBeUndefined();
     });
+
+    it('should cache resolved names and evict failed requests', async () => {
+        httpClient.get.mockReturnValueOnce(of('Jane Doe'));
+
+        expect(await service.getName('u1')).toBe('Jane Doe');
+        expect(await service.getName('u1')).toBe('Jane Doe');
+        expect(httpClient.get).toHaveBeenCalledTimes(1);
+
+        httpClient.get.mockReturnValueOnce(throwError(() => new Error('Temporary')));
+        await expect(service.getName('u2')).rejects.toBeUndefined();
+        httpClient.get.mockReturnValueOnce(of('Recovered'));
+        expect(await service.getName('u2')).toBe('Recovered');
+        expect(httpClient.get).toHaveBeenCalledTimes(3);
+    });
 });
