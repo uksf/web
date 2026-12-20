@@ -1,6 +1,6 @@
 # Verification transcript
 
-Generated 2026-12-18T19:14:00Z on Arc by the verify-uksf maintainer pass, from the web worktree root. Each `$` line is the exact command the script ran through `eval`, followed by its output and exit status. The variables are:
+Generated 2026-12-20T13:58:12Z on Arc by the verify-uksf maintainer pass, from the web worktree root. Each `$` line is the exact command the script ran through `eval`, followed by its output and exit status. The variables are:
 
 - `A`: the uksf/api checkout.
 - `CHK`: `~/.pi/agent/skills/maintain-verification-skill/scripts/surface-check.mjs`, the checker that SKILL.md names under Entry-point coverage.
@@ -10,34 +10,22 @@ Generated 2026-12-18T19:14:00Z on Arc by the verify-uksf maintainer pass, from t
 ```text
 ## Web revisions
 $ git rev-parse origin/main
-f11a8b7fa6eb220169c6ca28e3a801e445af9276
+1b62805df4eabce6ed307cc1a37553c41307e8b4
 [exit 0]
 
 $ git merge-base HEAD origin/main
-f11a8b7fa6eb220169c6ca28e3a801e445af9276
+1b62805df4eabce6ed307cc1a37553c41307e8b4
 [exit 0]
 
-$ git merge-base --is-ancestor f11a8b7f origin/main
-[exit 0]
-
-$ git diff --stat $(git merge-base HEAD origin/main) HEAD -- . ':(exclude).agents'
-[exit 0]
-
-$ git diff --stat $(git merge-base HEAD origin/main) HEAD -- $S
+$ git diff --stat $(git merge-base HEAD origin/main) -- $S
 [exit 0]
 
 ## API revision
 $ git -C "$A" rev-parse origin/main
-196ab9a29bd63257b625c4b2f3c490fa12a58ef0
+883a7998ae57b1cc4fa9ab73f54f5fb9975f725e
 [exit 0]
 
-$ git -C "$A" merge-base --is-ancestor a066c11c origin/main
-[exit 0]
-
-$ git -C "$A" diff --stat a7e16d61 origin/main -- UKSF.Api.ArmaServer/Controllers
- .../Controllers/GameServerLifecycleController.cs       | 13 +++++++++++++
- .../Controllers/TelemetryStatisticsController.cs       | 18 ++++++++++++++++++
- 2 files changed, 31 insertions(+)
+$ git -C "$A" diff --stat 21adc76c origin/main -- UKSF.Api.ArmaServer/Controllers UKSF.Api.ArmaServer/Services/GameServerLifecycleReports.cs UKSF.Api.ArmaServer/Services/GameServerEventHandler.cs
 [exit 0]
 
 ## Surface reader against API origin/main
@@ -45,30 +33,20 @@ $ node $S/surface.mjs --api-repo "$A" --api-ref origin/main > "$O/surface.txt"
 [exit 0]
 
 $ wc -l < "$O/surface.txt"
-505
+508
 [exit 0]
-
-$ node $S/surface.mjs --api-repo "$A" --api-ref a7e16d61 > "$O/surface-a7e16d61.txt"
-[exit 0]
-
-$ diff "$O/surface-a7e16d61.txt" "$O/surface.txt"
-78a79
-> api:GET /gameservers/lifecycle
-149a151
-> api:GET /telemetry/statistics
-[exit 1]
 
 ## Checker on the candidate feature files
 $ node "$CHK" $F < "$O/surface.txt"
-{"total":505,"mapped":33,"unmapped":468,"excluded":4,"unclaimed":[],"stale":[],"unverified":[],"unparsed":[]}
+{"total":508,"mapped":33,"unmapped":471,"excluded":4,"unclaimed":[],"stale":[],"unverified":[],"unparsed":[]}
 [exit 0]
 
-## Checker on the base feature files (f11a8b7f)
-$ git archive f11a8b7f $F | tar -x -C "$O/base"
+## Checker on the base feature files
+$ git archive $(git merge-base HEAD origin/main) $F | tar -x -C "$O/base"
 [exit 0]
 
 $ node "$CHK" "$O/base/$F" < "$O/surface.txt"
-{"total":505,"mapped":33,"unmapped":466,"excluded":4,"unclaimed":["api:GET /gameservers/lifecycle","api:GET /telemetry/statistics"],"stale":[],"unverified":[],"unparsed":[]}
+{"total":508,"mapped":33,"unmapped":468,"excluded":4,"unclaimed":["game:lifecycle_goal","game:lifecycle_phase","game:lifecycle_producer"],"stale":[],"unverified":[],"unparsed":[]}
 [exit 1]
 
 ## Table tests
