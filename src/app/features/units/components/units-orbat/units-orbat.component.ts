@@ -1,5 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ResponseUnitChartNode } from '@app/features/units/models/units';
 import { TreeNode, PrimeTemplate } from 'primeng/api';
 import { UnitsService } from '@app/features/command/services/units.service';
@@ -9,6 +9,20 @@ import { MainContentAreaComponent } from '../../../../shared/components/content-
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { OrganizationChartModule } from 'primeng/organizationchart';
 import { OrbatUnitNodeComponent } from '../orbat-unit-node/orbat-unit-node.component';
+
+type OrbatChartType = 'combat' | 'auxiliary' | 'secondary';
+
+interface OrbatConfig {
+    title: string;
+    showMedicLinks: boolean;
+    twoLineHeader: boolean;
+}
+
+const ORBAT_CONFIGS: Record<OrbatChartType, OrbatConfig> = {
+    combat: { title: 'Organisation Chart', showMedicLinks: true, twoLineHeader: false },
+    auxiliary: { title: 'Auxiliary Organisation Chart', showMedicLinks: false, twoLineHeader: true },
+    secondary: { title: 'Secondary Organisation Chart', showMedicLinks: false, twoLineHeader: false }
+};
 
 @Component({
     selector: 'app-units-orbat',
@@ -20,13 +34,17 @@ import { OrbatUnitNodeComponent } from '../orbat-unit-node/orbat-unit-node.compo
 export class UnitsOrbatComponent {
     private unitsService = inject(UnitsService);
     private router = inject(Router);
+    private route = inject(ActivatedRoute);
+
+    readonly chartType: OrbatChartType = (this.route.snapshot.data['chartType'] as OrbatChartType) ?? 'combat';
+    readonly config: OrbatConfig = ORBAT_CONFIGS[this.chartType];
 
     rootNodes: TreeNode[];
     selectedNode;
 
     constructor() {
         this.unitsService
-            .getChart('combat')
+            .getChart(this.chartType)
             .pipe(first())
             .subscribe({
                 next: (rootNodeData: ResponseUnitChartNode) => {

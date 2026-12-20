@@ -1,7 +1,7 @@
 <app-default-content-areas>
     <app-main-content-area style="grid-column: span 3">
         <div class="org-container">
-            <h3>Organisation Chart</h3>
+            <h3>{{ config.title }}</h3>
             @if (!rootNodes) {
             <div class="spinner-container">
                 <mat-spinner></mat-spinner>
@@ -10,7 +10,12 @@
             <div class="scroll-container">
                 <p-organizationChart [value]="rootNodes" selectionMode="single" [(selection)]="selectedNode" (onNodeSelect)="onNodeSelect($event)">
                     <ng-template let-node pTemplate="unit">
-                        <app-orbat-unit-node [name]="node.label" [members]="node.data.members" />
+                        <app-orbat-unit-node
+                            [name]="node.label"
+                            [members]="node.data.members"
+                            [showMedicLinks]="config.showMedicLinks"
+                            [twoLineHeader]="config.twoLineHeader"
+                        />
                     </ng-template>
                 </p-organizationChart>
             </div>
