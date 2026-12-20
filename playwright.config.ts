@@ -1,4 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
+import { assertNotNextSuiteRun } from './scripts/playwright-root-guard';
+
+assertNotNextSuiteRun(__dirname, process.argv);
 
 export default defineConfig({
   testDir: './e2e',

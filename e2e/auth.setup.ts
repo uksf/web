@@ -2,11 +2,13 @@ import { test as setup, expect } from '@playwright/test';
 import * as dotenv from 'dotenv';
 import * as path from 'path';
 import * as fs from 'fs';
+import { missingCredentialsMessage } from '../scripts/playwright-root-guard';
 
-dotenv.config({ path: path.resolve(__dirname, '../.env.test') });
+const envFile = path.resolve(__dirname, '../.env.test');
+dotenv.config({ path: envFile });
 
 if (!process.env.TEST_EMAIL || !process.env.TEST_PASSWORD) {
-  throw new Error('TEST_EMAIL and TEST_PASSWORD must be set in .env.test');
+  throw new Error(missingCredentialsMessage(envFile));
 }
 
 const authFile = path.resolve(__dirname, '../playwright/.auth/user.json');
