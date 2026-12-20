@@ -34,7 +34,7 @@ export function ApplicationChat({ threadId, accountId, closed = false, placehold
     const visible = ordered.slice(hidden);
     const post = (event?: FormEvent) => {
         event?.preventDefault();
-        if (!text || posting) return;
+        if (!text.trim() || posting) return;
         setPosting(true);
         api.request('PUT', path, { content: text }).then(() => { setText(''); setPosting(false); void thread.refetch(); }, error => {
             setPosting(false);
@@ -63,7 +63,7 @@ export function ApplicationChat({ threadId, accountId, closed = false, placehold
                     </div>
                     {text.length > 900 ? <span className="hint">{`${text.length} / 1000`}</span> : null}
                 </div>
-                <div className="acts"><span className="sp" /><button type="submit" className={text && !posting ? 'btn q sm' : 'btn q sm off'} disabled={!text || posting}>Send</button></div>
+                <div className="acts"><span className="sp" /><button type="submit" className={text.trim() && !posting ? 'btn q sm' : 'btn q sm off'} disabled={!text.trim() || posting}>Send</button></div>
             </form> : null}
     </>;
 }

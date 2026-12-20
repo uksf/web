@@ -43,6 +43,17 @@ test('a failed message keeps the draft and reports the error', async ({ page }) 
     await expect(message).toBeEnabled();
 });
 
+test('an applicant cannot submit whitespace-only messages', async ({ page }) => {
+    const { calls } = await openApplication(page, 'submitted');
+    const chat = page.getByRole('region', { name: 'Application chat' });
+    const message = chat.getByLabel('Message');
+    const send = chat.getByRole('button', { name: 'Send' });
+    await message.fill('   ');
+    await expect(send).toBeDisabled();
+    await message.press('Enter');
+    expect(called(calls, 'PUT', '/commentthread/thread-1')).toEqual([]);
+});
+
 test('an applicant deletes their own message', async ({ page }) => {
     const { calls } = await openApplication(page, 'submitted', [http.post(`${apiUrl}/commentthread/thread-1/c7`, () => ok())]);
     const own = page.locator('.m.me').filter({ hasText: 'Modpack is installed' });
