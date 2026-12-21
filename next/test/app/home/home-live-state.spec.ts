@@ -97,3 +97,41 @@ for (const { name, launched, server } of reported) {
         await expect(page.getByRole('region', { name: 'Live operation' })).toContainText('Iron Wake 2 is live');
     });
 }
+
+async function openStarted(page: Page, role: Role, servers: Parameters<typeof http.get>[1]) {
+    const later = { ...ironWake2, id: 'iw3', title: 'Iron Wake 3', scheduledTime: '2026-11-08T19:30:00Z' };
+    await page.clock.setFixedTime(liveNow);
+    await mockApi(page, { role, extra: [http.get(`${apiUrl}/gameservers`, servers), ...scheduleHandlers([liveIronWake2, later])] });
+    await page.goto('/home');
+}
+
+async function expectLive(page: Page) {
+    await expect(page.getByRole('region', { name: 'Live operation' })).toContainText('Iron Wake 2 is live');
+    await expect(page.getByTestId('hero').locator('h1')).toHaveText('Iron Wake 2');
+    await expect(page.getByTestId('hero').locator('.k').first()).toHaveText('Live now · Operation Iron Wake');
+    await expect(page.getByTestId('week')).toContainText('Iron Wake 2');
+}
+
+test('members, who cannot read server state, see a launched op as live once its start has passed', async ({ page }) => {
+    await openStarted(page, 'member', () => HttpResponse.json({ servers: [] }));
+    await expectLive(page);
+});
+
+test('a launched op past its start stays live when the server state fails to load', async ({ page }) => {
+    await openStarted(page, 'admin', () => HttpResponse.json({ error: 'Servers unavailable', statusCode: 500 }, { status: 500 }));
+    await expectLive(page);
+});
+
+test('a launched op past its start is not replaced by the next op while the server state loads', async ({ page }) => {
+    let release!: () => void;
+    const held = new Promise<void>(resolve => { release = resolve; });
+    await openStarted(page, 'admin', async () => {
+        await held;
+        return HttpResponse.json({ servers: [mainServer] });
+    });
+    await expect(page.getByTestId('week')).toContainText('Iron Wake 2');
+    await expect(page.getByTestId('hero')).not.toContainText('Iron Wake 3');
+    await expect(page.getByRole('region', { name: 'Live operation' })).toHaveCount(0);
+    release();
+    await expectLive(page);
+});
