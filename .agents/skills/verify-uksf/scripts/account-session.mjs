@@ -94,10 +94,11 @@ export async function signUp(page, { runDir, runId, scripts }) {
 
 export async function signIn(page, runId) {
   const { email, password } = credentials(runId);
-  await page.goto(`${WEB}/home`);
-  await page.evaluate(() => {
-    localStorage.clear();
-    sessionStorage.clear();
+  await page.addInitScript(() => {
+    if (location.pathname === "/login") {
+      localStorage.removeItem("access_token");
+      sessionStorage.removeItem("access_token");
+    }
   });
   await page.goto(`${WEB}/login`);
   await page.locator("app-login input[type=email]").fill(email);
