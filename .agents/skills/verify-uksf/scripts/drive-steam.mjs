@@ -67,9 +67,6 @@ try {
   await page.goto(`${WEB}/profile?steamid=fail`);
   await page.getByText("Steam failed to connect").waitFor();
   await shot("profile-fail");
-  await page.goto(`${WEB}/application?steamid=fail`);
-  await page.getByText("Steam failed to connect").waitFor();
-  await shot("application-fail");
   const result = {
     feature: "steam-link",
     pass: true,

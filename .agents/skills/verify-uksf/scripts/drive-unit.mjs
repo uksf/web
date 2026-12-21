@@ -35,9 +35,14 @@ try {
   const name = page.getByLabel("Unit Name");
   const opened = await name.inputValue();
   if (opened !== fixtures.takenName) throw new Error(`opened ${opened}, expected the taken unit`);
-  await name.fill(fixtures.sharedName);
-  await name.blur();
-  await page.getByText("That name is already in use").waitFor();
+  const exists = page.waitForResponse((response) => response.url().includes("/units/exists/") && response.request().method() === "GET");
+  await name.click();
+  await name.fill("");
+  await name.pressSequentially(fixtures.sharedName, { delay: 5 });
+  await name.press("Tab");
+  const existsBody = await (await exists).json();
+  if (existsBody !== true) throw new Error(`unit exists check returned ${JSON.stringify(existsBody)} for the shared name`);
+  await page.locator(".form-field-error.visible", { hasText: "That name is already in use" }).waitFor();
   const saved = watched.filter((call) => call.method === "PUT" && new URL(call.url).pathname === "/units");
   if (saved.length) throw new Error(`a taken name was saved: ${saved.map((call) => call.url).join(", ")}`);
   await page.screenshot({ path: join(evidence, "01-taken-name.png"), fullPage: true });

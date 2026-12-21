@@ -33,7 +33,7 @@ A signed-in member starts a Steam connection from their profile. The browser rea
 2. `verify-seed.cs prepare` records fixture ids, then `apply` writes them and promotes the run account. Add `fixtures` to `<run>/owned`.
 3. Sign in again, open `/profile`, click Connect Steam, then Continue. Record the challenge token in `<run>/fixture-writes.json` as soon as the start response returns it.
 4. Wait until the browser is on `steamcommunity.com` or `steampowered.com`. Do not sign in to Steam.
-5. Open `/profile?steamid=fail` and `/application?steamid=fail` and wait for "Steam failed to connect".
+5. Open `/profile?steamid=fail` and wait for "Steam failed to connect". The application page does not load Communications, so `/application?steamid=fail` shows no message.
 
 ## Data
 
