@@ -1,6 +1,6 @@
 import type { Root } from 'react-dom/client';
 import { Sand, type SandName } from './sand';
-import { wind } from './sand-wind';
+import { siteApproved } from './site-sand-spec';
 
 const frame = { position: 'relative', overflow: 'hidden', background: '#100e0b', boxShadow: '0 0 0 1px rgba(255,240,210,.12)' } as const;
 const fill = '.lab-sand { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; }';
@@ -19,7 +19,7 @@ function SandLab() {
             <Patch name="home" width={880} height={764} />
             <Patch name="page" width={480} height={764} />
         </div>
-        <pre style={{ margin: 0 }}>{JSON.stringify(wind, null, 2)}</pre>
+        <pre style={{ margin: 0 }}>{JSON.stringify(siteApproved, null, 2)}</pre>
     </main>;
 }
 

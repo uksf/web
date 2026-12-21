@@ -25,7 +25,14 @@ for (const item of [
             await page.emulateMedia({ reducedMotion: motion });
             await page.goto(item.path);
             const canvas = page.locator(item.selector);
-            await expect(canvas).toBeVisible();
+            await expect(canvas).toHaveAttribute('data-ready', '1');
+            const painted = await canvas.evaluate((element: HTMLCanvasElement) => {
+                const data = element.getContext('2d')!.getImageData(0, 0, element.width, element.height).data;
+                let opaque = 0;
+                for (let i = 3; i < data.length; i += 4) if (data[i]! >= 60) opaque += 1;
+                return opaque;
+            });
+            expect(painted, `${item.name} sand painted no opaque pixels`).toBeGreaterThan(100);
             const before = await pixels(page, item.selector);
             await canvas.evaluate((element: HTMLCanvasElement) => {
                 const box = element.getBoundingClientRect();
