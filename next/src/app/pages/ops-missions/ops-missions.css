@@ -39,8 +39,7 @@
 @media (max-width: 639px) { .ops-state { padding: 0 16px 24px; } }
 #ops-root.ops-app .rich-view.wd .ql-editor { display: flex; flex-direction: column; gap: 10px; }
 #ops-root.ops-app .rich-view.wd .ql-editor > :first-child { margin-top: 0; }
-.app-shell.vh:has(#ops-root) > .vh-h { position: sticky; top: 0; z-index: 6; }
-.app-shell.vh:has(#ops-root) .vh-n { position: sticky; top: 64px; align-self: flex-start; height: calc(100vh - 64px); }
+.app-shell #ops-root.ops-app { overflow: visible !important; }
 @media (max-width: 1279px) {
     #ops-root.opm.ops-app .mission-files-page .tr { grid-template-columns: 110px minmax(0px, 1fr) 108px 260px 100px !important; }
     #ops-root.opm.ops-app .mission-files-page .tr > .size { display: none; }
