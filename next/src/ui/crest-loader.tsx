@@ -24,6 +24,8 @@ function mountCrest(canvas: HTMLCanvasElement) {
         let last = 0;
         const frame = (now: number) => {
             if (stopped) return;
+            const counter = (window as Window & { crestFrames?: { n: number } }).crestFrames;
+            if (counter) counter.n += 1;
             const cap = 6000 / Math.max(40, sim.wind * 1.35);
             const dt0 = Math.min(last ? now - last : 16.7, cap);
             last = now;
@@ -31,7 +33,7 @@ function mountCrest(canvas: HTMLCanvasElement) {
             if (sim.t >= sim.cycle) { sim = crestCreate(spec, (sim.seed + 7919) >>> 0, sim.w, sim.h); dt = 16.7; }
             crestStep(sim, dt);
             paint(sim);
-            raf = requestAnimationFrame(frame);
+            if (!stopped) raf = requestAnimationFrame(frame);
         };
         canvas.dataset.ready = '1';
         raf = requestAnimationFrame(frame);
@@ -39,7 +41,7 @@ function mountCrest(canvas: HTMLCanvasElement) {
     };
     const retry = () => { if (!stopped && !start() && tries++ < 120) raf = requestAnimationFrame(retry); };
     retry();
-    return () => { stopped = true; cancelAnimationFrame(raf); };
+    return () => { stopped = true; cancelAnimationFrame(raf); canvas.dataset.crest = 'stopped'; };
 }
 
 export function CrestLoader({ className }: { className?: string }) {

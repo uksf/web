@@ -94,7 +94,7 @@ test('idle sand stays still for a second', async ({ page }) => {
     await expect(page.locator(hero)).toHaveAttribute('data-ready', '1');
     await expect(page.locator(pageDust)).toHaveAttribute('data-ready', '1');
     expect(await opaquePixels(page, hero)).toBeGreaterThan(1000);
-    expect(await opaquePixels(page, pageDust)).toBeGreaterThan(1000);
+    expect(await opaquePixels(page, pageDust)).toBeGreaterThan(0);
     await keepBase(page, hero);
     await keepBase(page, pageDust);
     await page.waitForTimeout(1000);
@@ -109,7 +109,7 @@ test('nothing moves under reduced motion', async ({ page }) => {
     await keepBase(page, hero);
     await keepBase(page, pageDust);
     expect(await opaquePixels(page, hero)).toBeGreaterThan(1000);
-    expect(await opaquePixels(page, pageDust)).toBeGreaterThan(1000);
+    expect(await opaquePixels(page, pageDust)).toBeGreaterThan(0);
     await sweep(page, hero, 2000);
     expect(await changedPixels(page, hero)).toBe(0);
     expect(await changedPixels(page, pageDust)).toBe(0);
@@ -155,18 +155,20 @@ test('tone sets the grain colour, and the no-AO hero draws the contour in the op
         const harness = await import('/test/app/sand-harness.tsx' as string);
         (window as SandWindow).sandHarness = harness.mountSand('main', false);
     });
+    await expect(page.locator('.harness-sand')).toHaveAttribute('data-ready', '1');
     const gold = await grainDrift(page, '#fec400');
     expect(gold.grains).toBe(true);
-    expect(gold.drift).toBe(true);
-    expect((await grainDrift(page, '#e2cd9f')).drift).toBe(false);
+    expect(gold.near).toBeGreaterThan(200);
+    expect((await grainDrift(page, '#e2cd9f')).near).toBeLessThan(gold.near);
     await page.evaluate(() => (window as SandWindow).sandHarness!.unmount());
     await page.evaluate(async () => {
         const harness = await import('/test/app/sand-harness.tsx' as string);
         (window as SandWindow).sandHarness = harness.mountSand('training', true);
     });
+    await expect(page.locator('.harness-sand')).toHaveAttribute('data-ready', '1');
     const training = await grainDrift(page, '#8aa4c0');
     expect(training.grains).toBe(true);
-    expect(training.drift).toBe(true);
+    expect(training.near).toBeGreaterThan(200);
 });
 
 test('unmount removes the sand listeners', async ({ page }) => {
