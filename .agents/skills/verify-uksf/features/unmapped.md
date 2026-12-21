@@ -81,34 +81,25 @@
 - `api:GET /gameservers/{id}/mods/reset`
 - `api:GET /github/branches`
 - `api:GET /github/issues/templates`
-- `api:GET /github/populatereleases`
-- `api:GET /instagram/cache`
 - `api:GET /intelpages`
 - `api:GET /intelpages/{id}`
-- `api:GET /launcher/download/setup`
-- `api:GET /launcher/download/updater`
-- `api:GET /launcher/version`
 - `api:GET /loa`
 - `api:GET /logging/audit`
 - `api:GET /logging/basic`
 - `api:GET /logging/discord`
 - `api:GET /logging/error`
-- `api:GET /logging/launcher`
 - `api:GET /missions`
 - `api:GET /missions/ao/{fileName}`
 - `api:GET /missions/archived`
 - `api:GET /missions/{fileName}/download`
 - `api:GET /modpack/builds`
 - `api:GET /modpack/builds/{id}`
-- `api:GET /modpack/builds/{id}/cancel`
-- `api:GET /modpack/builds/{id}/rebuild`
 - `api:GET /modpack/builds/{id}/step/{index:int}`
 - `api:GET /modpack/gamedata`
 - `api:GET /modpack/gamedata/export/status`
 - `api:GET /modpack/gamedata/{version}/{file}`
 - `api:GET /modpack/rcs`
 - `api:GET /modpack/releases`
-- `api:GET /mods/size`
 - `api:GET /npcvoices`
 - `api:GET /npcvoices/names`
 - `api:GET /npcvoices/{baseVoiceId}/job`
@@ -154,7 +145,6 @@
 - `api:GET /units/{id}`
 - `api:GET /variables`
 - `api:GET /variables/{key}`
-- `api:GET /version/update`
 - `api:GET /workshop`
 - `api:GET /workshop/updatedDates`
 - `api:GET /workshop/{id}`
@@ -215,9 +205,6 @@
 - `api:POST /github`
 - `api:POST /github/issues`
 - `api:POST /intelpages`
-- `api:POST /launcher/download/update`
-- `api:POST /launcher/error`
-- `api:POST /launcher/version`
 - `api:POST /missions/upload`
 - `api:POST /missions/{fileName}/archive`
 - `api:POST /missions/{fileName}/restore`
@@ -248,6 +235,7 @@
 - `api:POST /trainings`
 - `api:POST /units`
 - `api:POST /variables/{key}`
+- `api:POST /version/update`
 - `api:POST /workshop`
 - `api:POST /workshop/{workshopModId}/resolve`
 - `api:POST /workshop/{workshopModId}/retry`
@@ -302,7 +290,6 @@
 - `hub:AllHub`
 - `hub:BoardHub`
 - `hub:CommandRequestsHub`
-- `hub:LauncherHub`
 - `hub:ModpackHub`
 - `hub:ResourcesHub`
 - `hub:ServersHub`
@@ -478,5 +465,4 @@
 
 ## Not user-facing
 
-- `api:GET /debug/500`: throws on purpose to test error handling.
 - `api:POST /dev-run/internal/*`: callbacks from a dev-test game server to the API that started it.
