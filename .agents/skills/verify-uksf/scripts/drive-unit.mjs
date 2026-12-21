@@ -28,9 +28,13 @@ try {
     await toggle.click();
   }
   await page.keyboard.press("Escape");
-  await page.locator(".node-content-wrapper", { hasText: fixtures.takenName }).click();
+  const taken = page.getByText(fixtures.takenName, { exact: true });
+  await taken.scrollIntoViewIfNeeded();
+  await taken.click();
   await page.getByText("Edit Unit").waitFor();
   const name = page.getByLabel("Unit Name");
+  const opened = await name.inputValue();
+  if (opened !== fixtures.takenName) throw new Error(`opened ${opened}, expected the taken unit`);
   await name.fill(fixtures.sharedName);
   await name.blur();
   await page.getByText("That name is already in use").waitFor();

@@ -116,10 +116,9 @@ export async function promoteSession(page, runId) {
 
 export async function dismissTeamspeak(page) {
   const nag = page.getByText("does not have TeamSpeak connected");
-  if (await nag.isVisible({ timeout: 3_000 }).catch(() => false)) {
-    await page.getByRole("button", { name: "Cancel" }).click();
-    await nag.waitFor({ state: "hidden" });
-  }
+  if (!(await nag.waitFor({ timeout: 15_000 }).then(() => true).catch(() => false))) return;
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await nag.waitFor({ state: "hidden" });
 }
 
 export async function signIn(page, runId) {
