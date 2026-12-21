@@ -47,10 +47,10 @@ a { text-decoration: none; color: inherit; }
 .vh-b > .app-main.home { padding: 0; }
 .app-shell.vh .vh-b > #main, .app-shell.vp > #main { min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
 .app-shell.vh .vh-b > #main { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: rgba(255, 240, 210, 0.22) transparent; }
-.app-shell.vp > #main { flex: 1 1 0; scrollbar-width: none; }
+.app-shell.vp > #main { flex: 1 1 0; scrollbar-width: none; margin-bottom: 72px; }
 .app-shell.vp > #main::-webkit-scrollbar { width: 0; height: 0; }
-.app-shell.vp .app-main { padding: 14px 16px 96px; }
-.app-shell.vp #main { padding-bottom: 96px; }
+.app-shell.vp .app-main { padding: 14px 16px 24px; }
+.app-shell.vp #main { padding-bottom: 24px; }
 
 .app-bell, .app-profile { position: static; display: flex; }
 .app-shell .ic { cursor: pointer; }

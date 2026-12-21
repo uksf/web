@@ -4,15 +4,15 @@ import { mockApi } from './mock-api';
 import { opsHandlers, opsData, type Sent } from './ops-missions/handlers';
 import { openServers } from './ops-servers/setup';
 
+async function box(page: Page, testId: string) {
+    const locator = page.getByTestId(testId);
+    if (await locator.count() === 0) return null;
+    const value = await locator.boundingBox();
+    return value && { x: Math.round(value.x), y: Math.round(value.y), w: Math.round(value.width), h: Math.round(value.height) };
+}
+
 async function boxes(page: Page) {
-    const header = await page.getByTestId('header').boundingBox();
-    const side = await page.getByTestId('side-nav').boundingBox();
-    const tabs = await page.getByTestId('tab-bar').boundingBox();
-    return {
-        header: header && { x: Math.round(header.x), y: Math.round(header.y), w: Math.round(header.width), h: Math.round(header.height) },
-        side: side && { x: Math.round(side.x), y: Math.round(side.y), w: Math.round(side.width), h: Math.round(side.height) },
-        tabs: tabs && { x: Math.round(tabs.x), y: Math.round(tabs.y), w: Math.round(tabs.width), h: Math.round(tabs.height) }
-    };
+    return { header: await box(page, 'header'), side: await box(page, 'side-nav'), tabs: await box(page, 'tab-bar') };
 }
 
 async function scrollMain(page: Page, distance: number) {
@@ -65,7 +65,7 @@ test('tablet chrome stays put and the content gutter stays stable', async ({ pag
     await page.evaluate(() => {
         const main = document.getElementById('main');
         const pad = document.createElement('div');
-        pad.style.height = '3000px';
+        pad.style.cssText = 'height:3000px;min-height:3000px;flex:none';
         main?.appendChild(pad);
         main?.scrollTo(0, 400);
     });
@@ -84,7 +84,7 @@ test('phone header and tab bar stay put and the page scrollbar is hidden', async
     await page.evaluate(() => {
         const main = document.getElementById('main');
         const pad = document.createElement('div');
-        pad.style.height = '3000px';
+        pad.style.cssText = 'height:3000px;min-height:3000px;flex:none';
         main?.appendChild(pad);
         main?.scrollTo(0, 300);
     });
