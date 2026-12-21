@@ -20,7 +20,13 @@ try {
   const fixtures = seed(runDir, scripts, runId, account.accountId, "apply");
   await signIn(page, runId);
   await page.goto(`${WEB}/command/units`);
-  await page.getByText(fixtures.takenName).click();
+  await page.getByRole("heading", { name: "Combat Units" }).waitFor();
+  for (let i = 0; i < 20; i++) {
+    const toggle = page.locator(".tree-node-collapsed .toggle-children").first();
+    if (!(await toggle.count())) break;
+    await toggle.click();
+  }
+  await page.getByText(fixtures.takenName, { exact: true }).click();
   await page.getByText("Edit Unit").waitFor();
   await page.getByLabel("Unit Name").fill(fixtures.sharedName);
   await page.getByText("That name is already in use").waitFor();
