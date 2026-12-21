@@ -33,9 +33,6 @@
         flex-direction: row;
         align-items: center;
         gap: v.$spacing-8px;
-        // Match the height of mat-chip-listbox so headers without chips
-        // (audit, errors, launcher) stay the same height as the ones with
-        // chips (logs, discord).
         min-height: 40px;
 
         .filter-input {
