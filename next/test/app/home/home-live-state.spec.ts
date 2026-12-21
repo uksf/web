@@ -161,20 +161,43 @@ test('a live op stays live while a failed server state is requested again', asyn
     release();
 });
 
-test('a standalone running mission stays in the hero when a later server request fails', async ({ page }) => {
+async function openThenFail(page: Page, first: typeof mainServer[], missions: Parameters<typeof scheduleHandlers>[0], now = liveNow) {
     let requests = 0;
-    await page.clock.install({ time: liveNow });
+    await page.clock.install({ time: now });
     await mockApi(page, {
         role: 'admin',
         extra: [http.get(`${apiUrl}/gameservers`, () => {
             requests += 1;
-            return requests > 1 ? unavailable() : HttpResponse.json({ servers: [mainServer] });
-        }), ...scheduleHandlers([])]
+            return requests > 1 ? unavailable() : HttpResponse.json({ servers: first });
+        }), ...scheduleHandlers(missions)]
     });
     await page.goto('/home');
+    return async () => {
+        await page.clock.runFor(refetchInterval);
+        await expect.poll(() => requests).toBeGreaterThan(1);
+        await page.clock.runFor(refetchInterval);
+        await expect.poll(() => requests, 'the failed answer must settle before the next request').toBeGreaterThan(2);
+    };
+}
+
+test('a standalone running mission stays in the hero when later server requests fail', async ({ page }) => {
+    const fail = await openThenFail(page, [mainServer], []);
     await expect(page.getByTestId('hero').locator('h1')).toHaveText('kr_iron_wake_2');
-    await page.clock.runFor(refetchInterval);
-    await expect.poll(() => requests).toBeGreaterThan(1);
-    await page.clock.runFor(1_000);
+    await fail();
     await expect(page.getByTestId('hero').locator('h1')).toHaveText('kr_iron_wake_2');
+});
+
+test('a launched op past its start is live when server requests fail after an answer that showed no running server', async ({ page }) => {
+    const fail = await openThenFail(page, [], [liveIronWake2]);
+    await expect(page.getByTestId('week')).toBeVisible();
+    await expect(page.getByTestId('week')).not.toContainText('Iron Wake 2');
+    await fail();
+    await expectLive(page);
+});
+
+test('an early launch confirmed live stays live when later server requests fail', async ({ page }) => {
+    const fail = await openThenFail(page, [mainServer], [early], homeNow);
+    await expectLive(page);
+    await fail();
+    await expectLive(page);
 });
