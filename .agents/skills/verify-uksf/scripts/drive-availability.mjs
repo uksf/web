@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ensureAccount, launch, recordFunnel, signIn, watchApi, WEB } from "./account-session.mjs";
+import { ensureAccount, launch, promoteSession, recordFunnel, watchApi, WEB } from "./account-session.mjs";
 import { driverArguments, holdLease, recordOwnership, requireOwned, reserveEvidence, seed } from "./verify-lib.mjs";
 
 const { runDir, runId, scripts } = driverArguments("drive-availability.mjs");
@@ -19,7 +19,7 @@ try {
   seed(runDir, scripts, runId, account.accountId, "prepare");
   recordOwnership(runDir, "fixtures");
   seed(runDir, scripts, runId, account.accountId, "apply");
-  await signIn(page, runId);
+  await promoteSession(page, runId);
   await page.goto(`${WEB}/recruitment`);
   await page.getByText("SR1 State").waitFor();
   await page.getByRole("button", { name: /Enable|Disable/ }).waitFor();

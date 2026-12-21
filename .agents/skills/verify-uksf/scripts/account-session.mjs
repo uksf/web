@@ -92,6 +92,27 @@ export async function signUp(page, { runDir, runId, scripts }) {
   return { accountId, email, password };
 }
 
+async function tokenOf(page) {
+  const token = await page.evaluate(() => sessionStorage.getItem("access_token") || localStorage.getItem("access_token"));
+  if (!token) throw new Error("no session token for the run account");
+  return token;
+}
+
+export async function promoteSession(page, runId) {
+  const current = await tokenOf(page);
+  const renamed = await page.request.put(`${API}/accounts/name`, {
+    headers: { Authorization: `Bearer ${current}` },
+    data: { firstName: "Agent", lastName: "V" }
+  });
+  if (!renamed.ok()) throw new Error(`the run account refresh failed: ${renamed.status()}`);
+  await signIn(page, runId);
+  const promoted = await tokenOf(page);
+  const invalidated = await page.request.get(`${API}/data/invalidate`, {
+    headers: { Authorization: `Bearer ${promoted}` }
+  });
+  if (!invalidated.ok()) throw new Error(`cache invalidate failed: ${invalidated.status()}`);
+}
+
 export async function signIn(page, runId) {
   const { email, password } = credentials(runId);
   await page.addInitScript(() => {
