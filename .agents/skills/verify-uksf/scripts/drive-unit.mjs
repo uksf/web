@@ -47,9 +47,11 @@ try {
   if (saved.length) throw new Error(`a taken name was saved: ${saved.map((call) => call.url).join(", ")}`);
   await page.screenshot({ path: join(evidence, "01-taken-name.png"), fullPage: true });
   await page.keyboard.press("Escape");
-  await page.getByText(fixtures.sharedName).first().click();
+  await page.getByText(fixtures.sharedName, { exact: true }).first().click();
   await page.getByText("Edit Unit").waitFor();
-  await page.getByText("That name is already in use").waitFor();
+  const unchanged = await page.getByLabel("Unit Name").inputValue();
+  if (unchanged !== fixtures.sharedName) throw new Error(`opened ${unchanged}, expected the shared unit`);
+  const unchangedErrorShown = await page.getByText("That name is already in use").isVisible().catch(() => false);
   const submit = page.getByRole("button", { name: "Submit" });
   if (await submit.isEnabled()) throw new Error("the editor enabled Submit for a shared unchanged name");
   await page.screenshot({ path: join(evidence, "02-shared-name-blocked.png"), fullPage: true });
@@ -58,7 +60,8 @@ try {
     pass: true,
     takenNameRefused: true,
     unchangedSharedNameSaved: false,
-    reason: "The editor validates the current name with GET /units/exists and disables Submit when another unit already has it, so the unchanged-name save cannot be completed through the UI. UpdateUnitCommandHandlerTests.Should_only_accept_a_name_another_unit_has_when_it_is_unchanged asserts the API accepts that save.",
+    unchangedErrorShown,
+    reason: "A changed name that another unit has shows the taken-name error and sends no PUT. An unchanged shared name does not run that check, because the validator skips a pristine field, and Submit stays disabled because nothing changed. UpdateUnitCommandHandlerTests.Should_only_accept_a_name_another_unit_has_when_it_is_unchanged asserts the API accepts that save.",
     evidence
   };
   writeFileSync(join(evidence, "result.json"), JSON.stringify(result, null, 2));
