@@ -27,9 +27,12 @@ try {
     if (!(await toggle.count())) break;
     await toggle.click();
   }
-  await page.getByText(fixtures.takenName, { exact: true }).click();
+  await page.keyboard.press("Escape");
+  await page.locator(".node-content-wrapper", { hasText: fixtures.takenName }).click();
   await page.getByText("Edit Unit").waitFor();
-  await page.getByLabel("Unit Name").fill(fixtures.sharedName);
+  const name = page.getByLabel("Unit Name");
+  await name.fill(fixtures.sharedName);
+  await name.blur();
   await page.getByText("That name is already in use").waitFor();
   const saved = watched.filter((call) => call.method === "PUT" && new URL(call.url).pathname === "/units");
   if (saved.length) throw new Error(`a taken name was saved: ${saved.map((call) => call.url).join(", ")}`);

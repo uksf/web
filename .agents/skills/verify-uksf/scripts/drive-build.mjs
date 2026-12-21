@@ -20,8 +20,8 @@ try {
   await promoteSession(page, runId);
   await page.goto(`${WEB}/modpack/builds-dev?build=${fixtures.buildId}&log=true`);
   await dismissTeamspeak(page);
-  await page.getByText("verify-step-1").waitFor();
-  await page.getByText("verify-step-2").waitFor();
+  await page.locator("span.wide", { hasText: "verify-step-1" }).waitFor();
+  await page.locator("span.wide", { hasText: "verify-step-2" }).waitFor();
   const order = await page.locator("body").innerText();
   if (order.indexOf("verify-step-1") > order.indexOf("verify-step-2")) throw new Error("verify-step-2 rendered before verify-step-1");
   const shot = join(evidence, "01-steps-in-order.png");

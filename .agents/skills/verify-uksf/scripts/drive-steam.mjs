@@ -33,16 +33,16 @@ async function connect(label, applicationPath) {
   const method = request.method();
   if (expect === "post") {
     if (method !== "POST" || path !== "/steamconnection/start") throw new Error(`${label}: expected POST /steamconnection/start, saw ${method} ${path}`);
-    const response = await request.response();
-    const body = await response.json();
-    const token = String(body.url ?? "").split("/").pop();
-    if (!token) throw new Error(`${label}: POST /steamconnection/start returned no challenge url (${response.status()})`);
-    recordFixtures(runDir, { steamLinks: [token] });
     if (watched.some((call) => call.method === "GET" && /\/steamconnection$|\/steamconnection\/application$/.test(new URL(call.url).pathname))) throw new Error(`${label}: the page also called the old GET start`);
   } else if (method !== "GET" || path !== applicationPath) {
     throw new Error(`${label}: expected GET ${applicationPath}, saw ${method} ${path}`);
   }
   await page.waitForURL(/steamcommunity\.com|steampowered\.com/, { timeout: 30_000 });
+  if (expect === "post") {
+    const challenge = watched.find((call) => call.method === "GET" && /\/steamconnection\/challenge\/[^/]+$/.test(new URL(call.url).pathname));
+    if (!challenge) throw new Error(`${label}: POST /steamconnection/start did not open a challenge`);
+    recordFixtures(runDir, { steamLinks: [new URL(challenge.url).pathname.split("/").pop()] });
+  }
   await shot(`${label}-steam`);
   return { method, path, url: page.url() };
 }
