@@ -15,6 +15,7 @@ import { AdminServersComponent } from './components/admin-servers/admin-servers.
 import { AdminBackupsComponent } from './components/admin-backups/admin-backups.component';
 import { AdminDiscordChannelsComponent } from './components/admin-discord-channels/admin-discord-channels.component';
 import { AdminResourcesComponent } from './components/admin-resources/admin-resources.component';
+import { AdminLifecycleComponent } from './components/admin-lifecycle/admin-lifecycle.component';
 import { AdminToolsService } from './services/admin-tools.service';
 import { ResourcesService } from './services/resources.service';
 import { InfrastructureService } from './services/infrastructure.service';
@@ -95,6 +96,12 @@ export const ADMIN_ROUTES: Routes = [
             {
                 path: 'backups',
                 component: AdminBackupsComponent,
+                data: { permissions: adminPermissions },
+                canActivate: [NgxPermissionsGuard]
+            },
+            {
+                path: 'lifecycle',
+                component: AdminLifecycleComponent,
                 data: { permissions: adminPermissions },
                 canActivate: [NgxPermissionsGuard]
             },

@@ -56,3 +56,5 @@ export function webRoutes(ts, appDir, read) {
   walk(root, exportedArray(parse(root), "appRoutes"), "", out);
   return out;
 }
+
+export { NEXT_SECTIONS, NEXT_TABLE, nextRoutes } from "./surface-next.mjs";

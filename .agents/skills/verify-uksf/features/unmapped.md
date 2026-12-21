@@ -31,6 +31,8 @@
 - `api:GET /accounts/roster`
 - `api:GET /accounts/training`
 - `api:GET /accounts/{id}`
+- `api:GET /accounts/{id}/deployments`
+- `api:GET /accounts/{id}/qualifications`
 - `api:GET /application/analytics/funnel`
 - `api:GET /artillery/{key}`
 - `api:GET /auth`
@@ -73,6 +75,7 @@
 - `api:GET /gameservers`
 - `api:GET /gameservers/disabled`
 - `api:GET /gameservers/killall`
+- `api:GET /gameservers/lifecycle`
 - `api:GET /gameservers/{id}/log/download`
 - `api:GET /gameservers/{id}/mods`
 - `api:GET /gameservers/{id}/mods/reset`
@@ -139,6 +142,7 @@
 - `api:GET /teamspeak/reload`
 - `api:GET /teamspeak/{accountId}/onlineUserDetails`
 - `api:GET /teamspeak/{teamspeakId}`
+- `api:GET /telemetry/statistics`
 - `api:GET /telemetry/time`
 - `api:GET /training-categories`
 - `api:GET /trainings`
@@ -278,6 +282,9 @@
 - `api:PUT /trainings/{trainingId}/category`
 - `api:PUT /units/{id}`
 - `api:PUT /variables`
+- `game:lifecycle_goal`
+- `game:lifecycle_phase`
+- `game:lifecycle_producer`
 - `game:mission_stats`
 - `game:npc_ack`
 - `game:npc_register`
@@ -299,6 +306,93 @@
 - `hub:ModpackHub`
 - `hub:ResourcesHub`
 - `hub:ServersHub`
+- `next:/`
+- `next:/**`
+- `next:/about`
+- `next:/admin`
+- `next:/admin/audit`
+- `next:/admin/backups`
+- `next:/admin/channels`
+- `next:/admin/discord`
+- `next:/admin/errors`
+- `next:/admin/launcher`
+- `next:/admin/logs`
+- `next:/admin/resources`
+- `next:/admin/servers`
+- `next:/admin/tools`
+- `next:/admin/variables`
+- `next:/application`
+- `next:/command`
+- `next:/command/members`
+- `next:/command/ranks`
+- `next:/command/requests`
+- `next:/command/requests/history`
+- `next:/command/roles`
+- `next:/command/training`
+- `next:/command/units`
+- `next:/home`
+- `next:/information`
+- `next:/information/about`
+- `next:/information/boards`
+- `next:/information/boards/:boardId`
+- `next:/information/docs`
+- `next:/information/policy`
+- `next:/information/rules`
+- `next:/login`
+- `next:/modpack`
+- `next:/modpack/builds-dev`
+- `next:/modpack/builds-rc`
+- `next:/modpack/guide`
+- `next:/modpack/releases`
+- `next:/modpack/workshop`
+- `next:/operations`
+- `next:/operations/aar`
+- `next:/operations/activity`
+- `next:/operations/campaigns`
+- `next:/operations/campaigns/:campaignId`
+- `next:/operations/campaigns/:campaignId/edit`
+- `next:/operations/campaigns/:campaignId/intel/:intelId`
+- `next:/operations/campaigns/:campaignId/intel/:intelId/edit`
+- `next:/operations/campaigns/:campaignId/intel/new`
+- `next:/operations/campaigns/:campaignId/operations/:operationId`
+- `next:/operations/campaigns/:campaignId/operations/:operationId/edit`
+- `next:/operations/campaigns/:campaignId/operations/:operationId/intel/:intelId`
+- `next:/operations/campaigns/:campaignId/operations/:operationId/intel/:intelId/edit`
+- `next:/operations/campaigns/:campaignId/operations/:operationId/intel/new`
+- `next:/operations/campaigns/:campaignId/operations/:operationId/missions/:missionId`
+- `next:/operations/campaigns/:campaignId/operations/:operationId/missions/:missionId/edit`
+- `next:/operations/campaigns/:campaignId/operations/:operationId/missions/:missionId/intel/:intelId`
+- `next:/operations/campaigns/:campaignId/operations/:operationId/missions/:missionId/intel/:intelId/edit`
+- `next:/operations/campaigns/:campaignId/operations/:operationId/missions/:missionId/intel/new`
+- `next:/operations/campaigns/:campaignId/operations/:operationId/missions/:missionId/warno`
+- `next:/operations/campaigns/:campaignId/operations/:operationId/missions/new`
+- `next:/operations/campaigns/:campaignId/operations/new`
+- `next:/operations/campaigns/new`
+- `next:/operations/missions`
+- `next:/operations/npcs`
+- `next:/operations/opords`
+- `next:/operations/opreps`
+- `next:/operations/orders`
+- `next:/operations/reports`
+- `next:/operations/servers`
+- `next:/personnel`
+- `next:/personnel/activity`
+- `next:/personnel/discharges`
+- `next:/personnel/discharges/:filter`
+- `next:/personnel/loas`
+- `next:/personnel/roster`
+- `next:/policy`
+- `next:/profile`
+- `next:/profile/:id`
+- `next:/recruitment`
+- `next:/recruitment/:id`
+- `next:/rules`
+- `next:/units`
+- `next:/units/:id`
+- `next:/units/auxiliary`
+- `next:/units/orbat`
+- `next:/units/roster`
+- `next:/units/secondary`
 - `web:/`
 - `web:/**`
 - `web:/about`
@@ -309,6 +403,7 @@
 - `web:/admin/discord`
 - `web:/admin/errors`
 - `web:/admin/launcher`
+- `web:/admin/lifecycle`
 - `web:/admin/logs`
 - `web:/admin/resources`
 - `web:/admin/servers`

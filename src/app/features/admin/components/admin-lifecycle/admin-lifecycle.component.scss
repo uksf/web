@@ -1,0 +1,48 @@
+.lifecycle {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.header {
+    display: flex;
+    gap: 16px;
+}
+
+.error {
+    color: var(--uksf-warn, red);
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th,
+td {
+    text-align: left;
+    vertical-align: top;
+    padding: 6px 10px;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+.detail {
+    opacity: 0.7;
+    font-size: 0.9em;
+}
+
+.process {
+    font-weight: bold;
+
+    &.running {
+        color: #4caf50;
+    }
+
+    &.launching {
+        color: #2196f3;
+    }
+
+    &.stopping {
+        color: #ff9800;
+    }
+}

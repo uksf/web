@@ -382,6 +382,16 @@ bun run test:e2e                  # Run all E2E tests
 bun run test:e2e:ui               # Playwright UI mode
 ```
 
+The root `playwright.config.ts` runs only the Angular suite in `e2e/`. It reads `TEST_EMAIL` and `TEST_PASSWORD` from the root `.env.test`.
+
+The Next.js app in `next/` has its own Playwright configs, dependencies, and tests under `next/test`. Run them from `next/`:
+
+```bash
+cd next && bun install --frozen-lockfile && bunx playwright test test/app/<area>/<name>.spec.ts
+```
+
+The root config refuses a `next/` spec path and names `next/` in its error (`scripts/playwright-root-guard.ts`).
+
 ### Test Safety
 
 **CRITICAL: Tests must be completely isolated.** Unit tests (Vitest) run in Node.js — they have no browser and must not interact with any real services.

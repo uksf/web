@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { webRoutes } from "./surface-lib.mjs";
+import { NEXT_SECTIONS, NEXT_TABLE, nextRoutes, webRoutes } from "./surface-lib.mjs";
 
 const ts = createRequire(fileURLToPath(new URL("../../../../package.json", import.meta.url)))("typescript");
 
@@ -38,6 +38,52 @@ test("web routes refuse shapes the parser cannot enumerate", () => {
 
 test("web routes list a parent route that has a component and children", () => {
   assert.deepEqual(routes({ "/app/app.routes.ts": "export const appRoutes = [{ path: 'parent', component: P, children: [{ path: 'child', component: C }] }];" }), ["web:/parent", "web:/parent/child"]);
+});
+
+const nextTable = `import { lazy } from 'react';\n${NEXT_TABLE[0]}\nfunction lazyElement(node) { return node; }\n${NEXT_TABLE[1]}`;
+const nextSections = `import type { ComponentType } from 'react';\n${NEXT_SECTIONS.join("\n")}`;
+const nextPaths = "export type Section = 'A';\nexport const pages: [string, Section][] = [['/a', 'A'], ...['x', 'y'].map(p => [`/a/${p}`, 'A'] as [string, Section])];\nexport const redirects: [string, string][] = [['/', '/a']];";
+
+function next(files) {
+  const all = { "/n/route-table.tsx": nextTable, "/n/section-routes.ts": nextSections, "/n/route-paths.ts": nextPaths, ...files };
+  const read = (file) => {
+    if (!(file in all)) throw new Error(`no fixture ${file}`);
+    return all[file];
+  };
+  return [...nextRoutes(ts, "/n", read, Object.keys(files).filter((file) => file.startsWith("/n/pages/")))].sort();
+}
+
+test("next routes list section routes, placeholder pages, redirects, and the catch-all", () => {
+  const section = "import type { SectionRoutes } from '../../section-routes';\nimport { P, Q } from './p';\nimport Def from './d';\nconst base = '/b/:id';\nconst more = (owner: string): SectionRoutes => [[`${owner}/edit`, Q]];\nexport const routes: SectionRoutes = [['/b', P], [base, Def], ...more(base)];";
+  assert.deepEqual(next({ "/n/pages/b/routes.tsx": section }), ["next:/", "next:/**", "next:/a", "next:/a/x", "next:/a/y", "next:/b", "next:/b/:id", "next:/b/:id/edit"]);
+});
+
+test("next routes refuse shapes the reader cannot enumerate", () => {
+  const table = (from, to) => {
+    assert.ok(nextTable.includes(from), `fixture lacks ${from}`);
+    return { "/n/route-table.tsx": nextTable.replace(from, to) };
+  };
+  const known = /appRoutes is not the known route table/;
+  assert.throws(() => next(table(",\n        { path: '*', element: to('/home') }", "")), known);
+  assert.throws(() => next(table("!sectionRoutes.some(([working]) => working === path)", "path !== '/hidden'")), known);
+  assert.throws(() => next(table("{ element: <Guard />", "{ path: '/extra', element: <Extra /> }, { element: <Guard />")), known);
+  assert.throws(() => next(table("import.meta.env.DEV ?", "true ?")), known);
+  assert.throws(() => next({ "/n/section-routes.ts": "export const sectionRoutes = [];" }), /not the eager glob/);
+  assert.throws(() => next({ "/n/section-routes.ts": `// ${NEXT_SECTIONS[1]}\nexport type SectionRoutes = [path: string, page: ComponentType][];\nexport const sectionRoutes: SectionRoutes = [];` }), /not the eager glob/);
+  assert.throws(() => next({ "/n/section-routes.ts": nextSections.replace("'./pages/*/routes.tsx'", "'./pages/* /routes.tsx'") }), /not the eager glob/);
+  assert.throws(() => next({ "/n/pages/b/routes.tsx": "import { id } from './ids';\nimport { P } from './p';\nexport const routes = [[`/${id}`, P]];" }), /routes\.tsx: unsupported syntax: template value that is not a string/);
+  assert.throws(() => next({ "/n/pages/b/routes.tsx": "import { on } from './flags';\nimport { P } from './p';\nexport const routes = [[on ? '/a' : '/b', P]];" }), /routes\.tsx: unsupported syntax: ConditionalExpression/);
+  assert.throws(() => next({ "/n/pages/b/routes.tsx": "import { P } from './p';\nexport const routes = [[pathFor(), P]];" }), /routes\.tsx: unsupported syntax: unknown identifier: pathFor/);
+  assert.throws(() => next({ "/n/pages/b/routes.tsx": "export const routes = [['b', 1]];" }), /routes\.tsx: unsupported syntax: \w+: 1$/);
+  assert.throws(() => next({ "/n/pages/b/routes.tsx": "export const routes = [['b', 'x']];" }), /routes is not a list of \[path, value\] pairs/);
+});
+
+test("next routes read route files without running them", () => {
+  const trap = "(() => { throw new Error('RAN-ROUTE-SOURCE'); })();";
+  const section = "import { P } from './p';\nexport const routes = [['/b', P]];";
+  assert.throws(() => next({ "/n/route-paths.ts": `${nextPaths}\n${trap}` }), /^Error: \/n\/route-paths\.ts: unsupported syntax: top-level statement: \(\(\) =>/);
+  assert.throws(() => next({ "/n/pages/b/routes.tsx": `${section}\n${trap}` }), /^Error: \/n\/pages\/b\/routes\.tsx: unsupported syntax: top-level statement: \(\(\) =>/);
+  assert.deepEqual(next({ "/n/pages/b/routes.tsx": section }), ["next:/", "next:/**", "next:/a", "next:/a/x", "next:/a/y", "next:/b"]);
 });
 
 test("web routes read only the exported route array", () => {

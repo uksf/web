@@ -21,7 +21,6 @@ import {
     applyUptimes,
     isServerKillAllowed,
     isServerSaving,
-    killAllConfirmationMessage,
     killConfirmationMessage,
     isServerStopping,
     mapMission,
@@ -30,6 +29,7 @@ import {
     serverStatusLabel
 } from './operations-servers.helpers';
 import { GameServersService } from '../../services/game-servers.service';
+import { killAllAfterConfirmation } from './operations-servers.kill-all';
 import { DestroyableComponent } from '@app/shared/components';
 import { DefaultContentAreasComponent } from '../../../../shared/components/content-areas/default-content-areas/default-content-areas.component';
 import { MainContentAreaComponent } from '../../../../shared/components/content-areas/main-content-area/main-content-area.component';
@@ -549,25 +549,7 @@ export class OperationsServersComponent extends DestroyableComponent implements 
     }
 
     killAll() {
-        const confirmDataLoss = (this.servers ?? []).some(isServerSaving);
-        this.dialog
-            .open(ConfirmationModalComponent, { data: { message: killAllConfirmationMessage(this.servers, this.instanceCount) } })
-            .afterClosed()
-            .pipe(first())
-            .subscribe({
-                next: (result) => {
-                    if (result) {
-                        this.gameServersService
-                            .killAllServers(confirmDataLoss)
-                            .pipe(first())
-                            .subscribe({
-                                error: (error) => {
-                                    this.showError(error);
-                                }
-                            });
-                    }
-                }
-            });
+        killAllAfterConfirmation(this.gameServersService, this.dialog, this.servers, (error) => this.showError(error));
     }
 
     displayWithMission = (element: IDropdownElement): string => {

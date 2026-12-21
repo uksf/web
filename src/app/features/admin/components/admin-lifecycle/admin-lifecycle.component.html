@@ -1,0 +1,84 @@
+<app-default-content-areas>
+    <app-full-content-area>
+        <div class="lifecycle">
+            <div class="header">
+                <span>Live from server pushes, refreshed every 10 s.</span>
+                @if (updatedAt(); as updated) {
+                <span>Updated {{ updated | date: 'HH:mm:ss' }}</span>
+                }
+                @if (error(); as message) {
+                <span class="error">{{ message }}</span>
+                }
+            </div>
+            @if (rows(); as rows) {
+            <table>
+                <thead>
+                    <tr>
+                        <th>Server</th>
+                        <th>Process</th>
+                        <th>Phase</th>
+                        <th>Goal</th>
+                        <th>Last transition</th>
+                        <th>Session</th>
+                        <th>Producers</th>
+                        <th>Last save outcome</th>
+                        <th>Last stored save</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (row of rows; track row.serverId) {
+                    <tr>
+                        <td>{{ row.name }}</td>
+                        <td>
+                            <div class="process" [class.running]="row.process === 'running'" [class.launching]="row.process === 'launching'" [class.stopping]="row.process === 'stopping'">{{ row.process }}</div>
+                            <div class="detail">{{ row.processDetail }}</div>
+                        </td>
+                        <td>
+                            <div>{{ row.phase }}</div>
+                            @if (row.phases.length > 0) {
+                            <div class="detail">phase history</div>
+                            @for (phase of row.phases; track phase.label + phase.at) {
+                            <div class="detail">{{ phase.label }} {{ phase.at | date: 'HH:mm:ss' }}</div>
+                            }
+                            }
+                        </td>
+                        <td>{{ row.goal }}</td>
+                        <td>
+                            @if (row.lastTransition; as transition) {
+                            <div>{{ transition.label }}</div>
+                            <div class="detail">{{ transition.at | date: 'dd MMM HH:mm:ss' }}</div>
+                            } @else { none }
+                        </td>
+                        <td>{{ row.session }}</td>
+                        <td>
+                            @for (producer of row.producers; track producer) {
+                            <div>{{ producer }}</div>
+                            } @empty { none known }
+                            @if (row.departed.length > 0) {
+                            <div class="detail">departed</div>
+                            @for (producer of row.departed; track producer) {
+                            <div class="detail">{{ producer }}</div>
+                            }
+                            }
+                            @if (row.diagnostics.length > 0) {
+                            <div class="detail">uploads, not reported present</div>
+                            @for (producer of row.diagnostics; track producer) {
+                            <div class="detail">{{ producer }}</div>
+                            }
+                            }
+                        </td>
+                        <td>{{ row.saveReport }}</td>
+                        <td>{{ row.storedSave }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+            <p class="detail">
+                Goal and phase are the lifecycle the server last reported for this process and run, with how long it has been in that phase. The phase history is the ordered entries the server reported. A producer line is a reported producer: its role, its seal (open means it has not sealed) and what it uploaded. Producers whose connection left are listed under departed. Uploads without a reported producer are listed separately and are not treated as present.
+            </p>
+            } @else if (!error()) {
+            <span>Loading…</span>
+            }
+        </div>
+    </app-full-content-area>
+</app-default-content-areas>
