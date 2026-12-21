@@ -5,7 +5,6 @@ export const NEXT_TABLE = [
   `export function appRoutes(): RouteObject[] {
     const guarded: RouteObject[] = [
         ...sectionRoutes.map(([path, Page]) => ({ path, element: <Page /> })),
-        ...pages.filter(([path]) => !sectionRoutes.some(([working]) => working === path)).map(([path, section]) => ({ path, element: placeholder(section) })),
         ...redirects.map(([path, target]) => ({ path, element: to(target) })),
         { path: '*', element: to('/home') }
     ];
@@ -127,7 +126,7 @@ export function nextRoutes(ts, appDir, read, sectionFiles) {
   const tableStatements = canonical(ts, table, read(table), ts.ScriptKind.TSX);
   const [harness, appRoutes] = NEXT_TABLE.map((text) => canonical(ts, table, text, ts.ScriptKind.TSX)[0]);
   const isAppRoutes = (statement) => statement.startsWith("export function appRoutes(");
-  if (tableStatements.filter(isAppRoutes).length !== 1 || !tableStatements.includes(appRoutes) || !tableStatements.includes(harness)) fail(table, "appRoutes is not the known route table: [...sectionRoutes, ...pages not in sectionRoutes, ...redirects, '*'] and a DEV-only /__states");
+  if (tableStatements.filter(isAppRoutes).length !== 1 || !tableStatements.includes(appRoutes) || !tableStatements.includes(harness)) fail(table, "appRoutes is not the known route table: [...sectionRoutes, ...redirects, '*'] and a DEV-only /__states");
   const sections = join(appDir, "section-routes.ts");
   if (canonical(ts, sections, read(sections), ts.ScriptKind.TS).join("\n") !== canonical(ts, sections, NEXT_SECTIONS.join("\n"), ts.ScriptKind.TS).join("\n")) fail(sections, "sectionRoutes is not the eager glob of ./pages/*/routes.tsx");
 
@@ -138,8 +137,9 @@ export function nextRoutes(ts, appDir, read, sectionFiles) {
   };
   const routePaths = join(appDir, "route-paths.ts");
   const routeScope = staticConsts(ts, routePaths, read(routePaths));
+  if (routeScope.has("pages")) fail(routePaths, "pages is not a route source; guarded routes come from section routes and redirects");
   const out = new Set(["next:/**"]);
-  for (const path of [...paths(routePaths, routeScope, "pages"), ...paths(routePaths, routeScope, "redirects")]) out.add(`next:${path}`);
+  for (const path of paths(routePaths, routeScope, "redirects")) out.add(`next:${path}`);
   for (const file of sectionFiles) for (const path of paths(file, staticConsts(ts, file, read(file)), "routes")) out.add(`next:${path}`);
   return out;
 }
