@@ -73,7 +73,7 @@ export function useSchedule() {
     });
 }
 
-export type RunningServers = readonly string[] | 'loading' | 'unreadable';
+export type RunningServers = 'known' | 'loading' | 'unreadable';
 export type ServerMission = { id: string; mission: string | null; running: boolean };
 
 function withoutMap(launched: string): string {
@@ -89,8 +89,8 @@ export function awaitsServerState(op: ScheduledOp, now: Date, running: RunningSe
 }
 
 export function isLive(op: ScheduledOp, now: Date, running: RunningServers, servers: readonly ServerMission[] = []): boolean {
-    if (running === 'unreadable') return launchedAndStarted(op, now);
-    if (!op.launchedAt || op.complete || running === 'loading' || !op.launchedServerId || !running.includes(op.launchedServerId)) return false;
+    if (running === 'unreadable' && launchedAndStarted(op, now)) return true;
+    if (!op.launchedAt || op.complete || !op.launchedServerId) return false;
     const server = servers.find(item => item.id === op.launchedServerId);
     const launched = op.launchedMission || op.missionName;
     if (!server?.running || !server.mission || !launched) return false;
