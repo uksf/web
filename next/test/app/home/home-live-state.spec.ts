@@ -131,6 +131,7 @@ test('a launched op past its start is not replaced by the next op while the serv
     });
     await expect(page.getByTestId('week')).toContainText('Iron Wake 2');
     await expect(page.getByTestId('hero')).not.toContainText('Iron Wake 3');
+    await expect(page.getByTestId('hero').locator('.app-hero-skl')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Live operation' })).toHaveCount(0);
     release();
     await expectLive(page);

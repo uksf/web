@@ -66,7 +66,7 @@ const serverViewers: Permission[] = ['NCO', 'SERVERS', 'COMMAND'];
 function useRunningServers(permissions: Permission[]): { running: RunningServers; servers: LiveServer[] } {
     const path = permissions.some(permission => serverViewers.includes(permission)) ? '/gameservers' : null;
     const query = useApiQuery<{ servers: LiveServer[] }>(path, { refetchInterval: 60_000 });
-    if (!query.isSuccess) return { running: path && query.isPending ? 'loading' : 'unreadable', servers: [] };
+    if (!query.data) return { running: path && !query.isFetched ? 'loading' : 'unreadable', servers: [] };
     const servers = query.data.servers.filter(server => server.status.running && server.status.startedAt && server.status.mission);
     return { running: servers.map(server => server.id), servers };
 }
