@@ -135,3 +135,45 @@ test('a launched op past its start is not replaced by the next op while the serv
     release();
     await expectLive(page);
 });
+
+const unavailable = () => HttpResponse.json({ error: 'Servers unavailable', statusCode: 500 }, { status: 500 });
+const refetchInterval = 60_000;
+
+test('a live op stays live while a failed server state is requested again', async ({ page }) => {
+    let requests = 0;
+    let release!: () => void;
+    const held = new Promise<void>(resolve => { release = resolve; });
+    await page.clock.install({ time: liveNow });
+    await mockApi(page, {
+        role: 'admin',
+        extra: [http.get(`${apiUrl}/gameservers`, async () => {
+            requests += 1;
+            if (requests > 1) await held;
+            return unavailable();
+        }), ...scheduleHandlers([liveIronWake2])]
+    });
+    await page.goto('/home');
+    await expectLive(page);
+    await page.clock.runFor(refetchInterval);
+    await expect.poll(() => requests).toBeGreaterThan(1);
+    await expectLive(page);
+    release();
+});
+
+test('a standalone running mission stays in the hero when a later server request fails', async ({ page }) => {
+    let requests = 0;
+    await page.clock.install({ time: liveNow });
+    await mockApi(page, {
+        role: 'admin',
+        extra: [http.get(`${apiUrl}/gameservers`, () => {
+            requests += 1;
+            return requests > 1 ? unavailable() : HttpResponse.json({ servers: [mainServer] });
+        }), ...scheduleHandlers([])]
+    });
+    await page.goto('/home');
+    await expect(page.getByTestId('hero').locator('h1')).toHaveText('kr_iron_wake_2');
+    await page.clock.runFor(refetchInterval);
+    await expect.poll(() => requests).toBeGreaterThan(1);
+    await page.clock.runFor(1_000);
+    await expect(page.getByTestId('hero').locator('h1')).toHaveText('kr_iron_wake_2');
+});
