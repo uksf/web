@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ensureAccount, launch, promoteSession, recordFunnel, watchApi, WEB } from "./account-session.mjs";
+import { dismissTeamspeak, ensureAccount, launch, promoteSession, recordFunnel, watchApi, WEB } from "./account-session.mjs";
 import { driverArguments, holdLease, recordFixtures, recordOwnership, requireOwned, reserveEvidence, seed } from "./verify-lib.mjs";
 
 const expectAt = process.argv.indexOf("--expect");
@@ -60,6 +60,7 @@ try {
   seed(runDir, scripts, runId, account.accountId, "apply");
   await promoteSession(page, runId);
   await page.goto(`${WEB}/profile`);
+  await dismissTeamspeak(page);
   await page.getByRole("button", { name: "Connect Steam" }).waitFor();
   await shot("profile");
   const profile = await connect("profile", "/steamconnection");

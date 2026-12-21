@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ensureAccount, launch, promoteSession, recordFunnel, watchApi, WEB } from "./account-session.mjs";
+import { dismissTeamspeak, ensureAccount, launch, promoteSession, recordFunnel, watchApi, WEB } from "./account-session.mjs";
 import { driverArguments, holdLease, recordOwnership, requireOwned, reserveEvidence, seed } from "./verify-lib.mjs";
 
 const { runDir, runId, scripts } = driverArguments("drive-reinstatement.mjs");
@@ -21,7 +21,8 @@ try {
   const fixtures = seed(runDir, scripts, runId, account.accountId, "apply");
   await promoteSession(page, runId);
   await page.goto(`${WEB}/personnel/discharges?filter=${encodeURIComponent(fixtures.dischargeName)}`);
-  await page.getByText(fixtures.dischargeName).waitFor();
+  await dismissTeamspeak(page);
+  await page.getByText(fixtures.dischargeName, { exact: true }).waitFor();
   const reinstate = page.getByRole("button", { name: "Reinstate" });
   await reinstate.first().waitFor();
   if (watched.some((call) => call.method === "POST" && call.url.includes("/discharges/reinstate"))) throw new Error("the page posted a reinstatement before it was clicked");

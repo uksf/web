@@ -114,6 +114,14 @@ export async function promoteSession(page, runId) {
   if (!invalidated.ok()) throw new Error(`cache invalidate failed: ${invalidated.status()}`);
 }
 
+export async function dismissTeamspeak(page) {
+  const nag = page.getByText("does not have TeamSpeak connected");
+  if (await nag.isVisible({ timeout: 3_000 }).catch(() => false)) {
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await nag.waitFor({ state: "hidden" });
+  }
+}
+
 export async function signIn(page, runId) {
   const { email, password } = credentials(runId);
   await page.addInitScript(() => {

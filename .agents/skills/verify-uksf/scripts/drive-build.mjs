@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ensureAccount, launch, promoteSession, recordFunnel, WEB } from "./account-session.mjs";
+import { dismissTeamspeak, ensureAccount, launch, promoteSession, recordFunnel, WEB } from "./account-session.mjs";
 import { driverArguments, holdLease, recordOwnership, requireOwned, reserveEvidence, seed } from "./verify-lib.mjs";
 
 const { runDir, runId, scripts } = driverArguments("drive-build.mjs");
@@ -19,6 +19,7 @@ try {
   const fixtures = seed(runDir, scripts, runId, account.accountId, "apply");
   await promoteSession(page, runId);
   await page.goto(`${WEB}/modpack/builds-dev?build=${fixtures.buildId}&log=true`);
+  await dismissTeamspeak(page);
   await page.getByText("verify-step-1").waitFor();
   await page.getByText("verify-step-2").waitFor();
   const order = await page.locator("body").innerText();

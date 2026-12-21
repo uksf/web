@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ensureAccount, launch, promoteSession, recordFunnel, watchApi, WEB } from "./account-session.mjs";
+import { dismissTeamspeak, ensureAccount, launch, promoteSession, recordFunnel, watchApi, WEB } from "./account-session.mjs";
 import { driverArguments, holdLease, recordOwnership, requireOwned, reserveEvidence, seed } from "./verify-lib.mjs";
 
 const { runDir, runId, scripts } = driverArguments("drive-availability.mjs");
@@ -21,6 +21,7 @@ try {
   seed(runDir, scripts, runId, account.accountId, "apply");
   await promoteSession(page, runId);
   await page.goto(`${WEB}/recruitment`);
+  await dismissTeamspeak(page);
   await page.getByText("SR1 State").waitFor();
   await page.getByRole("button", { name: /Enable|Disable/ }).waitFor();
   if (watched.some((call) => call.url.includes("/sr1-enabled"))) throw new Error("the page wrote recruiter availability before it was clicked");

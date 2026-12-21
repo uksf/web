@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ensureAccount, launch, promoteSession, recordFunnel, watchApi, WEB } from "./account-session.mjs";
+import { dismissTeamspeak, ensureAccount, launch, promoteSession, recordFunnel, watchApi, WEB } from "./account-session.mjs";
 import { driverArguments, holdLease, recordOwnership, requireOwned, reserveEvidence, seed } from "./verify-lib.mjs";
 
 const { runDir, runId, scripts } = driverArguments("drive-server.mjs");
@@ -32,6 +32,7 @@ try {
   const fixtures = seed(runDir, scripts, runId, account.accountId, "apply");
   await promoteSession(page, runId);
   await page.goto(`${WEB}/operations/servers`);
+  await dismissTeamspeak(page);
   const card = page.locator("mat-card").filter({ hasText: fixtures.serverName });
   await card.waitFor();
   await card.locator("button", { has: page.locator("mat-icon", { hasText: "edit" }) }).click();

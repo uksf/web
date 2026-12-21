@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ensureAccount, launch, promoteSession, recordFunnel, watchApi, WEB } from "./account-session.mjs";
+import { dismissTeamspeak, ensureAccount, launch, promoteSession, recordFunnel, watchApi, WEB } from "./account-session.mjs";
 import { driverArguments, holdLease, recordOwnership, requireOwned, reserveEvidence, seed } from "./verify-lib.mjs";
 
 const { runDir, runId, scripts } = driverArguments("drive-unit.mjs");
@@ -20,6 +20,7 @@ try {
   const fixtures = seed(runDir, scripts, runId, account.accountId, "apply");
   await promoteSession(page, runId);
   await page.goto(`${WEB}/command/units`);
+  await dismissTeamspeak(page);
   await page.getByRole("heading", { name: "Combat Units" }).waitFor();
   for (let i = 0; i < 20; i++) {
     const toggle = page.locator(".tree-node-collapsed .toggle-children").first();
