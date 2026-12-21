@@ -108,7 +108,8 @@ export async function promoteSession(page, runId) {
   await signIn(page, runId);
   const promoted = await tokenOf(page);
   const invalidated = await page.request.get(`${API}/data/invalidate`, {
-    headers: { Authorization: `Bearer ${promoted}` }
+    headers: { Authorization: `Bearer ${promoted}` },
+    timeout: 90_000
   });
   if (!invalidated.ok()) throw new Error(`cache invalidate failed: ${invalidated.status()}`);
 }
