@@ -35,7 +35,8 @@ export function useLogs<T>(path: string, chipKey?: { url: string; api: string; a
     };
     const update = (changes: Record<string, string | null>, replace = true) => {
         const cleaned = typedRef.current.trim().toLowerCase();
-        const pending = cleaned === (new URLSearchParams(window.location.search).get('filter') ?? '') ? {} : { filter: cleaned || null, page: null };
+        const live = new URLSearchParams(window.location.search).get('filter') ?? '';
+        const pending: Record<string, string | null> = cleaned === live ? {} : { filter: cleaned || null, page: null };
         write({ ...pending, ...changes }, replace);
     };
     useEffect(() => { setTyped(filter); }, [filter]);
