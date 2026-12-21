@@ -1,6 +1,6 @@
 # Unit names
 
-Two run-owned units share a name. The editor refuses a taken name. It also refuses to save the shared name unchanged, because its exists check does not treat the unit's own current name as free when another unit has it.
+Two run-owned units share a name. The editor refuses a taken name. It also refuses to save the shared name unchanged, because Submit stays disabled when nothing changed. The base API already has `GET /units/exists/{check}`. The base page was not driven. The unchanged-name acceptance is the head API test named below.
 
 ## Sub-features
 

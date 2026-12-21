@@ -1,6 +1,6 @@
 # Discharge reinstatement
 
-Personnel can open a discharge and see Reinstate. The live submit is blocked: it writes shared state.
+Personnel can open a discharge and see Reinstate. The live submit is blocked: it writes shared state. On the base the reinstate route is `GET /discharges/reinstate/{id}`, not POST. The base drive also lists the discharge and does not click Reinstate.
 
 ## Sub-features
 

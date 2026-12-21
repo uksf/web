@@ -1,6 +1,6 @@
 # Game server editor
 
-An admin edits a stopped server that the run owns. An unchanged password stays the stored password. The edit does not start the server.
+An admin edits a stopped server that the run owns. An unchanged password stays the stored password. The edit does not start the server. The base page was not driven. The head proof is the saved record, not a claim about the base editor.
 
 ## Sub-features
 
