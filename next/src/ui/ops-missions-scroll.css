@@ -13,6 +13,6 @@
 #ops-root.opm .mission-files-page .tr.th { position: sticky; top: 140px; z-index: 3; background: linear-gradient(var(--fill-ghost), var(--fill-ghost)), var(--panel); }
 #ops-root.opm .mission-files-page :not(.gp3) > .pn.tbl > .tr.th { border-radius: 5px 5px 0 0; }
 #ops-root.opm .mission-files-page.is-scrolled :not(.gp3) > .pn.tbl > .tr.th { z-index: 5; background: transparent; box-shadow: none; }
-#ops-root.opm .mission-files-page.is-scrolled .rows3 { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 64px); mask-image: linear-gradient(to bottom, transparent 0, #000 64px); }
-.app-shell #ops-root.opm .mission-files-page .mtb { top: 0; }
-.app-shell #ops-root.opm .mission-files-page .tr.th { top: 52px; }
+#ops-root.opm .mission-files-page.is-scrolled .rows3 { -webkit-mask-image: linear-gradient(to bottom, transparent var(--fade-top, 0px), #000 calc(var(--fade-top, 0px) + 64px)); mask-image: linear-gradient(to bottom, transparent var(--fade-top, 0px), #000 calc(var(--fade-top, 0px) + 64px)); }
+.app-shell #ops-root.opm .mission-files-page .mtb { top: 10px; }
+.app-shell #ops-root.opm .mission-files-page .tr.th { top: 62px; }

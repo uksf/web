@@ -109,12 +109,14 @@ test('the toolbar and table header stay stuck while the page scrolls', async ({ 
     const head = page.locator('.tr.th');
     const toolbarBox = await toolbar.boundingBox();
     const headBox = await head.boundingBox();
-    expect(Math.round(toolbarBox?.y ?? -1)).toBe(contentTop);
-    expect(Math.round(headBox?.y ?? -1)).toBe(contentTop + 52);
+    expect(Math.round(toolbarBox?.y ?? -1)).toBe(contentTop + 10);
+    expect(Math.round(headBox?.y ?? -1)).toBe(contentTop + 62);
     expect(Math.round((toolbarBox?.y ?? 0) + (toolbarBox?.height ?? 0) + 12)).toBe(Math.round(headBox?.y ?? -1));
     await expect(toolbar).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(toolbar).toHaveCSS('box-shadow', 'none');
-    expect(await page.locator('.rows3').evaluate(element => getComputedStyle(element).maskImage)).toContain('64px');
+    const stops = (await page.locator('.rows3').evaluate(element => getComputedStyle(element).maskImage)).match(/[\d.]+px/g)?.map(parseFloat) ?? [];
+    expect(stops.length, `mask stops ${stops}`).toBe(2);
+    expect(stops[1] - stops[0]).toBe(64);
     await page.getByRole('button', { name: 'Back to top' }).click();
     await expect.poll(() => page.evaluate(() => document.getElementById('main')?.scrollTop ?? window.scrollY)).toBe(0);
 });

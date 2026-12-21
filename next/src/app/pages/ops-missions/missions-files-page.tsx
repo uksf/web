@@ -67,11 +67,25 @@ function scrollContent(top: number) {
     else window.scrollTo({ top });
 }
 
+function fadeRowsUnderBar() {
+    const page = document.querySelector('.mission-files-page');
+    if (!page) return;
+    const bars = [...page.querySelectorAll('.mtb, :not(.gp3) > .pn.tbl > .tr.th')];
+    const barBottom = Math.max(0, ...bars.map(bar => bar.getBoundingClientRect().bottom));
+    page.querySelectorAll<HTMLElement>('.rows3').forEach(rows => {
+        rows.style.setProperty('--fade-top', `${Math.max(0, Math.round(barBottom - rows.getBoundingClientRect().top))}px`);
+    });
+}
+
 function useScrolled() {
     const [scrolled, setScrolled] = useState(false);
+    useEffect(fadeRowsUnderBar);
     useEffect(() => {
         const scroller = contentScroller();
-        const update = () => setScrolled((scroller?.scrollTop ?? 0) > 100 || window.scrollY > 100);
+        const update = () => {
+            setScrolled((scroller?.scrollTop ?? 0) > 100 || window.scrollY > 100);
+            fadeRowsUnderBar();
+        };
         update();
         scroller?.addEventListener('scroll', update, { passive: true });
         window.addEventListener('scroll', update, { passive: true });
