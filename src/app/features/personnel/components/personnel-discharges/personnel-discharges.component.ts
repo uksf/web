@@ -84,7 +84,7 @@ export class PersonnelDischargesComponent implements OnInit, OnDestroy {
     ];
     filterString = '';
     pendingActions = new Set<string>();
-    private timeout: number;
+    private timeout: ReturnType<typeof setTimeout>;
 
     ngOnInit(): void {
         const size = this.urlState.number('size', 15);

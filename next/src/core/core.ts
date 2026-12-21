@@ -42,8 +42,8 @@ export async function createCore(environment: CoreEnvironment) {
         return visits;
     };
     environment.onPopState?.(() => { visits++; seen = key(); });
-    const api = new ApiClient(apiUrl, () => session.token, environment.fetch, unauthorized, environment.forbidden, () => auth.epoch, visit);
-    const auth = new Auth(api, session, expired);
+    const api: ApiClient = new ApiClient(apiUrl, () => session.token, environment.fetch, unauthorized, environment.forbidden, () => auth.epoch, visit);
+    const auth: Auth = new Auth(api, session, expired);
     environment.onStorage?.(auth.sharedChanged);
     let accountHub: Hub | undefined;
     let accountId: string | undefined;
