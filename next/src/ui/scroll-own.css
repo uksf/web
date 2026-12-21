@@ -6,8 +6,7 @@
 
 @media (min-width: 1024px) {
     .app-shell .pn.gl,
-    .app-shell .pn.kt.gut,
-    .app-shell .pn.kt.scroll,
+    .app-shell .pn.kt.scroll:not(.gut),
     .app-shell .mbs,
     .app-shell .pn.mwp,
     .app-shell .mods,
@@ -23,7 +22,6 @@
     }
 
     .app-shell .pn.gl { --own-top: 180px; }
-    .app-shell .pn.kt.gut,
     .app-shell .pn.kt.scroll { --own-top: 210px; }
     .app-shell .mbs { --own-top: 280px; }
     .app-shell .pn.mwp { --own-top: 240px; }
