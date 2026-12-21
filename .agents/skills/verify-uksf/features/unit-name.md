@@ -24,7 +24,7 @@ Two run-owned units share a name. The editor refuses a taken name. It also refus
 
 `drive-unit.mjs <run> <run-id> <scripts>`
 
-1. Open the uniquely named unit, set its name to the shared name, and wait for "That name is already in use". Fail if a `PUT /units` was sent.
+1. Apply the recorded fixtures and sign in again. Open the uniquely named unit, set its name to the shared name, and wait for "That name is already in use". Fail if a `PUT /units` was sent.
 2. Open a shared-name unit and wait for the same message. Fail if Submit is enabled.
 3. The result records `unchangedSharedNameSaved: false` and names the API test. It does not claim the UI saved the shared name.
 

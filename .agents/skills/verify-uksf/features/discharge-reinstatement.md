@@ -22,7 +22,7 @@ Personnel can open a discharge and see Reinstate. The live submit is blocked: it
 
 `drive-reinstatement.mjs <run> <run-id> <scripts>`
 
-1. Sign in, or sign up if this drive is first. Apply the recorded fixtures.
+1. Sign in, or sign up if this drive is first. Apply the recorded fixtures, then sign in again so the token matches the promoted member.
 2. Open the discharges page and wait for the seeded discharge name and the Reinstate button.
 3. Do not click it. Fail if the page already posted `/discharges/reinstate`.
 4. The result is `blocked: true`. That is the safety block, not a successful reinstatement.

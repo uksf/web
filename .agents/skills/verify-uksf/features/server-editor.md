@@ -24,7 +24,7 @@ An admin edits a stopped server that the run owns. An unchanged password stays t
 
 `drive-server.mjs <run> <run-id> <scripts>`
 
-1. Open the seeded server's edit dialog and wait until both password fields show the stored values.
+1. Apply the recorded fixtures and sign in again, then open the seeded server's edit dialog and wait until both password fields show the stored values.
 2. Set headless clients to 1 and submit.
 3. Fail if any request URL contains `/launch`.
 4. Reopen the dialog and check both passwords and the headless count. The evidence records that the passwords matched. It does not record the password values.

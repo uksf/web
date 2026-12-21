@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ensureAccount, launch, recordFunnel, WEB } from "./account-session.mjs";
+import { ensureAccount, launch, recordFunnel, signIn, WEB } from "./account-session.mjs";
 import { driverArguments, holdLease, recordOwnership, requireOwned, reserveEvidence, seed } from "./verify-lib.mjs";
 
 const { runDir, runId, scripts } = driverArguments("drive-build.mjs");
@@ -17,6 +17,7 @@ try {
   seed(runDir, scripts, runId, account.accountId, "prepare");
   recordOwnership(runDir, "fixtures");
   const fixtures = seed(runDir, scripts, runId, account.accountId, "apply");
+  await signIn(page, runId);
   await page.goto(`${WEB}/modpack/builds-dev?build=${fixtures.buildId}&log=true`);
   await page.getByText("verify-step-1").waitFor();
   await page.getByText("verify-step-2").waitFor();

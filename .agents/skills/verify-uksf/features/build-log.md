@@ -22,7 +22,7 @@ A finished development build shows its steps in order. An older live update is n
 
 `drive-build.mjs <run> <run-id> <scripts>`
 
-1. Open the seeded build with the log query.
+1. Apply the recorded fixtures, sign in again, and open the seeded build with the log query.
 2. Wait for both step names and fail if step 2 appears before step 1 in the page text.
 3. The result records `olderUpdateNotDriven: true` and names the component tests. It does not claim a live hub update was observed.
 

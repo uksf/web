@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ensureAccount, launch, recordFunnel, watchApi, WEB } from "./account-session.mjs";
+import { ensureAccount, launch, recordFunnel, signIn, watchApi, WEB } from "./account-session.mjs";
 import { driverArguments, holdLease, recordFixtures, recordOwnership, requireOwned, reserveEvidence, seed } from "./verify-lib.mjs";
 
 const expectAt = process.argv.indexOf("--expect");
@@ -23,11 +23,12 @@ async function shot(name) {
 }
 
 async function connect(label, applicationPath) {
-  const started = page.waitForRequest((request) => /\/steamconnection(?:\/application|\/start)?$/.test(new URL(request.url()).pathname), { timeout: 30_000 });
+  const started = page.waitForRequest((request) => /\/steamconnection(?:\/application|\/start)?$/.test(new URL(request.url()).pathname), { timeout: 30_000 }).catch((error) => error);
   await page.getByRole("button", { name: "Connect Steam" }).click();
   await page.getByText("steamcommunity.com").waitFor();
   await page.getByRole("button", { name: "Continue" }).click();
   const request = await started;
+  if (request instanceof Error) throw request;
   const path = new URL(request.url()).pathname;
   const method = request.method();
   if (expect === "post") {
@@ -56,10 +57,11 @@ try {
   const account = await ensureAccount(page, { runDir, runId, scripts, fresh: true });
   seed(runDir, scripts, runId, account.accountId, "prepare");
   recordOwnership(runDir, "fixtures");
-  await shot("communications");
-  const application = await connect("application", "/steamconnection/application");
+  seed(runDir, scripts, runId, account.accountId, "apply");
+  await signIn(page, runId);
   await page.goto(`${WEB}/profile`);
   await page.getByRole("button", { name: "Connect Steam" }).waitFor();
+  await shot("profile");
   const profile = await connect("profile", "/steamconnection");
   await page.goto(`${WEB}/profile?steamid=fail`);
   await page.getByText("Steam failed to connect").waitFor();
@@ -67,7 +69,15 @@ try {
   await page.goto(`${WEB}/application?steamid=fail`);
   await page.getByText("Steam failed to connect").waitFor();
   await shot("application-fail");
-  const result = { feature: "steam-link", pass: true, expect, application, profile, evidence, steps };
+  const result = {
+    feature: "steam-link",
+    pass: true,
+    expect,
+    profile,
+    applicationNotDriven: "Communications stays on TeamSpeak until the account has a TeamSpeak identity. Verify mode does not create one, so the application Steam button is not reached.",
+    evidence,
+    steps
+  };
   writeFileSync(join(evidence, "result.json"), JSON.stringify(result, null, 2));
   console.log(JSON.stringify({ feature: "steam-link", pass: true, expect, evidence }));
 } catch (error) {

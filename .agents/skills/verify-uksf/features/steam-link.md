@@ -1,11 +1,12 @@
 # Steam linking
 
-A signed-in account starts a Steam connection from the application Communications step or from their profile. The browser reaches Steam's sign-in page. An invalid return shows "Steam failed to connect". The drive does not complete a Steam login.
+A signed-in member starts a Steam connection from their profile. The browser reaches Steam's sign-in page. An invalid return shows "Steam failed to connect". The drive does not complete a Steam login.
 
 ## Sub-features
 
-- On the base, Continue navigates the browser to `GET /steamconnection/application` from Communications and `GET /steamconnection` from the profile. Those handlers challenge straight to Steam. They store the return origin in memory, not in Mongo.
-- On the head (web `926be9f2`, API `cb09888d`), Continue posts `POST /steamconnection/start` with the page origin and an application flag. The response is a challenge URL. The page navigates to `GET /steamconnection/challenge/{transaction}`. The old GET start handlers remain and reject the old navigation. The transaction id is the `steamLinkTransactions` document id, and its only subject is the run account.
+- On the base, Continue from the profile navigates the browser to `GET /steamconnection`. That handler challenges straight to Steam and stores the return origin in memory, not in Mongo.
+- On the head (web `926be9f2`, API `cb09888d`), Continue posts `POST /steamconnection/start` with the page origin. The response is a challenge URL. The page navigates to `GET /steamconnection/challenge/{transaction}`. The old GET start handlers remain and reject the old navigation. The transaction id is the `steamLinkTransactions` document id, and its only subject is the run account.
+- The application Communications Steam button is not driven. That page stays on TeamSpeak until the account has a TeamSpeak identity, and verify mode does not create one. The base application start is `GET /steamconnection/application`; the head start is the same POST with an application flag.
 - Both pages show "Steam failed to connect" when the return query is `steamid=fail`. That path needs no Steam login.
 - `drive-steam.mjs --expect post` is the head contract. `drive-steam.mjs --expect get` is the base contract. A mismatch fails the drive.
 
@@ -21,16 +22,16 @@ A signed-in account starts a Steam connection from the application Communication
 
 ## How to get to it
 
-- Sign up and stop on the Communications step, or open `/profile` while signed in.
-- The run account is `verify+<run-id>@uksf-verify.invalid`. Steam runs before `verify-seed.cs apply`, so the account is still a confirmed applicant.
+- Sign up, apply the run fixtures, sign in again so the token matches the promoted member, and open `/profile`.
+- The run account is `verify+<run-id>@uksf-verify.invalid`.
 
 ## Driving it with Playwright
 
 `drive-steam.mjs <run> <run-id> <scripts> [--expect post|get]`
 
 1. Create the run account through the sign-up form. Refuse if it already exists.
-2. `verify-seed.cs prepare` records fixture ids and writes nothing. Add `fixtures` to `<run>/owned`.
-3. Click Connect Steam, then Continue. Record the challenge token in `<run>/fixture-writes.json` as soon as the start response returns it.
+2. `verify-seed.cs prepare` records fixture ids, then `apply` writes them and promotes the run account. Add `fixtures` to `<run>/owned`.
+3. Sign in again, open `/profile`, click Connect Steam, then Continue. Record the challenge token in `<run>/fixture-writes.json` as soon as the start response returns it.
 4. Wait until the browser is on `steamcommunity.com` or `steampowered.com`. Do not sign in to Steam.
 5. Open `/profile?steamid=fail` and `/application?steamid=fail` and wait for "Steam failed to connect".
 
@@ -42,3 +43,4 @@ A signed-in account starts a Steam connection from the application Communication
 ## Not driven
 
 - A completed Steam login, a successful Steam id write, and Discord or TeamSpeak linking.
+- The application Communications Steam button. The page does not show it until a TeamSpeak identity exists, and verify mode does not connect TeamSpeak.

@@ -22,7 +22,7 @@ The recruitment page has an SR1 State switch. Enabling it is blocked: the API on
 
 `drive-availability.mjs <run> <run-id> <scripts>`
 
-1. Sign in and apply the recorded fixtures.
+1. Sign in, apply the recorded fixtures, and sign in again so the token matches the promoted member.
 2. Open recruitment and wait for SR1 State and the Enable or Disable button.
 3. Do not click it. Fail if the page already called `/sr1-enabled`.
 4. The result is `blocked: true`.
