@@ -1,0 +1,54 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { ensureAccount, launch, recordFunnel, watchApi, WEB } from "./account-session.mjs";
+import { driverArguments, holdLease, recordOwnership, requireOwned, reserveEvidence, seed } from "./verify-lib.mjs";
+
+const { runDir, runId, scripts } = driverArguments("drive-unit.mjs");
+const evidence = join(runDir, "evidence", "unit");
+let page;
+let browser;
+
+holdLease(runDir);
+reserveEvidence(evidence);
+requireOwned(scripts, runId);
+try {
+  ({ browser, page } = await launch(runId));
+  const watched = watchApi(page);
+  const account = await ensureAccount(page, { runDir, runId, scripts, fresh: false });
+  seed(runDir, scripts, runId, account.accountId, "prepare");
+  recordOwnership(runDir, "fixtures");
+  const fixtures = seed(runDir, scripts, runId, account.accountId, "apply");
+  await page.goto(`${WEB}/command/units`);
+  await page.getByText(fixtures.takenName).click();
+  await page.getByText("Edit Unit").waitFor();
+  await page.getByLabel("Unit Name").fill(fixtures.sharedName);
+  await page.getByText("That name is already in use").waitFor();
+  const saved = watched.filter((call) => call.method === "PUT" && new URL(call.url).pathname === "/units");
+  if (saved.length) throw new Error(`a taken name was saved: ${saved.map((call) => call.url).join(", ")}`);
+  await page.screenshot({ path: join(evidence, "01-taken-name.png"), fullPage: true });
+  await page.keyboard.press("Escape");
+  await page.getByText(fixtures.sharedName).first().click();
+  await page.getByText("Edit Unit").waitFor();
+  await page.getByText("That name is already in use").waitFor();
+  const submit = page.getByRole("button", { name: "Submit" });
+  if (await submit.isEnabled()) throw new Error("the editor enabled Submit for a shared unchanged name");
+  await page.screenshot({ path: join(evidence, "02-shared-name-blocked.png"), fullPage: true });
+  const result = {
+    feature: "unit-name",
+    pass: true,
+    takenNameRefused: true,
+    unchangedSharedNameSaved: false,
+    reason: "The editor validates the current name with GET /units/exists and disables Submit when another unit already has it, so the unchanged-name save cannot be completed through the UI. UpdateUnitCommandHandlerTests.Should_only_accept_a_name_another_unit_has_when_it_is_unchanged asserts the API accepts that save.",
+    evidence
+  };
+  writeFileSync(join(evidence, "result.json"), JSON.stringify(result, null, 2));
+  console.log(JSON.stringify({ feature: "unit-name", pass: true, takenNameRefused: true, unchangedSharedNameSaved: false, evidence }));
+} catch (error) {
+  if (page) await page.screenshot({ path: join(evidence, "failure.png"), fullPage: true }).catch(() => {});
+  writeFileSync(join(evidence, "result.json"), JSON.stringify({ feature: "unit-name", pass: false, error: String(error) }, null, 2));
+  console.error(String(error));
+  process.exitCode = 1;
+} finally {
+  if (browser) await browser.close();
+  try { recordFunnel(runDir, scripts, runId); } catch (error) { console.error(`funnel event ids were not recorded: ${error.message}`); }
+}

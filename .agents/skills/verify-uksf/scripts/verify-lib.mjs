@@ -97,6 +97,26 @@ export function recordWrites(runDir, patch) {
   writeFileSync(path, JSON.stringify({ ...current, ...patch }, null, 2));
 }
 
+export function recordFixtures(runDir, patch) {
+  const path = join(runDir, "fixture-writes.json");
+  const current = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
+  const next = { ...current };
+  for (const [key, value] of Object.entries(patch)) {
+    next[key] = Array.isArray(value) && Array.isArray(current[key]) ? [...new Set([...current[key], ...value])] : value;
+  }
+  writeFileSync(path, JSON.stringify(next, null, 2));
+}
+
+export function seed(runDir, scripts, runId, accountId, mode) {
+  const output = execFileSync("dotnet", ["run", "--disable-build-servers", join(scripts, "verify-seed.cs"), "--", join(runDir, "settings.json"), runId, accountId, mode], {
+    env: dotnetEnv(),
+    encoding: "utf8",
+    timeout: 120_000,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  return JSON.parse(output.trim().split("\n").pop());
+}
+
 export function data(runDir, scripts, args, timeoutMs) {
   const settings = join(runDir, "settings.json");
   const result = { ok: false, value: undefined, error: undefined };

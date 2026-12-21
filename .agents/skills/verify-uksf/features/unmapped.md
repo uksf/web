@@ -56,7 +56,6 @@
 - `api:GET /data/invalidate`
 - `api:GET /dev-run/{runId}`
 - `api:GET /dev-run/{runId}/status`
-- `api:GET /discharges`
 - `api:GET /discharges/reinstate/{id}`
 - `api:GET /discord/channelContents`
 - `api:GET /discord/online`
@@ -72,7 +71,6 @@
 - `api:GET /docs/folders/{folderId}`
 - `api:GET /docs/folders/{folderId}/documents/{documentId}`
 - `api:GET /docs/folders/{folderId}/documents/{documentId}/content`
-- `api:GET /gameservers`
 - `api:GET /gameservers/disabled`
 - `api:GET /gameservers/killall`
 - `api:GET /gameservers/lifecycle`
@@ -81,34 +79,23 @@
 - `api:GET /gameservers/{id}/mods/reset`
 - `api:GET /github/branches`
 - `api:GET /github/issues/templates`
-- `api:GET /github/populatereleases`
-- `api:GET /instagram/cache`
 - `api:GET /intelpages`
 - `api:GET /intelpages/{id}`
-- `api:GET /launcher/download/setup`
-- `api:GET /launcher/download/updater`
-- `api:GET /launcher/version`
 - `api:GET /loa`
 - `api:GET /logging/audit`
 - `api:GET /logging/basic`
 - `api:GET /logging/discord`
 - `api:GET /logging/error`
-- `api:GET /logging/launcher`
 - `api:GET /missions`
 - `api:GET /missions/ao/{fileName}`
 - `api:GET /missions/archived`
 - `api:GET /missions/{fileName}/download`
-- `api:GET /modpack/builds`
-- `api:GET /modpack/builds/{id}`
-- `api:GET /modpack/builds/{id}/cancel`
-- `api:GET /modpack/builds/{id}/rebuild`
 - `api:GET /modpack/builds/{id}/step/{index:int}`
 - `api:GET /modpack/gamedata`
 - `api:GET /modpack/gamedata/export/status`
 - `api:GET /modpack/gamedata/{version}/{file}`
 - `api:GET /modpack/rcs`
 - `api:GET /modpack/releases`
-- `api:GET /mods/size`
 - `api:GET /npcvoices`
 - `api:GET /npcvoices/names`
 - `api:GET /npcvoices/{baseVoiceId}/job`
@@ -135,10 +122,6 @@
 - `api:GET /servers/infrastructure/isUpdating`
 - `api:GET /servers/infrastructure/latest`
 - `api:GET /servers/infrastructure/update`
-- `api:GET /steamconnection`
-- `api:GET /steamconnection/application`
-- `api:GET /steamconnection/success/application/{transaction?}`
-- `api:GET /steamconnection/success/{transaction?}`
 - `api:GET /teamspeak/reload`
 - `api:GET /teamspeak/{accountId}/onlineUserDetails`
 - `api:GET /teamspeak/{teamspeakId}`
@@ -149,19 +132,14 @@
 - `api:GET /trainings/check-unique`
 - `api:GET /units`
 - `api:GET /units/chart/{type}`
-- `api:GET /units/exists/{check}`
-- `api:GET /units/tree`
-- `api:GET /units/{id}`
 - `api:GET /variables`
 - `api:GET /variables/{key}`
-- `api:GET /version/update`
 - `api:GET /workshop`
 - `api:GET /workshop/updatedDates`
 - `api:GET /workshop/{id}`
 - `api:PATCH /accounts/training`
 - `api:PATCH /backups/entries`
 - `api:PATCH /commandrequests/{id}`
-- `api:PATCH /gameservers`
 - `api:PATCH /gameservers/order`
 - `api:PATCH /modpack/releases/{version}`
 - `api:PATCH /ranks`
@@ -215,9 +193,6 @@
 - `api:POST /github`
 - `api:POST /github/issues`
 - `api:POST /intelpages`
-- `api:POST /launcher/download/update`
-- `api:POST /launcher/error`
-- `api:POST /launcher/version`
 - `api:POST /missions/upload`
 - `api:POST /missions/{fileName}/archive`
 - `api:POST /missions/{fileName}/restore`
@@ -276,11 +251,9 @@
 - `api:PUT /intelpages`
 - `api:PUT /modpack/releases/{version}`
 - `api:PUT /modpack/releases/{version}/changelog`
-- `api:PUT /recruitment/recruiters/{accountId}/sr1-enabled`
 - `api:PUT /roles`
 - `api:PUT /telemetry/runs/{runId}/producers/{producerId:int}/segments/{segNo:int}`
 - `api:PUT /trainings/{trainingId}/category`
-- `api:PUT /units/{id}`
 - `api:PUT /variables`
 - `game:lifecycle_goal`
 - `game:lifecycle_phase`
@@ -302,7 +275,6 @@
 - `hub:AllHub`
 - `hub:BoardHub`
 - `hub:CommandRequestsHub`
-- `hub:LauncherHub`
 - `hub:ModpackHub`
 - `hub:ResourcesHub`
 - `hub:ServersHub`
@@ -415,7 +387,6 @@
 - `web:/command/requests`
 - `web:/command/roles`
 - `web:/command/training`
-- `web:/command/units`
 - `web:/information`
 - `web:/information/about`
 - `web:/information/boards`
@@ -424,7 +395,6 @@
 - `web:/information/policy`
 - `web:/information/rules`
 - `web:/modpack`
-- `web:/modpack/builds-dev`
 - `web:/modpack/builds-rc`
 - `web:/modpack/guide`
 - `web:/modpack/releases`
@@ -456,17 +426,13 @@
 - `web:/operations/opreps`
 - `web:/operations/orders`
 - `web:/operations/reports`
-- `web:/operations/servers`
 - `web:/personnel`
 - `web:/personnel/activity`
-- `web:/personnel/discharges`
 - `web:/personnel/discharges/:filter`
 - `web:/personnel/loas`
 - `web:/personnel/roster`
 - `web:/policy`
-- `web:/profile`
 - `web:/profile/:id`
-- `web:/recruitment`
 - `web:/recruitment/:id`
 - `web:/rules`
 - `web:/units`
@@ -478,5 +444,5 @@
 
 ## Not user-facing
 
-- `api:GET /debug/500`: throws on purpose to test error handling.
+- `api:POST /version/update`: an admin call that increments the shared FRONTEND_VERSION variable. A verify run does not call it.
 - `api:POST /dev-run/internal/*`: callbacks from a dev-test game server to the API that started it.
