@@ -94,6 +94,8 @@ export async function signUp(page, { runDir, runId, scripts }) {
 
 export async function signIn(page, runId) {
   const { email, password } = credentials(runId);
+  await page.goto(`${WEB}/home`);
+  await page.evaluate(() => localStorage.clear());
   await page.goto(`${WEB}/login`);
   await page.locator("app-login input[type=email]").fill(email);
   await page.locator("app-login input[type=password]").fill(password);
