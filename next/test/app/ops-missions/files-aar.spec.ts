@@ -101,13 +101,22 @@ test('the toolbar and table header stay stuck while the page scrolls', async ({ 
     await page.setViewportSize({ width: 1440, height: 700 });
     await open(page, '/operations/missions?view=archived');
     await expect(names(page)).toHaveCount(14);
+    const contentTop = Math.round((await page.getByTestId('header').boundingBox())?.height ?? 0);
+    await page.locator('#main').hover();
     await page.mouse.wheel(0, 600);
     await expect(page.locator('.mission-files-page.is-scrolled')).toBeAttached();
-    expect(Math.round((await page.locator('.mtb').boundingBox())?.y ?? -1)).toBe(88);
-    expect(Math.round((await page.locator('.tr.th').boundingBox())?.y ?? -1)).toBe(140);
-    await expect(page.locator('.tr.th')).toHaveCSS('background-color', 'rgb(26, 24, 20)');
+    const toolbar = page.locator('.mtb');
+    const head = page.locator('.tr.th');
+    const toolbarBox = await toolbar.boundingBox();
+    const headBox = await head.boundingBox();
+    expect(Math.round(toolbarBox?.y ?? -1)).toBe(contentTop);
+    expect(Math.round(headBox?.y ?? -1)).toBe(contentTop + 52);
+    expect(Math.round((toolbarBox?.y ?? 0) + (toolbarBox?.height ?? 0) + 12)).toBe(Math.round(headBox?.y ?? -1));
+    await expect(toolbar).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(toolbar).toHaveCSS('box-shadow', 'none');
+    expect(await page.locator('.rows3').evaluate(element => getComputedStyle(element).maskImage)).toContain('64px');
     await page.getByRole('button', { name: 'Back to top' }).click();
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect.poll(() => page.evaluate(() => document.getElementById('main')?.scrollTop ?? window.scrollY)).toBe(0);
 });
 
 test('the AAR page embeds the replay and sends the token after the viewer is ready', async ({ page }) => {

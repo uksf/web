@@ -47,12 +47,13 @@ function Head({ withMap, view, onSort }: { withMap: boolean; view: FilesView; on
 }
 
 export function FilesTable({ files, usage, view, actions, onSort, withMap = true }: { files: MissionFile[]; usage: Map<string, Usage>; view: FilesView; actions: RowActions; onSort: (sort: SortField) => void; withMap?: boolean }) {
+    const rows = files.length ? files.map(file => <Row file={file} usage={usage.get(file.path)} withMap={withMap} archived={view.archived} actions={actions} key={file.path} />)
+        : view.filter
+            ? <div className="empty3"><Icon name="search_off" /><b>{`No missions match "${view.filter}"`}</b><span>Try a mission name or a map</span></div>
+            : <div className="empty3"><Icon name="folder_off" /><b>{view.archived ? 'No archived missions' : 'No active missions'}</b><span>{view.archived ? 'Archived missions show here' : 'Upload a .pbo to add one'}</span></div>;
     return <div className="pn tbl list-rows" aria-label={view.archived ? 'Archived mission files' : 'Active mission files'}>
         <Head withMap={withMap} view={view} onSort={onSort} />
-        {files.map(file => <Row file={file} usage={usage.get(file.path)} withMap={withMap} archived={view.archived} actions={actions} key={file.path} />)}
-        {files.length ? null : view.filter
-            ? <div className="empty3"><Icon name="search_off" /><b>{`No missions match "${view.filter}"`}</b><span>Try a mission name or a map</span></div>
-            : <div className="empty3"><Icon name="folder_off" /><b>{view.archived ? 'No archived missions' : 'No active missions'}</b><span>{view.archived ? 'Archived missions show here' : 'Upload a .pbo to add one'}</span></div>}
+        <div className="rows3">{rows}</div>
     </div>;
 }
 

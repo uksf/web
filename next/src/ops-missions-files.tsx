@@ -62,7 +62,7 @@ export function FilesPage({ children, dialog, initiallyScrolled = false }: { chi
 }
 
 export function FilesTable({ files, archived = false }: { files: MissionFile[]; archived?: boolean }) {
-    return <div className="pn tbl" aria-label={archived ? 'Archived mission files' : 'Active mission files'}><FileHead />{files.map(file => <FileRow file={file} archived={archived} key={file.name} />)}</div>;
+    return <div className="pn tbl" aria-label={archived ? 'Archived mission files' : 'Active mission files'}><FileHead /><div className="rows3">{files.map(file => <FileRow file={file} archived={archived} key={file.name} />)}</div></div>;
 }
 
 export function PageButtons({ range, pages, current }: { range: string; pages: (number | null)[]; current: number }) {

@@ -57,13 +57,28 @@ function Toolbar({ view, counts, uploading, onView, onUpload, openAll }: Toolbar
     </div>;
 }
 
+function contentScroller() {
+    return document.getElementById('main');
+}
+
+function scrollContent(top: number) {
+    const scroller = contentScroller();
+    if (scroller && scroller.scrollHeight > scroller.clientHeight + 1) scroller.scrollTo({ top });
+    else window.scrollTo({ top });
+}
+
 function useScrolled() {
     const [scrolled, setScrolled] = useState(false);
     useEffect(() => {
-        const update = () => setScrolled(window.scrollY > 100);
+        const scroller = contentScroller();
+        const update = () => setScrolled((scroller?.scrollTop ?? 0) > 100 || window.scrollY > 100);
         update();
+        scroller?.addEventListener('scroll', update, { passive: true });
         window.addEventListener('scroll', update, { passive: true });
-        return () => window.removeEventListener('scroll', update);
+        return () => {
+            scroller?.removeEventListener('scroll', update);
+            window.removeEventListener('scroll', update);
+        };
     }, []);
     return scrolled;
 }
@@ -164,9 +179,9 @@ export function MissionsFilesPage() {
                     : view.grouped
                         ? <GroupedFiles files={files} usage={usage} view={view} actions={actions} onSort={onSort} open={open} onToggle={toggleMap} />
                         : <FilesTable files={paged} usage={usage} view={view} actions={actions} onSort={onSort} />}
-                {view.archived && !view.grouped && !dragging ? <Pages page={page} total={files.length} size={pageSize} onPage={page => { setView({ page }); window.scrollTo({ top: 0 }); }} /> : null}
+                {view.archived && !view.grouped && !dragging ? <Pages page={page} total={files.length} size={pageSize} onPage={page => { setView({ page }); scrollContent(0); }} /> : null}
             </div>{dialog}{confirmMixed}</div>
-            {scrolled ? <button type="button" className="top3" onClick={() => window.scrollTo({ top: 0 })}><Icon name="arrow_upward" />Back to top</button> : null}
+            {scrolled ? <button type="button" className="top3" onClick={() => scrollContent(0)}><Icon name="arrow_upward" />Back to top</button> : null}
         </div>
     </OpsLayout>;
 }
