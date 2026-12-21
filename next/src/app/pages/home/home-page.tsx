@@ -7,7 +7,7 @@ import { discordUrl, onlineCount, teamspeakGroups, teamspeakUrl, useDiscordOnlin
 import type { Application, OnlineAccounts } from './home-data';
 import { ApplicantHero, GuestHero, HeroFrame, MemberHero } from './home-hero';
 import { LiveBanner, OpHero } from './home-op-hero';
-import { isLive, nextMainOp, useSchedule, type MissionAo, type RunningServers, type ScheduledOp } from './home-schedule';
+import { awaitsServerState, isLive, nextMainOp, useSchedule, type MissionAo, type RunningServers, type ScheduledOp } from './home-schedule';
 import { ActionNeeded, Funding, Week } from './home-side';
 import './home.css';
 
@@ -66,7 +66,7 @@ const serverViewers: Permission[] = ['NCO', 'SERVERS', 'COMMAND'];
 function useRunningServers(permissions: Permission[]): { running: RunningServers; servers: LiveServer[] } {
     const path = permissions.some(permission => serverViewers.includes(permission)) ? '/gameservers' : null;
     const query = useApiQuery<{ servers: LiveServer[] }>(path, { refetchInterval: 60_000 });
-    if (!query.isSuccess) return { running: 'unknown', servers: [] };
+    if (!query.isSuccess) return { running: path && query.isPending ? 'loading' : 'unreadable', servers: [] };
     const servers = query.data.servers.filter(server => server.status.running && server.status.startedAt && server.status.mission);
     return { running: servers.map(server => server.id), servers };
 }
@@ -82,8 +82,8 @@ function standaloneOp(server: LiveServer | undefined): ScheduledOp | null {
 
 const serverMissions = (servers: LiveServer[]) => servers.map(server => ({ id: server.id, mission: server.status.mission, running: server.status.running }));
 
-function chooseOp(scheduled: ScheduledOp | null, running: RunningServers, servers: LiveServer[]): ScheduledOp | null {
-    if (scheduled && isLive(scheduled, running, serverMissions(servers))) {
+function chooseOp(scheduled: ScheduledOp | null, now: Date, running: RunningServers, servers: LiveServer[]): ScheduledOp | null {
+    if (scheduled && isLive(scheduled, now, running, serverMissions(servers))) {
         const matched = servers.find(server => server.id === scheduled.launchedServerId);
         return { ...scheduled, ao: matched?.status.ao ?? scheduled.ao };
     }
@@ -102,8 +102,9 @@ function MemberHome({ phone }: { phone: boolean }) {
     const { running, servers } = useRunningServers(permissions);
     const now = new Date();
     const missions = serverMissions(servers);
-    const op = chooseOp(schedule.data ? nextMainOp(schedule.data, now, running, missions) : null, running, servers);
-    const hero = schedule.isPending ? heroLoading(phone) : op ? <OpHero op={op} phone={phone} /> : <MemberHero phone={phone} noOp={schedule.isSuccess} />;
+    const scheduled = schedule.data ? nextMainOp(schedule.data, now, running, missions) : null;
+    const op = chooseOp(scheduled, now, running, servers);
+    const hero = schedule.isPending || (scheduled && awaitsServerState(scheduled, now, running)) ? heroLoading(phone) : op ? <OpHero op={op} phone={phone} /> : <MemberHero phone={phone} noOp={schedule.isSuccess} />;
     const live = op?.launchedAt ? <LiveBanner title={op.title} launchedAt={op.launchedAt} online={online.data ? onlineCount(online.data) : null} /> : null;
     const action = reviewer ? <ActionNeeded counts={counts} /> : null;
     const week = schedule.data ? <Week ops={schedule.data} now={now} phone={phone} running={running} servers={missions} /> : null;

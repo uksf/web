@@ -73,7 +73,7 @@ export function useSchedule() {
     });
 }
 
-export type RunningServers = readonly string[] | 'unknown';
+export type RunningServers = readonly string[] | 'loading' | 'unreadable';
 export type ServerMission = { id: string; mission: string | null; running: boolean };
 
 function withoutMap(launched: string): string {
@@ -82,8 +82,15 @@ function withoutMap(launched: string): string {
     return cut < 0 ? base : base.slice(0, cut);
 }
 
-export function isLive(op: ScheduledOp, running: RunningServers, servers: readonly ServerMission[] = []): boolean {
-    if (!op.launchedAt || op.complete || running === 'unknown' || !op.launchedServerId || !running.includes(op.launchedServerId)) return false;
+const launchedAndStarted = (op: ScheduledOp, now: Date) => !!op.launchedAt && !op.complete && op.start.getTime() <= now.getTime();
+
+export function awaitsServerState(op: ScheduledOp, now: Date, running: RunningServers): boolean {
+    return running === 'loading' && launchedAndStarted(op, now);
+}
+
+export function isLive(op: ScheduledOp, now: Date, running: RunningServers, servers: readonly ServerMission[] = []): boolean {
+    if (running === 'unreadable') return launchedAndStarted(op, now);
+    if (!op.launchedAt || op.complete || running === 'loading' || !op.launchedServerId || !running.includes(op.launchedServerId)) return false;
     const server = servers.find(item => item.id === op.launchedServerId);
     const launched = op.launchedMission || op.missionName;
     if (!server?.running || !server.mission || !launched) return false;
@@ -92,11 +99,11 @@ export function isLive(op: ScheduledOp, running: RunningServers, servers: readon
 }
 
 export function listedThisWeek(op: ScheduledOp, now: Date, running: RunningServers, servers: readonly ServerMission[] = []): boolean {
-    return op.complete || isLive(op, running, servers) || op.start.getTime() >= now.getTime();
+    return op.complete || isLive(op, now, running, servers) || awaitsServerState(op, now, running) || op.start.getTime() >= now.getTime();
 }
 
 export function nextMainOp(ops: ScheduledOp[], now: Date, running: RunningServers, servers: readonly ServerMission[] = []): ScheduledOp | null {
-    return ops.find(op => isLive(op, running, servers)) ?? ops.find(op => !op.complete && op.start.getTime() >= now.getTime()) ?? null;
+    return ops.find(op => isLive(op, now, running, servers) || awaitsServerState(op, now, running)) ?? ops.find(op => !op.complete && op.start.getTime() >= now.getTime()) ?? null;
 }
 
 export function weekDays(now: Date): Date[] {
