@@ -1,16 +1,27 @@
 import { useLayoutEffect, useRef } from 'react';
-import { loadSandFields, paintField, windowField } from './sand-field';
+import { loadSandFields, loadSandFigure, paintField, windowField, type SandFigure } from './sand-field';
 import { bindSandPointer, runSand, sandSeed } from './site-sand-mount';
 import { siteSandSim, type SiteSand } from './site-sand-sim';
-import { siteApproved } from './site-sand-spec';
+import { siteApproved, type SandField, type SandHero } from './site-sand-spec';
 
 export type SandName = 'page' | 'page-phone' | 'page-out' | 'home' | 'phone' | 'phone-guest' | 'about' | 'login' | 'profile' | 'profile-phone';
 export type SandTone = 'main' | 'side' | 'training';
 
 export const toneColours: Record<SandTone, string> = { main: '#fec400', side: '#8fb08a', training: '#8aa4c0' };
 
-const heroNames = new Set<SandName>(['home', 'phone', 'phone-guest', 'about', 'login', 'profile', 'profile-phone']);
+const heroNames = new Set<SandName>(['home', 'phone', 'phone-guest']);
+const figureNames: readonly SandName[] = ['about', 'login', 'profile', 'profile-phone'];
+const isFigure = (name: SandName): name is SandFigure => figureNames.includes(name);
 const heroSize = { w: 880, h: 764 };
+
+type SandPlan = { w: number; h: number; hero: SandHero | null; field: SandField; home: SandField | null };
+
+function planSand(name: SandName, box: DOMRect, colour?: string): Promise<SandPlan> {
+    if (isFigure(name)) return loadSandFigure(name).then(figure => ({ w: figure.w, h: figure.h, hero: null, field: paintField(figure, colour), home: null }));
+    return loadSandFields().then(fields => heroNames.has(name)
+        ? { ...heroSize, hero: { x: 0, y: 0, ...heroSize }, field: paintField(windowField(fields.page, 280, 80, heroSize.w, heroSize.h), colour), home: paintField(fields.home, colour) }
+        : { w: Math.round(box.width), h: Math.round(box.height), hero: null, field: paintField(fields.page, colour), home: null });
+}
 
 export function Sand({ name, className, tone }: { name: SandName; className?: string; tone?: SandTone }) {
     const ref = useRef<HTMLCanvasElement>(null);
@@ -27,15 +38,11 @@ export function Sand({ name, className, tone }: { name: SandName; className?: st
         const begin = () => {
             const box = canvas.getBoundingClientRect();
             if (box.width < 2 || box.height < 2) return false;
-            void loadSandFields().then(fields => {
+            void planSand(name, box, tone ? toneColours[tone] : undefined).then(plan => {
                 if (dead) return;
-                const colour = tone ? toneColours[tone] : undefined;
-                const sized = hero ? heroSize : { w: Math.round(box.width), h: Math.round(box.height) };
-                canvas.width = sized.w;
-                canvas.height = sized.h;
-                const field = hero ? paintField(windowField(fields.page, 280, 80, heroSize.w, heroSize.h), colour) : paintField(fields.page, colour);
-                const home = hero ? paintField(fields.home, colour) : null;
-                sim = siteSandSim(siteApproved, sandSeed(), sized.w, sized.h, home ? { x: 0, y: 0, w: sized.w, h: sized.h } : null, field, home, true);
+                canvas.width = plan.w;
+                canvas.height = plan.h;
+                sim = siteSandSim(siteApproved, sandSeed(), plan.w, plan.h, plan.hero, plan.field, plan.home, true);
                 const unbind = stop;
                 const halt = runSand(canvas, sim, still);
                 stop = () => { unbind(); halt(); };
@@ -45,7 +52,7 @@ export function Sand({ name, className, tone }: { name: SandName; className?: st
         const retry = () => { if (!begin() && !dead && tries++ < 30) raf = requestAnimationFrame(retry); };
         retry();
         return () => { dead = true; cancelAnimationFrame(raf); stop(); };
-    }, [hero, tone]);
+    }, [name, tone]);
     return <canvas ref={ref} className={className} data-sand={name} data-tone={tone} width={hero ? heroSize.w : 1440} height={hero ? heroSize.h : 900} aria-hidden="true" />;
 }
 

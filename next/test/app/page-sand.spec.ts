@@ -34,10 +34,10 @@ for (const item of [
             });
             expect(painted, `${item.name} sand painted no opaque pixels`).toBeGreaterThan(100);
             const before = await pixels(page, item.selector);
-            await canvas.evaluate((element: HTMLCanvasElement) => {
-                const box = element.getBoundingClientRect();
-                element.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }));
-            });
+            const box = (await canvas.boundingBox())!;
+            for (let step = 0; step <= 20; step++) {
+                await page.mouse.move(box.x + box.width * step / 20, box.y + box.height * (0.3 + step / 50));
+            }
             await page.waitForTimeout(500);
             const after = await pixels(page, item.selector);
             if (motion === 'reduce') expect(after).toEqual(before);

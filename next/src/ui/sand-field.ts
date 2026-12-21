@@ -23,14 +23,30 @@ function addDust(data: SandFields): SandFields {
     return { ...data, home: { ...home, p: out } };
 }
 
+function fetchJson<T>(url: string) {
+    return fetch(url).then(response => {
+        if (!response.ok) throw new Error(`${url} ${response.status}`);
+        return response.json() as Promise<T>;
+    });
+}
+
 let fields: Promise<SandFields> | null = null;
 
 export function loadSandFields() {
-    fields ??= fetch('/sand-field.json').then(response => {
-        if (!response.ok) throw new Error(`sand field ${response.status}`);
-        return response.json() as Promise<SandFields>;
-    }).then(addDust);
+    fields ??= fetchJson<SandFields>('/sand-field.json').then(addDust);
     return fields;
+}
+
+export type SandFigure = 'about' | 'login' | 'profile' | 'profile-phone';
+
+const figures = new Map<SandFigure, Promise<SandField>>();
+
+export function loadSandFigure(name: SandFigure) {
+    const known = figures.get(name);
+    if (known) return known;
+    const loading = fetchJson<SandField>(`/sand/${name}.json`);
+    figures.set(name, loading);
+    return loading;
 }
 
 export function windowField(field: SandField, x: number, y: number, w: number, h: number): SandField {
