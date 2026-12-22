@@ -31,4 +31,9 @@ export function dayDate(at: string | Date): string {
     return `${p.day} ${p.month} ${p.year}`;
 }
 
+export function fullStamp(at: string | Date | number): string {
+    const p = parts(stamp, new Date(at));
+    return `${dayDate(new Date(at))}, ${p.hour}:${p.minute}:${p.second}`;
+}
+
 export const count = (value: number) => value.toLocaleString('en-GB');

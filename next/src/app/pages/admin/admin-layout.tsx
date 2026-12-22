@@ -13,7 +13,7 @@ export type Layout = 'desk' | 'tablet' | 'phone';
 
 export const adminTabs = [
     ['Audit', '/admin/audit'], ['Errors', '/admin/errors'], ['Logs', '/admin/logs'], ['Discord', '/admin/discord'], ['Tools', '/admin/tools'],
-    ['Variables', '/admin/variables'], ['Arma server', '/admin/servers'], ['Backups', '/admin/backups'], ['Channels', '/admin/channels'], ['Resources', '/admin/resources']
+    ['Variables', '/admin/variables'], ['Arma server', '/admin/servers'], ['Backups', '/admin/backups'], ['Channels', '/admin/channels'], ['Resources', '/admin/resources'], ['Lifecycle', '/admin/lifecycle']
 ] as const;
 
 export type AdminTab = typeof adminTabs[number][0];

@@ -24,7 +24,7 @@ function inside(nav: Locator, at: 'load' | 'start' | 'end') {
     }, at) as Promise<Reach>;
 }
 
-for (const [name, path] of [['Variables', '/admin/variables'], ['Channels', '/admin/channels'], ['Resources', '/admin/resources']]) {
+for (const [name, path] of [['Variables', '/admin/variables'], ['Channels', '/admin/channels'], ['Resources', '/admin/resources'], ['Lifecycle', '/admin/lifecycle']]) {
     for (const width of [1000, 800, 640]) {
         test(`admin ${name} tabs at ${width}px reach both ends and show the active tab on load`, async ({ page }) => {
             await page.setViewportSize({ width, height: 900 });
