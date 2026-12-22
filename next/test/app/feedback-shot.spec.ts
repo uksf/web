@@ -138,6 +138,26 @@ test('a secret value cannot be read from the stored image or changed in the page
     expect(pixels[1]).toBe(pixels[0]);
 });
 
+test('a page of noise is stored below 1 MB', async ({ page }) => {
+    await page.setViewportSize(desktop);
+    const sent = await allow(page);
+    await page.goto('/home');
+    await page.evaluate(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = innerWidth;
+        canvas.height = innerHeight;
+        canvas.style.cssText = 'position:fixed;inset:0;z-index:20;pointer-events:none';
+        const ctx = canvas.getContext('2d')!;
+        const noise = ctx.createImageData(canvas.width, canvas.height);
+        for (let i = 0; i < noise.data.length; i += 1) noise.data[i] = i % 4 === 3 ? 255 : Math.random() * 256;
+        ctx.putImageData(noise, 0, 0);
+        document.body.append(canvas);
+    });
+    const jpeg = Buffer.from(await capture(page, sent), 'base64');
+    expect(jpeg.length).toBeGreaterThan(200_000);
+    expect(jpeg.length).toBeLessThanOrEqual(1_000_000);
+});
+
 for (const failure of ['fails', 'hangs'] as const) {
     test(`an image that ${failure} keeps the comment and offers a retry`, async ({ page }) => {
         const sent = await allow(page);
