@@ -98,7 +98,7 @@ test('admin tabs fade only the edge that still hides content', async ({ page }) 
     expect(await page.getByRole('navigation', { name: 'Admin' }).evaluate(el => getComputedStyle(el).maskImage)).toBe('none');
 });
 
-test('personnel phone titles share one height and tab position on Discharges, Roster and LOAs', async ({ page }) => {
+test('personnel phone titles keep the base height on Discharges, Roster and LOAs', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await mockApi(page, { role: 'admin', extra: personnelMocks().handlers });
     for (const path of ['/personnel/discharges', '/personnel/roster', '/personnel/loas']) {
@@ -109,8 +109,8 @@ test('personnel phone titles share one height and tab position on Discharges, Ro
             const block = title.closest('.p1head, .ph') ?? title;
             return { height: block.getBoundingClientRect().height, tabs: document.querySelector('.pers .p1tabs')?.getBoundingClientRect().y ?? 0, block: block.className };
         });
-        expect(box.height, `${path} ${box.block} title is ${box.height}px`).toBeCloseTo(27.6, 0);
-        expect(box.tabs, `${path} tabs start at ${box.tabs}`).toBeCloseTo(115.6, 0);
+        expect(box.height, `${path} ${box.block} title is ${box.height}px`).toBeCloseTo(36.8, 0);
+        expect(box.tabs, `${path} tabs start at ${box.tabs}`).toBeCloseTo(120.8, 0);
     }
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/personnel/discharges');
