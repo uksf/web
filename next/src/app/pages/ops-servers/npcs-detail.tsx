@@ -88,7 +88,7 @@ export function VoiceDetail({ group, actions, phone }: { group: VoiceGroup; acti
     return <div className="pn dt4" data-testid="voice-detail"><div className="hd"><b>{name}</b><VoiceId id={group.voiceId} /><span className="f" />{generate}{remove}</div>{source}
         <div className="sec2"><h4>Moods</h4><small>{`${ready} of 5 ready. A missing mood uses the source sample`}</small></div>
         <div className="ml4">{group.moods.map(mood => <div key={mood.mood}>{play(mood)}<b>{moodLabel(mood.mood)}</b>
-            <span><MoodChip mood={mood} />{mood.state === 'failed' && mood.error ? <span className="err4" style={{ marginLeft: 8 }}>{mood.error}</span> : null}</span>
+            <span><MoodChip mood={mood} />{mood.state === 'failed' && mood.error ? <span data-feedback-secret className="err4" style={{ marginLeft: 8 }}>{mood.error}</span> : null}</span>
             <RowActions list={moodActions(mood, !!base, actions, upload)} mood={mood} busy={actions.busy} /></div>)}</div>
             {input}</div>;
 }

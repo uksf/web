@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 
-export type Confirm = { title: string; body: string; action: string; icon?: string; onConfirm: () => void };
+export type Confirm = { title: string; body: ReactNode; action: string; icon?: string; onConfirm: () => void };
 
 export function AdminDialog({ confirm, onClose, children }: { confirm: Confirm; onClose: () => void; children?: ReactNode }) {
     const id = useId();

@@ -26,7 +26,7 @@ export function DialogActions({ actions }: { actions: { label: string; tone: str
 }
 
 export function DialogFrame({ title, icon, tone, scrim = false, interactive = false, onDismiss, children }: {
-    title: string;
+    title: ReactNode;
     icon: string;
     tone: DialogTone;
     scrim?: boolean;

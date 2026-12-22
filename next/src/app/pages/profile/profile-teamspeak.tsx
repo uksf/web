@@ -67,7 +67,7 @@ export function TeamspeakDialog({ accountId, identities, onClose }: { accountId:
         <div className="fld"><label id="teamspeak-name">TeamSpeak name</label>
             <Select className="inp" listClassName="prof-list" label="TeamSpeak name" options={options} value={selected} onChange={setSelected}>{options.find(option => option.value === selected)?.label ?? <span className="ph">{list.length ? 'Select your TeamSpeak name' : clients.isPending ? 'Loading names' : 'TeamSpeak service not connected'}</span>}<i className="dd" aria-hidden="true">expand_more</i></Select>
         </div>
-        {requestCode.error ? <p className="err" role="alert">{requestCode.error.error}</p> : null}
+        {requestCode.error ? <p data-feedback-secret className="err" role="alert">{requestCode.error.error}</p> : null}
         <DialogButtons><CancelButton onClick={onClose} /><button className="btn sm" type="submit" disabled={!canRequest}>Request Code</button></DialogButtons>
     </ProfileDialog>;
 }

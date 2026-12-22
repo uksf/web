@@ -54,7 +54,7 @@ export function ResourcesPage() {
     const selected = options.find(option => option.value === run);
     const chipBar = <div className={phone ? 'prb' : 'chs'} role="group" aria-label="Time range">{chips.map(([name]) => <button type="button" className={name === chip && !ops ? 'on' : ''} aria-pressed={name === chip && !ops} onClick={() => pickChip(name)} key={name}>{name}</button>)}</div>;
     const picker = runs.isError
-        ? <p role="alert">Recorded runs did not load. {runs.error?.error} <button type="button" onClick={() => void runs.refetch()}>Try again</button></p>
+        ? <p role="alert">Recorded runs did not load. <span data-feedback-secret>{runs.error?.error}</span> <button type="button" onClick={() => void runs.refetch()}>Try again</button></p>
         : <Select className={selected ? 'sel' : 'sel ph'} value={run} options={options} onChange={pickRun} label="Recorded run"><span className="f">{selected?.label ?? 'Recorded run'}</span><i className="mi">arrow_drop_down</i></Select>;
     const customLabel = range && !chip && !run ? `${dayTime(range.from)} – ${dayTime(range.to)}` : 'Custom range';
     const bar = phone

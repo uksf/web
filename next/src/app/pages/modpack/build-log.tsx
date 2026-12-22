@@ -125,7 +125,7 @@ export function BuildLog({
                         ) : (
                             <i>{lineIndex + 1}</i>
                         )}
-                        <span style={{ color: step ? logColour(step, lineIndex) : 'inherit' }}>{stripAnsi(item.text)}</span>
+                        <span data-feedback-secret style={{ color: step ? logColour(step, lineIndex) : 'inherit' }}>{stripAnsi(item.text)}</span>
                     </div>
                 ))
             ) : (

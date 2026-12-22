@@ -3,27 +3,22 @@ import { http, HttpResponse } from 'msw';
 import { allow, pin, startCapture, submit, type Sent } from './feedback-harness';
 import { apiUrl, mockApi } from './mock-api';
 
-type Marked = Window & { realError?: typeof console.error; realFetch?: typeof fetch };
+type Marked = Window & { realError?: typeof console.error };
 
 const rememberReal = (page: Page) => page.addInitScript(() => {
     document.addEventListener('DOMContentLoaded', () => {
-        const marked = window as Marked;
-        marked.realError = console.error;
-        marked.realFetch = window.fetch;
+        (window as Marked).realError = console.error;
     });
 });
 
-const patched = (page: Page) => page.evaluate(() => {
-    const marked = window as Marked;
-    return { error: console.error !== marked.realError, fetch: window.fetch !== marked.realFetch };
-});
+const recording = (page: Page) => page.evaluate(() => console.error !== (window as Marked).realError);
 
-async function failOnce(page: Page, text: string) {
-    await page.evaluate(async message => {
-        console.error(message);
-        await fetch(`/missing/${message}`, { method: 'POST' });
-    }, text);
-}
+const heldPaths = (page: Page) => page.evaluate(async path => {
+    const { readFeedbackErrors } = await import(path);
+    return readFeedbackErrors().apiErrors.map((error: { path: string }) => error.path) as string[];
+}, '/src/app/shell/feedback-errors.ts');
+
+const logError = (page: Page, text: string) => page.evaluate(message => console.error(message), text);
 
 test('an account the API refuses gets no trigger, overlay code or error capture', async ({ page }) => {
     await rememberReal(page);
@@ -39,31 +34,36 @@ test('an account the API refuses gets no trigger, overlay code or error capture'
     await expect(page.getByRole('button', { name: 'Feedback' })).toHaveCount(0);
     await expect(page.getByRole('alert')).toHaveCount(0);
     expect(chunks).toEqual([]);
-    expect(await patched(page)).toEqual({ error: false, fetch: false });
+    expect(await recording(page)).toBe(false);
 });
 
 test('signing out removes the error capture and forgets what it held', async ({ page }) => {
     await rememberReal(page);
-    const sent = await allow(page);
+    const refuse = () => HttpResponse.json({ error: 'refused', statusCode: 500 }, { status: 500 });
+    const sent = await allow(page, [], { role: 'member', extra: [http.post(`${apiUrl}/notifications/clear`, refuse), http.get(`${apiUrl}/version`, refuse)] });
     await page.goto('/home');
-    await expect.poll(() => patched(page)).toEqual({ error: true, fetch: true });
-    await failOnce(page, 'first-account');
+    await expect.poll(() => recording(page)).toBe(true);
+    await logError(page, 'first-account');
+    await page.getByRole('button', { name: /^Notifications/ }).click();
+    await page.getByRole('button', { name: /^Clear all/ }).click();
+    await expect.poll(() => heldPaths(page)).toContain('/notifications/clear');
+    await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Profile menu' }).click();
     await page.getByRole('menuitem', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(/\/login/);
-    await expect.poll(() => patched(page)).toEqual({ error: false, fetch: false });
+    await expect.poll(() => recording(page)).toBe(false);
     await page.getByLabel(/Email/).fill('james.hartley@example.com');
     await page.locator('input[type=password]').fill('password-1234');
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page).toHaveURL(/\/home/);
-    await expect.poll(() => patched(page)).toEqual({ error: true, fetch: true });
-    await failOnce(page, 'second-account');
+    await expect.poll(() => recording(page)).toBe(true);
+    await logError(page, 'second-account');
     await startCapture(page);
     await pin(page, 40, 160);
     await submit(page);
     const body = sent[0] as Sent;
     expect(body.consoleErrors).toEqual(['second-account']);
-    expect(body.apiErrors.map(error => error.path)).toEqual(['/missing/second-account']);
+    expect(body.apiErrors.map(error => error.path)).toEqual(['/version']);
 });
 
 test('losing permission to capture removes the trigger and the error capture', async ({ page }) => {
@@ -71,10 +71,34 @@ test('losing permission to capture removes the trigger and the error capture', a
     let allowed = true;
     await allow(page, [], { role: 'member', claims: { impersonator: 'admin-1' }, extra: [http.get(`${apiUrl}/feedback-captures/allowed`, () => HttpResponse.json({ allowed }))] });
     await page.goto('/home');
-    await expect.poll(() => patched(page)).toEqual({ error: true, fetch: true });
+    await expect.poll(() => recording(page)).toBe(true);
     allowed = false;
     await page.getByRole('button', { name: 'Profile menu' }).click();
     await page.getByRole('menuitem', { name: /Stop viewing/ }).click();
     await expect(page.getByTestId('feedback-trigger')).toHaveCount(0);
-    await expect.poll(() => patched(page)).toEqual({ error: false, fetch: false });
+    await expect.poll(() => recording(page)).toBe(false);
+});
+
+test('routes keep only navigation parameters, and token paths are hidden everywhere', async ({ page }) => {
+    await page.goto('/settings.json');
+    const seen = await page.evaluate(async path => {
+        const { safeRoute, redact } = await import(path);
+        const token = 'aB3_-'.repeat(8);
+        return {
+            routes: [
+                '/admin/audit?filter=someone&page=2&size=50', '/admin/audit?page=someone@example.com&log=65f1a2b3c4d5e6f7a8b9c0d1', '/docs?query=x&unknown=y',
+                '/steamconnection/challenge/abc', '/steamconnection/success/abc', '/steamconnection/success/application/abc', '/passwordReset/abc',
+                `/modpack/${token}/log`, '/units/65f1a2b3c4d5e6f7a8b9c0d1'
+            ].map(safeRoute),
+            texts: [`GET https://x.test/a/${token}: failed`, 'open /steamconnection/challenge/abc now', 'at /admin/audit?filter=someone&page=2', 'Bearer abc', 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig'].map(redact)
+        };
+    }, '/src/app/shell/feedback-redact.ts');
+    expect(seen).toEqual({
+        routes: [
+            '/admin/audit?page=2&size=50', '/admin/audit?log=65f1a2b3c4d5e6f7a8b9c0d1', '/docs',
+            '/steamconnection/challenge/[redacted]', '/steamconnection/success/[redacted]', '/steamconnection/success/application/[redacted]', '/passwordReset/[redacted]',
+            '/modpack/[redacted]/log', '/units/65f1a2b3c4d5e6f7a8b9c0d1'
+        ],
+        texts: ['GET https://x.test/a/[redacted]: failed', 'open /steamconnection/challenge/[redacted] now', 'at /admin/audit?filter=[redacted]&page=[redacted]', 'Bearer [redacted]', '[redacted]']
+    });
 });

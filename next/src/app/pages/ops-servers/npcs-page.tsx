@@ -40,7 +40,7 @@ function VoicePick({ rows, group }: { rows: VoiceGroup[]; group: VoiceGroup }) {
 
 function GenerationError({ message, onRetry, onClose }: { message: string; onRetry: () => void; onClose: () => void }) {
     return <div className="bn" role="alert" style={{ '--c': '#ef8a80' } as CSSProperties}>
-        <div className="bh"><i className="mi">error</i><span><b>Mood generation could not start</b> <small>{`· ${message}`}</small></span>
+        <div className="bh"><i className="mi">error</i><span><b>Mood generation could not start</b> <small data-feedback-secret>{`· ${message}`}</small></span>
         <span className="f" /><button type="button" className="b2" onClick={onRetry}>Try again</button>
         <button type="button" className="ib3" aria-label="Dismiss" onClick={onClose}><i className="mi">close</i></button></div></div>;
 }

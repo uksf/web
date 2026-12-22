@@ -1,6 +1,11 @@
+const focusTypes = ['blur', 'focusout', 'focus', 'focusin'] as const;
 const pointerTypes = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click'] as const;
 
 export function freezePage(overlay: HTMLElement, onEscape: () => void): () => void {
+    const focused = document.activeElement;
+    const keepPageFocus = (event: Event) => event.stopPropagation();
+    for (const type of focusTypes) window.addEventListener(type, keepPageFocus, true);
+    document.documentElement.setAttribute('data-feedback-capturing', '');
     const frozen: Element[] = [];
     const shells = document.querySelectorAll('[data-testid="shell"]');
     for (const child of [...document.body.children, ...shells]) {
@@ -38,6 +43,9 @@ export function freezePage(overlay: HTMLElement, onEscape: () => void): () => vo
             child.removeAttribute('inert');
             child.removeAttribute('data-feedback-frozen');
         }
+        document.documentElement.removeAttribute('data-feedback-capturing');
+        if (focused instanceof HTMLElement && focused !== document.body) focused.focus({ preventScroll: true });
+        for (const type of focusTypes) window.removeEventListener(type, keepPageFocus, true);
     };
 }
 

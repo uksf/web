@@ -67,7 +67,7 @@ function FailedExcerpt({ build, logLink }: { build: Build; logLink: (step: numbe
             <i className="mi">error</i>
             <div>
                 <b>{`${step.name} failed`}</b>
-                {tail.length ? <pre>{tail.map((item) => stripAnsi(item.text)).join('\n')}</pre> : null}
+                {tail.length ? <pre data-feedback-secret>{tail.map((item) => stripAnsi(item.text)).join('\n')}</pre> : null}
                 <Link to={logLink(step.index + 1, line)}>{line ? `Open the log at line ${line}` : 'Open the log'}</Link>
             </div>
         </div>

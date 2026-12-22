@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react';
 import type { DialogButton, DialogTone } from '../dialog-types';
 import { DialogActions, DialogFrame } from './dialog-frame';
 
 export type MessageDialogProps = {
-    title: string;
+    title: ReactNode;
     body?: string;
     detail?: string;
     icon?: string;

@@ -1,3 +1,16 @@
+:root[data-feedback-capturing] :is(input, textarea)[data-feedback-secret] {
+    field-sizing: fixed !important;
+    min-width: 0;
+}
+
+:root[data-feedback-capturing] [data-feedback-secret]:not(input, textarea) {
+    display: inline-block !important;
+    contain: size;
+    contain-intrinsic-size: 8em 1lh;
+    overflow: hidden;
+    vertical-align: bottom;
+}
+
 .feedback-layer {
     position: fixed;
     inset: 0;

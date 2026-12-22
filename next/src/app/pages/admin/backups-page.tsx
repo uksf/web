@@ -23,7 +23,7 @@ function Runs({ runs }: { runs: BackupRun[] }) {
     return <div className="pn lt rt">{runs.map(run => <div className={run.state === failed ? 'rw fail tall' : 'rw'} key={run.id}>
         {run.state === running ? <span className="spin2" role="status" aria-label="Backup running" /> : <i className={run.state === failed ? 'mi bad' : 'mi ok'}>{run.state === failed ? 'error' : 'check_circle'}</i>}
         <span className="mono">{longDate(run.started)}</span><span className="mono" style={white}>{run.archiveName || 'Running…'}</span><span>{`${run.fileCount.toLocaleString('en-GB')} files`}</span><span>{megabytes(run.archiveBytes)}</span><i className="mi">{run.driveFileId ? 'cloud_done' : 'cloud_off'}</i>
-        {run.state === failed && run.error ? <span className="er">{run.error}</span> : null}
+        {run.state === failed && run.error ? <span data-feedback-secret className="er">{run.error}</span> : null}
     </div>)}</div>;
 }
 
@@ -43,7 +43,7 @@ function Backups({ entries, refetch }: { entries: BackupEntry[]; refetch: () => 
     })).then(results => {
         refetch();
         const failed = results.filter(Boolean);
-        if (failed.length) setConfirm({ title: 'Some selections stayed', body: failed.join(' '), action: 'Close', icon: 'error', onConfirm: () => undefined });
+        if (failed.length) setConfirm({ title: 'Some selections stayed', body: <span data-feedback-secret>{failed.join(' ')}</span>, action: 'Close', icon: 'error', onConfirm: () => undefined });
     }) });
     const update = (entry: BackupEntry) => void save(api.request('PATCH', '/backups/entries', entry));
     const actions: TreeActions = {

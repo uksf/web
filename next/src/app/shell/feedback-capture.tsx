@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useLocation } from 'react-router-dom';
 import { Button } from '../../ui/button';
 import { useCore } from '../core-context';
 import { isApiError } from '../query';
@@ -41,7 +42,11 @@ function pinBody(pin: CapturePin) {
 }
 
 export function FeedbackCapture({ onClose }: { onClose: () => void }) {
-    const { api } = useCore();
+    const { api, messages } = useCore();
+    const { pathname, search } = useLocation();
+    const page = `${pathname}${search}`;
+    const openedOn = useRef(page);
+    const pageChanged = useRef(false);
     const root = useRef<HTMLDivElement>(null);
     const [pins, setPins] = useState<CapturePin[]>([]);
     const [mode, setMode] = useState<Mode>('select');
@@ -67,16 +72,23 @@ export function FeedbackCapture({ onClose }: { onClose: () => void }) {
     useEffect(() => {
         const node = root.current;
         if (node === null) return;
-        void takeShot();
         const release = freezePage(node, () => close.current());
+        void takeShot();
         node.focus();
         const life = new AbortController();
         lifetime.current = life;
         return () => {
             life.abort();
             release();
+            if (pageChanged.current) messages.show('The page changed, so the feedback capture was closed');
         };
-    }, []);
+    }, [messages]);
+
+    useEffect(() => {
+        if (page === openedOn.current) return;
+        pageChanged.current = status !== 'saved';
+        close.current();
+    }, [page, status]);
 
     useEffect(() => {
         let live = true;

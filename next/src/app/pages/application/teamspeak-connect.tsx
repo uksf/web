@@ -55,7 +55,7 @@ export function TeamspeakConnect({ account, onConnected }: { account: ApplicantA
     };
 
     if (mode.state === 'failed') return <section className="pn frm">
-        <div className="tx"><p className="warn">TeamSpeak failed to connect</p><p>{mode.message}</p></div>
+        <div className="tx"><p className="warn">TeamSpeak failed to connect</p><p data-feedback-secret>{mode.message}</p></div>
         <div><button type="button" className="btn q" onClick={() => setMode({ state: 'select' })}>Close</button></div>
     </section>;
     if (mode.state === 'code') return <section className="pn frm">

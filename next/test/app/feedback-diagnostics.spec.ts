@@ -99,5 +99,5 @@ test('a log keeps its time, level and row positions in the stored copy', async (
         const { secretNode } = await import(path);
         return [...node.children].map(cell => secretNode(cell) ? 'hidden' : cell.textContent);
     }, '/src/app/shell/feedback-redact.ts');
-    expect(copied).toEqual(['07 Dec 2026, 10:00', 'INFO', 'hidden']);
+    expect(copied).toEqual(['7 Dec 2026, 10:00', 'INFO', 'hidden']);
 });

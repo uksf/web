@@ -32,7 +32,7 @@ export function NameDialog({ account, onClose }: { account: ProfileAccount; onCl
     return <ProfileDialog icon="badge" title="Change name" onClose={onClose} onSubmit={submit}>
         <div className="fr">{field('firstName', 'first-name', 'First name')}{field('lastName', 'last-name', 'Last name')}</div>
         <p>Your new name will be <b>{displayName}</b></p>
-        {change.error ? <p className="err" role="alert">{change.error.error}</p> : null}
+        {change.error ? <p data-feedback-secret className="err" role="alert">{change.error.error}</p> : null}
         <DialogButtons><CancelButton onClick={onClose} /><button className="btn sm" type="submit" disabled={!valid || !changed || change.isPending}>Change name</button></DialogButtons>
     </ProfileDialog>;
 }
@@ -65,7 +65,7 @@ export function PasswordDialog({ onClose }: { onClose: () => void }) {
             <div className="inp pwi"><input id={key} data-feedback-secret type={visible.includes(key) ? 'text' : 'password'} autoComplete="new-password" value={values[key]} onChange={event => setValues(current => ({ ...current, [key]: event.target.value }))} /><button type="button" className="mi pw" aria-label={`${visible.includes(key) ? 'Hide' : 'Show'} ${label.toLowerCase()}`} aria-pressed={visible.includes(key)} onClick={() => setVisible(current => current.includes(key) ? current.filter(item => item !== key) : [...current, key])}>{visible.includes(key) ? 'visibility_off' : 'visibility'}</button></div>
             {key === 'confirmation' && values.confirmation ? matches ? <small className="okm"><i className="mi" aria-hidden="true">check</i>The passwords match</small> : <small className="erm">The passwords do not match</small> : null}
         </div>)}
-        {change.error ? <p className="err" role="alert">{change.error.error}</p> : null}
+        {change.error ? <p data-feedback-secret className="err" role="alert">{change.error.error}</p> : null}
         <DialogButtons><CancelButton onClick={onClose} /><button className="btn sm" type="submit" disabled={!matches || change.isPending}>Change password</button></DialogButtons>
     </ProfileDialog>;
 }

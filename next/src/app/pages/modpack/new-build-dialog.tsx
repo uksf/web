@@ -53,7 +53,7 @@ export function NewBuildDialog({
             <div className="qfm">
                 {branchError ? (
                     <div className="qerr" role="alert">
-                        <span>{branchError}</span>
+                        <span data-feedback-secret>{branchError}</span>
                         <button type="button" className="qb s" onClick={onRetryBranches}>
                             Try again
                         </button>

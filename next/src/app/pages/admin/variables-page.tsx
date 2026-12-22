@@ -40,7 +40,7 @@ function useKeyTaken(key: string, attempt: number) {
 
 function Field({ label, value, onChange, error, secret }: { label: string; value: string; onChange: (value: string) => void; error?: string; secret?: boolean }) {
     const id = useId();
-    return <div className="cf"><label htmlFor={id}>{label}</label><div className={error ? 'inp2 er' : 'inp2'}><input id={id} data-feedback-secret={secret} className={value ? 'val' : 'ph'} placeholder={label} value={value} onChange={event => onChange(event.target.value)} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} /></div>{error ? <span className="er3" id={`${id}-error`}>{error}</span> : null}</div>;
+    return <div className="cf"><label htmlFor={id}>{label}</label><div className={error ? 'inp2 er' : 'inp2'}><input id={id} data-feedback-secret={secret} className={value ? 'val' : 'ph'} placeholder={label} value={value} onChange={event => onChange(event.target.value)} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} /></div>{error ? <span data-feedback-secret className="er3" id={`${id}-error`}>{error}</span> : null}</div>;
 }
 
 function AddForm() {
@@ -54,7 +54,7 @@ function AddForm() {
         if (!ready) return;
         add.mutate({ key: key.trim(), item }, { onSuccess: () => { setKey(''); setItem(''); } });
     };
-    return <form className="vf vs" onSubmit={event => { event.preventDefault(); submit(); }}><Field label="Key" value={key} onChange={setKey} error={check.state === 'taken' ? 'That key is already in use' : undefined} /><Field secret label="Item" value={item} onChange={setItem} error={add.error?.error} />{check.state === 'checking' ? <span role="status">Checking that key</span> : null}{check.state === 'failed' ? <p role="alert">{check.reason} <button type="button" onClick={() => setAttempt(value => value + 1)}>Retry</button></p> : null}<button type="submit" className="gb" disabled={!ready}>Add variable</button></form>;
+    return <form className="vf vs" onSubmit={event => { event.preventDefault(); submit(); }}><Field label="Key" value={key} onChange={setKey} error={check.state === 'taken' ? 'That key is already in use' : undefined} /><Field secret label="Item" value={item} onChange={setItem} error={add.error?.error} />{check.state === 'checking' ? <span role="status">Checking that key</span> : null}{check.state === 'failed' ? <p role="alert"><span data-feedback-secret>{check.reason}</span> <button type="button" onClick={() => setAttempt(value => value + 1)}>Retry</button></p> : null}<button type="submit" className="gb" disabled={!ready}>Add variable</button></form>;
 }
 
 function Row({ variable, onSaved, onDelete }: { variable: VariableItem; onSaved: (list: VariableItem[]) => void; onDelete: () => void }) {

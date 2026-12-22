@@ -9,7 +9,7 @@ export function PageLoading({ label = 'Loading' }: { label?: string }) {
 
 export function PageFailed({ title, detail = 'Your connection or the API did not answer', onRetry }: { title: string; detail?: string; onRetry?: () => void }) {
     return <section className="app-state failed" role="alert" data-state="failed">
-        <i className="mi">cloud_off</i><b>{title}</b><span>{detail}</span>
+        <i className="mi">cloud_off</i><b>{title}</b><span data-feedback-secret>{detail}</span>
         <div className="r">
             <button type="button" className="app-bt s" onClick={() => window.location.reload()}>Reload the page</button>
             {onRetry ? <button type="button" className="app-bt p" onClick={onRetry}>Try again</button> : null}

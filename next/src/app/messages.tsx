@@ -24,7 +24,7 @@ export function MessageHost() {
     const { messages } = useCore();
     const message = useSyncExternalStore(messages.subscribe, messages.getSnapshot, messages.getSnapshot);
     if (!message) return null;
-    return <div className="dialogs app-dialogs"><MessageDialog title={message} icon="info" scrim interactive onClose={() => messages.close()} /></div>;
+    return <div className="dialogs app-dialogs"><MessageDialog title={<span data-feedback-secret>{message}</span>} icon="info" scrim interactive onClose={() => messages.close()} /></div>;
 }
 
 export function parentPath(pathname: string): string {

@@ -70,6 +70,6 @@ export function SettingsCard({ account, viewer }: { account: ProfileAccount; vie
     return <section className="pn" aria-labelledby="settings-title">
         <h2 id="settings-title">Settings</h2>
         {shown.map(([key, label]) => <div className="st" key={key}><button type="button" id={`setting-${key}`} className={settings[key] ? 'cb on' : 'cb'} role="checkbox" aria-checked={settings[key]} disabled={save.isPending} onClick={() => toggle(key)}><i aria-hidden="true">check</i></button><label htmlFor={`setting-${key}`}>{label}</label></div>)}
-        {save.error ? <p className="err" role="alert">{save.error.error}</p> : null}
+        {save.error ? <p data-feedback-secret className="err" role="alert">{save.error.error}</p> : null}
     </section>;
 }

@@ -1,4 +1,4 @@
-import { clipText, secretNode } from './feedback-redact';
+import { clipText, redact, redactPaths, secretNode } from './feedback-redact';
 
 export type Box = { x: number; y: number; width: number; height: number };
 
@@ -33,7 +33,7 @@ function clip(value: string | null, max: number): string | null {
     if (value === null) return null;
     const text = value.replace(/\s+/g, ' ').trim();
     if (text === '') return null;
-    return clipText(text, max);
+    return clipText(redact(text), max);
 }
 
 function publicText(node: Node): string {
@@ -83,7 +83,7 @@ function cssPath(el: Element): string {
         node = node.parentElement;
     }
     const path = parts.join(' > ');
-    return clipText(path === '' ? el.tagName.toLowerCase() : path, 500);
+    return clipText(redactPaths(path === '' ? el.tagName.toLowerCase() : path), 500);
 }
 
 export function locatorOf(el: Element): CaptureLocator {
@@ -95,7 +95,7 @@ export function locatorOf(el: Element): CaptureLocator {
         name: secretNode(el) ? null : clip(el.getAttribute('aria-label') ?? labelled, 200),
         testId: clip(nearestTestId(el), 120),
         cssPath: cssPath(el),
-        text: clipText(textOf(el), 200)
+        text: clipText(redact(textOf(el)), 200)
     };
 }
 

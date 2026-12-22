@@ -68,7 +68,7 @@ export function useLogs<T>(path: string, chipKey?: { url: string; api: string; a
 }
 
 export function FilterField({ value, onChange, placeholder = 'Filter' }: { value: string; onChange: (value: string) => void; placeholder?: string }) {
-    return <div className="inp2"><i className="mi">search</i><input className={value ? 'val' : 'ph'} placeholder={placeholder} aria-label={placeholder} value={value} onChange={event => onChange(event.target.value)} />{value ? <><span className="f" /><button type="button" className="mi" aria-label="Clear filter" onClick={() => onChange('')}>close</button></> : null}</div>;
+    return <div className="inp2"><i className="mi">search</i><input data-feedback-secret className={value ? 'val' : 'ph'} placeholder={placeholder} aria-label={placeholder} value={value} onChange={event => onChange(event.target.value)} />{value ? <><span className="f" /><button type="button" className="mi" aria-label="Clear filter" onClick={() => onChange('')}>close</button></> : null}</div>;
 }
 
 export function rangeText(page: number, size: number, total: number): string {

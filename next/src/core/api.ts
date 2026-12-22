@@ -26,7 +26,11 @@ function aborted(error: unknown): boolean {
     return typeof error === 'object' && error !== null && (error as { name?: string }).name === 'AbortError';
 }
 
+export type FailedRequest = { method: string; path: string; status: number };
+
 export class ApiClient {
+    observer: ((failed: FailedRequest) => void) | null = null;
+
     constructor(
         readonly apiUrl: string,
         private readonly token: () => string | null,
@@ -73,10 +77,12 @@ export class ApiClient {
             });
         } catch (error) {
             if (options.signal?.aborted || aborted(error)) throw error;
+            this.observer?.({ method, path, status: 0 });
             throw this.error('Network error - unable to reach the server', 0);
         }
         options.signal?.throwIfAborted();
         if (!response.ok) {
+            this.observer?.({ method, path, status: response.status });
             const text = await response.text();
             options.signal?.throwIfAborted();
             let data: unknown;

@@ -46,12 +46,12 @@ export function LineText({ line, query, times }: { line: string; query: string; 
     const whole = level === 'error' || level === 'warning' || /^Mission (file|world|id):/.test(rest);
     const tag = rest.match(/^(\[\w+\])\s*(\(\w+\))?\s*(\w+:)?(.*)$/);
     const ts = stamp && times ? <span className="r-ts">{stamp[1].trim()} </span> : null;
-    if (whole) return <span>{ts}<span className={level ? levelClass[level] : 'r-ms'}>{marked(rest, query)}</span></span>;
-    if (tag) return <span>{ts}<span className="r-tg">{tag[1]}</span>
+    if (whole) return <span>{ts}<span data-feedback-secret className={level ? levelClass[level] : 'r-ms'}>{marked(rest, query)}</span></span>;
+    if (tag) return <span>{ts}<span data-feedback-secret><span className="r-tg">{tag[1]}</span>
         {tag[2] ? <> <span className="r-cp">{tag[2]}</span></> : null}
         {tag[3] ? <> <span className={level ? levelClass[level] : 'r-in'}>{tag[3]}</span></> : null}
-        {marked(tag[4], query)}</span>;
-    return <span>{ts}{marked(rest, query)}</span>;
+        {marked(tag[4], query)}</span></span>;
+    return <span>{ts}<span data-feedback-secret>{marked(rest, query)}</span></span>;
 }
 
 export function lineTime(line: string): string {

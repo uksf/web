@@ -13,7 +13,7 @@ function Branch({ path, depth, actions }: { path?: string; depth: number; action
     const [open, setOpen] = useState<string[]>([]);
     const indent = depth ? { paddingLeft: 16 + depth * 20 } : undefined;
     if (query.isPending) return <div className="tr2" style={indent}><span className="spin2" role="status" aria-label="Loading folders" /></div>;
-    if (query.isError) return <div className="tr2 bad" style={indent}>{query.error?.error || 'The folders did not load'}</div>;
+    if (query.isError) return <div data-feedback-secret className="tr2 bad" style={indent}>{query.error?.error || 'The folders did not load'}</div>;
     return <>{query.data.map(node => {
         const expanded = open.includes(node.path);
         const mode = actions.mode(node);

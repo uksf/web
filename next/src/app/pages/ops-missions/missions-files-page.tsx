@@ -29,7 +29,7 @@ function Reports({ reports, onDismiss }: { reports: MissionReport[]; onDismiss: 
         const dismiss = <button type="button" className="ib3" aria-label={`Dismiss the report for ${report.mission}`} onClick={() => onDismiss(report.mission)}><Icon name="close" /></button>;
         return <div className="bn" style={{ '--c': colour } as CSSProperties} role="status" key={report.mission}>
             <div className="bh"><Icon name={report.reports.length ? 'warning' : 'check_circle'} /><span><b>{`Uploaded ${report.mission}`}</b>{reportSummary(report)}</span><span className="f" />{dismiss}</div>
-            {report.reports.length ? <div className="wl">{report.reports.map((item, index) => <div key={index}><b>{item.title}</b><span>{item.detail}</span></div>)}</div> : null}
+            {report.reports.length ? <div className="wl">{report.reports.map((item, index) => <div key={index}><b data-feedback-secret>{item.title}</b><span data-feedback-secret>{item.detail}</span></div>)}</div> : null}
         </div>;
     })}</div>;
 }

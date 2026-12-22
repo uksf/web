@@ -33,23 +33,23 @@ function AccountTrigger({ account }: { account: Account }) {
         }
         let live = true;
         let uninstall: (() => void) | undefined;
-        void import('./feedback-errors').then(module => { if (live) uninstall = module.installFeedbackErrors(); });
+        void import('./feedback-errors').then(module => { if (live) uninstall = module.installFeedbackErrors(api); });
         return () => {
             live = false;
             uninstall?.();
         };
-    }, [allowed]);
+    }, [allowed, api]);
 
     const wasOpen = useRef(false);
     useEffect(() => {
-        if (wasOpen.current && !open) trigger.current?.querySelector('button')?.focus();
+        if (wasOpen.current && !open && document.activeElement === document.body) trigger.current?.querySelector('button')?.focus();
         wasOpen.current = open;
     }, [open]);
 
     if (!allowed) return null;
     return (
         <>
-            <span className="feedback-trigger" ref={trigger} data-testid="feedback-trigger" onPointerDown={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
+            <span className="feedback-trigger" ref={trigger} data-testid="feedback-trigger" onPointerDown={event => event.stopPropagation()} onMouseDown={event => { event.preventDefault(); event.stopPropagation(); }} onClick={event => event.stopPropagation()}>
                 <Button type="button" onClick={() => setOpen(true)}>Feedback</Button>
             </span>
             {open ? (

@@ -2,7 +2,7 @@
     position: fixed;
     right: 24px;
     bottom: 24px;
-    z-index: 30;
+    z-index: 79;
 }
 
 @media (max-width: 900px) {
@@ -10,9 +10,4 @@
         right: 12px;
         bottom: 88px;
     }
-}
-
-input[data-feedback-secret] {
-    field-sizing: fixed !important;
-    min-width: 0;
 }
