@@ -111,7 +111,7 @@ export function BuildDetail({
     const stepList = steps.length ? (
         <>
             <h3>Steps</h3>
-            <div className={phone ? 'pn mpk-list' : 'mbs'}>
+            <div className={phone ? 'pn mpk-list' : 'mbs list-flush'}>
                 {steps.map((step) => {
                     const status = stepStatus(step);
                     return (

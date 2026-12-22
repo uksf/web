@@ -9,7 +9,7 @@ test('Channels load from the API and the first channel opens with a preview', as
     const { recorder } = await adminApi(page, recorder => adminHandlers(recorder));
     await page.goto('/admin/channels');
     await expect(page.locator('.cla')).toHaveCount(3);
-    await expect(page.locator('.cla').first()).toContainText('LobbyPublished 10 Nov 2026, 20:00');
+    await expect(page.locator('.cla').first()).toHaveText('LobbyPublished 10 Nov 2026, 20:00');
     await expect(page.locator('.cla').nth(2)).toContainText('Not published');
     await expect(page.locator('.cph')).toContainText('Lobby');
     await expect(page.locator('.kv2')).toContainText('710495901340139652');
@@ -40,7 +40,7 @@ test('Save and publish saves first, then publishes, and shows the published date
     await page.goto('/admin/channels');
     await page.getByRole('button', { name: /Server info/ }).click();
     await page.getByRole('button', { name: 'Save and publish' }).click();
-    await expect(page.locator('.cph')).toContainText('Published 12 Dec 2026, 20:30');
+    await expect(page.locator('.cph .pill')).toHaveText('checkPublished 12 Dec 2026, 20:30');
     expect(order).toEqual(['save', 'publish']);
     expect(recorder.last('POST', '/discord/channelContents/c2/publish')?.body).toEqual({});
 });

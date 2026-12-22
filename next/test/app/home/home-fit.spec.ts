@@ -38,8 +38,8 @@ test('signed-out Home matches the hero to the sidebar and runs the gallery under
     expect(gallery.height).toBeCloseTo(358, 0);
 });
 
-test('signed-out home with no gallery fills the hero and the sand fills that hero', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
+for (const [width, height, bottom, tall] of [[1440, 900, 864, 764], [1920, 1080, 1044, 944], [768, 1024, 612, 520]]) test(`signed-out Home with no gallery fits its hero and sand at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
     await mockApi(page, { role: 'guest', instagram: [] });
     await page.goto('/home');
     await expect(page.getByTestId('hero')).toBeVisible();
@@ -50,10 +50,9 @@ test('signed-out home with no gallery fills the hero and the sand fills that her
         const sand = document.querySelector('.app-hero-sand')!;
         const heroBox = hero.getBoundingClientRect();
         const sandBox = sand.getBoundingClientRect();
-        const side = document.querySelector('[data-testid="sidebar"]')!.getBoundingClientRect();
-        return { hero: heroBox.height, client: hero.clientHeight, sand: sandBox.height, side: side.height, sandTop: sandBox.top, heroTop: heroBox.top, view: window.innerHeight };
+        return { hero: heroBox.height, bottom: heroBox.bottom, client: hero.clientHeight, sand: sandBox.height, sandTop: sandBox.top, heroTop: heroBox.top };
     });
-    expect(layout.hero, `hero ${layout.hero} sidebar ${layout.side}`).toBeGreaterThanOrEqual(layout.side - 1);
+    expect({ height: layout.hero, bottom: layout.bottom }).toEqual({ height: tall, bottom });
     expect(Math.abs(layout.sand - layout.client), `sand ${layout.sand} hero client ${layout.client}`).toBeLessThan(2);
     expect(Math.abs(layout.sandTop - layout.heroTop), `sand top ${layout.sandTop} hero top ${layout.heroTop}`).toBeLessThan(2);
 });

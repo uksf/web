@@ -19,14 +19,12 @@
 
 :is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow:not(.nest):not(.tile):last-child,
 :is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow:not(.nest):not(.tile):last-child:hover,
-.app-shell .pn.p1dl > :last-child > .lrow.nest:last-child,
-.app-shell .pn.p1dl > :last-child > .lrow.nest:last-child:hover {
+.app-shell .pn:is(.p1dl, .p4list) > :last-child > .lrow.nest:last-child,
+.app-shell .pn:is(.p1dl, .p4list) > :last-child > .lrow.nest:last-child:hover {
     border-bottom-color: transparent !important;
 }
 
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :has(> .lrow) {
-    row-gap: 0 !important;
-}
+:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.list-rows, .list-flush) { row-gap: 0 !important; }
 
 .app-shell .mBg { gap: 0 !important; }
 
@@ -50,7 +48,7 @@
     padding-block: 0 !important;
 }
 
-:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32:not(.op):not(.on):not(.t8) > * {
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32:not(.op):not(.on) > * {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -75,15 +73,6 @@
 :is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.p55 { padding-block: 5.5px !important; }
 :is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.p57 { padding-block: 5px 7px !important; }
 
-:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.col {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-    align-items: stretch !important;
-    gap: 0 !important;
-}
-
-.app-shell .lrow.col .km { min-height: 0; }
 .app-shell .lrow.hsx > span { display: flex; align-items: center; }
 .app-shell .lrow.pwk > .t { margin-block: -3px; }
 .app-shell .lrow.pwk > .acts:not(:empty) { margin-bottom: 6px; }
@@ -95,7 +84,14 @@
 
 @media (max-width: 639px) {
     .app-shell .lrow.m56 { min-height: 56px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; }
-    .app-shell .lrow.m56.col { padding-block: 5px !important; }
+    .app-shell .lrow.m56.col {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: stretch !important;
+        gap: 0 !important;
+        padding-block: 5px !important;
+    }
 }
 
 .app-shell .pn:is(.gl, .m6t).list-rows { padding: 8px !important; }

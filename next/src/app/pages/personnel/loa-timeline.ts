@@ -70,7 +70,7 @@ export function buildStrips(loas: Loa[], today: Day, target: Day | null): Strips
     return {
         weeks: [shortDate(start), shortDate(start + 7)],
         head: days.map((day, index) => ({ letter: letters[index % 7], cls: `${kind(day)}${marker(day)}`.trim() })),
-        rows: loas.filter(loa => listed(loa, target)).map(loa => ({
+        rows: loas.filter(loa => target === null || listed(loa, target)).map(loa => ({
             loa, colour: colourOf(loa), tags: tagsOf(loa).filter(tag => tag.text !== 'Long term'),
             cells: days.map(day => `${covers(loa, day) ? 'on' : ''}${marker(day)}`.trim())
         }))

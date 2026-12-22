@@ -3,6 +3,7 @@ import { token } from '../mock-api';
 import { adminApi, apiError, route } from './admin-mocks';
 import { activeAccounts } from './page-fixtures';
 import { adminHandlers } from './admin-handlers';
+import { expectRunningDots } from './running-dots';
 
 test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1440, height: 1000 }); });
 
@@ -28,8 +29,10 @@ for (const [name, method, path] of simple) {
         const { recorder } = await adminApi(page, recorder => [route(recorder, method.toLowerCase() as 'get', path, async () => { await held; return {}; }), ...adminHandlers(recorder)]);
         await page.goto('/admin/tools');
         await page.getByRole('button', { name: `Run ${name}` }).click();
-        await expect(page.getByRole('button', { name: 'Running', exact: true })).toBeDisabled();
-        await expect(page.getByRole('status', { name: `${name} running` })).toHaveCount(1);
+        const running = page.getByRole('button', { name: `Running ${name}`, exact: true });
+        await expect(running).toBeDisabled();
+        await expect(running).toHaveText('Running');
+        await expectRunningDots(page.getByRole('status', { name: `${name} running` }));
         release();
         await expect(page.getByRole('button', { name: `Run ${name}` })).toBeVisible();
         expect(recorder.find(method, path)).toHaveLength(1);
@@ -110,6 +113,25 @@ test('A super admin impersonates an account and is sent home', async ({ page }) 
     await page.getByRole('button', { name: 'Impersonate' }).click();
     await expect(page).toHaveURL(/\/home$/);
     expect(recorder.last('GET', '/auth/impersonate')?.query).toEqual({ accountId: 'acc-gallagher' });
+});
+
+test('Impersonate shows its running state beside the button, not inside it', async ({ page }) => {
+    let release = () => undefined as void;
+    const held = new Promise<void>(resolve => { release = resolve; });
+    await adminApi(page, recorder => [
+        route(recorder, 'get', '/accounts/active', activeAccounts),
+        route(recorder, 'get', '/auth/impersonate', async () => { await held; return { token: token('member') }; })
+    ]);
+    await page.goto('/admin/tools');
+    await page.getByRole('combobox', { name: 'Select account to impersonate' }).click();
+    await page.getByRole('option', { name: 'Pte.Gallagher.S' }).click();
+    const button = page.getByRole('button', { name: 'Impersonate', exact: true });
+    await button.click();
+    await expect(button).toBeDisabled();
+    await expect(button.getByRole('status')).toHaveCount(0);
+    await expectRunningDots(page.getByRole('status', { name: 'Impersonating' }));
+    release();
+    await expect(page).toHaveURL(/\/home$/);
 });
 
 test('An admin without super admin does not see impersonation', async ({ page }) => {

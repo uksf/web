@@ -20,7 +20,7 @@
 .admin.admin-app .vr .v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 1023px) { .admin.admin-app .vr { grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; } }
 .admin.admin-app.phone .vfind .inp2 { width: 100%; }
-@media (max-width: 639px) { .admin.admin-app .vf.vs { grid-template-columns: 1fr; } .admin.admin-app .vf .gb { margin-top: 0; } .admin.admin-app .vr { grid-template-columns: minmax(0,1fr) auto; height: auto; padding: 8px 14px; } .admin.admin-app .vr .v { grid-column: 1 / -1; grid-row: 2; } }
+@media (max-width: 639px) { .admin.admin-app .v2 { display: flex; flex-direction: column; align-items: stretch; } .admin.admin-app .vf.vs { grid-template-columns: 1fr; } .admin.admin-app .vf .gb { margin-top: 0; } .admin.admin-app .vr { grid-template-columns: minmax(0,1fr) auto; height: auto; padding: 8px 14px; } .admin.admin-app .vr .v { grid-column: 1 / -1; grid-row: 2; } }
 .admin.admin-app .hb.ok { background: rgba(143,199,154,.08); }
 .admin.admin-app .hb > b.ok .mi { color: #8fc79a; }
 .admin.admin-app .tb td button.lk { display: inline-flex; flex-direction: row; white-space: nowrap; cursor: pointer; }
@@ -42,4 +42,5 @@
 .app-shell.vp .app-main:has(> .admin-app) { padding: 14px 16px 96px; }
 .admin.admin-app:not(.tablet):not(.phone) .am2 .r { grid-template-columns: 190px minmax(140px,1fr) 64px 64px 128px 96px 88px 64px; }
 @media (max-width: 1279px) { .admin.admin-app:not(.tablet):not(.phone) .am2 .r { grid-template-columns: 150px minmax(80px,1fr) 48px 40px 96px 72px 72px 48px; } }
+.admin.admin-app .impa { display: flex; align-items: center; gap: 14px; }
 .admin.admin-app .abd { display: flex; flex-direction: column; gap: 12px; }

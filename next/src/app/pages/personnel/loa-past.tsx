@@ -17,8 +17,9 @@ export function PastLoas({ result, page, pageSize, phone, access, empty, onPage 
         const content = phone
             ? <><span className="p4l1"><b>{loa.name}</b><span className="f" /><Status state={loa.state} /></span><span className="p4l2"><Dates loa={loa} /></span></>
             : <><span className="mi" aria-hidden="true">{isOpen ? 'expand_less' : 'expand_more'}</span><Dates loa={loa} /><span className="qpn"><b>{loa.name}</b></span><span className="f" /><Status state={loa.state} /></>;
+        const row = 'lrow s42 m56 col nest p4r';
         return <div key={loa.id} className={isOpen ? 'p4past on' : 'p4past'}>
-            {viewable ? <button type="button" className={isOpen ? 'p4r on' : 'p4r'} aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : loa.id)}>{content}</button> : <div className="lrow s42 m56 col p4r">{content}</div>}
+            {viewable ? <button type="button" className={isOpen ? `${row} on` : row} aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : loa.id)}>{content}</button> : <div className={row}>{content}</div>}
             {isOpen ? <LoaCard loa={loa} deletable={false} /> : null}
         </div>;
     });

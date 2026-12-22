@@ -80,9 +80,9 @@ export function CandidatePanel({ application, columns }: { application: Detailed
 
 export function ExperiencePanel({ application }: { application: DetailedApplication }) {
     const roles = application.account.rolePreferences ?? [];
-    return <div className="pn rvp" data-testid="experience"><h3>Experience</h3>
+    return <div className="pn rvp" data-testid="experience"><h3>Experience</h3><div>
         <div className="lrow s56 p55 rvt"><small>Arma experience</small><p>{application.account.armaExperience || '—'}</p></div>
         <div className="lrow s56 p55 rvt"><small>Previous units</small><p>{application.account.unitsExperience || '—'}</p></div>
         <div className="lrow s56 p55 rvt"><small>Role preferences</small>{roles.length ? <div className="rvch">{roles.map(role => <span key={role}>{role}</span>)}</div> : <p>None</p>}</div>
-    </div>;
+    </div></div>;
 }

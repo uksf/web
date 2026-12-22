@@ -111,7 +111,7 @@ export function BuildLog({
             {logs.length ? (
                 logs.map((item, lineIndex) => (
                     <div key={lineIndex} data-line={lineIndex} className={lineIndex === line ? 'lrow s32 on' : 'lrow s32'} onClick={item.text ? () => selectLine(lineIndex) : undefined}>
-                        {summary.finished && item.text ? (
+                        {item.text ? (
                             <button
                                 type="button"
                                 className="ln"
@@ -209,7 +209,7 @@ export function BuildLog({
             </div>
             {build ? (
                 <div className="lgg">
-                    <nav className="pn lgs" aria-label="Build steps">
+                    <nav className="pn lgs list-flush" aria-label="Build steps">
                         {build.steps.map((item) => {
                             const itemStatus = stepStatus(item);
                             return (

@@ -1,20 +1,11 @@
-#main:not(.home):not(:has(> .app-home, > .info-docs)),
-#main .pg:has(> :is(.phr, .ph)) {
+#main:has(.phr),
+#main .pg:has(> .phr) {
     gap: 16px !important;
 }
 
-.app-main:not(.home):not(:has(> .app-home, > .info-docs, > #ops-root, .app-prof, .app-login-page, .app-apply)),
-#main > #ops-root .pg {
+#main:not(:has(> #ops-root)):has(.phr),
+#main > #ops-root .pg:has(> .phr) {
     padding-top: 18px !important;
-}
-
-#main .ph h1,
-#main .p1head h1 {
-    margin: 0 !important;
-    font-size: 24px !important;
-    font-weight: 700 !important;
-    line-height: 1.15;
-    letter-spacing: -0.3px !important;
 }
 
 #main .phr {
@@ -41,7 +32,7 @@
     font-size: 24px !important;
     font-weight: 700;
     line-height: 1 !important;
-    letter-spacing: -0.3px;
+    letter-spacing: -0.3px !important;
 }
 
 #main .phr > nav,

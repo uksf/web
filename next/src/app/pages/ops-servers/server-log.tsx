@@ -12,13 +12,15 @@ import { errorText, saveBlob, useTransfer } from './transfer';
 const overscan = 30;
 type Row = { n: number; text: string; tags: LogTags };
 
-function useVisible(count: number, rowHeight: number) {
+function useVisible(count: number, rowHeight: number, openedAt: number, extra: number) {
     const ref = useRef<HTMLDivElement>(null);
     const [scroll, setScroll] = useState({ top: 0, height: 600 });
-    const start = Math.max(0, Math.floor(scroll.top / rowHeight) - overscan);
-    const end = Math.min(count, Math.ceil((scroll.top + scroll.height) / rowHeight) + overscan);
+    const indexAt = (y: number) => openedAt < 0 || y < (openedAt + 1) * rowHeight ? y / rowHeight : Math.max(openedAt, (y - extra) / rowHeight);
+    const from = indexAt(scroll.top), to = indexAt(scroll.top + scroll.height);
+    const start = Math.max(0, Math.floor(from) - overscan);
+    const end = Math.min(count, Math.ceil(to) + overscan);
     const onScroll = () => { if (ref.current) setScroll({ top: ref.current.scrollTop, height: ref.current.clientHeight }); };
-    return { ref, start, end, onScroll, scroll };
+    return { ref, start, end, onScroll, from, to };
 }
 
 function LogState({ stream, shown, total }: { stream: LogStream; shown: number; total: number }) {
@@ -64,15 +66,17 @@ export function ServerLog({ server, line, phone, stop }: { server: GameServer; l
     const needle = query.trim().toLowerCase();
     const hits = useMemo(() => needle ? shown.flatMap((row, index) => row.text.toLowerCase().includes(needle) ? [index] : []) : [], [shown, needle]);
     const hit = hits.length ? Math.min(current, hits.length - 1) : 0;
-    const { ref, start, end, onScroll, scroll } = useVisible(shown.length, rowHeight);
-    const [extra, setExtra] = useState(0);
+    const [measured, setMeasured] = useState<{ n?: number; extra: number }>({ extra: 0 });
     const openedAt = tapped === undefined ? -1 : shown.findIndex(row => row.n === tapped);
+    const extra = openedAt >= 0 && measured.n === tapped ? measured.extra : 0;
+    const { ref, start, end, onScroll, from, to } = useVisible(shown.length, rowHeight, openedAt, extra);
     useLayoutEffect(() => {
         const root = ref.current;
         const row = root?.querySelector<HTMLElement>('.lrow.op');
         const menu = root?.querySelector<HTMLElement>('.tapm');
-        const grown = row ? Math.max(0, row.getBoundingClientRect().height - rowHeight) + (menu?.getBoundingClientRect().height ?? 0) : 0;
-        setExtra(current => current === grown ? current : grown);
+        if (!row) return;
+        const grown = Math.max(0, row.getBoundingClientRect().height - rowHeight) + (menu?.getBoundingClientRect().height ?? 0);
+        setMeasured(current => current.n === tapped && current.extra === grown ? current : { n: tapped, extra: grown });
     }, [openedAt, shown, times, query, tapped, start, end]);
     const scrollTo = (index: number) => {
         if (!ref.current) return;
@@ -103,15 +107,14 @@ export function ServerLog({ server, line, phone, stop }: { server: GameServer; l
         const body = <div className={['lrow s32', row.n === tapped ? 'op' : '', mark].filter(Boolean).join(' ')} key={row.n} onClick={() => tap(row.n)}>{number}<LineText line={row.text} query={needle} times={times} /></div>;
         return row.n === tapped ? [<TapMenu key="tapm" row={row} onCopy={copyLink} />, body] : body;
     });
-    const total = shown.length * rowHeight;
-    const view = total ? { top: `${Math.min(100, scroll.top / total * 100)}%`, height: `${Math.min(100, scroll.height / total * 100)}%` } : { top: 0, height: '100%' };
+    const view = shown.length ? { top: `${Math.min(100, from / shown.length * 100)}%`, height: `${Math.min(100, (to - from) / shown.length * 100)}%` } : { top: 0, height: '100%' };
     const scrolled = () => {
         onScroll();
         if (ref.current && ref.current.scrollTop + ref.current.clientHeight < ref.current.scrollHeight - rowHeight * 2) setFollow(false);
     };
     const lines = <div className="lgb"><div className="lgl" ref={ref} onScroll={scrolled} data-testid="log-lines">
         <LogState stream={stream} shown={shown.length} total={tagged.length} />
-        <div style={{ height: start * rowHeight + (openedAt >= 0 && openedAt < start ? extra : 0) }} />{rows}<div style={{ height: (shown.length - end) * rowHeight + (openedAt >= end ? extra : 0) }} />
+        <div style={{ height: start * rowHeight + (openedAt < start ? extra : 0) }} />{rows}<div style={{ height: (shown.length - end) * rowHeight + (openedAt >= end ? extra : 0) }} />
     </div><div className="mm" data-testid="log-minimap" aria-hidden="true"><Markers shown={shown} /><span className="v" style={view} /></div></div>;
     const pickSource = (value: string) => { setSource(value); setTapped(undefined); };
     const sourceSwitch = sources.length > 1 ? <Segments label="Log source" options={sources} value={source} onChange={pickSource} /> : null;
