@@ -1,0 +1,93 @@
+import { expect, test, type Page } from '@playwright/test';
+import { http, HttpResponse } from 'msw';
+import { allow, pin, startCapture, submit, type Sent } from './feedback-harness';
+import { apiUrl } from './mock-api';
+import { serversHandlers } from './ops-servers/servers-fixtures';
+
+const refused = () => HttpResponse.json({ error: 'refused', statusCode: 500 }, { status: 500 });
+const recording = (page: Page) => page.waitForFunction(() => !/native code/.test(String(console.error)));
+
+async function capturedErrors(page: Page, sent: unknown[]) {
+    await startCapture(page);
+    await pin(page, 40, 160);
+    await submit(page);
+    return (sent.at(-1) as Sent).apiErrors;
+}
+
+test('a failed page query is recorded', async ({ page }) => {
+    const sent = await allow(page, [], { role: 'admin', extra: [http.get(`${apiUrl}/variables`, refused)] });
+    await page.goto('/home');
+    await recording(page);
+    await page.getByTestId('side-nav').getByRole('link', { name: 'Admin' }).click();
+    await page.getByRole('link', { name: 'Variables' }).click();
+    await expect(page.getByText('The variables did not load')).toBeVisible();
+    expect(await capturedErrors(page, sent)).toContainEqual({ method: 'GET', path: '/variables', status: 500, at: expect.stringMatching(/^2026-12-07T/) });
+});
+
+test('a failed mutation is recorded', async ({ page }) => {
+    const sent = await allow(page, [], { role: 'admin', extra: [http.get(`${apiUrl}/variables`, () => HttpResponse.json([{ key: 'BUILD_A', item: 'one' }])), http.patch(`${apiUrl}/variables`, refused)] });
+    await page.goto('/admin/variables');
+    await recording(page);
+    await page.getByRole('button', { name: 'Edit BUILD_A' }).click();
+    await page.getByRole('textbox', { name: 'Value of BUILD_A' }).fill('two');
+    const answered = page.waitForResponse(response => response.request().method() === 'PATCH');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await answered;
+    expect(await capturedErrors(page, sent)).toContainEqual(expect.objectContaining({ method: 'PATCH', path: '/variables', status: 500 }));
+});
+
+test('a failed file download is recorded', async ({ page }) => {
+    const sent = await allow(page, [], { role: 'admin', extra: [http.get(`${apiUrl}/gameservers/:id/log/download`, refused), ...serversHandlers({}, [])] });
+    await page.goto('/operations/servers?log=server-main');
+    await recording(page);
+    await page.getByRole('button', { name: 'Download the log' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+    expect(await capturedErrors(page, sent)).toContainEqual(expect.objectContaining({ method: 'GET', path: '/gameservers/server-main/log/download', status: 500 }));
+});
+
+test('a request that never reaches the API is recorded with status 0', async ({ page }) => {
+    const sent = await allow(page, [], { role: 'admin', extra: [http.get(`${apiUrl}/variables`, () => HttpResponse.json([{ key: 'BUILD_A', item: 'one' }]))] });
+    await page.route(`${apiUrl}/variables/BUILD_A`, route => route.request().method() === 'DELETE' ? route.abort() : route.fallback());
+    await page.goto('/admin/variables');
+    await recording(page);
+    await page.getByRole('button', { name: 'Delete BUILD_A' }).click();
+    const failed = page.waitForEvent('requestfailed');
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+    await failed;
+    expect(await capturedErrors(page, sent)).toContainEqual(expect.objectContaining({ method: 'DELETE', path: '/variables/BUILD_A', status: 0 }));
+});
+
+test('failures of the feedback requests themselves are left out', async ({ page }) => {
+    const sent = await allow(page, [{ status: 500, body: { error: 'refused', statusCode: 500 } }, { status: 200, body: { id: 'cap-1' } }]);
+    await page.goto('/home');
+    await recording(page);
+    await startCapture(page);
+    await pin(page, 40, 160);
+    await page.getByRole('button', { name: 'Submit feedback' }).click();
+    await page.getByRole('button', { name: 'Retry' }).click();
+    await expect(page.getByRole('status')).toHaveText('Queued for review');
+    expect((sent[1] as Sent).apiErrors.filter(error => error.path.startsWith('/feedback-captures'))).toEqual([]);
+});
+
+test('the client reports to nobody until an observer is set and after it is removed', async ({ page }) => {
+    await page.goto('/settings.json');
+    const seen = await page.evaluate(async ([apiPath, errorsPath]) => {
+        const { ApiClient } = await import(apiPath);
+        const { installFeedbackErrors, readFeedbackErrors } = await import(errorsPath);
+        const api = new ApiClient('http://x.test', () => null, () => Promise.resolve(new Response('', { status: 503 })));
+        const fetchBefore = window.fetch;
+        const fail = (path: string) => api.request('GET', path).catch(() => undefined);
+        const paths = () => readFeedbackErrors().apiErrors.map((error: { path: string }) => error.path);
+        await fail('/before');
+        const observers = [api.observer];
+        const uninstall = installFeedbackErrors(api);
+        const samePageFetch = window.fetch === fetchBefore;
+        await fail('/during?check=someone');
+        const during = paths();
+        uninstall();
+        await fail('/after');
+        observers.push(api.observer);
+        return { observers, during, after: paths(), samePageFetch };
+    }, ['/src/core/api.ts', '/src/app/shell/feedback-errors.ts']);
+    expect(seen).toEqual({ observers: [null, null], during: ['/during'], after: [], samePageFetch: true });
+});

@@ -1,4 +1,5 @@
-import { expect, type Page } from '@playwright/test';
+import { writeFileSync } from 'node:fs';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { http, HttpResponse } from 'msw';
 import { apiUrl, mockApi, type MockOptions } from './mock-api';
 
@@ -92,4 +93,26 @@ export async function differingShare(page: Page, jpegBase64: string, other: stri
     }, { first: `data:image/jpeg;base64,${jpegBase64}`, second: other, area: box });
     await blank.close();
     return result;
+}
+
+const shortAndLong = ['zq-iiii', 'zq-WWWWWWWWWWWW-long'];
+
+export async function expectHidden(page: Page, sent: unknown[], target: Locator, show: (secret: string) => Promise<void>, secrets = shortAndLong) {
+    const images: string[] = [];
+    for (const secret of secrets) {
+        await show(secret);
+        const box = await target.boundingBox();
+        if (!box) throw new Error(`${target} has no box`);
+        await startCapture(page);
+        await pin(page, box.x + 4, box.y + Math.min(box.height / 2, 9));
+        await submit(page);
+        await expect(page.locator('.feedback-layer')).toHaveCount(0);
+        const body = sent.at(-1) as Sent;
+        writeFileSync(test.info().outputPath(`stored-${images.length}.jpg`), Buffer.from(body.screenshotBase64, 'base64'));
+        const details = JSON.stringify({ ...body, screenshotBase64: '' });
+        const found = [secret, ...secret.split(/\s+/)].filter(part => part.length > 6 && details.includes(part));
+        expect.soft(found, `${target}: the stored details contain the secret value`).toEqual([]);
+        images.push(body.screenshotBase64);
+    }
+    expect(images[1] === images[0], `${target}: the stored pixels change with the secret value`).toBe(true);
 }
