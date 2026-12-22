@@ -1,0 +1,54 @@
+export function freezePage(overlay: HTMLElement, onEscape: () => void): () => void {
+    const frozen: Element[] = [];
+    const shells = document.querySelectorAll('[data-testid="shell"]');
+    for (const child of [...document.body.children, ...shells]) {
+        if (child === overlay || overlay.contains(child) || child.contains(overlay) || child.hasAttribute('inert')) continue;
+        child.setAttribute('inert', '');
+        child.setAttribute('data-feedback-frozen', '');
+        frozen.push(child);
+    }
+    const overflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    const block = (event: Event) => {
+        const inside = event.target instanceof Node && overlay.contains(event.target);
+        if (event.type === 'keydown' && (event as KeyboardEvent).key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            onEscape();
+            return;
+        }
+        if (event.type === 'wheel' && !(event.target instanceof HTMLTextAreaElement)) event.preventDefault();
+        if (inside) return;
+        event.preventDefault();
+        event.stopPropagation();
+    };
+    const types = ['keydown', 'keyup', 'keypress', 'pointerdown', 'pointerup', 'click', 'wheel'] as const;
+    for (const type of types) window.addEventListener(type, block, true);
+    return () => {
+        for (const type of types) window.removeEventListener(type, block, true);
+        document.documentElement.style.overflow = overflow;
+        for (const child of frozen) {
+            child.removeAttribute('inert');
+            child.removeAttribute('data-feedback-frozen');
+        }
+    };
+}
+
+export function trapFocus(overlay: HTMLElement, event: { key: string; shiftKey: boolean; preventDefault: () => void }) {
+    if (event.key !== 'Tab') return;
+    const nodes = [...overlay.querySelectorAll<HTMLElement>('button, textarea, input, a[href]')].filter(node => !node.hasAttribute('disabled'));
+    if (nodes.length === 0) {
+        event.preventDefault();
+        return;
+    }
+    const first = nodes[0];
+    const last = nodes[nodes.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || !overlay.contains(active))) {
+        event.preventDefault();
+        last.focus();
+    } else if (!event.shiftKey && (active === last || !overlay.contains(active))) {
+        event.preventDefault();
+        first.focus();
+    }
+}

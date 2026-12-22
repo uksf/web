@@ -6,6 +6,7 @@ import { isSelected, navItems, phoneTabs, type NavItem } from './nav-items';
 import { Notifications } from './notifications';
 import { ProfileMenu, ViewingTag } from './profile-menu';
 import { Sand } from '../../ui/sand';
+import { FeedbackTrigger } from './feedback-gate';
 import { UpdateBanner } from './update-banner';
 import { usePhone } from './use-phone';
 import './shell.css';
@@ -51,6 +52,7 @@ export function Shell() {
             <header className="vp-h" data-testid="header"><Link to="/home" className="app-brand" aria-label="UKSF home"><span className="img-logo" role="img" aria-label="UKSF crest" /><span className="t">UKSF</span></Link><span className="f" /><ViewingTag phone /><UpdateBanner compact /><GuestActions /><Notifications phone /><ProfileMenu /></header>
             <main className="vp-c app-main" id="main"><Outlet /></main>
             <TabBar items={items} />
+            <FeedbackTrigger />
             <MessageHost />
         </div>;
     }
@@ -59,6 +61,7 @@ export function Shell() {
         <div className="gr" />
         <header className="vh-h" data-testid="header"><Link to="/home" className="app-brand"><span className="img-logo" role="img" aria-label="UKSF crest" /><span className="t">United Kingdom Special Forces</span></Link><span className="f" /><ViewingTag phone={false} /><UpdateBanner compact={false} /><GuestActions /><Notifications phone={false} /><ProfileMenu /></header>
         <div className="vh-b"><Rail items={items} /><main className="app-main" id="main"><Outlet /></main></div>
+        <FeedbackTrigger />
         <MessageHost />
     </div>;
 }

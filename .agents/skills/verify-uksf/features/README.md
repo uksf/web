@@ -38,6 +38,7 @@ Last clean pass: web `4bbf2e8e` with API `f09f386d`, 2026-12-09. Not exercised l
 - [unit-name.md](unit-name.md): a taken unit name is refused in the editor. Driver: `drive-unit.mjs`.
 - [build-log.md](build-log.md): a finished build shows its steps in order. Driver: `drive-build.mjs`.
 - [server-lifecycle.md](server-lifecycle.md): the React Lifecycle page follows a server through its phases and marks a stop that does not move. Driver: `drive-lifecycle.mjs`.
+- [feedback-capture.md](feedback-capture.md): an allowed account queues a frozen-page capture. A normal account sees no trigger. Driver: `drive-feedback.mjs`.
 
 ## Known local failures
 

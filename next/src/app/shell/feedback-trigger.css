@@ -1,0 +1,13 @@
+.feedback-trigger {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 30;
+}
+
+@media (max-width: 900px) {
+    .feedback-trigger {
+        right: 12px;
+        bottom: 88px;
+    }
+}
