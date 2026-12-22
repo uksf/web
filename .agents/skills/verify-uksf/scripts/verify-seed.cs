@@ -7,9 +7,9 @@ using System.Text.RegularExpressions;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
-if (args.Length != 4 || args[3] is not ("prepare" or "apply"))
+if (args.Length != 4 || args[3] is not ("prepare" or "apply" or "running"))
 {
-    Console.Error.WriteLine("usage: verify-seed <settings-json> <run-id> <account-id> prepare|apply");
+    Console.Error.WriteLine("usage: verify-seed <settings-json> <run-id> <account-id> prepare|apply|running");
     return 2;
 }
 
@@ -124,6 +124,24 @@ if (current is null || current.Value.GetProperty("accountId").GetString() != acc
 
 var manifest = current.Value;
 string Id(string name) => manifest.GetProperty(name).GetString()!;
+if (args[3] == "running")
+{
+    var apiPort = manifest.GetProperty("apiPort").GetInt32();
+    if (!Flag(current, "applied") || Flag(current, "lifecycleReport") || await database.GetCollection<BsonDocument>("gameServerLifecycleReports").CountDocumentsAsync(filter.Eq("_id", apiPort)) > 0)
+    {
+        Console.Error.WriteLine($"refusing: the fixtures are not applied, or a lifecycle report already exists for api port {apiPort}");
+        return 5;
+    }
+
+    var recorded = JsonNode.Parse(await File.ReadAllTextAsync(manifestPath))!;
+    recorded["lifecycleReport"] = true;
+    await File.WriteAllTextAsync(manifestPath, recorded.ToJsonString());
+    var running = Builders<BsonDocument>.Update.Set("processId", 999999).Set("processStartedAt", DateTime.UtcNow).Set("status.running", true);
+    await database.GetCollection<BsonDocument>("gameServers").UpdateOneAsync(filter.Eq("_id", ObjectId.Parse(Id("serverId"))), running);
+    Console.WriteLine(JsonSerializer.Serialize(new { running = true, apiPort }));
+    return 0;
+}
+
 var dischargeId = ObjectId.Parse(Id("dischargeId"));
 var serverId = ObjectId.Parse(Id("serverId"));
 var buildId = ObjectId.Parse(Id("buildId"));

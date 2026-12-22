@@ -103,6 +103,12 @@ if (kinds.Contains("fixtures"))
     Recorded("gameServers", fixtures.Value.GetProperty("serverId").GetString()!);
     Recorded("modpackBuilds", fixtures.Value.GetProperty("buildId").GetString()!);
     Recorded("units", fixtures.Value.GetProperty("sharedUnitIds").EnumerateArray().Select(x => x.GetString()!).Append(fixtures.Value.GetProperty("takenUnitId").GetString()!).ToArray());
+    if (fixtures.Value.TryGetProperty("lifecycleReport", out var reported) && reported.ValueKind == JsonValueKind.True)
+    {
+        var report = filter.Eq("_id", fixtures.Value.GetProperty("apiPort").GetInt32());
+        deletions.Add(("gameServerLifecycleReports", Collection("gameServerLifecycleReports"), report));
+        remainingChecks["gameServerLifecycleReports"] = (Collection("gameServerLifecycleReports"), report);
+    }
     var tokens = fixtures.Value.TryGetProperty("steamLinks", out var links) ? links.EnumerateArray().Select(x => x.GetString()!).Where(x => !string.IsNullOrEmpty(x)).ToList() : [];
     var steam = filter.Or(filter.Eq("accountId", accountId.ToString()), tokens.Count == 0 ? filter.Eq("_id", "") : filter.In("_id", tokens));
     deletions.Add(("steamLinkTransactions", Collection("steamLinkTransactions"), steam));
