@@ -89,7 +89,22 @@ test('kill is separate from stop and only offered once a slow shutdown allows it
     await detail.getByRole('button', { name: 'Kill' }).click();
     await expect(page.getByRole('alertdialog')).toContainText('Tertiary is still saving');
     await page.getByRole('alertdialog').getByRole('button', { name: 'Kill server' }).click();
-    await expect.poll(() => calls).toEqual([{ method: 'POST', path: '/gameservers/server-tertiary/kill?confirmDataLoss=true', body: undefined }]);
+    await expect.poll(() => calls).toEqual([{ method: 'POST', path: '/gameservers/server-tertiary/kill?confirmDataLoss=true', body: null }]);
+});
+
+test('kill sends the process from when the dialog opened', async ({ page }) => {
+    const seen = { processId: 111, startedAt: '2026-01-02T03:04:05.000Z', bootId: 'boot-seen', startTicks: 10 };
+    const slow = server(3, 'Tertiary', { running: true, stopPhase: 2, killAllowedAt: new Date('2026-12-12T19:59:00Z').toISOString() }, { serverProcess: seen });
+    const { calls, hubs } = await openServers(page, 'admin', { servers: [slow] });
+    await expect.poll(() => hubs.connected('servers')).toBe(true);
+    await page.getByTestId('server-detail').getByRole('button', { name: 'Kill' }).click();
+    await expect(page.getByRole('alertdialog')).toContainText('Tertiary is still saving');
+    hubs.send('servers', 'ReceiveServerUpdate', {
+        server: { ...slow, serverProcess: { processId: 222, startedAt: '2026-01-02T03:05:00.000Z', bootId: 'boot-now', startTicks: 20 } },
+        instanceCount: 1
+    });
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Kill server' }).click();
+    await expect.poll(() => calls).toEqual([{ method: 'POST', path: '/gameservers/server-tertiary/kill?confirmDataLoss=true', body: seen }]);
 });
 
 test('server state follows the servers hub', async ({ page }) => {

@@ -54,14 +54,14 @@ function apiSources() {
 }
 
 function apiIds(sources) {
-  let built;
+  let reader;
   try {
-    built = buildSurfaceApi();
+    reader = buildSurfaceApi();
   } catch (error) {
     refuse(error.message);
   }
-  const { env, args: runArgs } = built;
-  const result = spawnSync("dotnet", runArgs, { input: JSON.stringify(Object.fromEntries(sources)), encoding: "utf8", env, maxBuffer: 64 * 1024 * 1024 });
+  const { env, dll } = reader;
+  const result = spawnSync("dotnet", [dll], { input: JSON.stringify(Object.fromEntries(sources)), encoding: "utf8", env, maxBuffer: 64 * 1024 * 1024 });
   if (result.error) refuse(`cannot run dotnet: ${result.error.message}`);
   if (result.status !== 0) refuse(`surface-api.cs exited ${result.status}: ${result.stderr.trim()}`);
   const frames = result.stdout.split("\n").filter((line) => line.startsWith("SURFACE-API "));

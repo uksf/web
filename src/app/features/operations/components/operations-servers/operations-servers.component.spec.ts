@@ -217,7 +217,7 @@ describe('OperationsServersComponent', () => {
             component.kill(server);
             dialogAfterClosed$.next(true);
 
-            expect(mockGameServersService.killServer).toHaveBeenCalledWith('server1', false);
+            expect(mockGameServersService.killServer).toHaveBeenCalledWith('server1', false, null);
         });
 
         it('does not call killServer when confirmation is rejected', () => {

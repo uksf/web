@@ -25,6 +25,7 @@ import {
 } from './operations-servers.helpers';
 import { GameServersService } from '../../services/game-servers.service';
 import { killAllAfterConfirmation } from './operations-servers.kill-all';
+import { serversToStop, stopAllAfterConfirmation } from './operations-servers.stop-all';
 import {
     finishMissionFileDrop,
     onMissionFileDrop,
@@ -37,7 +38,7 @@ import {
 } from './operations-servers-upload';
 import { editServerMods as openServerMods, killServer, launchServer, runKillServer, runStopServer, stopServer } from './operations-servers-controls';
 import { addServerDialog, deleteServerDialog, editServerDialog, moveServer, openLogDeepLink, openServerLogDialog } from './operations-servers-catalog';
-import { bindServersHub } from './operations-servers-session';
+import { bindServersHub, loadDisabledState, loadServers } from './operations-servers-session';
 import { DestroyableComponent } from '@app/shared/components';
 import { DefaultContentAreasComponent } from '../../../../shared/components/content-areas/default-content-areas/default-content-areas.component';
 import { MainContentAreaComponent } from '../../../../shared/components/content-areas/main-content-area/main-content-area.component';
@@ -99,6 +100,7 @@ export class OperationsServersComponent extends DestroyableComponent implements 
     message: string;
     instanceCount: number;
     pendingActions = new Set<string>();
+    stoppingAll = false;
     fileDragging;
     dropZoneHeight = 0;
     dropZoneWidth = 0;
@@ -128,19 +130,7 @@ export class OperationsServersComponent extends DestroyableComponent implements 
     }
 
     getServers() {
-        this.gameServersService
-            .getServers()
-            .pipe(first())
-            .subscribe({
-                next: (response) => {
-                    this.servers = response.servers;
-                    this.instanceCount = response.instanceCount;
-                    this.missions.next(response.missions.map(this.mapMissionElement));
-                    this.tickUptimes();
-                    this.updateServerStatusTexts();
-                    this.checkDeepLink();
-                }
-            });
+        loadServers(this, this.gameServersService, () => this.checkDeepLink());
     }
 
     tickUptimes() {
@@ -176,14 +166,7 @@ export class OperationsServersComponent extends DestroyableComponent implements 
     }
 
     getDisabledState() {
-        this.gameServersService
-            .getDisabledState()
-            .pipe(first())
-            .subscribe({
-                next: (state) => {
-                    this.disabled = state;
-                }
-            });
+        loadDisabledState(this, this.gameServersService);
     }
 
     openServerLog(server: GameServer, scrollToLine?: number): void {
@@ -196,6 +179,10 @@ export class OperationsServersComponent extends DestroyableComponent implements 
 
     get isDisabled() {
         return this.disabled && !this.admin;
+    }
+
+    get canStopAll() {
+        return serversToStop(this.servers).length > 0;
     }
 
     addServer() {
@@ -240,7 +227,7 @@ export class OperationsServersComponent extends DestroyableComponent implements 
         runStopServer(this, server);
     }
     runKill(server: GameServer, confirmDataLoss: boolean) {
-        runKillServer(this, server, confirmDataLoss);
+        runKillServer(this, server, confirmDataLoss, server.serverProcess ? { ...server.serverProcess } : null);
     }
     editServerMods(event: Event, server: GameServer) {
         openServerMods(this, event, server);
@@ -265,6 +252,9 @@ export class OperationsServersComponent extends DestroyableComponent implements 
     }
     killAll() {
         killAllAfterConfirmation(this.gameServersService, this.dialog, this.servers, (error) => this.showError(error));
+    }
+    stopAll() {
+        stopAllAfterConfirmation(this);
     }
     displayWithMission = (element: IDropdownElement): string => displayMission(element);
     missionFilter = (element: IDropdownElement, filter: string): boolean => missionMatchesFilter(element, filter);

@@ -24,7 +24,7 @@ describe('OperationsServersComponent kill data-loss confirmation', () => {
         component.kill(inPhase(StopPhase.None));
         dialogAfterClosed$.next(true);
 
-        expect(mockGameServersService.killServer).toHaveBeenCalledWith('server1', false);
+        expect(mockGameServersService.killServer).toHaveBeenCalledWith('server1', false, null);
     });
 
     it('kill of a saving server sends the confirmation only after the loss warning is accepted', () => {
@@ -32,7 +32,7 @@ describe('OperationsServersComponent kill data-loss confirmation', () => {
 
         expect(mockDialog.open.mock.calls[0][1].data.message).toContain('is still saving');
         dialogAfterClosed$.next(true);
-        expect(mockGameServersService.killServer).toHaveBeenCalledWith('server1', true);
+        expect(mockGameServersService.killServer).toHaveBeenCalledWith('server1', true, null);
     });
 
     it('kill all sends no confirmation when a server starts saving after the general warning opened', () => {
@@ -46,6 +46,18 @@ describe('OperationsServersComponent kill data-loss confirmation', () => {
 
         expect(mockDialog.open.mock.calls[0][1].data.message).toContain('There could be players still on');
         expect(mockGameServersService.killAllServers).toHaveBeenCalledWith(killAllTargets, false);
+    });
+
+    it('sends the process from when the dialog opened, not the one that replaced it', () => {
+        const seen = { processId: 111, startedAt: '2026-01-02T03:04:05.000Z', bootId: 'boot-seen', startTicks: 10 };
+        const server = inPhase(StopPhase.None);
+        server.serverProcess = seen;
+
+        component.kill(server);
+        server.serverProcess = { processId: 222, startedAt: '2026-01-02T03:05:00.000Z', bootId: 'boot-now', startTicks: 20 };
+        dialogAfterClosed$.next(true);
+
+        expect(mockGameServersService.killServer).toHaveBeenCalledWith('server1', false, seen);
     });
 
     it('kill all names every saving server and sends the confirmation', () => {

@@ -1,18 +1,42 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawn } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { execFile, execFileSync, spawn } from "node:child_process";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { after, test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { pathToFileURL } from "node:url";
+import { promisify } from "node:util";
+import { buildSurfaceApi, stopParentLookup, trustedBuildRoot } from "./surface-api-build.mjs";
+import { dotnetEnv } from "./verify-lib.mjs";
 
-const scripts = fileURLToPath(new URL(".", import.meta.url));
-const scratch = mkdtempSync(join(tmpdir(), "surface-api-build-test-"));
-after(() => rmSync(scratch, { recursive: true, force: true }));
+const buildRoot = trustedBuildRoot();
+const fixtures = mkdtempSync(join(buildRoot, "build-test-"));
+after(() => rmSync(fixtures, { recursive: true, force: true }));
+const input = JSON.stringify({ "GameServerEventHandler.cs": `switch (gameServerEvent.Type) { case "fixture": break; }` });
+const scripts = new URL(".", import.meta.url);
+const dotnetRoot = resolve(process.env.DOTNET_ROOT || join(homedir(), ".dotnet"));
+const sharedPackages = resolve(process.env.NUGET_PACKAGES || join(homedir(), ".nuget", "packages"));
 
-function node(args, input = "", env = {}) {
+function folder(name) {
+  return mkdtempSync(join(fixtures, `${name}-`));
+}
+
+function testUnderUmasks(name, run) {
+  for (const umask of [0o002, 0o077]) {
+    test(`${name} (umask ${umask.toString(8).padStart(3, "0")})`, async () => {
+      const previous = process.umask(umask);
+      try {
+        await run();
+      } finally {
+        process.umask(previous);
+      }
+    });
+  }
+}
+
+function buildInChild(script, cwd, env, from = scripts) {
   return new Promise((done) => {
-    const child = spawn(process.execPath, args, { cwd: scripts, env: { ...process.env, NODE_TEST_CONTEXT: "", ...env } });
+    const child = spawn(process.execPath, ["--input-type=module", "-e", `import { execFileSync } from "node:child_process";\nimport { buildSurfaceApi } from ${JSON.stringify(new URL("surface-api-build.mjs", from).href)};\n${script}`], { cwd, env: { ...process.env, ...env } });
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (chunk) => (stdout += chunk));
@@ -22,96 +46,147 @@ function node(args, input = "", env = {}) {
   });
 }
 
-const contention = /build-success\.cache|being used by another process/;
-
-test("two processes build and run the reader at the same time", async () => {
-  const child = `import { execFileSync } from "node:child_process";
-import { buildSurfaceApi } from "./surface-api-build.mjs";
-const { env, args } = buildSurfaceApi();
-process.stdout.write(execFileSync("dotnet", args, { env, input: process.argv[1], encoding: "utf8" }));`;
-  const input = JSON.stringify({ "GameServerEventHandler.cs": `switch (gameServerEvent.Type) { case "fixture": break; }` });
-  const results = await Promise.all([1, 2].map(() => node(["--input-type=module", "-e", child, input])));
-  results.forEach((result, index) => {
-    assert.doesNotMatch(result.stderr, contention, `process ${index + 1}: ${result.stderr}`);
-    assert.equal(result.status, 0, `process ${index + 1}: ${result.stderr}`);
-    assert.match(result.stdout, /^SURFACE-API \["game:fixture"\]$/m);
+async function buildTogether(cwd, builds) {
+  const script = `const { env, dll } = buildSurfaceApi();
+console.log(dll);
+execFileSync("dotnet", [dll], { env, stdio: "inherit" });`;
+  const results = await Promise.all(builds.map(({ env }) => buildInChild(script, cwd, env)));
+  const folders = results.map(({ status, stdout, stderr }) => {
+    assert.equal(status, 0, stdout + stderr);
+    const [dll, ids] = stdout.trim().split("\n");
+    assert.equal(ids, `SURFACE-API ["game:fixture"]`);
+    return dirname(dirname(dll));
   });
-});
-
-test("surface.mjs and surface-api.test.mjs run at the same time", async () => {
-  const api = join(scratch, "api");
-  mkdirSync(api);
-  writeFileSync(join(api, "GameServerEventHandler.cs"), `switch (gameServerEvent.Type) { case "fixture": break; }`);
-  const git = (...args) => execFileSync("git", ["-C", api, ...args], { stdio: "ignore" });
-  git("init", "-q");
-  git("add", ".");
-  git("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture");
-  const [surface, suite] = await Promise.all([node(["surface.mjs", "--api-repo", api, "--api-ref", "HEAD"]), node(["--test", "surface-api.test.mjs"])]);
-  assert.doesNotMatch(surface.stderr, contention, surface.stderr);
-  assert.equal(surface.status, 0, surface.stderr);
-  assert.match(surface.stdout, /^game:fixture$/m);
-  assert.doesNotMatch(suite.stdout + suite.stderr, contention, suite.stdout);
-  assert.equal(suite.status, 0, suite.stdout + suite.stderr);
-});
-
-const buildOnly = `import { buildSurfaceApi } from "./surface-api-build.mjs";
-buildSurfaceApi(process.argv[1]);`;
-
-function privateTemp(name) {
-  const temp = join(scratch, name);
-  const runfiles = join(temp, ...(process.platform === "darwin" ? ["Library", "Application Support"] : []), "dotnet", "runfile");
-  for (const parent of [temp, runfiles]) mkdirSync(join(parent, "surface-api-foreign"), { recursive: true });
-  const build = (source, env = {}) => node(["--input-type=module", "-e", buildOnly, source], "", { TEMP: temp, TMP: temp, TMPDIR: temp, XDG_DATA_HOME: temp, ...(process.platform === "darwin" ? { HOME: temp, NUGET_PACKAGES: join(homedir(), ".nuget", "packages"), DOTNET_ROOT: process.env.DOTNET_ROOT ?? join(homedir(), ".dotnet") } : {}), ...env });
-  const remaining = () => [temp, runfiles].map((parent) => readdirSync(parent).filter((entry) => entry.startsWith("surface-api-")));
-  return { build, remaining, runfiles };
+  assert.equal(new Set(folders).size, builds.length, folders.join("\n"));
+  folders.forEach((dir, index) => {
+    assert.equal(dirname(dir), builds[index].root);
+    assert.equal(existsSync(dir), false, `${dir} was left behind`);
+  });
 }
 
-const onlyForeign = [["surface-api-foreign"], ["surface-api-foreign"]];
-const good = join(scripts, "surface-api.cs");
-const broken = join(scratch, "broken.cs");
-writeFileSync(broken, "int x = missing;");
+function plantedFolder(name) {
+  const parent = folder(name);
+  for (const name of ["Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props"]) {
+    writeFileSync(join(parent, name), `<Project><Import Project="planted by ${name}" /></Project>`);
+  }
+  writeFileSync(join(parent, "Directory.Build.rsp"), "-planted-switch");
+  writeFileSync(join(parent, "global.json"), JSON.stringify({ sdk: { version: "99.0.100", rollForward: "disable" } }));
+  return parent;
+}
 
-test("a successful build removes only its own directories", async () => {
-  const { build, remaining } = privateTemp("success");
-  const result = await build(good);
-  assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(remaining(), onlyForeign);
+function plantedHome(name) {
+  const home = join(plantedFolder(name), "home");
+  mkdirSync(home, { mode: 0o700 });
+  return home;
+}
+
+test("processes that build at the same time each use and remove their own folder below planted build files, with a relative UKSF_VERIFY_HOME", async () => {
+  const home = plantedHome("planted caller");
+  const env = { HOME: home, UKSF_VERIFY_HOME: "relative", XDG_RUNTIME_DIR: undefined, DOTNET_ROOT: dotnetRoot, NUGET_PACKAGES: sharedPackages };
+  await buildTogether(home, Array(3).fill({ env, root: join(home, ".uksf-verify") }));
+  if (process.platform === "linux") assert.ok(existsSync(join(home, "relative", "xdg-runtime")));
 });
 
-test("a compiler failure names the error and removes only its own directories", async () => {
-  const { build, remaining } = privateTemp("compiler-failure");
-  const result = await build(broken);
-  assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /surface-api\.cs exited 1: [\s\S]*error CS0103/);
-  assert.deepEqual(remaining(), onlyForeign);
+function coldBuild(home, settings) {
+  return {
+    env: { HOME: home, UKSF_VERIFY_HOME: join(home, "verify"), DOTNET_ROOT: dotnetRoot, NUGET_PACKAGES: undefined, NUGET_FALLBACK_PACKAGES: undefined, NUGET_HTTP_CACHE_PATH: undefined, NUGET_SCRATCH: undefined, XDG_DATA_HOME: undefined, XDG_RUNTIME_DIR: undefined, DOTNET_CLI_HOME: undefined, ...settings },
+    root: join(home, ".uksf-verify"),
+  };
+}
+
+test("processes that restore at the same time leave an empty default package cache alone", async () => {
+  const home = folder("default cache");
+  await buildTogether(home, Array(3).fill(coldBuild(home)));
+  assert.equal(existsSync(join(home, ".nuget", "packages")), false);
 });
 
-test("a build that fails beside a build that succeeds leaves neither one's directories", async () => {
-  const { build, remaining } = privateTemp("simultaneous");
-  const [passed, failed] = await Promise.all([build(good), build(broken)]);
-  assert.equal(passed.status, 0, passed.stderr);
-  assert.match(failed.stderr, /error CS0103/);
-  assert.deepEqual(remaining(), onlyForeign);
+test("processes with different homes leave one explicit empty package cache and lock folder alone", async () => {
+  const shared = folder("shared nuget");
+  const nuget = { NUGET_PACKAGES: join(shared, "packages"), NUGET_HTTP_CACHE_PATH: join(shared, "http") };
+  mkdirSync(nuget.NUGET_PACKAGES);
+  const settings = [nuget, nuget, { ...nuget, NUGET_SCRATCH: join(shared, "scratch") }];
+  await buildTogether(fixtures, settings.map((setting) => coldBuild(folder("cold home"), setting)));
+  assert.deepEqual(readdirSync(shared), ["packages"]);
+  assert.deepEqual(readdirSync(nuget.NUGET_PACKAGES), []);
 });
 
-test("a build with malformed output removes only its own directories", async () => {
-  const { build, remaining, runfiles } = privateTemp("malformed-output");
-  const sdk = join(scratch, "malformed-sdk");
-  mkdirSync(sdk);
-  if (process.platform === "win32") copyFileSync(process.execPath, join(sdk, "dotnet.exe"));
-  else symlinkSync(process.execPath, join(sdk, "dotnet"));
-  const built = join(scratch, "malformed-built.txt");
-  const fake = join(scratch, "malformed-dotnet.cjs");
-  writeFileSync(fake, `const { basename, join } = require("node:path");
-const { mkdirSync, writeFileSync } = require("node:fs");
-if (basename(process.argv0).startsWith("dotnet")) {
-  const name = basename(process.argv.find((arg) => arg.endsWith(".cs")), ".cs") + "-0123abcd";
-  mkdirSync(join(${JSON.stringify(runfiles)}, name));
-  writeFileSync(${JSON.stringify(built)}, name);
-  process.stdout.write("this is not JSON");
-  process.exit(0);
-}`);
-  await build(good, { DOTNET_ROOT: sdk, NODE_OPTIONS: `--require ${JSON.stringify(fake)}` });
-  assert.match(readFileSync(built, "utf8"), /^surface-api-.*0123abcd$/);
-  assert.deepEqual(remaining(), onlyForeign);
+test("reader builds below planted build files run beside an ordinary restore into the same empty default cache, then reuse its packages", async () => {
+  const home = plantedHome("reader and restore");
+  const project = join(home, "project");
+  mkdirSync(project);
+  stopParentLookup(project);
+  const reader = coldBuild(home, { TMPDIR: folder("shared temp") });
+  copyFileSync(new URL("surface-api.cs", scripts), join(project, "surface-api.cs"));
+  const restore = promisify(execFile)("dotnet", ["restore", "--disable-build-servers", "surface-api.cs"], { cwd: project, env: dotnetEnv({ ...process.env, ...reader.env, PATH: `${dotnetRoot}:${process.env.PATH}` }) });
+  const failures = (await Promise.allSettled([restore, buildTogether(home, [reader, reader])])).filter(({ reason }) => reason).map(({ reason }) => `${reason.stdout ?? ""}${reason.message}`);
+  assert.deepEqual(failures, []);
+  assert.ok(existsSync(join(home, ".nuget", "packages", "microsoft.codeanalysis.csharp")));
+  const reuse = await buildInChild(`import { existsSync, readdirSync } from "node:fs";
+const { NUGET_PACKAGES } = buildSurfaceApi().env;
+console.log(JSON.stringify(existsSync(NUGET_PACKAGES) ? readdirSync(NUGET_PACKAGES) : []));`, home, reader.env);
+  assert.equal(reuse.status, 0, reuse.stderr);
+  assert.deepEqual(JSON.parse(reuse.stdout), []);
+});
+
+testUnderUmasks("build files and global.json above the build folder do not reach the build", () => {
+  const { env, dll } = buildSurfaceApi(plantedFolder("planted"));
+  assert.equal(execFileSync("dotnet", [dll], { env, input, encoding: "utf8" }).trim(), `SURFACE-API ["game:fixture"]`);
+});
+
+test("build files and global.json above the checkout do not reach the build", async () => {
+  const checkout = join(plantedFolder("planted checkout"), "scripts");
+  mkdirSync(checkout);
+  for (const name of ["surface-api.cs", "surface-api-build.mjs", "verify-lib.mjs"]) copyFileSync(new URL(name, scripts), join(checkout, name));
+  const script = `const { env, dll } = buildSurfaceApi();
+execFileSync("dotnet", [dll], { env, stdio: "inherit" });`;
+  const { status, stdout, stderr } = await buildInChild(script, checkout, {}, pathToFileURL(`${checkout}/`));
+  assert.equal(status, 0, stdout + stderr);
+  assert.equal(stdout.trim(), `SURFACE-API ["game:fixture"]`);
+});
+
+const temporary = mkdtempSync(join(tmpdir(), "surface-api-root-test-"));
+after(() => rmSync(temporary, { recursive: true, force: true }));
+
+function sharedFolder(path) {
+  mkdirSync(path);
+  chmodSync(path, 0o777);
+  return path;
+}
+
+for (const [name, reason, prepare] of [
+  ["a home in the temp folder", /is a temporary folder/, () => ({ env: { HOME: temporary, UKSF_VERIFY_HOME: "relative" }, unsafe: temporary })],
+  ["a build root in the temp folder", /is a temporary folder/, () => ({ root: join(temporary, "root"), unsafe: temporary })],
+  ["a .uksf-verify that links to the temp folder", /is a temporary folder/, (home) => {
+    symlinkSync(temporary, join(home, ".uksf-verify"));
+    return { env: { HOME: home }, unsafe: temporary };
+  }],
+  ["a .uksf-verify that other users can write to", /is writable by other users \(mode 777\)/, (home) => ({ env: { HOME: home }, unsafe: sharedFolder(join(home, ".uksf-verify")) })],
+  ["a build root under a folder that other users can write to", /is writable by other users \(mode 777\)/, (home) => {
+    const unsafe = sharedFolder(join(home, "shared"));
+    return { root: join(unsafe, "root"), unsafe };
+  }],
+]) {
+  testUnderUmasks(`${name} is refused before dotnet runs`, async () => {
+    const home = folder(name);
+    const sdk = folder(`${name} sdk`);
+    const marker = join(sdk, "called");
+    writeFileSync(join(sdk, "dotnet"), `#!/bin/sh\n: > '${marker}'\nexit 7\n`, { mode: 0o755 });
+    const { root, env, unsafe } = prepare(home);
+    const { status, stderr } = await buildInChild(`buildSurfaceApi(${JSON.stringify(root)});`, home, { ...env, DOTNET_ROOT: sdk });
+    assert.equal(status, 1, stderr);
+    assert.match(stderr, reason);
+    assert.equal(existsSync(marker), false, "dotnet was called");
+    assert.deepEqual(readdirSync(unsafe), []);
+  });
+}
+
+testUnderUmasks("a failed build removes its own folder and nothing beside it", async () => {
+  const sdk = folder("failing-sdk");
+  writeFileSync(join(sdk, "dotnet"), "#!/bin/sh\necho broken build >&2\nexit 7\n", { mode: 0o755 });
+  const root = folder("failed");
+  mkdirSync(join(root, "surface-api-kept"));
+  const { status, stderr } = await buildInChild(`buildSurfaceApi(${JSON.stringify(root)});`, root, { DOTNET_ROOT: sdk });
+  assert.equal(status, 1, stderr);
+  assert.match(stderr, /exited 7: broken build/);
+  assert.deepEqual(readdirSync(root).filter((name) => name.startsWith("surface-api-")), ["surface-api-kept"]);
 });

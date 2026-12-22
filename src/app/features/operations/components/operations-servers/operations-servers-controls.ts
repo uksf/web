@@ -4,7 +4,7 @@ import { ConfirmationModalComponent } from '@app/shared/modals/confirmation-moda
 import { MessageModalComponent } from '@app/shared/modals/message-modal/message-modal.component';
 import { ValidationReportModalComponent } from '@app/shared/modals/validation-report-modal/validation-report-modal.component';
 import { EditServerModsModalComponent } from '../../modals/edit-server-mods-modal/edit-server-mods-modal.component';
-import { GameServer } from '../../models/game-server';
+import { GameServer, TrackedProcess } from '../../models/game-server';
 import { GameServersService } from '../../services/game-servers.service';
 import { isServerSaving, killConfirmationMessage } from './operations-servers.helpers';
 import { showUploadError } from './operations-servers-upload';
@@ -59,6 +59,7 @@ export function launchServer(host: ServerControlHost, server: GameServer): void 
 
 export function killServer(host: ServerControlHost, server: GameServer): void {
     const confirmDataLoss = isServerSaving(server);
+    const seen = copyProcess(server);
     host.dialog
         .open(ConfirmationModalComponent, { data: { message: killConfirmationMessage(server) } })
         .afterClosed()
@@ -66,7 +67,7 @@ export function killServer(host: ServerControlHost, server: GameServer): void {
         .subscribe({
             next: (result) => {
                 if (result) {
-                    runKillServer(host, server, confirmDataLoss);
+                    runKillServer(host, server, confirmDataLoss, seen);
                 }
             }
         });
@@ -88,10 +89,16 @@ export function runStopServer(host: ServerControlHost, server: GameServer): void
         });
 }
 
-export function runKillServer(host: ServerControlHost, server: GameServer, confirmDataLoss: boolean): void {
+function copyProcess(server: GameServer): TrackedProcess | null {
+    const process = server.serverProcess;
+    if (!process) return null;
+    return { processId: process.processId, startedAt: process.startedAt, bootId: process.bootId ?? null, startTicks: process.startTicks ?? null };
+}
+
+export function runKillServer(host: ServerControlHost, server: GameServer, confirmDataLoss: boolean, seen: TrackedProcess | null): void {
     host.pendingActions.add(server.id);
     host.gameServersService
-        .killServer(server.id, confirmDataLoss)
+        .killServer(server.id, confirmDataLoss, seen)
         .pipe(first())
         .subscribe({
             next: () => {
