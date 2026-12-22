@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
+import { RunningDots } from '../../../ui/running-dots';
 import { Select } from '../../../ui/select';
 import { useAuth, useAuthState } from '../../../core/auth-context';
 import { isAbort } from '../../../core/auth';
@@ -80,7 +81,7 @@ export function ToolsPage() {
     return <AdminPage tab="Tools" overlay={confirm ? <AdminDialog confirm={confirm} onClose={() => setConfirm(undefined)} /> : null}>
         <div className="uid">Your account ID <span className="mono">{account?.id}</span></div>
         <div className="tg">{groups.map(([icon, title, tools, disabled]) => <div className="pn tc" key={title}><h3><i className="mi">{icon}</i>{title}</h3>{tools.map(tool => <div className="tl" key={tool.name}><div className="f"><b>{tool.name}</b><small>{tool.detail}</small></div>{running.includes(tool.name)
-            ? <button type="button" className="gb run dis" aria-disabled="true"><span className="spin" role="status" aria-label={`${tool.name} running`} />Running</button>
+            ? <button type="button" className="gb run dis" aria-disabled="true"><RunningDots label={`${tool.name} running`} />Running</button>
             : <button type="button" className="gb run" disabled={disabled} aria-label={`Run ${tool.name}`} onClick={() => start(tool)}><i className="mi">play_arrow</i>Run</button>}</div>)}</div>)}
             {permissions.includes('SUPERADMIN') ? <Impersonate /> : null}</div>
     </AdminPage>;

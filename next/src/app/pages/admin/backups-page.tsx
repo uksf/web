@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ApiError } from '../../../core/api';
+import { RunningDots } from '../../../ui/running-dots';
 import { useCore } from '../../core-context';
 import { useApiQuery } from '../../query';
 import { PageFailed, QueryView } from '../../states';
@@ -83,7 +84,7 @@ function Backups({ entries, refetch }: { entries: BackupEntry[]; refetch: () => 
         );
     } });
     return <>
-        <div className="bh">{active ? <><button type="button" className="gd" disabled>Running…</button><span className="spin2" role="status" aria-label="Backup running" /></> : <button type="button" className="gd" disabled={!runsKnown} onClick={runNow}>Run backup now</button>}<button type="button" className="ib" aria-label="Refresh" onClick={() => { refetch(); void runsQuery.refetch(); }}><i className="mi">refresh</i></button></div>
+        <div className="bh">{active ? <button type="button" className="gd" disabled><RunningDots label="Backup running" />Running</button> : <button type="button" className="gd" disabled={!runsKnown} onClick={runNow}>Run backup now</button>}<button type="button" className="ib" aria-label="Refresh" onClick={() => { refetch(); void runsQuery.refetch(); }}><i className="mi">refresh</i></button></div>
         <div className="ar">Recent runs</div>{runsQuery.isPending ? <div className="pn lt rt"><div className="est"><span className="spin2" role="status" aria-label="Loading runs" /></div></div> : runsQuery.isError ? <PageFailed title="Backup runs did not load" detail={runsQuery.error?.error} onRetry={() => void runsQuery.refetch()} /> : <Runs runs={runs} />}
         <div className="ar">What is backed up</div>
         <div className="bc"><BackupTree actions={actions} /><BackupEntries entries={entries} onUpdate={update} onDelete={entry => remove([entry], `Stop backing up '${entry.path}'?`)} /></div>

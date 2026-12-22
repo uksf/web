@@ -16,6 +16,8 @@ const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 export const colourOf = (loa: Loa) => stateColours[loa.state] ?? 'late';
 export const covers = (loa: Loa, day: Day) => dayOf(loa.start) <= day && dayOf(loa.end) >= day;
 
+export const onLeave = (loas: Loa[], day: Day) => loas.filter(loa => loa.state !== 2 && covers(loa, day)).length;
+
 export function tagsOf(loa: Loa): Tag[] {
     return [
         ...(loa.late ? [{ text: 'Late', colour: 'late' }] : []),

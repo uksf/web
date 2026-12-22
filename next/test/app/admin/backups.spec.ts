@@ -95,7 +95,7 @@ test('Run backup now asks first, posts, and polls the runs while one is running'
     await expect(dialog).toContainText('This dumps mongo, builds the archive and uploads it.');
     await dialog.getByRole('button', { name: 'Run backup' }).click();
     await expect.poll(() => recorder.last('POST', '/backups/run')?.body).toEqual({});
-    await expect(page.getByRole('button', { name: 'Running…' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Running' })).toBeDisabled();
     await expect(page.locator('.rt .rw')).toHaveCount(6);
     const before = recorder.find('GET', '/backups/runs').length;
     list = [{ ...runningRun, state: 1, archiveName: 'uksf-backup-20261028-025959.zip.enc', fileCount: 990, archiveBytes: 1700 * 1024 * 1024, driveFileId: 'drive28' }, ...runs];

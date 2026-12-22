@@ -3,7 +3,7 @@ import { adminApi, route } from './admin/admin-mocks';
 import { auditRows, paged } from './admin/log-fixtures';
 import { mockModpack } from './modpack/mock-modpack';
 
-test('desktop title and tabs share one row, and a list row uses the shared inset tint', async ({ page }) => {
+test('desktop title and tabs share one row, and a list row has square corners', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await adminApi(page, recorder => [route(recorder, 'get', '/logging/audit', paged(auditRows, 1482))]);
     await page.goto('/admin/audit');
@@ -30,7 +30,7 @@ test('desktop title and tabs share one row, and a list row uses the shared inset
         const style = getComputedStyle(element);
         return { radius: style.borderTopLeftRadius, left: style.borderLeftWidth, cursor: style.cursor };
     });
-    expect(shape, `audit row ${JSON.stringify(shape)}`).toEqual({ radius: '6px', left: '0px', cursor: 'pointer' });
+    expect(shape, `audit row ${JSON.stringify(shape)}`).toEqual({ radius: '0px', left: '0px', cursor: 'pointer' });
 });
 
 test('phone keeps the title above the tabs', async ({ page }) => {
@@ -48,7 +48,7 @@ test('a modpack release row uses the shared list style', async ({ page }) => {
     const row = page.locator('.list-rows > a').first();
     await expect(row).toBeVisible();
     const radius = await row.evaluate(element => getComputedStyle(element).borderTopLeftRadius);
-    expect(radius, `release row radius ${radius}`).toBe('6px');
+    expect(radius, `release row radius ${radius}`).toBe('0px');
 });
 
 test('a focused control uses the brass ring', async ({ page }) => {

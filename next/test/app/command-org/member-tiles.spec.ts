@@ -13,6 +13,6 @@ for (const width of [1100, 1440]) {
         await expect(tiles).toHaveCount(3);
         await expect(tiles.nth(2)).toContainText('Training Flight');
         const gaps = await tiles.evaluateAll(cards => cards.map(card => Math.round(card.getBoundingClientRect().bottom - card.querySelector('.a')!.getBoundingClientRect().bottom)));
-        expect(gaps).toEqual([14, 14, 14]);
+        expect(gaps).toEqual([7, 7, 7]);
     });
 }

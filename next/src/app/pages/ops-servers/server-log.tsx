@@ -54,7 +54,7 @@ export function ServerLog({ server, line, phone, stop }: { server: GameServer; l
     const [follow, setFollow] = useState(!line);
     const [filters, setFilters] = useState<LogFilters>({ levels: [], mods: [], components: [] });
     const [tapped, setTapped] = useState<number | undefined>(line);
-    const rowHeight = phone ? 18 : 20;
+    const rowHeight = 32;
     const tagged = useMemo(() => stream.lines.map((text, index) => ({ n: index + 1, text, tags: lineTags(text) })), [stream.lines]);
     const shown = useMemo(() => tagged.filter(row => passes(row.tags, filters)), [tagged, filters]);
     const options = useMemo(() => ({
@@ -87,7 +87,7 @@ export function ServerLog({ server, line, phone, stop }: { server: GameServer; l
     const rows = shown.slice(start, end).map(row => {
         const mark = row.n === currentLine ? 'cur' : needle && row.text.toLowerCase().includes(needle) ? 'hit' : '';
         const number = <i><button type="button" aria-label={`Line ${row.n} actions`} aria-expanded={row.n === tapped} onClick={event => { event.stopPropagation(); tap(row.n); }}>{row.n}</button></i>;
-        const body = <div className={mark} key={row.n} onClick={() => tap(row.n)}>{number}<LineText line={row.text} query={needle} times={times} /></div>;
+        const body = <div className={row.n === tapped ? `op ${mark}` : mark} key={row.n} onClick={() => tap(row.n)}>{number}<LineText line={row.text} query={needle} times={times} /></div>;
         return row.n === tapped ? [<TapMenu key="tapm" row={row} onCopy={copyLink} />, body] : body;
     });
     const total = shown.length * rowHeight;

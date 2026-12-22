@@ -4,6 +4,7 @@
 .app-apply .k { color: var(--brass); font-family: var(--font); font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .app-apply .stack.hd { gap: 4px; }
 .app-apply h1.ttl { margin: 8px 0 12px; letter-spacing: -1px; }
+@media (min-width: 640px) { .app-apply h1.ttl { font-size: 30px; } }
 .app-apply .mi { font-family: var(--icon); font-style: normal; font-weight: 400; line-height: 1; font-size: 20px; white-space: nowrap; }
 .app-apply .btn .mi { font-size: 20px; margin-right: 8px; }
 .app-apply .btn { color: var(--on-gold); }
