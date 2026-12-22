@@ -27,12 +27,12 @@ try {
   if (watched.some((call) => call.url.includes("/sr1-enabled"))) throw new Error("the page wrote recruiter availability before it was clicked");
   const shot = join(evidence, "01-switch-visible.png");
   await page.screenshot({ path: shot, fullPage: true });
-  const result = { feature: "recruiter-availability", blocked: true, pass: true, reason, clicked: false, evidence, screenshot: shot };
+  const result = { feature: "recruiter-availability", blocked: true, controlVisible: true, reason, clicked: false, evidence, screenshot: shot };
   writeFileSync(join(evidence, "result.json"), JSON.stringify(result, null, 2));
-  console.log(JSON.stringify({ feature: "recruiter-availability", blocked: true, pass: true, evidence }));
+  console.log(JSON.stringify({ feature: "recruiter-availability", blocked: true, controlVisible: true, evidence }));
 } catch (error) {
   if (page) await page.screenshot({ path: join(evidence, "failure.png"), fullPage: true }).catch(() => {});
-  writeFileSync(join(evidence, "result.json"), JSON.stringify({ feature: "recruiter-availability", blocked: true, pass: false, reason, error: String(error) }, null, 2));
+  writeFileSync(join(evidence, "result.json"), JSON.stringify({ feature: "recruiter-availability", blocked: true, controlVisible: false, reason, error: String(error) }, null, 2));
   console.error(String(error));
   process.exitCode = 1;
 } finally {

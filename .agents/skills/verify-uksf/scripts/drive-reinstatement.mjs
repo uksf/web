@@ -28,12 +28,12 @@ try {
   if (watched.some((call) => call.method === "POST" && call.url.includes("/discharges/reinstate"))) throw new Error("the page posted a reinstatement before it was clicked");
   const shot = join(evidence, "01-reinstate-visible.png");
   await page.screenshot({ path: shot, fullPage: true });
-  const result = { feature: "discharge-reinstatement", blocked: true, pass: true, reason, discharge: fixtures.dischargeName, clicked: false, evidence, screenshot: shot };
+  const result = { feature: "discharge-reinstatement", blocked: true, controlVisible: true, reason, discharge: fixtures.dischargeName, clicked: false, evidence, screenshot: shot };
   writeFileSync(join(evidence, "result.json"), JSON.stringify(result, null, 2));
-  console.log(JSON.stringify({ feature: "discharge-reinstatement", blocked: true, pass: true, evidence }));
+  console.log(JSON.stringify({ feature: "discharge-reinstatement", blocked: true, controlVisible: true, evidence }));
 } catch (error) {
   if (page) await page.screenshot({ path: join(evidence, "failure.png"), fullPage: true }).catch(() => {});
-  writeFileSync(join(evidence, "result.json"), JSON.stringify({ feature: "discharge-reinstatement", blocked: true, pass: false, reason, error: String(error) }, null, 2));
+  writeFileSync(join(evidence, "result.json"), JSON.stringify({ feature: "discharge-reinstatement", blocked: true, controlVisible: false, reason, error: String(error) }, null, 2));
   console.error(String(error));
   process.exitCode = 1;
 } finally {
