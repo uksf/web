@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { http, HttpResponse } from 'msw';
+import { apiUrl } from '../mock-api';
 import { now, workshopMods } from './fixtures';
 import { mockModpack, type ModpackData } from './mock-modpack';
 
@@ -131,6 +133,25 @@ test('the mod name opens its Steam and release links', async ({ page }) => {
     await row(page, '@CBA_A3').getByRole('button', { name: '@CBA_A3' }).click();
     await expect(row(page, '@CBA_A3').getByRole('link', { name: /^Steam Workshop ?450815000$/ })).toHaveAttribute('href', 'https://steamcommunity.com/sharedfiles/filedetails/?id=450815000');
     await expect(row(page, '@CBA_A3').getByRole('link', { name: /^Added with ?5\.19\.0$/ })).toHaveAttribute('href', '/modpack/releases?version=5.19.0');
+});
+
+test('a failed Steam date query is unknown until retry', async ({ page }) => {
+    const gate = { fail: true };
+    await mockModpack(page, 'member', () => undefined, [
+        http.get(`${apiUrl}/workshop/updatedDates`, () => gate.fail
+            ? HttpResponse.json({ error: 'Steam dates unavailable', statusCode: 502, detailCode: 0, validation: { reports: [] } }, { status: 502 })
+            : HttpResponse.json([{ steamId: '450814997', updatedDate: '2026-10-26T10:00:00Z' }]))
+    ]);
+    await page.goto('/modpack/workshop');
+    const failed = page.getByRole('alert');
+    await expect(failed).toContainText('Steam update dates did not load');
+    await expect(failed).toContainText('Steam dates unavailable');
+    await expect(row(page, 'EW Drone Jammer')).toContainText('Update status unknown');
+    await expect(section(page, 'Updates available')).toHaveCount(0);
+    gate.fail = false;
+    await failed.getByRole('button', { name: 'Try again' }).click();
+    await expect(section(page, 'Updates available')).toContainText('EW Drone Jammer');
+    await expect(row(page, 'EW Drone Jammer')).toContainText('Updated on Steam 26 Oct');
 });
 
 test('phone rows keep uninstall in the actions menu', async ({ page }) => {

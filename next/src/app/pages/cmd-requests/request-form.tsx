@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { Combobox } from '../../../ui/combobox';
 import { ChipPicker, type Option } from './chip-picker';
+import { OptionsStatus, optionsReady } from './options-status';
 import { createPath, multiRecipient, useMembers, usePositions, useValueOptions, valueLabel, type RequestKind } from './request-kinds';
 import { useSend, type Call } from './send';
 
@@ -33,7 +34,8 @@ export function RequestForm({ kind, memberIds, onDone, footer }: { kind: Exclude
     const { pending, send } = useSend(onDone);
     const targets = multi ? recipients : recipient ? [recipient] : [];
     const needsValue = kind !== 'discharge' && kind !== 'medic';
-    const ready = targets.length > 0 && (!needsValue || !!value) && (kind !== 'position' || !!secondary) && !!reason.trim();
+    const checks = [members.check, ...values.checks];
+    const ready = optionsReady(checks) && targets.length > 0 && (!needsValue || !!value) && (kind !== 'position' || !!secondary) && !!reason.trim();
     const formId = `cmdreq-form-${kind}`;
     const submit = async (event: FormEvent) => {
         event.preventDefault();
@@ -49,9 +51,10 @@ export function RequestForm({ kind, memberIds, onDone, footer }: { kind: Exclude
     const label = kind === 'discharge' ? 'Submit discharge request' : targets.length > 1 ? `Submit ${targets.length} requests` : 'Submit request';
     return <>
         <form id={formId} className="frm" onSubmit={submit} aria-label={kind}>
-            {multi ? <ChipPicker label="Recipients" placeholder="Add recipient" options={members} value={recipients} onChange={setRecipients} /> : <Pick label="Recipient" options={members} value={recipient} onChange={pickRecipient} />}
-            {kind !== 'discharge' ? <Pick label={valueLabel[kind]!} options={values} value={value} optional={kind === 'medic'} onChange={next => { setValue(next); setSecondary(''); }} /> : null}
+            {multi ? <ChipPicker label="Recipients" placeholder="Add recipient" options={members.options} value={recipients} onChange={setRecipients} /> : <Pick label="Recipient" options={members.options} value={recipient} onChange={pickRecipient} />}
+            {kind !== 'discharge' ? <Pick label={valueLabel[kind]!} options={values.options} value={value} optional={kind === 'medic'} onChange={next => { setValue(next); setSecondary(''); }} /> : null}
             {kind === 'position' ? <Pick label="Position" options={positions} value={secondary} onChange={setSecondary} /> : null}
+            <OptionsStatus checks={checks} />
             {kind === 'discharge' ? <div className="hint2 warn"><i className="mi" aria-hidden="true">warning</i><span>When it is approved, they are discharged and removed from every unit</span></div> : null}
             <div className="cf"><label htmlFor={`${formId}-reason`}>Reason</label><textarea id={`${formId}-reason`} className="rsx" placeholder="Why is this needed?" value={reason} onChange={event => setReason(event.target.value)} /></div>
         </form>

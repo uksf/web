@@ -8,15 +8,24 @@ export type ActiveAlert = { rule: string; target: string; level: 'amber' | 'red'
 export type ResourceSample = { at: string; interval: number; host: HostSample; groups: GroupSample[]; arma: ArmaSample[]; processes: ProcessSample[]; collectorMs: number | null; alerts: ActiveAlert[] };
 export type HeadlessFps = { name: string; fps: number | null };
 export type RunningServer = { id: string; name: string; fps: number | null; aiCount: number; mission: string | null; startedAt: string | null; headless: HeadlessFps[] };
-export type ResourcesLive = { supported: boolean; storing: boolean; samples: ResourceSample[]; latest: ResourceSample | null; servers?: RunningServer[] };
+export type ResourcesLive = { supported: boolean; storing: boolean; samples: ResourceSample[]; latest: ResourceSample | null; servers?: RunningServer[]; serversRevision?: number; serversSampleAt?: string | null };
+
+export const readingSampleAt = (args: unknown[]): string | undefined => typeof args[2] === 'string' && args[2] ? args[2] : undefined;
+export const snapshotSampleAt = (data: ResourcesLive): string | undefined => Object.hasOwn(data, 'serversSampleAt') ? data.serversSampleAt ?? undefined : data.latest?.at;
+
+export const acceptServerReading = (known: number | undefined, revision: number): boolean => {
+    const current = known ?? 0;
+    if (revision <= 0) return current <= 0;
+    return current <= 0 || revision >= current;
+};
 export type ResourceRun = { id: string; kind: 'op' | 'untracked'; runKey: string; label: string; start: string; end: string | null; instances: string[] };
 export type ResourceEvent = { id: string; rule: string; target: string; label: string; level: 'amber' | 'red'; start: string; end: string | null; peak: number | null; detail: string; lastSeen: string };
 export type HistorySeries = { label: string; unit: string; avg: (number | null)[]; min: (number | null)[]; max: (number | null)[] };
 export type ResourceHistory = { times: number[]; series: Record<string, HistorySeries>; downsampled: boolean };
 
-export type ChartLine = { label: string; values: (number | null)[] };
+export type ChartLine = { id?: string; label: string; values: (number | null)[] };
 export type ChartBand = { from: number; to: number; level: 'amber' | 'red' };
-export type ChartData = { title: string; info?: string; unit: string; max: number | null; lines: ChartLine[]; bands?: ChartBand[] };
+export type ChartData = { title: string; note?: string; info?: string; unit: string; max: number | null; lines: ChartLine[]; bands?: ChartBand[] };
 
 export const serverLoadNote = 'Main game thread busy time, as a % of one core. Near 100% the server falls behind and players see lag.';
 export const liveWindowMs = 15 * 60 * 1000;
@@ -79,14 +88,22 @@ export function appendLive(samples: ResourceSample[], sample: ResourceSample): R
 const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const same = (left: string, right: string) => left.toLowerCase() === right.toLowerCase();
 
+const managedServerId = (series: string) => /^gs:([^:]+)(?::hc\d+)?$/.exec(series)?.[1];
+
 export function serverFor(arma: ArmaSample, servers: RunningServer[]): RunningServer | undefined {
-    const prefixed = servers.find(server => arma.series === `gs:${server.id}` || arma.series.startsWith(`gs:${server.id}:`));
-    return prefixed ?? servers.find(server => same(server.name, arma.label) || server.headless.some(client => same(client.name, arma.label)));
+    if (!arma.managed) return undefined;
+    const id = managedServerId(arma.series);
+    return id ? servers.find(server => server.id === id) : undefined;
 }
 
+const headlessFps = (server: RunningServer, name: string) => {
+    const matches = server.headless.filter(client => same(client.name, name));
+    return matches.length === 1 ? matches[0].fps : null;
+};
+
 export function instanceFps(arma: ArmaSample, server?: RunningServer): number | null {
-    if (!server) return null;
-    return arma.role === 'hc' ? server.headless.find(client => same(client.name, arma.label))?.fps ?? null : server.fps;
+    if (!server || !arma.managed) return null;
+    return arma.role === 'hc' ? headlessFps(server, arma.label) : server.fps;
 }
 
 export function instanceAi(arma: ArmaSample, server?: RunningServer): number | null {
@@ -114,18 +131,50 @@ export function groupMission(instances: ArmaSample[], servers: RunningServer[]):
 
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
-export function liveCharts(samples: ResourceSample[]): ChartData[] {
+export type FpsSnap = { at: string; servers: RunningServer[] };
+
+export function pruneSnaps(snaps: FpsSnap[], at: string): FpsSnap[] {
+    const now = Date.parse(at);
+    return snaps.filter(snap => snap.at !== at && now - Date.parse(snap.at) <= liveWindowMs);
+}
+
+type ReadingLine = { id: string; label: string; server: string; client?: string };
+
+function readingLines(samples: { at: string }[], snaps: FpsSnap[], clients: boolean, pick: (server: RunningServer) => number | null): ChartLine[] {
+    const shown = snaps.filter(snap => samples.some(sample => sample.at === snap.at));
+    const lines = new Map<string, ReadingLine>();
+    for (const snap of shown) for (const server of snap.servers) {
+        lines.set(`gs:${server.id}`, { id: `gs:${server.id}`, label: server.name, server: server.id });
+        if (clients) for (const client of server.headless) {
+            const id = `gs:${server.id}/${client.name.toLowerCase()}`;
+            lines.set(id, { id, label: client.name, server: server.id, client: client.name });
+        }
+    }
+    return [...lines.values()].map(line => ({ id: line.id, label: line.label, values: samples.map(sample => {
+        const server = shown.find(snap => snap.at === sample.at)?.servers.find(item => item.id === line.server);
+        if (!server) return null;
+        return line.client === undefined ? pick(server) : headlessFps(server, line.client);
+    }) }));
+}
+
+const sinceOpened = 'Live since this page opened';
+
+export function liveCharts(samples: ResourceSample[], snaps: FpsSnap[], phone: boolean): ChartData[] {
     const series = new Map<string, string>();
     for (const sample of samples) for (const arma of sample.arma) series.set(arma.series, arma.label);
-    const arma = (pick: (instance: ArmaSample) => number | null) => [...series].map(([key, label]) => ({ label, values: samples.map(sample => { const found = sample.arma.find(item => item.series === key); return found ? pick(found) : null; }) }));
+    const load = [...series].map(([id, label]) => ({
+        id, label, values: samples.map(sample => sample.arma.find(item => item.series === id)?.mainThread ?? null)
+    }));
+    const memory = { id: 'memory', label: 'Memory', values: samples.map(sample => round1((sample.host.memTotalMiB - sample.host.memAvailableMiB) / 1024)) };
+    const swap = { id: 'swap', label: 'Swap', values: samples.map(sample => round1(sample.host.swapUsedMiB / 1024)) };
     const nets = (pick: (net: NetSample) => number | null) => samples.map(sample => round1(sample.host.nets.reduce((total, net) => total + (pick(net) ?? 0), 0) / 1024));
     const charts: ChartData[] = [
-        { title: 'Arma server load', info: serverLoadNote, unit: '%', max: 100, lines: arma(instance => instance.mainThread) },
-        { title: 'Players', unit: '', max: null, lines: arma(instance => instance.players).filter(line => line.values.some(value => value !== null)) },
-        { title: 'Arma CPU (cores)', unit: '', max: null, lines: arma(instance => instance.cpu === null ? null : instance.cpu / 100) },
-        { title: 'Host CPU', unit: '%', max: 100, lines: [{ label: 'Host CPU', values: samples.map(sample => hostCpuPercent(sample.host)) }] },
-        { title: 'Memory used (GiB)', unit: '', max: null, lines: [{ label: 'Memory', values: samples.map(sample => round1((sample.host.memTotalMiB - sample.host.memAvailableMiB) / 1024)) }, { label: 'Swap', values: samples.map(sample => round1(sample.host.swapUsedMiB / 1024)) }] },
-        { title: 'Network (MiB/s)', unit: '', max: null, lines: [{ label: 'Out', values: nets(net => net.txKiBs) }, { label: 'In', values: nets(net => net.rxKiBs) }] }
+        { title: 'Arma server load', info: serverLoadNote, unit: '%', max: 100, lines: load },
+        { title: 'Server FPS', note: sinceOpened, unit: '', max: null, lines: readingLines(samples, snaps, true, server => server.fps) },
+        ...phone ? [] : [{ title: 'AI units', note: sinceOpened, unit: '', max: null, lines: readingLines(samples, snaps, false, server => server.aiCount) }],
+        { title: 'Host CPU', unit: '%', max: 100, lines: [{ id: 'host-cpu', label: 'Host CPU', values: samples.map(sample => hostCpuPercent(sample.host)) }] },
+        { title: 'Memory used (GiB)', unit: '', max: null, lines: phone ? [memory] : [memory, swap] },
+        ...phone ? [] : [{ title: 'Network (MiB/s)', unit: '', max: null, lines: [{ id: 'net-out', label: 'Out', values: nets(net => net.txKiBs) }, { id: 'net-in', label: 'In', values: nets(net => net.rxKiBs) }] }]
     ];
     return charts.filter(chart => chart.lines.length > 0);
 }

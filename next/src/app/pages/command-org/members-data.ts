@@ -19,8 +19,8 @@ export function useMembersState() {
     const filter = params.get('filter') ?? '';
     const page = Math.max(0, Number(params.get('page') ?? 0) || 0);
     const size = Math.max(1, Number(params.get('size') ?? 15) || 15);
-    const sortParam = `${params.get('sort') ?? 'name'}:${params.get('dir') ?? '1'}`;
-    const sort = sorts.some(item => item.value === sortParam) ? sortParam : 'name:1';
+    const sortParam = `${params.get('sort') ?? 'rank'}:${params.get('dir') ?? '1'}`;
+    const sort = sorts.some(item => item.value === sortParam) ? sortParam : 'rank:1';
     const view: ViewMode = viewModes.find(([mode]) => mode === params.get('view'))?.[0] ?? 'all';
     const grouped = params.get('group') === 'true';
     const selected = params.get('member');

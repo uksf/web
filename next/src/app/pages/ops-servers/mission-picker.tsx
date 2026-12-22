@@ -7,7 +7,9 @@ const latestCount = 6;
 const played = (mission: Mission) => new Date(mission.lastModified).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
 function Option({ mission, index, active, onChoose }: { mission: Mission; index: number; active: boolean; onChoose: () => void }) {
-    return <div className={active ? 'o on' : 'o'} role="option" id={`${listId}-${index}`} aria-selected={active} title={mission.path} onMouseDown={event => { event.preventDefault(); onChoose(); }}><b>{mission.name}</b><span className="f" /><small>{`${mission.map} · ${played(mission)}`}</small></div>;
+    return <div className={active ? 'o on' : 'o'} role="option" id={`${listId}-${index}`} aria-selected={active} title={mission.path}
+        onMouseDown={event => { event.preventDefault(); onChoose(); }}>
+        <b>{mission.name}</b><span className="f" /><small>{`${mission.map} · ${played(mission)}`}</small></div>;
 }
 
 export function MissionPicker({ missions, value, disabled, pending, onChange, onLaunch }: { missions: Mission[]; value: Mission | null; disabled: boolean; pending: boolean; onChange: (mission: Mission) => void; onLaunch: () => void }) {
@@ -25,9 +27,22 @@ export function MissionPicker({ missions, value, disabled, pending, onChange, on
         else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setOpen(false); setQuery(''); }
     };
     const blocked = disabled || pending || open || !value;
-    const launch = <button type="button" className={blocked ? 'b1 off' : 'b1'} disabled={blocked} onClick={onLaunch}><i className={pending ? 'mi spin' : 'mi'}>{pending ? 'autorenew' : 'play_arrow'}</i>{pending ? 'Launching' : 'Launch'}</button>;
-    if (!open) return <div className="lrow"><button type="button" className="pick" role="combobox" aria-label="Mission" aria-expanded={false} aria-controls={listId} disabled={disabled || pending} onClick={() => { setActive(0); setOpen(true); }}><span className={value ? 'val' : undefined}>{value ? missionLabel(value) : 'Select mission'}</span><i className="mi">arrow_drop_down</i></button>{launch}</div>;
+    const launch = <button type="button" className={blocked ? 'b1 off' : 'b1'} disabled={blocked} onClick={onLaunch}>
+        <i className={pending ? 'mi spin' : 'mi'}>{pending ? 'autorenew' : 'play_arrow'}</i>
+        {pending ? 'Launching' : 'Launch'}</button>;
+    if (!open) return <div className="lrow">
+        <button type="button" className="pick" role="combobox" aria-label="Mission" aria-expanded={false} aria-controls={listId} disabled={disabled || pending}
+        onClick={() => { setActive(0); setOpen(true); }}>
+        <span className={value ? 'val' : undefined}>{value ? missionLabel(value) : 'Select mission'}</span><i className="mi">arrow_drop_down</i></button>
+        {launch}</div>;
     const header = needle ? `${shown.length} matching` : 'Latest missions';
-    return <><div className="lrow"><div className="pick"><input className="val" role="combobox" aria-label="Mission" aria-expanded aria-controls={listId} aria-activedescendant={shown[active] ? `${listId}-${active}` : undefined} autoFocus placeholder="Type to filter" value={query} onChange={event => { setQuery(event.target.value); setActive(0); }} onKeyDown={keys} onBlur={() => { setOpen(false); setQuery(''); }} /><i className="mi">arrow_drop_up</i></div>{launch}</div>
-        <div className="dd" role="listbox" id={listId} aria-label="Missions"><div className="gh" role="presentation">{header}</div>{shown.map((mission, index) => <Option mission={mission} index={index} active={index === active} onChoose={() => choose(mission)} key={mission.path} />)}{needle ? null : <div className="more">{`Type to filter all ${missions.length} missions by name or map`}</div>}</div></>;
+    return <><div className="lrow"><div className="pick">
+        <input className="val" role="combobox" aria-label="Mission" aria-expanded aria-controls={listId}
+        aria-activedescendant={shown[active] ? `${listId}-${active}` : undefined} autoFocus placeholder="Type to filter" value={query}
+        onChange={event => { setQuery(event.target.value); setActive(0); }} onKeyDown={keys}
+        onBlur={() => { setOpen(false); setQuery(''); }} />
+        <i className="mi">arrow_drop_up</i></div>{launch}</div>
+        <div className="dd" role="listbox" id={listId} aria-label="Missions"><div className="gh" role="presentation">{header}</div>
+            {shown.map((mission, index) => <Option mission={mission} index={index} active={index === active} onChoose={() => choose(mission)} key={mission.path} />)}
+            {needle ? null : <div className="more">{`Type to filter all ${missions.length} missions by name or map`}</div>}</div></>;
 }

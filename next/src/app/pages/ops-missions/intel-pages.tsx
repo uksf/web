@@ -33,7 +33,9 @@ function IntelView({ place, page }: { place: Place; page: IntelPage }) {
     const [failed, setFailed] = useState('');
     const back = placePath(place);
     const confirmDelete = () => send('DELETE', `/intelpages/${page.id}`).then(() => navigate(back), error => { setDeleting(false); setFailed(errorText(error, 'Delete failed')); });
-    const dialog = deleting ? <div className="dialogs app-dialogs"><ConfirmOverlay title={pending ? 'Deleting' : `Delete the intel page ${page.title}?`} detail="This cannot be undone" action="Delete intel page" onCancel={() => setDeleting(false)} onConfirm={pending ? undefined : confirmDelete} /></div> : null;
+    const dialog = deleting ? <div className="dialogs app-dialogs">
+        <ConfirmOverlay title={pending ? 'Deleting' : `Delete the intel page ${page.title}?`} detail="This cannot be undone"
+        action="Delete intel page" onCancel={() => setDeleting(false)} onConfirm={pending ? undefined : confirmDelete} /></div> : null;
     return <OpsLayout tab="Campaigns" variant="c6" after={dialog}>
         <Body>
             <Pickers place={place} />
@@ -42,7 +44,8 @@ function IntelView({ place, page }: { place: Place; page: IntelPage }) {
                     <div className="detail-title"><b className="h2x">{page.title}</b></div>
                     <div className="detail-actions">
                         <Link className="b3 intel-back" to={back} aria-label={`Back to ${owner}`}><Icon name="arrow_back" /><span>Back</span></Link>
-                        {can.command ? <><LinkButton kind="b2" icon="edit" label="Edit" to={`${back}/intel/${page.id}/edit`} /><button type="button" className="b3" aria-label="Delete intel page" onClick={() => setDeleting(true)}><Icon name="delete_outline" className="dlx" /></button></> : null}
+                        {can.command ? <><LinkButton kind="b2" icon="edit" label="Edit" to={`${back}/intel/${page.id}/edit`} />
+                            <button type="button" className="b3" aria-label="Delete intel page" onClick={() => setDeleting(true)}><Icon name="delete_outline" className="dlx" /></button></> : null}
                     </div>
                 </div>
                 {failed ? <div className="err" role="alert">{failed}</div> : null}
@@ -87,11 +90,15 @@ function useIntelPage(place: Place) {
 }
 
 function Missing({ place }: { place: Place }) {
-    return <OpsLayout tab="Campaigns" variant="c4"><Body><Pickers place={place} /><StateCard icon="search_off" title="Intel page not found" detail="The page may have been deleted, or the link is wrong" action={<LinkButton kind="b2" icon="arrow_back" label="Back" to={placePath(place)} />} /></Body></OpsLayout>;
+    return <OpsLayout tab="Campaigns" variant="c4"><Body><Pickers place={place} />
+        <StateCard icon="search_off" title="Intel page not found" detail="The page may have been deleted, or the link is wrong"
+        action={<LinkButton kind="b2" icon="arrow_back" label="Back" to={placePath(place)} />} /></Body></OpsLayout>;
 }
 
 function CommandOnly({ place }: { place: Place }) {
-    return <OpsLayout tab="Campaigns" variant="c4"><Body><Pickers place={place} /><StateCard icon="lock" title="Command only" detail="Only Command can write intel pages" action={<LinkButton kind="b2" icon="arrow_back" label="Back" to={placePath(place)} />} /></Body></OpsLayout>;
+    return <OpsLayout tab="Campaigns" variant="c4"><Body><Pickers place={place} />
+        <StateCard icon="lock" title="Command only" detail="Only Command can write intel pages"
+        action={<LinkButton kind="b2" icon="arrow_back" label="Back" to={placePath(place)} />} /></Body></OpsLayout>;
 }
 
 export function IntelViewPage() {

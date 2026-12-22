@@ -1,13 +1,13 @@
 import { Fragment, useState } from 'react';
 import { useCore } from '../../core-context';
-import { useApiMutation, useApiQuery, useSetApiData } from '../../query';
+import { isApiError, useApiMutation, useApiQuery, useSetApiData } from '../../query';
 import { usePhone } from '../../shell/use-phone';
 import { QueryView } from '../../states';
 import { CommandFrame } from './command-frame';
 import { ConfirmDialog, holdersSummary } from './confirm-dialog';
 import { barWidth, holders, useCensus, useDelete, useIsAdmin, useShowError } from './data';
 import { emptyRank, RankRowForm, RankSheet, type RankDraft } from './rank-form';
-import { useReorder } from './reorder';
+import { moveItem, useReorder } from './reorder';
 import type { Rank } from './types';
 
 const columns = '28px minmax(0,1.4fr) minmax(0,.75fr) minmax(0,.65fr) minmax(0,1.3fr) 120px 64px';
@@ -28,7 +28,7 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
     const census = useCensus();
     const setData = useSetApiData();
     const showError = useShowError();
-    const { api } = useCore();
+    const { api, messages } = useCore();
     const [form, setForm] = useState<Form | null>(null);
     const [deleting, setDeleting] = useState<Rank | null>(null);
     const [busy, setBusy] = useState(false);
@@ -38,7 +38,7 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
     const order = useApiMutation<Rank[], Rank[]>('POST', '/ranks/order');
     const store = (next: Rank[]) => setData<Rank[]>('/ranks', () => next);
     const fail = (error: unknown) => { setBusy(false); showError(error); };
-    const saveOrder = (next: Rank[]) => { store(next); order.mutate(next, { onSuccess: store, onError: fail }); };
+    const saveOrder = (next: Rank[]) => order.mutate(next, { onSuccess: store, onError: fail });
     const reorder = useReorder(ranks, saveOrder, order.isPending);
     const count = (rank: Rank) => census.data?.data.filter(member => member.rankObject?.name === rank.name).length ?? 0;
     const most = Math.max(0, ...ranks.map(count));
@@ -54,15 +54,21 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
             onSuccess: async () => {
                 try {
                     const fresh = await api.request<Rank[]>('GET', '/ranks');
+                    store(fresh);
                     if (form.mode === 'insert') {
                         const created = fresh.find(rank => rank.name === draft.name);
+                        if (!created) throw new Error('Created rank was not found in the refreshed list');
                         const others = fresh.filter(rank => rank !== created);
-                        const placed = created ? [...others.slice(0, form.index), created, ...others.slice(form.index)] : fresh;
+                        const placed = [...others.slice(0, form.index), created, ...others.slice(form.index)];
                         store(await api.request<Rank[]>('POST', '/ranks/order', placed));
                     } else store(fresh);
                     setBusy(false);
                     setForm(null);
-                } catch (error) { fail(error); }
+                } catch (error) {
+                    setBusy(false);
+                    setForm(null);
+                    messages.show(`${draft.name} was created, but its list or order could not be updated: ${isApiError(error) && error.error ? error.error : error instanceof Error ? error.message : 'Request failed'}. Refresh before retrying.`);
+                }
             },
             onError: fail
         });
@@ -75,7 +81,7 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
         const names = holders(census.data, member => member.rankObject?.name === deleting.name);
         return { title: `Delete ${deleting.name}?`, ...holdersSummary(names.length, 'rank', 'They lose the rank and get a notification'), members: names, action: 'Delete rank' };
     })() : null;
-    const dialog = confirmation ? <ConfirmDialog confirmation={confirmation} pending={remove.isPending} onConfirm={confirmDelete} onClose={() => setDeleting(null)} /> : null;
+    const dialog = confirmation ? <ConfirmDialog confirmation={confirmation} pending={remove.isPending} census={census} onConfirm={confirmDelete} onClose={() => setDeleting(null)} /> : null;
 
     if (phone) {
         const editing = form?.mode === 'edit' ? form.rank : undefined;
@@ -84,7 +90,11 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
             <div className="pn r7l">{ranks.map((rank, index) => {
                 const members = count(rank);
                 const body = <><span><b>{rank.name}</b><span className="ab">{rank.abbreviation}{members ? ` · ${members} ${members === 1 ? 'member' : 'members'}` : ''}</span></span>{admin ? <i className="mi">chevron_right</i> : null}</>;
-                return admin ? <div key={rank.id} style={{ display: 'flex', alignItems: 'center' }}><button className="r7r hd" {...reorder.handle(rank, index, rank.name)} style={{ width: 'auto', minHeight: 58, padding: '0 0 0 10px' }}><i className="mi dg">drag_indicator</i></button><button type="button" className="r7r" onClick={() => setForm({ mode: 'edit', rank })}>{body}</button></div> : <div key={rank.id} className="r7r">{body}</div>;
+                return admin ? <div key={rank.id} style={{ display: 'flex', alignItems: 'center' }}>
+                    <button type="button" className="hd" aria-label={`Move ${rank.name} up`} disabled={index === 0 || order.isPending} onClick={() => saveOrder(moveItem(ranks, index, index - 1))} style={{ minWidth: 44, minHeight: 44, opacity: index === 0 || order.isPending ? 0.35 : 1 }}><i className="mi" aria-hidden="true">arrow_upward</i></button>
+                    <button type="button" className="hd" aria-label={`Move ${rank.name} down`} disabled={index === ranks.length - 1 || order.isPending} onClick={() => saveOrder(moveItem(ranks, index, index + 1))} style={{ minWidth: 44, minHeight: 44, opacity: index === ranks.length - 1 || order.isPending ? 0.35 : 1 }}><i className="mi" aria-hidden="true">arrow_downward</i></button>
+                    <button type="button" className="r7r" onClick={() => setForm({ mode: 'edit', rank })}>{body}</button>
+                </div> : <div key={rank.id} className="r7r">{body}</div>;
             })}</div>
             {form ? <RankSheet key={editing?.id ?? 'new'} initial={editing ? draftOf(editing) : emptyRank} editing={editing} subtitle={editing ? `${editing.abbreviation} · ${count(editing)} members` : undefined} pending={busy} onSubmit={submit} onCancel={() => setForm(null)} onDelete={editing ? () => setDeleting(editing) : undefined} /> : null}
             {dialog}

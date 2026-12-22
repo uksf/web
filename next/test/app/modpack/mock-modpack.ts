@@ -41,6 +41,8 @@ export function modpackHandlers(data: ModpackData, sent: Sent[], overrides: Requ
         http.get(`${apiUrl}/workshop`, () => HttpResponse.json(data.mods)),
         http.get(`${apiUrl}/workshop/updatedDates`, () => HttpResponse.json(updatedDates)),
         http.get(`${apiUrl}/workshop/:id`, ({ params }) => HttpResponse.json((data.mods as { id: string }[]).find(item => item.id === params.id))),
+        http.post(`${apiUrl}/modpack/newbuild`, async ({ request }) => { await record(request); return HttpResponse.json({ id: 'build-created' }); }),
+        http.post(`${apiUrl}/modpack/builds/:id/rebuild`, async ({ request }) => { await record(request); return HttpResponse.json({ id: 'build-rebuilt' }); }),
         http.post(`${apiUrl}/modpack/*`, ({ request }) => record(request)),
         http.put(`${apiUrl}/modpack/*`, ({ request }) => record(request)),
         http.patch(`${apiUrl}/modpack/*`, async ({ request }) => { const body = await read(request.clone()); await record(request); return HttpResponse.json(body); }),

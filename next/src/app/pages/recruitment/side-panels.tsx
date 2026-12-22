@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useCore } from '../../core-context';
 import { useApiQuery, useSetApiData } from '../../query';
 import { type AccountSettings, type Activity, type FunnelData, type FunnelResponse, paths, type StatsResponse } from './recruitment-data';
+import { QueryNotice } from './query-notice';
 
 type Period = 'month' | 'total';
 
@@ -15,10 +16,14 @@ type Mutation = { id: string; sr1Enabled: boolean };
 export function useSettingMutation() {
     const setData = useSetApiData();
     const { api } = useCore();
-    const mutation = useMutation({ mutationFn: ({ id, sr1Enabled }: Mutation) => api.request<{ sr1Enabled: boolean }>('PUT', `/recruitment/recruiters/${id}/sr1-enabled`, { sr1Enabled }) });
-    const save = (id: string, sr1Enabled: boolean) => mutation.mutateAsync({ id, sr1Enabled }).then(saved => {
-        setData<StatsResponse | undefined>(paths.stats, current => current && { ...current, activity: current.activity.map(item => item.account.id === id ? { ...item, account: { ...item.account, settings: { ...item.account.settings, sr1Enabled: saved.sr1Enabled } } } : item) });
+    const mutation = useMutation({
+        mutationFn: async ({ id, sr1Enabled }: Mutation) => {
+            const saved = await api.request<{ sr1Enabled: boolean }>('PUT', `/recruitment/recruiters/${id}/sr1-enabled`, { sr1Enabled });
+            const withSetting = (item: Activity) => item.account.id === id ? { ...item, account: { ...item.account, settings: { ...item.account.settings, sr1Enabled: saved.sr1Enabled } } } : item;
+            setData<StatsResponse | undefined>(paths.stats, current => current && { ...current, activity: current.activity.map(withSetting) });
+        }
     });
+    const save = (id: string, sr1Enabled: boolean) => mutation.mutateAsync({ id, sr1Enabled });
     return { save, pending: mutation.isPending, error: mutation.isError };
 }
 
@@ -50,9 +55,9 @@ export function ActivityPanel({ activity, lead, me, phone }: { activity: Activit
 const share = (data: FunnelData, count: number) => data.stages.infoPageViews ? count / data.stages.infoPageViews * 100 : 0;
 
 export function formatDuration(seconds: number): string {
-    if (seconds === 0) return '0s';
-    const minutes = Math.floor(seconds / 60);
-    const rest = Math.round(seconds % 60);
+    const rounded = Math.round(seconds);
+    const minutes = Math.floor(rounded / 60);
+    const rest = rounded % 60;
     return minutes === 0 ? `${rest}s` : `${minutes}m ${String(rest).padStart(2, '0')}s`;
 }
 
@@ -79,6 +84,7 @@ export function StatisticsPanel({ stats }: { stats: StatsResponse | undefined })
     return <div className="pn rcq" data-testid="statistics"><h3>Statistics</h3>
         <div className="rcsg" role="radiogroup" aria-label="Period">{option('month', 'Last month')}{option('total', 'Total')}</div>
         {stats ? <div><div className="rcy h"><span /><span>You</span><span>All SR1</span></div>{yours.map((stat, index) => <div className="rcy" key={stat.fieldName}><span>{stat.fieldName}</span><b>{stat.fieldValue}</b><b>{all[index]?.fieldValue ?? ''}</b></div>)}</div> : null}
+        <QueryNotice name="funnel" pending={funnel.isPending} error={funnel.isError} retry={() => void funnel.refetch()} />
         {funnelData ? <Funnel data={funnelData} /> : null}
     </div>;
 }

@@ -21,7 +21,10 @@ export function OpHero({ op, phone }: { op: ScheduledOp; phone: boolean }) {
     const { launchedAt } = op;
     const operation = op.operation ? ` · Operation ${op.operation}` : '';
     const kicker = launchedAt ? `Live now${operation}` : phone ? `Next main op · ${countdown(now, op.start)}` : `Next main op${operation}`;
-    const corner = phone ? null : <div className={launchedAt ? 'cd live' : 'cd'} data-testid="countdown">{launchedAt ? <b><i />Live</b> : <b>{countdown(now, op.start)}</b>}<span className="k">{launchedAt ? `${countdown(launchedAt, now)} in` : 'until start'}</span></div>;
+    const corner = phone ? null : <div className={launchedAt ? 'cd live' : 'cd'} data-testid="countdown">
+        {launchedAt ? <b><i />Live</b> : <b>{countdown(now, op.start)}</b>}
+        <span className="k">{launchedAt ? `${countdown(launchedAt, now)} in` : 'until start'}</span>
+    </div>;
     return <HeroFrame phone={phone} corner={corner} ao={op.ao} tone="main">
         <div className="k">{kicker}</div>
         <h1>{op.title}</h1>
@@ -32,5 +35,9 @@ export function OpHero({ op, phone }: { op: ScheduledOp; phone: boolean }) {
 
 export function LiveBanner({ title, launchedAt, online }: { title: string; launchedAt: Date; online: number | null }) {
     const started = `Started ${formatTime(launchedAt)}`;
-    return <section className="lb" aria-label="Live operation"><i /><b>{title} is live</b><span>{online == null ? started : `${started} · ${online} on TeamSpeak`}</span><span className="f" /><a className="btn sm" href={teamspeakUrl}>Join TeamSpeak</a></section>;
+    return <section className="lb" aria-label="Live operation">
+        <i /><b>{title} is live</b>
+        <span>{online == null ? started : `${started} · ${online} on TeamSpeak`}</span>
+        <span className="f" /><a className="btn sm" href={teamspeakUrl}>Join TeamSpeak</a>
+    </section>;
 }

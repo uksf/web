@@ -10,6 +10,14 @@
     #ops-root.opc.ops-app .pg { padding: 12px 16px 24px; gap: 14px; }
     #ops-root.opc.ops-app .p1tabs { margin: 0 -16px; padding: 0 6px; overflow-x: auto; white-space: nowrap; flex-wrap: nowrap; }
     #ops-root.opc.ops-app .p1tabs a { flex: 0 0 auto; }
+    #ops-root.opc.ops-app .p1tabs .tfd {
+        position: sticky; flex: none; align-self: stretch; width: 56px; display: flex; align-items: center;
+        justify-content: flex-end; margin-left: -56px; right: -6px; z-index: 1; pointer-events: none; color: var(--dust);
+        background: linear-gradient(90deg, rgba(18, 16, 13, 0), #12100d 55%);
+        animation: linear both; animation-timeline: scroll(inline); animation-name: phone-tfd-r;
+    }
+    #ops-root.opc.ops-app .p1tabs .tfd.l { left: -6px; right: auto; margin-left: 0; margin-right: -56px; justify-content: flex-start; background: linear-gradient(270deg, rgba(18, 16, 13, 0), #12100d 55%); animation-name: phone-tfd-l; }
+    #ops-root.opc.ops-app .p1tabs .tfd .mi { font-size: 22px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
     #ops-root.opc.ops-app .nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     #ops-root.opc.ops-app .nav > .sep { display: none; }
     #ops-root.opc.ops-app .nav > .pk { min-width: 0; height: 50px; }
@@ -32,6 +40,9 @@
     #ops-root.opc.ops-app .intel-back span { display: inline; }
     #ops-root.opc.ops-app .detail-actions > :is(.b1, .b2) { flex: 1; justify-content: center; }
     #ops-root.opc.ops-app .facts { flex-direction: column; gap: 6px; font-size: 13.5px; }
+    #ops-root.opc.ops-app .cq .nxl { gap: 10px; border-radius: 8px; background: rgba(90, 160, 240, 0.07); box-shadow: rgba(90, 160, 240, 0.25) 0px 0px 0px 1px inset; }
+    #ops-root.opc.ops-app .nxl .k2 { font-size: 11px; letter-spacing: 1px; }
+    #ops-root.opc.ops-app .nxl b.t { font-size: 19px; }
     #ops-root.opc.ops-app .nxl .ac { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     #ops-root.opc.ops-app .nxl .ac a { justify-content: center; padding: 0 8px; }
     #ops-root.opc.ops-app .galw { overflow-x: auto; scrollbar-width: none; }

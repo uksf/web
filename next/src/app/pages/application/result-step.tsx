@@ -21,10 +21,9 @@ function EditApplication({ account }: { account: ApplicantAccount }) {
     const update = (details: Details) => {
         setPending(true);
         api.request('PUT', `/accounts/${account.id}/application`, details).then(() => {
-            setPending(false);
-            void auth.refresh();
             messages.show('Your application was successfully updated');
-        }, () => { setPending(false); messages.show('Failed to update application'); });
+            return auth.refresh();
+        }, () => { messages.show('Failed to update application'); }).finally(() => setPending(false));
     };
     if (!open) return <section className="pn"><div className="arow"><div><h3>Edit Application</h3><p className="muted sub">Change your experience, background, role preferences and where you heard about UKSF</p></div><span className="sp" /><button type="button" className="btn q sm" onClick={() => setOpen(true)}>Edit</button></div></section>;
     return <section className="edit stack" aria-label="Edit Application"><h3 className="eh">Edit Application</h3><DetailsForm key={JSON.stringify(detailsFrom(account))} ariaLabel="Edit Application" initial={detailsFrom(account)} label="Update" pending={pending} requireChange onSubmit={update} actions={<button type="button" className="btn q" onClick={() => setOpen(false)}>Close</button>} /></section>;
@@ -79,7 +78,8 @@ function Accepted({ account }: { account: ApplicantAccount }) {
 }
 
 export function ResultStep({ account }: { account: ApplicantAccount }) {
-    const state = account.application?.state;
+    if (!account.application) return <div className="fc"><StepHead kicker="Application" title="Application unavailable" /><section className="pn">No application record is available for this account.</section></div>;
+    const state = account.application.state;
     if (state === applicationStates.accepted) return <Accepted account={account} />;
     if (state === applicationStates.rejected) return <Rejected account={account} />;
     return <Submitted account={account} />;

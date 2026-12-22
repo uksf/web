@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { apiUrl } from '../mock-api';
-import { called, ok, openApplication } from './fixtures';
+import { account, apiError, called, ok, openApplication } from './fixtures';
 
 test('a submitted applicant sees the next steps and the latest chat, and sends a message', async ({ page }) => {
     const { calls, hubs } = await openApplication(page, 'submitted');
@@ -24,6 +24,23 @@ test('a submitted applicant sees the next steps and the latest chat, and sends a
     await expect(chat.locator('.m').last()).toContainText('Live reply');
     hubs.send('commentThread', 'DeleteComment', 'live-1');
     await expect(chat.getByText('Live reply')).toHaveCount(0);
+});
+
+test('a failed message keeps the draft and reports the error', async ({ page }) => {
+    let release = () => {};
+    const held = new Promise<void>(resolve => { release = resolve; });
+    await openApplication(page, 'submitted', [http.put(`${apiUrl}/commentthread/thread-1`, async () => {
+        await held;
+        return apiError('Message was rejected');
+    })]);
+    const message = page.getByRole('region', { name: 'Application chat' }).getByLabel('Message');
+    await message.fill('Keep my draft');
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expect(message).toBeDisabled();
+    release();
+    await expect(page.getByRole('dialog')).toContainText('Message was rejected');
+    await expect(message).toHaveValue('Keep my draft');
+    await expect(message).toBeEnabled();
 });
 
 test('an applicant deletes their own message', async ({ page }) => {
@@ -50,11 +67,56 @@ test('an applicant edits the submitted application', async ({ page }) => {
     expect(called(calls, 'PUT', '/accounts/applicant-1/application')[0].body).toEqual({ name: '', armaExperience: 'Around 2,000 hours, mostly co-op and some public milsim servers.', unitsExperience: 'No', background: 'Software tester from Leeds. I play most evenings and I like slow, planned operations.', militaryExperience: false, reference: 'Reddit', rolePreferences: ['NCO', 'Officer', 'Medic'] });
 });
 
+for (const membershipState of [2, 3]) {
+    for (const connected of [false, true]) {
+        test(`membership ${membershipState}, connected ${connected}, without application is unavailable`, async ({ page }) => {
+            const user = { ...account(connected ? 'details' : 'teamspeak'), membershipState, application: null };
+            await openApplication(page, 'submitted', [http.get(`${apiUrl}/accounts`, () => HttpResponse.json(user))]);
+            await expect(page.getByText('Application unavailable')).toBeVisible();
+            await expect(page.getByText('Application submitted')).toHaveCount(0);
+            await expect(page.getByRole('button', { name: 'Submit' })).toHaveCount(0);
+        });
+    }
+}
+
+test('editing background preserves legacy preferences and reference', async ({ page }) => {
+    const legacy = { ...account('submitted'), rolePreferences: ['NCO', 'Legacy role'], reference: 'Legacy source' };
+    const { calls } = await openApplication(page, 'submitted', [
+        http.get(`${apiUrl}/accounts`, () => HttpResponse.json(legacy)),
+        http.put(`${apiUrl}/accounts/applicant-1/application`, () => ok())
+    ]);
+    await page.getByRole('button', { name: 'Edit' }).click();
+    const form = page.getByRole('form', { name: 'Edit Application' });
+    await form.getByLabel('Personal background - tell us a little about yourself').fill('Updated background');
+    await form.getByRole('button', { name: 'Update' }).click();
+    const body = called(calls, 'PUT', '/accounts/applicant-1/application')[0].body as { rolePreferences: string[]; reference: string };
+    expect(body.rolePreferences).toEqual(['NCO', 'Legacy role']);
+    expect(body.reference).toBe('Legacy source');
+});
+
 test('a rejected applicant sees the decision and the chat', async ({ page }) => {
     await openApplication(page, 'rejected');
     await expect(page.getByRole('heading', { name: 'Application rejected' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Application chat' }).getByLabel('Message')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Edit' })).toHaveCount(0);
+});
+
+test('reconnecting a closed application chat does not request posting permission', async ({ page }) => {
+    await page.addInitScript(() => {
+        const calls: string[] = [];
+        (window as unknown as { fetchCalls: string[] }).fetchCalls = calls;
+        const fetcher = window.fetch;
+        window.fetch = (input, init) => { calls.push(String(input)); return fetcher(input, init); };
+    });
+    const { calls, hubs } = await openApplication(page, 'accepted');
+    await expect(page.getByText('This chat closed when you joined')).toBeVisible();
+    await expect.poll(() => hubs.connected('commentThread')).toBe(true);
+    const before = hubs.negotiated.filter(endpoint => endpoint === 'commentThread').length;
+    hubs.drop('commentThread');
+    await expect.poll(() => hubs.negotiated.filter(endpoint => endpoint === 'commentThread').length, { timeout: 20000 }).toBeGreaterThan(before);
+    await expect.poll(() => called(calls, 'GET', '/commentthread/thread-1').length).toBeGreaterThan(1);
+    expect(calls.filter(call => call.path.includes('canpost'))).toEqual([]);
+    expect(await page.evaluate(() => (window as unknown as { fetchCalls: string[] }).fetchCalls)).not.toContain(`${apiUrl}null`);
 });
 
 test('an accepted member sees their application with the SR1 and a closed chat', async ({ page }) => {

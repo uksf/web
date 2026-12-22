@@ -121,6 +121,24 @@ test('rename a document and delete a folder with confirmation', async ({ page })
     expect(sent.some(call => call.method === 'DELETE' && call.path === '/docs/folders/f-medical')).toBe(true);
 });
 
+test('renaming the open document updates its heading and a sibling delete leaves it open', async ({ page }) => {
+    await mockInfo(page, 'member');
+    await page.goto('/information/docs?folder=f-medical&document=d-sop');
+    await expect(page.getByRole('heading', { name: 'Casualty care SOP', level: 1 })).toBeVisible();
+    await tree(page).getByRole('button', { name: 'Options for Casualty care SOP' }).click();
+    await page.getByRole('menuitem', { name: 'Edit document' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Edit document' });
+    await dialog.getByLabel('Document name').fill('Casualty care SOP v2');
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('heading', { name: 'Casualty care SOP v2', level: 1 })).toBeVisible();
+    await tree(page).getByRole('button', { name: 'Options for Medic kit list' }).click();
+    await page.getByRole('menuitem', { name: 'Delete document' }).click();
+    await page.locator('.info-confirm').getByRole('button', { name: 'Delete' }).click();
+    await expect(page).toHaveURL(/folder=f-medical&document=d-sop/);
+    await expect(page.getByRole('heading', { name: 'Casualty care SOP v2', level: 1 })).toBeVisible();
+    await expect(tree(page).getByRole('link', { name: 'Medic kit list' })).toHaveCount(0);
+});
+
 test('missing document clears the selection and shows the error', async ({ page }) => {
     await mockInfo(page, 'member');
     await page.goto('/information/docs?folder=f-medical&document=nope');

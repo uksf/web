@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuthState } from '../../../core/auth-context';
 import { useApiQuery } from '../../query';
 import { useHub } from '../../hubs';
@@ -6,7 +7,8 @@ import { usePhone } from '../../shell/use-phone';
 import { PageFailed, PageLoading } from '../../states';
 import { ApplicantCard, PhoneCard } from './applicant-cards';
 import { History } from './history';
-import { type ActiveApplication, paths, type Recruiter, type StatsResponse } from './recruitment-data';
+import { QueryNotice } from './query-notice';
+import { type ActiveApplication, paths, refreshRecruitment, type Recruiter, type StatsResponse } from './recruitment-data';
 import { ActivityPanel, StatisticsPanel, TakingPanel } from './side-panels';
 import '../../../ui/select.css';
 import './recruitment.css';
@@ -39,8 +41,9 @@ export function RecruitmentPage() {
     const active = useApiQuery<ActiveApplication[]>(paths.active);
     const recruiters = useApiQuery<Recruiter[]>(paths.recruiters);
     const stats = useApiQuery<StatsResponse>(paths.stats);
-    const refreshStats = () => void stats.refetch();
-    useHub('all', { ReceiveAccountUpdate: refreshStats }, refreshStats);
+    const client = useQueryClient();
+    const refresh = () => void refreshRecruitment(client);
+    useHub('all', { ReceiveAccountUpdate: refresh }, refresh);
     const lead = permissions.includes('RECRUITER_LEAD');
     const me = account?.id ?? '';
     const ownActivity = stats.data?.activity.find(item => item.account.id === me);
@@ -49,12 +52,13 @@ export function RecruitmentPage() {
     const list: ReactNode = active.isPending ? <PageLoading label="Loading applications" />
         : active.isError ? <PageFailed title="Active applications failed to load" onRetry={() => void active.refetch()} />
             : <ActiveList applications={active.data} me={me} Card={phone ? PhoneCard : ApplicantCard} />;
-    const history = <History recruiters={recruiters.data ?? []} />;
+    const history = <><QueryNotice name="recruiters" pending={recruiters.isPending} error={recruiters.isError} retry={() => void recruiters.refetch()} /><History recruiters={recruiters.data ?? []} /></>;
+    const statsNotice = <QueryNotice name="statistics" pending={stats.isPending} error={stats.isError} retry={() => void stats.refetch()} />;
     if (phone) return <div className="app-rec phone" data-testid="recruitment">
         <div className="ph"><div><h1>Recruitment</h1></div></div>
         <div className="p1body pq">
             <PhoneTabs tab={tab} setTab={setTab} count={active.data?.length ?? 0} />
-            {tab === 'applications' ? <>{list}{taking}{activity}</> : tab === 'history' ? history : <StatisticsPanel stats={stats.data} />}
+            {tab === 'applications' ? <>{list}{statsNotice}{taking}{activity}</> : tab === 'history' ? history : <>{statsNotice}<StatisticsPanel stats={stats.data} /></>}
         </div>
     </div>;
     return <div className="app-rec" data-testid="recruitment">
@@ -65,7 +69,7 @@ export function RecruitmentPage() {
                 <div className="rch rcgap">History</div>
                 {history}
             </div>
-            <div className="rcs">{taking}{activity}<StatisticsPanel stats={stats.data} /></div>
+            <div className="rcs">{statsNotice}{taking}{activity}<StatisticsPanel stats={stats.data} /></div>
         </div>
     </div>;
 }

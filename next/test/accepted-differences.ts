@@ -25,7 +25,7 @@ export function acceptedClass(id: string, pixels: DifferencePixel[], differences
     const classes = classesForBoard(id);
     if (classes.includes('set-aside')) return 'set-aside';
     if (pixels.length > 0 && pixels.length <= 8 && differences.length === 0) return 'glyph-edge';
-    if (classes.includes('tab-fade') && pixels.length > 0 && differences.length === 0 && pixels.every(({ x, y }) => fadeBoxes.some(box => x >= box.left && x < box.right && y >= box.top && y < box.bottom))) return 'tab-fade';
+    if (classes.includes('tab-fade') && pixels.length > 0 && differences.length === 0 && pixels.every(({ x, y }) => fadeBoxes.some(box => x + 1 > box.left && x < box.right && y + 1 > box.top && y < box.bottom))) return 'tab-fade';
     for (const kind of ['rich-text-editor', 'real-input-text', 'board-wrong', 'chart-internals', 'invisible-structure'] as const) {
         const scope = scopes[kind];
         if (!classes.includes(kind) || !scope || !scope.paths.length || !scope.boxes.length) continue;

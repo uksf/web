@@ -3,7 +3,7 @@ import { Button } from '../../../ui/button';
 import type { ApiClient } from '../../../core/api';
 import type { Rank } from './types';
 import { Sheet } from './sheet';
-import { useCheck } from './use-check';
+import { checkFailure, checkReady, useCheck } from './use-check';
 
 export type RankDraft = { name: string; abbreviation: string; teamspeakGroup: string; discordRoleId: string };
 export type RankFormMode = 'add' | 'insert' | 'edit';
@@ -18,12 +18,12 @@ export function useRankDraft(initial: RankDraft, editing?: Rank) {
     const nameTaken = useCheck(draft.name, draft.name !== initial.name, checkRank(body));
     const groupTaken = useCheck(draft.teamspeakGroup, draft.teamspeakGroup !== initial.teamspeakGroup, checkRank(body));
     const errors = {
-        name: nameTaken ? 'That name is already in use' : null,
-        teamspeakGroup: groupTaken ? `${groupTaken.name} uses ID ${draft.teamspeakGroup.trim()}` : null
+        name: checkFailure(nameTaken) ?? (nameTaken.status === 'success' && nameTaken.value ? 'That name is already in use' : null),
+        teamspeakGroup: checkFailure(groupTaken) ?? (groupTaken.status === 'success' && groupTaken.value ? `${groupTaken.value.name} uses ID ${draft.teamspeakGroup.trim()}` : null)
     };
     const filled = Boolean(draft.name.trim() && draft.abbreviation.trim());
     const changed = JSON.stringify(draft) !== JSON.stringify(initial);
-    const valid = filled && changed && !errors.name && !errors.teamspeakGroup;
+    const valid = filled && changed && checkReady(nameTaken) && checkReady(groupTaken) && !errors.name && !errors.teamspeakGroup;
     const update = (field: keyof RankDraft, value: string) => setDraft(current => ({ ...current, [field]: value }));
     return { draft, update, errors, valid };
 }

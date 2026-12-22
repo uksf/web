@@ -46,6 +46,7 @@
 .app-apply .acts.end .btn { height: var(--hero-button-height); }
 .app-apply .grow { flex: 1; }
 .app-apply .details { gap: 18px; }
+.app-apply .dset { display: contents; }
 .app-apply .g2s { grid-template-columns: minmax(0, 1fr) 380px; }
 .app-apply .sub { margin: 6px 0 0; }
 .app-apply .rtag { color: #ef5350; }
@@ -63,6 +64,9 @@
 .app-apply .accepted .rvfa, .app-apply .accepted .rvf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .app-apply .accepted .rvch em { font-style: normal; color: var(--quiet); font-size: 14px; }
 .app-apply .state-spin { margin: 0 auto; }
+.app-apply .pn.ldp { position: relative; min-height: 280px; padding: 240px 0 18px; overflow: hidden; }
+.app-apply .pn.ldp .sld.lg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; margin: 0; display: block; }
+.app-apply .pn.ldp .ldc { position: relative; margin: 0; text-align: center; color: var(--dust); }
 
 @media (max-width: 1023px) {
     .app-apply .g2s { grid-template-columns: minmax(0, 1fr); }

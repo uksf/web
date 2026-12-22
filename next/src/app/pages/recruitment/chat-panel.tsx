@@ -52,7 +52,7 @@ export function CommentThread({ id, hint, placeholder }: { id: string; hint: str
     const send = (event?: FormEvent) => {
         event?.preventDefault();
         if (!text.trim() || post.isPending) return;
-        post.mutate({ content: text }, { onSuccess: () => { setText(''); void refresh(); }, onError: error => messages.show(error.error || 'Your message was not sent') });
+        post.mutate({ content: text }, { onSuccess: () => setText(''), onError: error => messages.show(error.error || 'Your message was not sent') });
     };
     const enter = (event: KeyboardEvent<HTMLTextAreaElement>) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); } };
     const comments = [...(thread.data?.comments ?? [])].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
@@ -67,7 +67,7 @@ export function CommentThread({ id, hint, placeholder }: { id: string; hint: str
             </div>)}
         </div>
         {canPost.data ? <form className="rvi" onSubmit={send}>
-            <textarea className="ta" aria-label="Message" placeholder={placeholder} maxLength={1000} value={text} onChange={event => setText(event.target.value)} onKeyDown={enter} />
+            <textarea className="ta" aria-label="Message" placeholder={placeholder} maxLength={1000} disabled={post.isPending} value={text} onChange={event => setText(event.target.value)} onKeyDown={enter} />
             {text.length > 900 ? <small className="rvn">{`${text.length} / 1000`}</small> : null}
             <button type="submit" className="gb" disabled={!text.trim() || post.isPending}>Send</button>
         </form> : null}

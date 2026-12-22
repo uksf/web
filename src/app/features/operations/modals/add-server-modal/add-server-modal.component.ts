@@ -2,7 +2,7 @@ import { Component, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/
 import { AbstractControl, FormBuilder, FormControl, ValidationErrors, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { getValidationError } from '@app/shared/services/form-helper.service';
 import { Observable, of, Subject, timer } from 'rxjs';
-import { first, map, switchMap, takeUntil } from 'rxjs/operators';
+import { catchError, first, map, switchMap, takeUntil } from 'rxjs/operators';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { GameServersService } from '../../services/game-servers.service';
 import { IDropdownElement } from '@app/shared/components/elements/dropdown-base/dropdown-base.component';
@@ -55,11 +55,13 @@ export class AddServerModalComponent implements OnDestroy {
     validationMessages = {
         name: [
             { type: 'required', message: 'Name is required' },
-            { type: 'serverTaken', message: 'That name is already in use' }
+            { type: 'serverTaken', message: 'That name is already in use' },
+            { type: 'unavailable', message: () => this.nameFault }
         ],
         apiPort: [
             { type: 'required', message: 'Api Port is required' },
-            { type: 'serverTaken', message: 'That api port is already in use' }
+            { type: 'serverTaken', message: 'That api port is already in use' },
+            { type: 'unavailable', message: () => this.portFault }
         ],
         port: [{ type: 'required', message: 'Port is required' }],
         numberHeadlessClients: [{ type: 'required', message: 'Headless client count is required' }],
@@ -71,6 +73,8 @@ export class AddServerModalComponent implements OnDestroy {
         serverOption: [{ type: 'required', message: 'Server option is required' }]
     };
     edit = false;
+    nameFault = 'That name is not available';
+    portFault = 'Could not check availability. Try again.';
     changes = new Set<string>();
     server;
     submitting = false;
@@ -88,11 +92,18 @@ export class AddServerModalComponent implements OnDestroy {
                 numberHeadlessClients: this.server.numberHeadlessClients,
                 profileName: this.server.profileName,
                 hostName: this.server.hostName,
-                password: this.server.password,
-                adminPassword: this.server.adminPassword
+                password: '',
+                adminPassword: ''
             });
             this.form.controls.environment.setValue(this.environmentElements.find((e) => e.value === String(this.server.environment)));
             this.form.controls.serverOption.setValue(this.serverOptionElements.find((e) => e.value === String(this.server.serverOption)));
+            this.gameServersService
+                .getServer(this.server.id)
+                .pipe(first(), takeUntil(this.destroy$))
+                .subscribe({
+                    next: (loaded) => this.applyCredentials(loaded.password ?? '', loaded.adminPassword ?? ''),
+                    error: () => undefined
+                });
             Object.keys(this.form.controls).forEach((key) => {
                 this.form
                     .get(key)
@@ -160,14 +171,38 @@ export class AddServerModalComponent implements OnDestroy {
         }
     }
 
-    private validateServer(control: AbstractControl): Observable<ValidationErrors> {
+    private applyCredentials(password: string, adminPassword: string) {
+        this.server.password = password;
+        this.server.adminPassword = adminPassword;
+        const patch: { password?: string; adminPassword?: string } = {};
+        if (!this.form.controls.password.dirty) patch.password = password;
+        if (!this.form.controls.adminPassword.dirty) patch.adminPassword = adminPassword;
+        if (Object.keys(patch).length) this.form.patchValue(patch);
+        this.syncCredential('password');
+        this.syncCredential('adminPassword');
+    }
+
+    private syncCredential(key: 'password' | 'adminPassword') {
+        if (this.form.controls[key].value !== this.server[key]) this.changes.add(key);
+        else this.changes.delete(key);
+    }
+
+    private validateServer(control: AbstractControl): Observable<ValidationErrors | null> {
         return timer(200).pipe(
             switchMap(() => {
-                if (control.pristine || control.value === null) {
-                    return of(null);
-                }
+                const checked = control.value;
+                if (control.pristine || checked === null || checked === '') return of(null);
                 const body = this.edit ? this.server : {};
-                return this.gameServersService.checkServerExists(control.value, body).pipe(map((response) => (response ? { serverTaken: true } : null)));
+                return this.gameServersService.checkServerExists(checked, body).pipe(
+                    map((response) => (control.value !== checked ? control.errors : response ? { serverTaken: true } : null)),
+                    catchError((error) => {
+                        if (control.value !== checked) return of(control.errors);
+                        const message = error?.statusCode === 400 ? error.error || 'That name is not available' : error?.error || 'Could not check availability. Try again.';
+                        if (control === this.form.controls.apiPort) this.portFault = message;
+                        else this.nameFault = message;
+                        return of({ unavailable: true });
+                    })
+                );
             })
         );
     }

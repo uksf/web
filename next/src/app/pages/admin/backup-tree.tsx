@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useApiQuery } from '../../query';
 
 export type TreeNode = { name: string; path: string; isDirectory: boolean; hasChildren: boolean };
-export type TreeActions = { mode: (path: string) => 'selected' | 'inside' | 'free'; include: (node: TreeNode) => void; exclude: (node: TreeNode) => void; deselect: (node: TreeNode) => void };
+export type TreeActions = { mode: (node: TreeNode) => 'selected' | 'inside' | 'free'; include: (node: TreeNode) => void; exclude: (node: TreeNode) => void; deselect: (node: TreeNode) => void };
 
 const treePath = (path?: string) => path === undefined ? '/backups/tree' : `/backups/tree?${new URLSearchParams({ path })}`;
 
@@ -16,7 +16,7 @@ function Branch({ path, depth, actions }: { path?: string; depth: number; action
     if (query.isError) return <div className="tr2 bad" style={indent}>{query.error?.error || 'The folders did not load'}</div>;
     return <>{query.data.map(node => {
         const expanded = open.includes(node.path);
-        const mode = actions.mode(node.path);
+        const mode = actions.mode(node);
         const [icon, verb] = actionFor[mode];
         const act = mode === 'selected' ? actions.deselect : mode === 'inside' ? actions.exclude : actions.include;
         return [<div className="tr2" style={indent} key={node.path}>

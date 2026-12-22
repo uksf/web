@@ -1,21 +1,21 @@
 .admin .p1body{display:flex;flex-direction:column;gap:12px}
-.admin :is(.p1body,.pr) .lb{grid-column:auto;padding:0;border:0;border-radius:0;background:none;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#c9bfab}
+.admin :is(.p1body,.pr) .lb{grid-column:auto;padding:0;border:0;border-radius:0;background:none;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--dust)}
 .admin :is(.p1body,.pr) .lb span:not(.btn){color:inherit;font-size:inherit}
 .admin :is(.p1body,.pr) .rs{display:flex;flex-direction:column;gap:16px}
-.admin :is(.p1body,.pr) .rs .mu{color:#c9bfab}
+.admin :is(.p1body,.pr) .rs .mu{color:var(--dust)}
 .admin :is(.p1body,.pr) .rs .sm{font-size:12px}
-.admin :is(.p1body,.pr) .rs h3{margin:4px 0 0;font-size:16px;font-weight:600;color:#f5f0e6;display:flex;align-items:baseline;gap:10px}
-.admin :is(.p1body,.pr) .rs h3 small{font-size:12.5px;font-weight:400;color:#c9bfab}
+.admin :is(.p1body,.pr) .rs h3{margin:4px 0 0;font-size:16px;font-weight:600;color:var(--text);display:flex;align-items:baseline;gap:10px}
+.admin :is(.p1body,.pr) .rs h3 small{font-size:12.5px;font-weight:400;color:var(--dust)}
 .admin :is(.p1body,.pr) .rs .num{font-variant-numeric:tabular-nums}
 .admin :is(.p1body,.pr) .rb{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .admin :is(.p1body,.pr) .rb .f{flex:1}
 .admin :is(.p1body,.pr) .chs{display:flex;gap:6px}
-.admin :is(.p1body,.pr) .chs button{height:32px;padding:0 14px;border-radius:16px;display:inline-flex;align-items:center;font-size:13px;font-weight:600;line-height:1;padding-top:1px;color:#c9bfab;box-shadow:inset 0 0 0 1px rgba(255,240,210,.22)}
-.admin :is(.p1body,.pr) .chs button.on{background:rgba(254,196,0,.14);color:#fec400;box-shadow:inset 0 0 0 1px rgba(254,196,0,.5)}
-.admin :is(.p1body,.pr) .sel{height:36px;min-width:240px;padding:0 10px 0 12px;border-radius:4px;display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:#f5f0e6;box-shadow:inset 0 0 0 1px rgba(255,240,210,.22)}
+.admin :is(.p1body,.pr) .chs button{height:32px;padding:0 14px;border-radius:16px;display:inline-flex;align-items:center;font-size:13px;font-weight:600;line-height:1;padding-top:1px;color:var(--dust);box-shadow:inset 0 0 0 1px rgba(255,240,210,.22)}
+.admin :is(.p1body,.pr) .chs button.on{background:rgba(254,196,0,.14);color:var(--gold);box-shadow:inset 0 0 0 1px rgba(254,196,0,.5)}
+.admin :is(.p1body,.pr) .sel{height:36px;min-width:240px;padding:0 10px 0 12px;border-radius:4px;display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--text);box-shadow:inset 0 0 0 1px rgba(255,240,210,.22)}
 .admin :is(.p1body,.pr) .sel .f{flex:1}
-.admin :is(.p1body,.pr) .sel .mi{font-size:18px;color:#c9bfab}
-.admin :is(.p1body,.pr) .sel.ph{color:#a39880}
+.admin :is(.p1body,.pr) .sel .mi{font-size:18px;color:var(--dust)}
+.admin :is(.p1body,.pr) .sel.ph{color:var(--quiet)}
 .admin :is(.p1body,.pr) .din{display:flex;align-items:center;gap:8px}
 .admin :is(.p1body,.pr) .din .sel{min-width:0}
 .admin :is(.p1body,.pr) .din .sel.d{width:112px}
@@ -25,175 +25,175 @@
 .admin :is(.p1body,.pr) .pl.red{background:rgba(208,68,68,.18);color:#f3b1ab}
 .admin :is(.p1body,.pr) .pl.amber{background:rgba(232,181,64,.16);color:#ecd08a}
 .admin :is(.p1body,.pr) .pl.ok{background:rgba(143,199,154,.14);color:#bfe3c7}
-.admin :is(.p1body,.pr) .pl.grey{background:rgba(255,240,210,.08);color:#c9bfab}
+.admin :is(.p1body,.pr) .pl.grey{background:rgba(255,240,210,.08);color:var(--dust)}
 .admin :is(.p1body,.pr) .mt{display:block;height:6px;border-radius:3px;background:rgba(255,240,210,.10);overflow:hidden}
 .admin :is(.p1body,.pr) .mt>span{display:block;height:100%;background:#4f86c6}
 .admin :is(.p1body,.pr) .mt>span.amber{background:#e8b540}
 .admin :is(.p1body,.pr) .mt>span.red{background:#d04444}
 .admin :is(.p1body,.pr) .rc{display:flex;flex-direction:column;gap:6px;min-width:0}
 .admin :is(.p1body,.pr) .rch{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.admin :is(.p1body,.pr) .rch b{font-size:14px;font-weight:600;color:#f5f0e6}
-.admin :is(.p1body,.pr) .rck{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#c9bfab}
+.admin :is(.p1body,.pr) .rch b{font-size:14px;font-weight:600;color:var(--text)}
+.admin :is(.p1body,.pr) .rck{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--dust)}
 .admin :is(.p1body,.pr) .rck i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .admin :is(.p1body,.pr) .rc svg{display:block;width:100%}
-.admin :is(.p1body,.pr) .rcn{font-size:12px;color:#a39880}
+.admin :is(.p1body,.pr) .rcn{font-size:12px;color:var(--quiet)}
 .admin :is(.p1body,.pr) .tb{position:static;inset:auto;z-index:auto;height:auto;display:table;background:none;border-top:0 none gray;padding-bottom:0;width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 .admin :is(.p1body,.pr) .tb a{flex:0 1 auto;flex-direction:row;justify-content:normal}
-.admin :is(.p1body,.pr) .tb th{text-align:left;font-size:12px;font-weight:600;color:#c9bfab;padding:10px 12px;border-bottom:1px solid rgba(255,240,210,.10);white-space:nowrap}
-.admin :is(.p1body,.pr) .tb td{padding:8px 12px;border-bottom:1px solid rgba(255,240,210,.06);color:#f5f0e6;vertical-align:middle}
+.admin :is(.p1body,.pr) .tb th{text-align:left;font-size:12px;font-weight:600;color:var(--dust);padding:10px 12px;border-bottom:1px solid rgba(255,240,210,.10);white-space:nowrap}
+.admin :is(.p1body,.pr) .tb td{padding:8px 12px;border-bottom:1px solid rgba(255,240,210,.06);color:var(--text);vertical-align:middle}
 .admin :is(.p1body,.pr) .tb tr:last-child td{border-bottom:0}
-.admin :is(.p1body,.pr) .tb td small{display:block;font-size:11.5px;color:#a39880;margin-top:2px}
+.admin :is(.p1body,.pr) .tb td small{display:block;font-size:11.5px;color:var(--quiet);margin-top:2px}
 .admin :is(.p1body,.pr) .tb td.b{font-weight:600}
 .admin :is(.p1body,.pr) .tb td.in{padding-left:34px}
 .admin :is(.p1body,.pr) .tb tr.red td{background:rgba(208,68,68,.10)}
 .admin :is(.p1body,.pr) .tb tr.amber td{background:rgba(232,181,64,.08)}
-.admin :is(.p1body,.pr) .tb tr.mu td{color:#a39880}
+.admin :is(.p1body,.pr) .tb tr.mu td{color:var(--quiet)}
 .admin :is(.p1body,.pr) .tb tr.on td{background:rgba(254,196,0,.10)}
-.admin :is(.p1body,.pr) .tb th.s{color:#f5f0e6}
-.admin :is(.p1body,.pr) .tb th .mi{font-size:14px;vertical-align:-2px;color:#fec400}
+.admin :is(.p1body,.pr) .tb th.s{color:var(--text)}
+.admin :is(.p1body,.pr) .tb th .mi{font-size:14px;vertical-align:-2px;color:var(--gold)}
 .admin :is(.p1body,.pr) .pn.tp{padding:4px 6px}
 .admin :is(.p1body,.pr) .st3{display:flex;gap:4px;border-bottom:1px solid rgba(255,240,210,.10);padding:0 6px}
-.admin :is(.p1body,.pr) .st3 button{padding:10px 12px;font-size:13.5px;font-weight:600;color:#c9bfab}
-.admin :is(.p1body,.pr) .st3 button.on{color:#f5f0e6;box-shadow:inset 0 -2px 0 #fec400}
-.admin :is(.p1body,.pr) .st3 button small{font-weight:400;color:#a39880;margin-left:4px}
+.admin :is(.p1body,.pr) .st3 button{padding:10px 12px;font-size:13.5px;font-weight:600;color:var(--dust)}
+.admin :is(.p1body,.pr) .st3 button.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--gold)}
+.admin :is(.p1body,.pr) .st3 button small{font-weight:400;color:var(--quiet);margin-left:4px}
 .admin :is(.p1body,.pr) .al{display:flex;flex-wrap:wrap;gap:8px}
-.admin :is(.p1body,.pr) .al span{padding:4px 8px;border-radius:4px;font-size:13px;border:1px solid #e8b540;background:rgba(232,181,64,.18);color:#f5f0e6}
+.admin :is(.p1body,.pr) .al span{padding:4px 8px;border-radius:4px;font-size:13px;border:1px solid #e8b540;background:rgba(232,181,64,.18);color:var(--text)}
 .admin :is(.p1body,.pr) .al span.red{border-color:#d04444;background:rgba(208,68,68,.22)}
 .admin :is(.p1body,.pr) .cd4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .admin :is(.p1body,.pr) .cd{display:flex;flex-direction:column;gap:8px;padding:12px 16px;border-radius:4px;background:#2a2620;border-left:4px solid transparent}
 .admin :is(.p1body,.pr) .cd.amber{border-left-color:#e8b540}
-.admin :is(.p1body,.pr) .cd .lb{font-size:12px;color:#c9bfab;text-transform:uppercase;letter-spacing:.04em}
-.admin :is(.p1body,.pr) .cd .v{font-size:24px;font-weight:500;color:#f5f0e6}
-.admin :is(.p1body,.pr) .cd .v small{font-size:14px;font-weight:400;color:#c9bfab}
+.admin :is(.p1body,.pr) .cd .lb{font-size:12px;color:var(--dust);text-transform:uppercase;letter-spacing:.04em}
+.admin :is(.p1body,.pr) .cd .v{font-size:24px;font-weight:500;color:var(--text)}
+.admin :is(.p1body,.pr) .cd .v small{font-size:14px;font-weight:400;color:var(--dust)}
 .admin :is(.p1body,.pr) .fx2{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:4px 16px;margin:0;font-size:13px}
-.admin :is(.p1body,.pr) .fx2 dt{color:#c9bfab}
-.admin :is(.p1body,.pr) .fx2 dd{margin:0;text-align:right;color:#f5f0e6}
+.admin :is(.p1body,.pr) .fx2 dt{color:var(--dust)}
+.admin :is(.p1body,.pr) .fx2 dd{margin:0;text-align:right;color:var(--text)}
 .admin :is(.p1body,.pr) .fx2.n3{grid-template-columns:auto auto auto}
 .admin :is(.p1body,.pr) .dk{display:flex;flex-direction:column;gap:4px}
-.admin :is(.p1body,.pr) .dk .h{display:flex;justify-content:space-between;font-size:13px;color:#f5f0e6}
+.admin :is(.p1body,.pr) .dk .h{display:flex;justify-content:space-between;font-size:13px;color:var(--text)}
 .admin :is(.p1body,.pr) .dk .h b{font-weight:500}
 .admin :is(.p1body,.pr) .co{display:grid;grid-template-columns:repeat(32,1fr);gap:4px}
-.admin :is(.p1body,.pr) .co div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#c9bfab}
+.admin :is(.p1body,.pr) .co div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--dust)}
 .admin :is(.p1body,.pr) .co i{display:block;width:100%;height:48px;border-radius:2px;background:#2a2620}
-.admin :is(.p1body,.pr) .co small{font-size:10px;color:#c9bfab}
+.admin :is(.p1body,.pr) .co small{font-size:10px;color:var(--dust)}
 .admin :is(.p1body,.pr) .ch3{display:grid;grid-template-columns:1fr 1fr;gap:24px 32px}
 .admin :is(.p1body,.pr) .ch3>:last-child:nth-child(odd){grid-column:1/-1}
 .admin :is(.p1body,.pr) .ch3.c3{grid-template-columns:repeat(3,1fr)}
 .admin :is(.p1body,.pr) .ch3.c3>:last-child{grid-column:auto}
 .admin :is(.p1body,.pr) .hb{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:6px;background:rgba(208,68,68,.10);flex-wrap:wrap}
-.admin :is(.p1body,.pr) .hb>b{font-size:15px;color:#f5f0e6;display:flex;align-items:center;gap:8px}
+.admin :is(.p1body,.pr) .hb>b{font-size:15px;color:var(--text);display:flex;align-items:center;gap:8px}
 .admin :is(.p1body,.pr) .hb>b .mi{color:#f3b1ab;font-size:20px}
 .admin :is(.p1body,.pr) .hb .f{flex:1}
 .admin :is(.p1body,.pr) .hb .mu{font-size:12.5px}
 .admin :is(.p1body,.pr) .ht{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .admin :is(.p1body,.pr) .ht .pn{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
-.admin :is(.p1body,.pr) .ht .lb{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#c9bfab}
+.admin :is(.p1body,.pr) .ht .lb{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dust)}
 .admin :is(.p1body,.pr) .ht .lb .f{flex:1}
-.admin :is(.p1body,.pr) .ht .v{font-size:22px;font-weight:600;color:#f5f0e6;font-variant-numeric:tabular-nums}
-.admin :is(.p1body,.pr) .ht .v small{font-size:13px;font-weight:400;color:#c9bfab}
-.admin :is(.p1body,.pr) .ht .ln{display:flex;justify-content:space-between;font-size:12.5px;color:#c9bfab}
-.admin :is(.p1body,.pr) .ht .ln b{font-weight:500;color:#f5f0e6}
+.admin :is(.p1body,.pr) .ht .v{font-size:22px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.admin :is(.p1body,.pr) .ht .v small{font-size:13px;font-weight:400;color:var(--dust)}
+.admin :is(.p1body,.pr) .ht .ln{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dust)}
+.admin :is(.p1body,.pr) .ht .ln b{font-weight:500;color:var(--text)}
 .admin :is(.p1body,.pr) .am{display:flex;flex-direction:column}
 .admin :is(.p1body,.pr) .am .r{display:grid;grid-template-columns:200px minmax(150px,1fr) 120px 100px 100px 56px;align-items:center;gap:16px;padding:12px 16px;border-top:1px solid rgba(255,240,210,.06)}
 .admin :is(.p1body,.pr) .am .r:first-child{border-top:0}
-.admin :is(.p1body,.pr) .am .r.hd{padding:10px 16px;font-size:12px;font-weight:600;color:#c9bfab}
+.admin :is(.p1body,.pr) .am .r.hd{padding:10px 16px;font-size:12px;font-weight:600;color:var(--dust)}
 .admin :is(.p1body,.pr) .am .r.red{background:rgba(208,68,68,.10)}
-.admin :is(.p1body,.pr) .am .r b{font-size:14px;color:#f5f0e6}
+.admin :is(.p1body,.pr) .am .r b{font-size:14px;color:var(--text)}
 .admin :is(.p1body,.pr) .am .r .in{padding-left:22px;display:flex;align-items:center;gap:6px}
-.admin :is(.p1body,.pr) .am .r .in .mi{font-size:16px;color:#a39880}
-.admin :is(.p1body,.pr) .am .r small{display:block;font-size:11.5px;color:#a39880}
-.admin :is(.p1body,.pr) .am .ld{display:flex;align-items:center;gap:10px;font-size:13px;color:#f5f0e6;font-variant-numeric:tabular-nums}
+.admin :is(.p1body,.pr) .am .r .in .mi{font-size:16px;color:var(--quiet)}
+.admin :is(.p1body,.pr) .am .r small{display:block;font-size:11.5px;color:var(--quiet)}
+.admin :is(.p1body,.pr) .am .ld{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text);font-variant-numeric:tabular-nums}
 .admin :is(.p1body,.pr) .am .ld .mt{flex:1}
 .admin :is(.p1body,.pr) .am .ld span:last-child{width:40px;text-align:right}
-.admin :is(.p1body,.pr) .am .c{font-size:13px;color:#f5f0e6;font-variant-numeric:tabular-nums}
+.admin :is(.p1body,.pr) .am .c{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums}
 .admin :is(.p1body,.pr) .ah{display:flex;align-items:center;gap:12px;padding:14px 16px 4px}
-.admin :is(.p1body,.pr) .ah b{font-size:15px;color:#f5f0e6}
+.admin :is(.p1body,.pr) .ah b{font-size:15px;color:var(--text)}
 .admin :is(.p1body,.pr) .ah .f{flex:1}
 .admin :is(.p1body,.pr) .hm{display:grid;grid-template-columns:repeat(32,1fr);gap:3px}
 .admin :is(.p1body,.pr) .hm i{height:22px;border-radius:2px}
-.admin :is(.p1body,.pr) .hml{display:flex;justify-content:space-between;font-size:11px;color:#a39880;margin-top:4px}
+.admin :is(.p1body,.pr) .hml{display:flex;justify-content:space-between;font-size:11px;color:var(--quiet);margin-top:4px}
 .admin :is(.p1body,.pr) .two{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
 .admin :is(.p1body,.pr) .rzv{padding:6px 0}
 .admin :is(.p1body,.pr) .rzv .rzg{padding:12px 16px;border-top:1px solid rgba(255,240,210,.06);display:flex;flex-direction:column;gap:6px}
 .admin :is(.p1body,.pr) .rzv .rzg:first-child{border-top:0}
-.admin :is(.p1body,.pr) .rzv .rzt{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#c9bfab}
+.admin :is(.p1body,.pr) .rzv .rzt{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--dust)}
 .admin :is(.p1body,.pr) .rzv .rzt b{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
-.admin :is(.p1body,.pr) .rzv .rzt span{color:#f5f0e6;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
-.admin :is(.p1body,.pr) .rzv .rzk{display:flex;justify-content:space-between;font-size:12.5px;color:#c9bfab}
-.admin :is(.p1body,.pr) .rzv .rzk span{color:#f5f0e6}
+.admin :is(.p1body,.pr) .rzv .rzt span{color:var(--text);font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.admin :is(.p1body,.pr) .rzv .rzk{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dust)}
+.admin :is(.p1body,.pr) .rzv .rzk span{color:var(--text)}
 .admin :is(.p1body,.pr) .lane{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
-.admin :is(.p1body,.pr) .lane .row{display:grid;grid-template-columns:330px 1fr;align-items:center;gap:12px;font-size:12.5px;color:#c9bfab}
-.admin :is(.p1body,.pr) .lane .row b{font-weight:600;color:#f5f0e6}
+.admin :is(.p1body,.pr) .lane .row{display:grid;grid-template-columns:330px 1fr;align-items:center;gap:12px;font-size:12.5px;color:var(--dust)}
+.admin :is(.p1body,.pr) .lane .row b{font-weight:600;color:var(--text)}
 .admin :is(.p1body,.pr) .lane .trk{position:relative;height:18px;border-radius:3px;background:rgba(255,240,210,.04)}
 .admin :is(.p1body,.pr) .lane .ev{position:absolute;top:2px;bottom:2px;border-radius:3px;min-width:5px}
 .admin :is(.p1body,.pr) .lane .ev.red{background:#d04444}
 .admin :is(.p1body,.pr) .lane .ev.amber{background:#e8b540}
-.admin :is(.p1body,.pr) .lane .ev.on{box-shadow:0 0 0 2px #f5f0e6}
-.admin :is(.p1body,.pr) .lane .ax{display:grid;grid-template-columns:330px 1fr;gap:12px;font-size:11px;color:#a39880}
+.admin :is(.p1body,.pr) .lane .ev.on{box-shadow:0 0 0 2px var(--text)}
+.admin :is(.p1body,.pr) .lane .ax{display:grid;grid-template-columns:330px 1fr;gap:12px;font-size:11px;color:var(--quiet)}
 .admin :is(.p1body,.pr) .lane .ax div{display:flex;justify-content:space-between}
 .admin :is(.p1body,.pr) .pk{display:grid;grid-template-columns:1fr;gap:8px;align-items:start}
 .admin :is(.p1body,.pr) .ph3{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}
-.admin :is(.p1body,.pr) .ph3 b{font-size:15px;color:#f5f0e6}
+.admin :is(.p1body,.pr) .ph3 b{font-size:15px;color:var(--text)}
 .admin :is(.p1body,.pr) .ph3 .f{flex:1}
 .admin :is(.p1body,.pr) .el2{display:grid;grid-template-columns:380px 1fr;gap:16px;align-items:start}
 .admin :is(.p1body,.pr) .evl a{display:grid;grid-template-columns:10px 1fr auto;gap:4px 10px;padding:11px 16px;border-top:1px solid rgba(255,240,210,.06);align-items:center}
 .admin :is(.p1body,.pr) .evl a:first-child{border-top:0}
 .admin :is(.p1body,.pr) .evl a i{width:8px;height:8px;border-radius:4px;background:#e8b540}
 .admin :is(.p1body,.pr) .evl a i.red{background:#d04444}
-.admin :is(.p1body,.pr) .evl a b{font-size:13.5px;font-weight:600;color:#f5f0e6}
-.admin :is(.p1body,.pr) .evl a span{font-size:12px;color:#c9bfab;text-align:right}
-.admin :is(.p1body,.pr) .evl a small{grid-column:2/-1;font-size:12px;color:#a39880}
+.admin :is(.p1body,.pr) .evl a b{font-size:13.5px;font-weight:600;color:var(--text)}
+.admin :is(.p1body,.pr) .evl a span{font-size:12px;color:var(--dust);text-align:right}
+.admin :is(.p1body,.pr) .evl a small{grid-column:2/-1;font-size:12px;color:var(--quiet)}
 .admin :is(.p1body,.pr) .evl a.on{background:rgba(254,196,0,.10)}
-.admin :is(.p1body,.pr) .evl a.on b{color:#fec400}
-.admin :is(.p1body,.pr) .evl .gh{padding:10px 16px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#a39880}
+.admin :is(.p1body,.pr) .evl a.on b{color:var(--gold)}
+.admin :is(.p1body,.pr) .evl .gh{padding:10px 16px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--quiet)}
 .admin :is(.p1body,.pr) .ed{padding:18px;display:flex;flex-direction:column;gap:16px}
 .admin :is(.p1body,.pr) .edh{display:flex;align-items:center;gap:12px}
-.admin :is(.p1body,.pr) .edh b{font-size:18px;color:#f5f0e6}
+.admin :is(.p1body,.pr) .edh b{font-size:18px;color:var(--text)}
 .admin :is(.p1body,.pr) .edh .f{flex:1}
 .admin :is(.p1body,.pr) .kv3{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.admin :is(.p1body,.pr) .kv3 div{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#c9bfab}
-.admin :is(.p1body,.pr) .kv3 b{font-size:15px;color:#f5f0e6;font-weight:600}
+.admin :is(.p1body,.pr) .kv3 div{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--dust)}
+.admin :is(.p1body,.pr) .kv3 b{font-size:15px;color:var(--text);font-weight:600}
 .admin :is(.p1body,.pr) .lk{margin:0;font-size:13px;font-weight:600;color:#e0c27a;display:inline-flex;align-items:center;gap:4px}
 .admin :is(.p1body,.pr) .lk .mi{font-size:16px;color:inherit}
 .admin :is(.p1body,.pr) .rc2{position:relative}
-.admin :is(.p1body,.pr) .rc2 .hl{position:absolute;top:8px;width:1px;background:#f5f0e6;pointer-events:none}
+.admin :is(.p1body,.pr) .rc2 .hl{position:absolute;top:8px;width:1px;background:var(--text);pointer-events:none}
 .admin :is(.p1body,.pr) .rc2 .hd{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;box-shadow:0 0 0 2px #1a1814}
-.admin :is(.p1body,.pr) .rc2 .tt{position:absolute;top:4px;z-index:2;padding:5px 9px;border-radius:4px;background:rgba(18,18,18,.94);box-shadow:inset 0 0 0 1px rgba(255,240,210,.16);font-size:12px;color:#f5f0e6;white-space:nowrap;display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums}
-.admin :is(.p1body,.pr) .rc2 .tt .tm{color:#c9bfab}
+.admin :is(.p1body,.pr) .rc2 .tt{position:absolute;top:4px;z-index:2;padding:5px 9px;border-radius:4px;background:rgba(18,18,18,.94);box-shadow:inset 0 0 0 1px rgba(255,240,210,.16);font-size:12px;color:var(--text);white-space:nowrap;display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums}
+.admin :is(.p1body,.pr) .rc2 .tt .tm{color:var(--dust)}
 .admin :is(.p1body,.pr) .rc2 .tt span i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
-.admin :is(.p1body,.pr) .rci{display:inline-flex;align-self:center;color:#a39880}
+.admin :is(.p1body,.pr) .rci{display:inline-flex;align-self:center;color:var(--quiet)}
 .admin :is(.p1body,.pr) .rci .mi{font-size:15px}
 .admin :is(.p1body,.pr) .hm2{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;font-variant-numeric:tabular-nums}
 .admin :is(.p1body,.pr) .hm2 div{display:flex;flex-direction:column;align-items:center;gap:3px}
 .admin :is(.p1body,.pr) .hm2 span{font-size:10.5px;color:#e6dfd0}
 .admin :is(.p1body,.pr) .hm2 i{display:block;width:100%;height:22px;border-radius:2px}
-.admin :is(.p1body,.pr) .hm2 small{font-size:10px;color:#a39880}
-.admin :is(.p1body,.pr) .am2 .r{display:grid;grid-template-columns:190px minmax(140px,1fr) 64px 64px 128px 96px 88px 64px;align-items:center;gap:14px;padding:8px 16px;border-top:1px solid rgba(255,240,210,.06);font-size:13px;color:#f5f0e6;font-variant-numeric:tabular-nums}
+.admin :is(.p1body,.pr) .hm2 small{font-size:10px;color:var(--quiet)}
+.admin :is(.p1body,.pr) .am2 .r{display:grid;grid-template-columns:190px minmax(140px,1fr) 64px 64px 128px 96px 88px 64px;align-items:center;gap:14px;padding:8px 16px;border-top:1px solid rgba(255,240,210,.06);font-size:13px;color:var(--text);font-variant-numeric:tabular-nums}
 .admin :is(.p1body,.pr) .am2 .r:first-child{border-top:0}
-.admin :is(.p1body,.pr) .am2 .r.hd{padding:8px 16px 6px;font-size:12px;font-weight:600;color:#c9bfab}
+.admin :is(.p1body,.pr) .am2 .r.hd{padding:8px 16px 6px;font-size:12px;font-weight:600;color:var(--dust)}
 .admin :is(.p1body,.pr) .am2 .r.red{background:rgba(208,68,68,.10)}
 .admin :is(.p1body,.pr) .am2 .r b{font-size:14px}
-.admin :is(.p1body,.pr) .am2 .r small{font-size:11.5px;color:#a39880;margin-left:4px}
+.admin :is(.p1body,.pr) .am2 .r small{font-size:11.5px;color:var(--quiet);margin-left:4px}
 .admin :is(.p1body,.pr) .am2 .in{padding-left:18px}
 .admin :is(.p1body,.pr) .am2 .ld{display:flex;align-items:center;gap:10px}
 .admin :is(.p1body,.pr) .am2 .ld .mt{flex:1}
 .admin :is(.p1body,.pr) .am2 .ld span:last-child{width:40px;text-align:right}
 .admin :is(.p1body,.pr) .am2 .lo{color:#f3b1ab}
 .admin :is(.p1body,.pr) .osb{height:36px;padding:0 14px;border-radius:4px;display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:#e6dfd0;box-shadow:inset 0 0 0 1px rgba(255,240,210,.22)}
-.admin :is(.p1body,.pr) .osb .mi{font-size:18px;color:#c9bfab}
-.admin :is(.p1body,.pr) .osb.on{background:rgba(254,196,0,.14);color:#fec400;box-shadow:inset 0 0 0 1px rgba(254,196,0,.5)}
-.admin :is(.p1body,.pr) .osb.on .mi{color:#fec400}
+.admin :is(.p1body,.pr) .osb .mi{font-size:18px;color:var(--dust)}
+.admin :is(.p1body,.pr) .osb.on{background:rgba(254,196,0,.14);color:var(--gold);box-shadow:inset 0 0 0 1px rgba(254,196,0,.5)}
+.admin :is(.p1body,.pr) .osb.on .mi{color:var(--gold)}
 .admin :is(.p1body,.pr) .chh{display:flex;align-items:baseline;gap:10px}
-.admin :is(.p1body,.pr) .chh b{font-size:16px;font-weight:600;color:#f5f0e6}
-.admin :is(.p1body,.pr) .chh span{font-size:12.5px;color:#c9bfab}
+.admin :is(.p1body,.pr) .chh b{font-size:16px;font-weight:600;color:var(--text)}
+.admin :is(.p1body,.pr) .chh span{font-size:12.5px;color:var(--dust)}
 .admin :is(.p1body,.pr) .lane .row.lc .trk{background:transparent;border-bottom:1px dashed rgba(224,194,122,.35);border-radius:0}
 .admin :is(.p1body,.pr) .lane .lm{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#e0c27a}
 .admin :is(.p1body,.pr) .lane .ll{position:absolute;top:-1px;font-size:11px;color:#e0c27a;white-space:nowrap;padding-left:6px}
 .admin :is(.p1body,.pr) .lane .ll.r{padding:0 6px 0 0;transform:translateX(-100%)}
 .admin :is(.p1body,.pr) .lane .row.lc{margin-bottom:4px}
 .admin :is(.p1body,.pr) .cmp4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.admin :is(.p1body,.pr) .cmp4 div{padding:12px 14px;border-radius:6px;background:rgba(255,240,210,.04);display:flex;flex-direction:column;gap:4px;font-size:12px;color:#c9bfab}
-.admin :is(.p1body,.pr) .cmp4 b{font-size:20px;color:#f5f0e6;font-variant-numeric:tabular-nums}
+.admin :is(.p1body,.pr) .cmp4 div{padding:12px 14px;border-radius:6px;background:rgba(255,240,210,.04);display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dust)}
+.admin :is(.p1body,.pr) .cmp4 b{font-size:20px;color:var(--text);font-variant-numeric:tabular-nums}
 .admin :is(.p1body,.pr) .cmp4 .up{color:#f3b1ab}
 .admin :is(.p1body,.pr) .ch3.odd>:last-child:nth-child(odd){grid-column:auto}
 .admin :is(.p1body,.pr) .ops{padding:18px;display:flex;flex-direction:column;gap:14px}

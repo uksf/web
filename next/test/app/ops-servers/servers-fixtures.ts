@@ -46,7 +46,6 @@ export const missions = [
     ...Array.from({ length: 112 }, (_, index) => ({ name: `Archive_${index + 1}`, map: 'Stratis', path: `Archive_${index + 1}.Stratis.pbo`, size: 1, lastModified: missionAt(30 + index) }))
 ];
 
-export const killAllTargets = [4101, 4102, 4103].map(processId => ({ processId, startedAt: '2026-12-12T19:00:00Z', bootId: 'boot-a', startTicks: processId * 10 }));
 export const availableMods = ['@CBA_A3', '@AH-64D', '@CUP_Terrains_Core', '@CUP_Terrains_Maps', '@CUP_Units', '@CUP_Vehicles', '@CUP_Weapons', '@intercept', '@Kapaulio', '@uksf', '@uksf_ace', '@uksf_acre2', '@uksf_air', '@uksf_dependencies', '@uksf_server', '@zen'].map(name => mod(name));
 
 export const failedLaunch = {
@@ -71,9 +70,22 @@ export function serversHandlers(options: ServersMock, calls: Call[]): RequestHan
         ...(options.extra ?? []),
         http.get(`${apiUrl}/gameservers`, () => options.failList ? HttpResponse.json({ error: 'Database unavailable', statusCode: 500 }, { status: 500 }) : HttpResponse.json({ servers: list, instanceCount: list.filter(item => item.status.running).length, missions })),
         http.get(`${apiUrl}/displayName/:id`, ({ params }) => HttpResponse.json(String(params.id))),
+        http.get(`${apiUrl}/gameservers/available`, async ({ request }) => {
+            await record(request);
+            const url = new URL(request.url);
+            const name = url.searchParams.get('name');
+            const id = url.searchParams.get('id');
+            if (name === 'killall' || name === 'disabled') return HttpResponse.json({ error: `${name} is a reserved server name`, statusCode: 400 }, { status: 400 });
+            return HttpResponse.json(list.some(item => item.id !== id && (item.name === name || String(item.apiPort) === name)));
+        }),
+        http.get(`${apiUrl}/gameservers/killall`, () => HttpResponse.json([{ processId: 4101, startedAt: fixedNow.toISOString(), bootId: 'boot-a', startTicks: 8101 }])),
         http.get(`${apiUrl}/gameservers/disabled`, () => HttpResponse.json(!!options.disabled)),
-        http.get(`${apiUrl}/gameservers/killall`, () => HttpResponse.json(killAllTargets)),
         http.get(`${apiUrl}/gameservers/:id/mods`, () => HttpResponse.json(availableMods)),
+        http.get(`${apiUrl}/gameservers/:id`, async ({ request, params }) => {
+            await record(request);
+            const server = list.find(item => item.id === params.id);
+            return HttpResponse.json(server ? { ...server, password: 'stored-pass', adminPassword: 'stored-admin' } : null, { status: server ? 200 : 404 });
+        }),
         http.post(`${apiUrl}/gameservers/:id/launch`, async ({ request }) => { const body = await bodyOf(request.clone()); await record(request); return options.launch ? options.launch(body) : HttpResponse.json([]); }),
         http.post(`${apiUrl}/missions/upload`, async ({ request }) => { await record(request); return HttpResponse.json({ missions, missionReports: [{ mission: 'NewOp.Altis.pbo', reports: [] }] }); }),
         http.post(`${apiUrl}/gameservers/:value`, async ({ request, params }) => {

@@ -20,7 +20,9 @@
 .ops-page .dlg3 { position: fixed; z-index: 61; top: 150px; left: 50%; transform: translateX(-50%); width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 180px); overflow: auto; }
 .ops-page .rel .dlg3 { top: 150px; }
 .ops-page .ovl.c154 { display: flex; align-items: center; justify-content: center; padding: 16px; }
-.ops-page .dlc { width: min(440px, 100%); }
+.ops-page .dlc { width: min(440px, 100%); max-height: 100%; min-height: 0; }
+.ops-page .dlc > :not(.rpt) { flex-shrink: 0; }
+.ops-page .dlc .rpt { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
 .ops-page .dlc .dlf { display: flex; gap: 10px; }
 .ops-page .dlc .bt { height: 36px; border-radius: 6px; }
 .ops-page .rpt { list-style: none; margin: 0; padding: 0; text-align: left; }
@@ -31,6 +33,7 @@
 .ops-page .sl8 .hdl { cursor: grab; }
 .ops-page .sl8 a.dragover { box-shadow: inset 0 2px 0 var(--gold); }
 .ops-page .fe4 { font-size: 12.5px; color: rgb(239, 138, 128); }
+.ops-page .crumb .f { flex: 1 1 auto; }
 .ops-page .lgp { display: flex; flex-direction: column; height: auto; min-height: 0; max-height: none; }
 .ops-page .lg { flex: 1 1 auto; min-height: 0; }
 .ops-page .lgb { flex: none; height: calc(100dvh - 340px); min-height: 280px; max-height: calc(100dvh - 260px); }
@@ -53,7 +56,7 @@
 @media (max-width: 1279px) { .ops-page .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 639px) { .ops-page .tiles { grid-template-columns: 1fr 1fr; } .ops-page .sfg { grid-template-columns: 1fr 1fr; } .ops-page .sfg > .sfx { grid-column: 1 / -1; } .ops-page .lgt .q { width: 100%; } }
 
-.ops-page .vh {
+.ops-page .ops-vh {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -68,3 +71,8 @@
 .ops-page .app-state .app-bt { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: 6px; font: 600 14px var(--font); cursor: pointer; white-space: nowrap; }
 .ops-page .app-state .app-bt.p { background: var(--gold); color: var(--on-gold); }
 .ops-page .app-state .app-bt.s { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px rgba(255, 240, 210, .24); }
+.ops-page .lgl div i button, .ops-page .lgl .tapm button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.ops-page .lgl div i button:focus-visible, .ops-page .lgl .tapm button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.ops-page .lgl .ldg .b2 { margin-left: 8px; }
+.ops-dialog-layer.ops-page { display: contents; }
+.ops-dialog-layer.ops-page .ovl.c154 { background: transparent; }

@@ -58,7 +58,9 @@ export function Plot({ chart, times, width, height, point, marks = [], onPoint, 
     }, [[]]).filter(run => run.length);
     const interactive = !!(onPoint || onPick);
     return <div className="rc">
-        <div className="rch"><b>{chart.title}</b>{chart.info ? <span className="rci" title={chart.info}><i className="mi">info</i></span> : null}<span className="rck">{chart.lines.length > 1 ? chart.lines.map((line, index) => <span key={line.label}><i style={{ background: palette[index % palette.length] }} />{line.label}</span>) : null}</span></div>
+        <div className="rch"><b>{chart.title}</b>{chart.note ? <span className="rcn">{chart.note}</span> : null}
+            {chart.info ? <span className="rci" title={chart.info}><i className="mi">info</i></span> : null}
+            <span className="rck">{chart.lines.length > 1 ? chart.lines.map((line, index) => <span key={line.id ?? line.label}><i style={{ background: palette[index % palette.length] }} />{line.label}</span>) : null}</span></div>
         <div className="rc2" role={interactive ? 'slider' : undefined} tabIndex={interactive ? 0 : undefined} aria-label={interactive ? `${chart.title} moment` : undefined} aria-valuemin={interactive ? 0 : undefined} aria-valuemax={interactive ? Math.max(0, times.length - 1) : undefined} aria-valuenow={interactive ? point ?? times.length - 1 : undefined} aria-valuetext={interactive && point !== undefined ? momentTime(times[point]) : undefined}
             onMouseMove={onPoint ? event => onPoint(indexAt(event)) : undefined} onMouseLeave={onPoint ? () => onPoint(undefined) : undefined} onClick={onPick ? event => onPick(indexAt(event)) : undefined} onKeyDown={interactive ? key : undefined}>
             <svg viewBox={`0 0 ${width} ${height}`} height={height} preserveAspectRatio="none">
@@ -66,12 +68,12 @@ export function Plot({ chart, times, width, height, point, marks = [], onPoint, 
                 {grid.map(([at, text]) => [<line key={`l${text}`} x1={left} x2={width - right} y1={at} y2={at} stroke="rgba(255,240,210,.07)" />, <text key={`t${text}`} x="28" y={(at + 4).toFixed(1)} textAnchor="end" fontSize="10" fill={axis}>{text}</text>])}
                 {ticks.map((at, index) => <text key={at} x={x(at)} y={height - 5} textAnchor={index === 0 ? 'start' : index === ticks.length - 1 ? 'end' : 'middle'} fontSize="10" fill={axis}>{clock.format(new Date(at))}</text>)}
                 {marks.filter(at => at >= first && at <= first + span).map(at => <line key={at} x1={x(at)} x2={x(at)} y1={top} y2={bottom} stroke="#e0c27a" strokeDasharray="3 3" strokeWidth="1" opacity=".8" />)}
-                {chart.lines.map((line, index) => segments(line.values).map((run, at) => <polyline key={`${line.label}-${at}`} points={run.join(' ')} fill="none" stroke={palette[index % palette.length]} strokeWidth="1.6" strokeLinejoin="round" />))}
+                {chart.lines.map((line, index) => segments(line.values).map((run, at) => <polyline key={`${line.id ?? line.label}-${at}`} points={run.join(' ')} fill="none" stroke={palette[index % palette.length]} strokeWidth="1.6" strokeLinejoin="round" />))}
             </svg>
             {point !== undefined && times[point] !== undefined ? <>
                 <span className="hl" style={{ left: `${pct.toFixed(2)}%`, height: `${bottom - top}px` }} />
-                {chart.lines.map((line, index) => line.values[point] === null ? null : <span className="hd" key={line.label} style={{ left: `${pct.toFixed(2)}%`, top: `${y(line.values[point] ?? 0).toFixed(1)}px`, background: palette[index % palette.length] }} />)}
-                <div className="tt" style={place}><span className="tm">{momentTime(times[point])}</span>{chart.lines.map((line, index) => <span key={line.label}><i style={{ background: palette[index % palette.length] }} />{`${line.label} ${reading(line.values[point], chart.unit)}`}</span>)}</div>
+                {chart.lines.map((line, index) => line.values[point] === null ? null : <span className="hd" key={line.id ?? line.label} style={{ left: `${pct.toFixed(2)}%`, top: `${y(line.values[point] ?? 0).toFixed(1)}px`, background: palette[index % palette.length] }} />)}
+                <div className="tt" style={place}><span className="tm">{momentTime(times[point])}</span>{chart.lines.map((line, index) => <span key={line.id ?? line.label}><i style={{ background: palette[index % palette.length] }} />{`${line.label} ${reading(line.values[point], chart.unit)}`}</span>)}</div>
             </> : null}
         </div>
     </div>;

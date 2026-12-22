@@ -27,7 +27,8 @@ export function Modal({ label, className, onClose, children, form }: { label: st
 export function MenuItems({ label, onClose, items }: { label: string; onClose: () => void; items: { icon: string; label: string; danger?: boolean; onClick: () => void }[] }) {
     const ref = useDismiss<HTMLDivElement>(true, onClose);
     useEffect(() => { ref.current?.querySelector<HTMLButtonElement>('button')?.focus(); }, [ref]);
-    return <div className="mnu" role="menu" aria-label={label} ref={ref}>{items.map(item => <button type="button" role="menuitem" key={item.label} className={item.danger ? 'dng' : ''} onClick={() => { onClose(); item.onClick(); }}><i className="mi">{item.icon}</i>{item.label}</button>)}</div>;
+        return <div className="mnu" role="menu" aria-label={label} ref={ref}>{items.map(item => <button type="button" role="menuitem" key={item.label} className={item.danger ? 'dng' : ''} onClick={() => { onClose(); item.onClick(); }}>
+        <i className="mi">{item.icon}</i>{item.label}</button>)}</div>;
 }
 
 export function Confirm({ title, body, confirm, onConfirm, onCancel }: { title: string; body: string; confirm: string; onConfirm: () => void; onCancel: () => void }) {

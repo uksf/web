@@ -27,11 +27,14 @@ function CustomRange({ range, onShow, onClose }: { range?: Range; onShow: (range
     }, [onClose]);
     const start = Date.parse(from);
     const end = Date.parse(to);
-    const valid = !Number.isNaN(start) && !Number.isNaN(end) && end > start;
+    const ordered = !Number.isNaN(start) && !Number.isNaN(end) && end > start;
+    const tooLong = ordered && end - start > 31 * 24 * 3600 * 1000;
+    const valid = ordered && !tooLong;
     const submit = (event: FormEvent) => { event.preventDefault(); if (valid) { onShow({ from: start, to: end }); onClose(); } };
     return <><div className="qov" onClick={onClose} /><form className="qdl rng" role="dialog" aria-modal="true" aria-labelledby={id} onSubmit={submit}><span className="qic"><i className="mi">date_range</i></span><h3 id={id}>Custom range</h3>
         <label className="lb2">From<input type="datetime-local" value={from} onChange={event => setFrom(event.target.value)} autoFocus /></label>
         <label className="lb2">To<input type="datetime-local" value={to} onChange={event => setTo(event.target.value)} /></label>
+        {tooLong ? <p role="alert">A custom range can be at most 31 days</p> : null}
         <div className="qft"><button type="button" className="qb" onClick={onClose}>Cancel</button><button type="submit" className="qb r" disabled={!valid}>Show</button></div></form></>;
 }
 
@@ -50,7 +53,9 @@ export function ResourcesPage() {
     const options = (runs.data ?? []).map(item => ({ value: item.id, label: runName(item) }));
     const selected = options.find(option => option.value === run);
     const chipBar = <div className={phone ? 'prb' : 'chs'} role="group" aria-label="Time range">{chips.map(([name]) => <button type="button" className={name === chip && !ops ? 'on' : ''} aria-pressed={name === chip && !ops} onClick={() => pickChip(name)} key={name}>{name}</button>)}</div>;
-    const picker = <Select className={selected ? 'sel' : 'sel ph'} value={run} options={options} onChange={pickRun} label="Recorded run"><span className="f">{selected?.label ?? 'Recorded run'}</span><i className="mi">arrow_drop_down</i></Select>;
+    const picker = runs.isError
+        ? <p role="alert">Recorded runs did not load. {runs.error?.error} <button type="button" onClick={() => void runs.refetch()}>Try again</button></p>
+        : <Select className={selected ? 'sel' : 'sel ph'} value={run} options={options} onChange={pickRun} label="Recorded run"><span className="f">{selected?.label ?? 'Recorded run'}</span><i className="mi">arrow_drop_down</i></Select>;
     const customLabel = range && !chip && !run ? `${dayTime(range.from)} – ${dayTime(range.to)}` : 'Custom range';
     const bar = phone
         ? <>{chipBar}<div className="prr">{picker}<button type="button" className="ib" aria-label="Custom range" onClick={() => setCustom(true)}><i className="mi">date_range</i></button></div></>

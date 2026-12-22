@@ -32,6 +32,11 @@ const generators: Record<string, (file: string, fixture: string, width: number, 
     'ops-missions': writeOpsMissionsBoard,
 };
 
+if (process.argv.includes('--help')) {
+    console.log(`Usage: bun tools/boards/generate.ts [section]\nRegenerate one section in design/regenerated. Default: home.\nSections: ${Object.keys(generators).join(', ')}`);
+    process.exit(0);
+}
+
 const id = process.argv[2] ?? 'home';
 const section = sections.find(item => item.id === id);
 const generate = generators[id];

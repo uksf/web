@@ -8,7 +8,7 @@ type Qualifications = Member['qualifications'];
 const qualifications: [keyof Qualifications, string, string][] = [['medic', 'Medic', 'Assigned as a medic in game'], ['engineer', 'Engineer', 'Assigned as an engineer in game']];
 
 export function useQualifications(member: Member, onSaved: (next: Qualifications) => void, onError: (error: unknown) => void) {
-    const save = useApiMutation<Qualifications>('PUT', `/accounts/${member.id}/qualifications`);
+    const save = useApiMutation<Qualifications>('PUT', `/accounts/${encodeURIComponent(member.id)}/qualifications`);
     const toggle = (key: keyof Qualifications) => {
         const next = { ...member.qualifications, [key]: !member.qualifications[key] };
         onSaved(next);

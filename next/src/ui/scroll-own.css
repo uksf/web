@@ -1,0 +1,47 @@
+.app-shell .lgl,
+.app-shell .o6b,
+.app-shell .sc10 {
+    scrollbar-gutter: stable;
+}
+
+@media (min-width: 1024px) {
+    .app-shell .pn.gl,
+    .app-shell .pn.kt.scroll:not(.gut),
+    .app-shell .mbs,
+    .app-shell .pn.mwp,
+    .app-shell .mods,
+    .app-shell .tlh,
+    .app-shell .deployment-weeks {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 240, 210, 0.22) transparent;
+        min-height: 0;
+        max-height: max(240px, calc(100dvh - var(--own-top, 220px)));
+    }
+
+    .app-shell .pn.gl { --own-top: 180px; }
+    .app-shell .pn.kt.scroll { --own-top: 210px; }
+    .app-shell .mbs { --own-top: 280px; }
+    .app-shell .pn.mwp { --own-top: 240px; }
+    .app-shell .mods { --own-top: 260px; }
+    .app-shell .tlh,
+    .app-shell .deployment-weeks { --own-top: 280px; }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+    .app-shell .mbs,
+    .app-shell .pn.p1tb {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 240, 210, 0.22) transparent;
+        min-height: 0;
+        max-height: max(240px, calc(100dvh - var(--own-top, 210px)));
+    }
+
+    .app-shell .pn.p1tb { --own-top: 210px; }
+    .app-shell .mbs { --own-top: 280px; }
+}

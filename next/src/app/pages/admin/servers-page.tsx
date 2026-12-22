@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
 import { useApiQuery } from '../../query';
@@ -26,17 +26,27 @@ function useShift() {
 
 const listNames = (names: string[]) => names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
 
+function useFreshSuccess(query: { isSuccess: boolean; fetchStatus: string }) {
+    const state = useRef({ fetching: false, settled: false });
+    if (query.fetchStatus === 'fetching') state.current = { fetching: true, settled: false };
+    else if (query.fetchStatus === 'paused') state.current = { fetching: false, settled: false };
+    else if (state.current.fetching && query.isSuccess && query.fetchStatus === 'idle') state.current = { fetching: true, settled: true };
+    return state.current.settled;
+}
+
 export function ServersPage() {
     const { api, messages } = useCore();
-    const updating = useApiQuery<boolean>('/servers/infrastructure/isUpdating', { staleTime: 0 });
+    const updating = useApiQuery<boolean>('/servers/infrastructure/isUpdating', { staleTime: 0, refetchInterval: query => query.state.data ? 2000 : false });
     const latest = useApiQuery<Latest>('/servers/infrastructure/latest', { staleTime: 0 });
     const current = useApiQuery<Current>('/servers/infrastructure/current', { staleTime: 0 });
     const installed = useApiQuery<Installed>('/servers/infrastructure/installed', { staleTime: 0 });
-    const gameServers = useApiQuery<GameServers>('/gameservers');
+    const gameServers = useApiQuery<GameServers>('/gameservers', { staleTime: 0 });
     const forced = useShift();
     const [pending, setPending] = useState(false);
-    const queries = [latest, current, installed];
-    const reload = () => { for (const query of [updating, ...queries, gameServers]) void query.refetch(); };
+    const updatingReady = useFreshSuccess(updating);
+    const gamesReady = useFreshSuccess(gameServers);
+    const queries = [latest, current, installed, updating, gameServers];
+    const reload = () => { for (const query of queries) void query.refetch(); };
     if (queries.some(query => query.isPending)) return <AdminPage tab="Arma server"><PageLoading /></AdminPage>;
     const failed = queries.find(query => query.isError);
     if (failed || !latest.data || !current.data || !installed.data) return <AdminPage tab="Arma server"><PageFailed title="The server status did not load" detail={failed?.error?.error} onRetry={reload} /></AdminPage>;
@@ -46,7 +56,7 @@ export function ServersPage() {
     const running = (gameServers.data?.servers ?? []).filter(server => server.status?.running).map(server => server.name);
     const busy = pending || !!updating.data;
     const blocked = running.length > 0;
-    const enabled = !busy && !blocked && (required || forced);
+    const enabled = !busy && !blocked && updatingReady && gamesReady && (required || forced);
     const tone = (ok: boolean) => ok ? 'ok' : 'bad';
     const update = () => {
         if (!enabled) return;

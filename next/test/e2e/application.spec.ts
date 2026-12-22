@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -13,7 +14,7 @@ const emailDir = process.env.E2E_EMAIL_DIR;
 const credentialsFile = process.env.E2E_APPLICANT_FILE ?? join(process.env.USERPROFILE ?? process.env.HOME ?? '.', '.local/state/uksf-rebuild/e2e/application-applicant.json');
 const dbScript = join(dirname(fileURLToPath(import.meta.url)), 'application-db.cs');
 
-function db(command: 'seed-teamspeak' | 'seed-discord' | 'cleanup'): string {
+function db(command: 'seed-teamspeak' | 'seed-steam' | 'seed-discord' | 'cleanup'): string {
     return execFileSync('dotnet', ['run', '--disable-build-servers', dbScript, '--', settings!, command], { encoding: 'utf8', timeout: 180_000 });
 }
 
@@ -34,23 +35,35 @@ async function mailCode(since: number, subject: RegExp): Promise<string> {
     return code;
 }
 
-async function connectSteamThroughTheApi(page: Page) {
+async function expectUnverifiedSteamReturnRejected(page: Page) {
     const apiUrl = process.env.E2E_API_URL!;
+    const returnOrigin = new URL(page.url()).origin;
+    let challengeUrl = '';
     let steamLocation = '';
-    await page.route(`${apiUrl}/steamconnection/application?**`, async route => {
+    const started = page.waitForRequest(request => request.method() === 'POST' && request.url() === `${apiUrl}/steamconnection/start`);
+    await page.route(`${apiUrl}/steamconnection/challenge/**`, async route => {
+        challengeUrl = route.request().url();
         const response = await route.fetch({ maxRedirects: 0 });
         steamLocation = response.headers()['location'] ?? '';
-        await route.fulfill({ status: 200, contentType: 'text/html', headers: { 'set-cookie': response.headers()['set-cookie'] ?? '' }, body: 'steam' });
+        await route.fulfill({ status: 200, contentType: 'text/html', body: 'steam' });
     });
+    const challenge = page.waitForRequest(`${apiUrl}/steamconnection/challenge/**`);
     await page.getByRole('button', { name: 'Connect Steam' }).click();
     await page.getByRole('button', { name: 'Continue' }).click();
+    const start = await started;
+    const request = await challenge;
+    const token = new URL(request.url()).pathname.split('/').pop();
+    const cookies = (await request.headerValue('cookie'))?.split('; ') ?? [];
+    expect(cookies.some(cookie => cookie.startsWith(`steam-browser-${token}=`)), 'browser sent the transaction cookie to the challenge').toBe(true);
+    expect(start.postDataJSON(), 'steam start body').toEqual({ returnOrigin, application: true });
+    expect(start.headers()['authorization']?.startsWith('Bearer '), 'steam start must send the signed-in bearer').toBe(true);
     await expect.poll(() => steamLocation).toMatch(/^https:\/\/steamcommunity\.com\/openid\/login/);
-    const transaction = (await page.context().cookies(apiUrl)).find(cookie => cookie.name.startsWith('connect-'))?.value;
-    expect(transaction).toBeTruthy();
+    const transaction = new URL(challengeUrl).pathname.split('/').filter(Boolean).pop();
+    expect(transaction, 'challenge token from the real start').toBeTruthy();
     await page.goto(`${apiUrl}/steamconnection/success/application/${transaction}?id=${steamId}`);
     await expect(page).toHaveURL(/^http:\/\/localhost:\d+\/application$/);
     expect(new URL(page.url()).origin).toBe(new URL(test.info().project.use.baseURL!).origin);
-    await expect(page.getByRole('dialog')).toContainText('Steam successfully connected');
+    await expect(page.getByRole('dialog')).toContainText('Steam failed to connect');
     await page.getByRole('button', { name: 'Close' }).click();
 }
 
@@ -101,7 +114,11 @@ test('an applicant signs up, confirms the email, applies, chats, edits and reset
     db('seed-teamspeak');
     await page.reload();
     await expect(page.getByRole('button', { name: 'Connect Steam' }), 'Run the API with UKSF_FEATURE_OFF=USE_MEMORY_DATA_CACHE so it reads the seeded TeamSpeak identity').toBeVisible();
-    await connectSteamThroughTheApi(page);
+    await expectUnverifiedSteamReturnRejected(page);
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Connect Steam' })).toBeVisible();
+    db('seed-steam');
+    await page.reload();
     await expect(page.getByRole('heading', { name: 'Connect Discord' })).toBeVisible();
     db('seed-discord');
     await page.reload();

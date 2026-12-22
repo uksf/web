@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { mockApi } from '../mock-api';
+import { http, HttpResponse } from 'msw';
+import { apiUrl, mockApi } from '../mock-api';
 import { recruiterOptions } from './rec-mock';
 
 test.beforeEach(async ({ page }) => {
@@ -91,6 +92,26 @@ test('a lead reassigns SR1 through the recruiter endpoint', async ({ page }) => 
     await page.getByRole('option', { name: 'Cpl.Okafor.N' }).click();
     await expect(select).toContainText('Cpl.Okafor.N');
     expect(api.sent.at(-1)).toEqual({ method: 'POST', path: '/recruitment/applications/tom/recruiter', body: { newRecruiter: 'r-okafor' } });
+});
+
+test('a failed recruiter message keeps the draft and reports the error', async ({ page }) => {
+    let release = () => {};
+    const held = new Promise<void>(resolve => { release = resolve; });
+    const { mock } = recruiterOptions();
+    mock.extra = [http.put(`${apiUrl}/commentthread/tom-chat`, async () => {
+        await held;
+        return HttpResponse.json({ error: 'Message was rejected', statusCode: 400 }, { status: 400 });
+    }), ...(mock.extra ?? [])];
+    await mockApi(page, mock);
+    await page.goto('/recruitment/tom');
+    const message = page.getByRole('textbox', { name: 'Message' });
+    await message.fill('Keep my draft');
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expect(message).toBeDisabled();
+    release();
+    await expect(page.getByRole('dialog')).toContainText('Message was rejected');
+    await expect(message).toHaveValue('Keep my draft');
+    await expect(message).toBeEnabled();
 });
 
 test('chat posts and deletes messages and follows the comment hub', async ({ page }) => {

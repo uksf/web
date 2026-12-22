@@ -29,7 +29,7 @@ function AuditList() {
     const { open, toggle } = useOpen();
     const tablet = layout === 'tablet';
     const template = tablet ? '112px 140px minmax(0,1fr)' : '184px 170px minmax(0,1fr)';
-    return <><Toolbar logs={logs} /><div className="pn lt"><Header template={template} names={['Time', 'Who', 'Message']} tablet={tablet} /><LogBody logs={logs}>{rows => rows.map(row => {
+    return <><Toolbar logs={logs} /><div className="pn lt list-rows"><Header template={template} names={['Time', 'Who', 'Message']} tablet={tablet} /><LogBody logs={logs}>{rows => rows.map(row => {
         const isOpen = row.id === open;
         const time = tablet ? shortDate(row.timestamp) : longDate(row.timestamp);
         const line = <button type="button" className={[tablet ? 'lr t8' : 'lr', isOpen ? 'op' : ''].join(' ').trim()} style={columns(template)} aria-expanded={isOpen} key={row.id} onClick={() => toggle(row.id)}><span><span className="mono">{time}</span></span><span>{row.who}</span><span className={isOpen ? 'wr' : tablet ? 't8m' : undefined}>{row.message}</span></button>;
@@ -53,7 +53,7 @@ export function ErrorsPage() {
     const tablet = layout !== 'desk';
     const template = tablet ? '112px 56px 132px minmax(0,1fr)' : '184px 64px 64px 210px 150px minmax(0,1fr)';
     const names = tablet ? ['Time', 'Status', 'User', 'Message'] : ['Time', 'Status', 'Method', 'Endpoint', 'User', 'Message'];
-    return <AdminPage tab="Errors"><Toolbar logs={logs} /><div className="pn lt"><Header template={template} names={names} tablet={tablet} /><LogBody logs={logs}>{rows => rows.map(row => {
+    return <AdminPage tab="Errors"><Toolbar logs={logs} /><div className="pn lt list-rows"><Header template={template} names={names} tablet={tablet} /><LogBody logs={logs}>{rows => rows.map(row => {
         const isOpen = row.id === open;
         const status = <span><span className="mlv" style={tone(statusColour(row.statusCode))}>{row.statusCode}</span></span>;
         const user = row.name || '—';
@@ -72,7 +72,7 @@ export function LogsPage() {
     const logs = useLogs<BasicLog>('/logging/basic', { url: 'levels', api: 'levels', all: 4 });
     const tablet = layout !== 'desk';
     const template = tablet ? '112px 64px minmax(0,1fr)' : '184px 90px minmax(0,1fr)';
-    return <AdminPage tab="Logs"><Toolbar logs={logs} chips={levelChips} /><div className="pn lt"><Header template={template} names={['Time', 'Level', 'Message']} tablet={tablet} /><LogBody logs={logs}>{rows => rows.map(row => {
+    return <AdminPage tab="Logs"><Toolbar logs={logs} chips={levelChips} /><div className="pn lt list-rows"><Header template={template} names={['Time', 'Level', 'Message']} tablet={tablet} /><LogBody logs={logs}>{rows => rows.map(row => {
         const level = levelNames[row.level] ?? 'INFO';
         return <div className={tablet ? 'lr t8' : 'lr'} style={columns(template)} key={row.id}><span><span className="mono">{tablet ? shortDate(row.timestamp) : longDate(row.timestamp)}</span></span><span><span className="mlv" style={tone(levelColour[level])}>{level}</span></span><span className={tablet ? 't8m' : undefined} title={row.message}>{row.message}</span></div>;
     })}</LogBody>{logs.result.data?.data.length ? <Pager logs={logs} /> : null}</div></AdminPage>;
@@ -87,7 +87,7 @@ export function DiscordPage() {
     const tablet = layout !== 'desk';
     const template = tablet ? '112px 92px 104px minmax(0,1fr)' : '184px 130px 130px 180px minmax(0,1fr)';
     const names = tablet ? ['Time', 'Event', 'Instigator', 'Message'] : ['Time', 'Event', 'Instigator', 'Instigator ID', 'Message'];
-    return <AdminPage tab="Discord"><Toolbar logs={logs} chips={discordChips} /><div className="pn lt"><Header template={template} names={names} tablet={tablet} /><LogBody logs={logs}>{rows => rows.map(row => {
+    return <AdminPage tab="Discord"><Toolbar logs={logs} chips={discordChips} /><div className="pn lt list-rows"><Header template={template} names={names} tablet={tablet} /><LogBody logs={logs}>{rows => rows.map(row => {
         const [, event, colour] = discordEvents[row.discordUserEventType] ?? discordEvents[0];
         const label = <span><span className="mlv" style={tone(colour)}>{event}</span></span>;
         return tablet

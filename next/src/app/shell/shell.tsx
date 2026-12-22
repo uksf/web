@@ -9,6 +9,7 @@ import { Sand } from '../../ui/sand';
 import { UpdateBanner } from './update-banner';
 import { usePhone } from './use-phone';
 import './shell.css';
+import '../../ui/scroll-own.css';
 
 function GuestActions() {
     const { permissions } = useAuthState();

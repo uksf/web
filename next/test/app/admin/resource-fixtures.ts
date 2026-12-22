@@ -10,9 +10,9 @@ const parseRate = (text: string) => text.endsWith('MiB/s') ? Math.round(parseFlo
 function arma(index: number, latest: boolean) {
     const instance = (series: string, label: string, role: 'server' | 'hc', pid: number, main: number, cpu: number, rss: number, other: number, name: string, players: number | null) => ({ series, label, run: 'op', managed: true, role, pid, started: '2026-12-12T18:56:00Z', cpu, rssMiB: rss, mainThread: main, busiestOther: other, busiestOtherName: name, players, state: 'running' });
     return [
-        instance('op:server', 'Main', 'server', 991060, latest ? 78 : wave(index, 70, 12), 321, 10035, 52, 'Sim', 34),
-        instance('op:hc1', 'Jarvis', 'hc', 991155, latest ? 100 : wave(index, 85, 15, 23), 184, 5222, 18, 'Net', null),
-        instance('op:hc2', 'Friday', 'hc', 991203, latest ? 46 : wave(index, 45, 6), 112, 4710, 21, 'Net', null)
+        instance('gs:srv-main', 'Main', 'server', 991060, latest ? 78 : wave(index, 70, 12), 321, 10035, 52, 'Sim', 34),
+        instance('gs:srv-main:hc1', 'Jarvis', 'hc', 991155, latest ? 100 : wave(index, 85, 15, 23), 184, 5222, 18, 'Net', null),
+        instance('gs:srv-main:hc2', 'Friday', 'hc', 991203, latest ? 46 : wave(index, 45, 6), 112, 4710, 21, 'Net', null)
     ];
 }
 
@@ -24,7 +24,7 @@ const groups = services.map(([name, cpu, cpuNote, memory, memoryNote, read, writ
 const processes = [...topProcesses.map(([name, group, cpu, memory, pid]) => ({ pid, name, cpu: Math.round(parseFloat(cpu) * 100), rssMiB: parseMib(memory), state: 'running', blocked: null, group })),
     { pid: 3311, name: 'node', cpu: 21, rssMiB: 412, state: 'sleeping', blocked: null, group: 'uksf-api@prod' }, { pid: 1201, name: 'caddy', cpu: 2, rssMiB: 48, state: 'sleeping', blocked: null, group: 'caddy' }];
 
-export const liveAlerts = [{ rule: 'arma-main-thread', target: 'op:hc1', level: 'red' as const, detail: '3 min' }, { rule: 'rss-growth', target: 'op:server', level: 'amber' as const, detail: '+3.9 GiB in 30 min' }];
+export const liveAlerts = [{ rule: 'arma-main-thread', target: 'gs:srv-main:hc1', level: 'red' as const, detail: '3 min' }, { rule: 'rss-growth', target: 'gs:srv-main', level: 'amber' as const, detail: '+3.9 GiB in 30 min' }];
 
 function sample(index: number, count: number) {
     const latest = index === count - 1;
@@ -45,7 +45,7 @@ export const runningServers = [{
     id: 'srv-main', name: 'Main', fps: 41, aiCount: 182, mission: 'Iron Wake 2', startedAt: '2026-12-12T18:52:00Z',
     headless: [{ name: 'Jarvis', fps: 24 }, { name: 'Friday', fps: 47 }]
 }];
-export const resourcesLive = { supported: true, storing: true, samples, latest: samples[samples.length - 1], servers: runningServers };
+export const resourcesLive = { supported: true, storing: true, samples, latest: samples[samples.length - 1], servers: runningServers, serversSampleAt: samples[samples.length - 1].at };
 export const nextSample = { ...sample(90, 91), at: new Date(latestAt + 10000).toISOString(), alerts: [] };
 export const waitingLive = { supported: true, storing: true, samples: [], latest: null };
 export const unsupportedLive = { supported: false, storing: false, samples: [], latest: null };
@@ -82,4 +82,4 @@ export const resourceEvents = [
     { id: 'e1', rule: 'arma-main-thread', target: 'op:hc1', label: 'Jarvis', level: 'red', start: '2026-12-12T20:40:00Z', end: '2026-12-12T20:45:00Z', peak: 100, detail: '', lastSeen: '2026-12-12T20:45:00Z' },
     { id: 'e2', rule: 'rss-growth', target: '991060', label: 'rvMain (991060)', level: 'amber', start: '2026-12-12T19:40:00Z', end: '2026-12-12T22:00:00Z', peak: 3994, detail: '+3.9 GiB in 30 min', lastSeen: '2026-12-12T22:00:00Z' }
 ];
-export const momentSample = { ...sample(0, 1), at: '2026-12-12T20:42:00Z', alerts: [{ rule: 'arma-main-thread', target: 'op:hc1', level: 'red', detail: '' }] };
+export const momentSample = { ...sample(0, 1), at: '2026-12-12T20:42:00Z', alerts: [{ rule: 'arma-main-thread', target: 'gs:srv-main:hc1', level: 'red', detail: '' }] };

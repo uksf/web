@@ -69,6 +69,34 @@ test('Emergency cleanup asks first and posts once confirmed', async ({ page }) =
     expect(recorder.last('POST', '/modpack/builds/emergency-cleanup')?.body).toEqual({});
 });
 
+const silent: [string, 'get' | 'delete', string][] = [
+    ['Invalidate Data Caches', 'get', '/data/invalidate'],
+    ['Update Discord Users', 'get', '/discord/updateuserroles'],
+    ['Delete Discord Github Issue Command', 'delete', '/discord/commands/newGithubIssue'],
+    ['Reload TeamSpeak', 'get', '/teamspeak/reload']
+];
+
+for (const [name, method, path] of silent) {
+    test(`${name} shows its name and the API reason when it fails`, async ({ page }) => {
+        await adminApi(page, recorder => [route(recorder, method, path, () => apiError(`${name} rejected`, 500)), ...adminHandlers(recorder)]);
+        await page.goto('/admin/tools');
+        await page.getByRole('button', { name: `Run ${name}` }).click();
+        const dialog = page.getByRole('dialog');
+        await expect(dialog).toContainText(name);
+        await expect(dialog).toContainText(`${name} rejected`);
+    });
+}
+
+test('Emergency cleanup failure shows the tool name and the API reason', async ({ page }) => {
+    await adminApi(page, recorder => [route(recorder, 'post', '/modpack/builds/emergency-cleanup', () => apiError('A build is still writing', 500)), ...adminHandlers(recorder)]);
+    await page.goto('/admin/tools');
+    await page.getByRole('button', { name: 'Run Emergency Cleanup Stuck Builds' }).click();
+    await page.getByRole('dialog', { name: 'Run Emergency Cleanup Stuck Builds' }).getByRole('button', { name: 'Run cleanup' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('Emergency Cleanup Stuck Builds');
+    await expect(dialog).toContainText('A build is still writing');
+});
+
 test('A super admin impersonates an account and is sent home', async ({ page }) => {
     const { recorder } = await adminApi(page, recorder => [
         route(recorder, 'get', '/accounts/active', activeAccounts),

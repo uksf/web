@@ -47,7 +47,10 @@ export function LineText({ line, query, times }: { line: string; query: string; 
     const tag = rest.match(/^(\[\w+\])\s*(\(\w+\))?\s*(\w+:)?(.*)$/);
     const ts = stamp && times ? <span className="r-ts">{stamp[1].trim()} </span> : null;
     if (whole) return <span>{ts}<span className={level ? levelClass[level] : 'r-ms'}>{marked(rest, query)}</span></span>;
-    if (tag) return <span>{ts}<span className="r-tg">{tag[1]}</span>{tag[2] ? <> <span className="r-cp">{tag[2]}</span></> : null}{tag[3] ? <> <span className={level ? levelClass[level] : 'r-in'}>{tag[3]}</span></> : null}{marked(tag[4], query)}</span>;
+    if (tag) return <span>{ts}<span className="r-tg">{tag[1]}</span>
+        {tag[2] ? <> <span className="r-cp">{tag[2]}</span></> : null}
+        {tag[3] ? <> <span className={level ? levelClass[level] : 'r-in'}>{tag[3]}</span></> : null}
+        {marked(tag[4], query)}</span>;
     return <span>{ts}{marked(rest, query)}</span>;
 }
 

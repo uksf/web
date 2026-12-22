@@ -36,7 +36,7 @@ export function ApplicationPage() {
     useEffect(() => { window.scrollTo(0, 0); }, [step]);
     if (current && step === 'result' && permissions.includes('RECRUITER')) return <Navigate to={`/recruitment/${current.id}`} replace />;
     return <div className="apply app-apply" data-testid="application" data-step={step}>
-        {step === 'information' ? <InformationStep signedIn={!!current} onNext={() => setGuestStep('identity')} />
+        {step === 'information' ? <InformationStep onNext={() => setGuestStep('identity')} />
             : step === 'identity' ? <IdentityStep onPrevious={() => setGuestStep('information')} />
                 : !current ? null
                     : step === 'email' ? <EmailStep account={current} />

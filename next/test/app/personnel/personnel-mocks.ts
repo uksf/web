@@ -3,7 +3,7 @@ import { apiUrl } from '../mock-api';
 import { currentLoas, discharges, futureLoas, pastLoas, pastTotal, roster, type MockLoa } from './fixtures';
 
 export type Recorded = { method: string; path: string; query: Record<string, string>; body: unknown };
-export type PersonnelData = { current?: MockLoa[]; future?: MockLoa[]; past?: MockLoa[]; pastTotal?: number; roster?: unknown[] | 'fail'; discharges?: typeof discharges | 'fail'; loas?: 'fail'; createLoa?: { status: number; error: string }; delay?: number };
+export type PersonnelData = { current?: MockLoa[]; future?: MockLoa[]; past?: MockLoa[]; pastTotal?: number; roster?: unknown[] | 'fail'; discharges?: typeof discharges | 'fail'; loas?: 'fail'; createLoa?: { status: number; error: string }; delay?: number; reinstateDelay?: Record<string, number>; reinstateFail?: string };
 
 const covers = (loa: MockLoa, day: string) => loa.start.slice(0, 10) <= day && loa.end.slice(0, 10) >= day;
 const failure = (error: string) => HttpResponse.json({ error, statusCode: 500, detailCode: 0, validation: { reports: [] } }, { status: 500 });
@@ -51,8 +51,11 @@ export function personnelMocks(data: PersonnelData = {}) {
             await record(request);
             return data.discharges === 'fail' ? failure('Discharges failed') : HttpResponse.json(people);
         }),
-        http.get(`${apiUrl}/discharges/reinstate/:id`, async ({ request, params }) => {
+        http.post(`${apiUrl}/discharges/reinstate/:id`, async ({ request, params }) => {
             await record(request);
+            const id = String(params.id);
+            if (data.reinstateDelay?.[id]) await new Promise(resolve => setTimeout(resolve, data.reinstateDelay![id]));
+            if (data.reinstateFail === id) return failure(`Reinstatement refused for ${id}`);
             people = people.map(item => item.id === params.id ? { ...item, reinstated: true } : item);
             return HttpResponse.json(people);
         }),

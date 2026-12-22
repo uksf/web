@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../core/auth-context';
-import type { PasskeyCredential } from '../../../core/auth';
+import { isAbort, type PasskeyCredential } from '../../../core/auth';
 import { conditionalMediationAvailable, getPasskeyAssertion, isPasskeyCancelled, signalUnknownCredential, upgradeAfterPasswordSignIn } from '../../../core/passkey';
 import { takeRedirect } from '../../../core/routes';
 import { EmailField, PasswordField, StaySignedIn } from '../../../auth-fields';
@@ -12,6 +12,8 @@ export function message(error: unknown, fallback: string): string {
 }
 
 type Failure = { error?: string; statusCode?: number };
+
+const clientError = (failure: Failure) => (failure?.statusCode ?? 0) >= 400 && (failure?.statusCode ?? 0) < 500;
 
 export function SignInForm({ onReset }: { onReset: () => void }) {
     const auth = useAuth();
@@ -24,31 +26,31 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
     const busy = useRef(false);
     const stay = useRef(values.stay);
     const autofill = useRef<AbortController | null>(null);
+    const lifetime = useRef<AbortController | null>(null);
     stay.current = values.stay;
 
-    const finish = async () => {
-        try {
-            await auth.refresh();
-            navigate(takeRedirect(window.localStorage) ?? '/home');
-        } catch {
-            fail('Sign-in failed');
-        }
-    };
-    const fail = (text: string) => { busy.current = false; setPending(false); setError(text); };
+    const finish = () => navigate(takeRedirect(window.localStorage) ?? '/home');
+    const idle = () => { busy.current = false; setPending(false); };
+    const fail = (text: string) => { idle(); setError(text); };
     const start = () => { autofill.current?.abort(); busy.current = true; setPending(true); setError(''); setPasswordRejected(false); };
 
-    const completePasskey = (passkey: PasskeyCredential) => auth.loginWithPasskey(passkey, stay.current).then(finish, (failure: Failure) => {
+    const completePasskey = (passkey: PasskeyCredential) => auth.loginWithPasskey(passkey, stay.current, lifetime.current?.signal).then(() => {
+        finish();
+    }, (failure: Failure) => {
+        if (isAbort(failure) || lifetime.current?.signal.aborted) { idle(); return; }
         if (failure?.statusCode === 404) signalUnknownCredential(passkey.credential['id'] as string);
         passkeyFailed(failure);
         void offerAutofill();
-    });
+    }).finally(() => { if (lifetime.current?.signal.aborted) idle(); });
     const passkeyFailed = (failure: unknown) => {
         busy.current = false;
         setPending(false);
         if (!isPasskeyCancelled(failure)) setError(message(failure, 'Passkey sign-in failed'));
     };
     const offerAutofill = async () => {
-        if (!(await conditionalMediationAvailable()) || busy.current) return;
+        const life = lifetime.current;
+        if (!life || life.signal.aborted) return;
+        if (!(await conditionalMediationAvailable()) || busy.current || life.signal.aborted) return;
         autofill.current?.abort();
         const request = new AbortController();
         autofill.current = request;
@@ -64,29 +66,37 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
     };
 
     useEffect(() => {
+        const life = new AbortController();
+        lifetime.current = life;
         void offerAutofill();
-        return () => autofill.current?.abort();
+        return () => { life.abort(); autofill.current?.abort(); };
     }, []);
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
         if (values.name || !values.email || !values.password || busy.current) return;
         start();
-        auth.login(values.email, values.password, values.stay).then(() => {
+        const signal = lifetime.current?.signal;
+        auth.login(values.email, values.password, values.stay, signal).then(() => {
             void upgradeAfterPasswordSignIn(api);
             return finish();
         }, (failure: Failure) => {
+            if (isAbort(failure) || signal?.aborted) { idle(); return; }
             fail(message(failure, 'Sign-in failed'));
-            setPasswordRejected(true);
+            setPasswordRejected(clientError(failure));
             void offerAutofill();
-        });
+        }).finally(() => { if (signal?.aborted) idle(); });
     };
     const passkey = async () => {
         if (busy.current) return;
         start();
+        const life = lifetime.current;
         try {
-            await completePasskey(await getPasskeyAssertion(api));
+            const credential = await getPasskeyAssertion(api, navigator.credentials, undefined, life?.signal);
+            if (life?.signal.aborted) { idle(); return; }
+            await completePasskey(credential);
         } catch (failure) {
+            if (life?.signal.aborted) { idle(); return; }
             passkeyFailed(failure);
             void offerAutofill();
         }
@@ -94,7 +104,11 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
     const filled = !!values.email && !!values.password;
     return <form className="stack" onSubmit={submit} aria-label="Sign in">
         <div><h1 className="ttl">Sign in</h1><p className="lead">Members and applicants</p></div>
-        <input type="text" className="app-honeypot" name="formName" tabIndex={-1} autoComplete="off" aria-hidden="true" data-bwignore="" data-1p-ignore="" data-lpignore="true" value={values.name} onChange={event => setValues({ ...values, name: event.target.value })} />
+        <input
+            type="text" className="app-honeypot" name="formName" tabIndex={-1} autoComplete="off" aria-hidden="true"
+            data-bwignore="" data-1p-ignore="" data-lpignore="true"
+            value={values.name} onChange={event => setValues({ ...values, name: event.target.value })}
+        />
         <EmailField id="email" value={values.email} onChange={email => setValues({ ...values, email })} placeholder="you@example.com" autoComplete="username webauthn" />
         <PasswordField id="password" label="Password" value={values.password} onChange={password => setValues({ ...values, password })} bad={passwordRejected} autoComplete="current-password" />
         {error ? <div className="err" role="alert"><i className="mi">error_outline</i>{error}</div> : null}

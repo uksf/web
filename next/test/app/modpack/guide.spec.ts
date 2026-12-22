@@ -9,11 +9,18 @@ test('a member sees the guide with all five Modpack tabs', async ({ page }) => {
     await expect(page).toHaveURL(/\/modpack\/guide$/);
     await expect(page.getByRole('navigation', { name: 'Modpack' }).getByRole('link')).toHaveText(['Guide', 'Releases', 'Dev builds', 'RC builds', 'Workshop']);
     await expect(page.getByRole('link', { name: 'Download Arma3Sync' })).toHaveAttribute('href', 'https://uk-sf.co.uk/arma3sync-1-7-102.zip');
-    await expect(page.getByRole('region', { name: 'Add the repository' })).toContainText('https://modpack.uk-sf.co.uk/.a3s/autoconfig');
     await expect(page.getByRole('img', { name: 'Arma3Sync run as administrator' })).toBeVisible();
-    await page.getByRole('navigation', { name: 'Guide steps' }).getByRole('link', { name: /Set up ACRE/ }).click();
-    await expect(page).toHaveURL(/#guide-8$/);
-    await expect(page.getByRole('navigation', { name: 'Guide steps' }).getByRole('link', { name: /Set up ACRE/ })).toHaveAttribute('aria-current', 'step');
+    const guide = page.getByTestId('guide-step');
+    await expect(guide).toContainText('Step 1 of 9');
+    await expect(guide.getByRole('region')).toHaveCount(1);
+    await guide.getByRole('button', { name: 'Next' }).click();
+    await expect(guide).toContainText('Step 2 of 9');
+    await expect(guide).toContainText('Set addon search directory to arma 3 location');
+    await expect(guide.getByRole('img', { name: 'Executable location' })).toBeVisible();
+    await guide.getByRole('button', { name: 'Previous' }).click();
+    await expect(guide).toContainText('Step 1 of 9');
+    const scrolled = await page.evaluate(() => document.documentElement.scrollHeight > document.documentElement.clientHeight + 1);
+    expect(scrolled, 'guide page scrolls at 1440x900').toBe(false);
 });
 
 test('an applicant sees only the guide tab and the member pages redirect', async ({ page }) => {

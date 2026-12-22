@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Icon, Section } from '../../../ops-missions-bits';
 import { SelectField } from '../../../ops-missions-form-bits';
-import { CampaignStatus, campaignPath, campaignsPath, errorText, useCampaign, useCampaignMissions, useCan, useIntel, useOperations, useSend, type Campaign } from './data';
+import { CampaignStatus, campaignPath, campaignsPath, counted, errorText, recount, useCampaign, useCampaignMissions, useCan, useIntel, useOperations, useSend, type Campaign } from './data';
 import { plural } from './format';
 import { OperationTile } from './campaign-page';
 import { Brief, EditForm, Field, fromDateInput, toDateInput } from './form-parts';
@@ -24,8 +24,10 @@ function CampaignForm({ campaign }: { campaign?: Campaign }) {
     const [summary, setSummary] = useState<RichText | undefined>(campaign?.summary ? parseRichText(campaign.summary) : undefined);
     const [failed, setFailed] = useState('');
     const [deleting, setDeleting] = useState(false);
-    const operations = useOperations(campaign?.id ?? '').data ?? [];
-    const missions = useCampaignMissions(campaign?.id ?? '').data ?? [];
+    const operationQuery = useOperations(campaign?.id ?? '');
+    const missionQuery = useCampaignMissions(campaign?.id ?? '');
+    const operations = operationQuery.data ?? [];
+    const missions = missionQuery.data ?? [];
     const intel = useIntel({ campaignId: campaign?.id ?? '' }).data ?? [];
     const back = campaign ? campaignPath(campaign.id) : campaignsPath;
     const submit = () => {
@@ -43,14 +45,26 @@ function CampaignForm({ campaign }: { campaign?: Campaign }) {
         <Field label="Start date" type="date" placeholder="Optional" value={start} onChange={setStart} />
     </div>;
     const editor = <Brief title="Brief" label="Brief" value={summary} placeholder="Write the brief, or add it later" onChange={setSummary} />;
-    const dialog = deleting && campaign ? <ConfirmDelete title={`Delete ${campaign.name}?`} summary={`This deletes ${plural(operations.length, 'operation')}, their ${plural(missions.length, 'mission')} with WARNOs, and their intel pages`} names={operations.map(operation => operation.title)} action="Delete campaign" pending={pending} onCancel={() => setDeleting(false)} onConfirm={confirmDelete} /> : undefined;
+    const counts = [operationQuery, missionQuery];
+    const cascade = counted(counts)
+        ? `This deletes ${plural(operations.length, 'operation')}, their ${plural(missions.length, 'mission')} with WARNOs, and all descendant intel pages`
+        : 'Operations and missions could not be counted. This also deletes their WARNOs and all descendant intel pages.';
+    const dialog = deleting && campaign ? <ConfirmDelete title={`Delete ${campaign.name}?`} summary={cascade}
+        names={operations.map(operation => operation.title)} action="Delete campaign" pending={pending}
+        onCancel={() => setDeleting(false)} onConfirm={confirmDelete} /> : undefined;
     return <Body flat dialog={dialog}>
         {campaign ? <Pickers place={{ campaignId: campaign.id }} /> : <AllCampaignsBar />}
-        <EditForm title={campaign ? 'Editing campaign' : 'New campaign'} cancel={back} submit={campaign ? 'Save' : 'Create'} off={!name.trim()} pending={pending} onSubmit={submit} extra={campaign ? <button type="button" className="b2 del" onClick={() => setDeleting(true)}><Icon name="delete_outline" />Delete campaign</button> : undefined}>
+        <EditForm title={campaign ? 'Editing campaign' : 'New campaign'} cancel={back} submit={campaign ? 'Save' : 'Create'}
+            off={!name.trim()} pending={pending} onSubmit={submit}
+            extra={campaign && campaign.status !== CampaignStatus.Past ? <button type="button" className="b2 del" onClick={() => { recount(counts); setDeleting(true); }}>
+            <Icon name="delete_outline" />Delete campaign</button> : undefined}>
             {failed ? <div className="err" role="alert">{failed}</div> : null}
+            {campaign?.status === CampaignStatus.Past ? <div className="muted">Past campaigns cannot be deleted</div> : null}
             {fields}{editor}
             {campaign ? <>
-                <Gallery title="Operations" items={[...operations].reverse()} render={operation => <OperationTile campaignId={campaign.id} operation={operation} missions={missions} key={operation.id} />} empty={<div className="pn oc emp eic"><Icon name="flag" />No operations yet</div>} />
+                <Gallery title="Operations" items={[...operations].reverse()}
+                    render={operation => <OperationTile campaignId={campaign.id} operation={operation} missions={missions} key={operation.id} />}
+                    empty={<div className="pn oc emp eic"><Icon name="flag" />No operations yet</div>} />
                 <Section title="Campaign intel"><span className="f" /><Link className="lk2" to={`${campaignPath(campaign.id)}/intel/new`}><Icon name="add" />Add intel</Link></Section>
                 <IntelList pages={intel} base={campaignPath(campaign.id)} />
             </> : <div className="muted">Add operations after you create the campaign</div>}

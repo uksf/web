@@ -1,4 +1,5 @@
 import { useApiQuery } from '../../query';
+import { PageFailed, PageLoading, QueryView } from '../../states';
 
 type CatalogueTraining = { id: string; name: string; shortName?: string | null; categoryId?: string | null };
 type TrainingCategory = { id: string; name: string };
@@ -41,6 +42,7 @@ function trainingGroups(catalogue: CatalogueTraining[], categories: TrainingCate
 export function TrainingCard({ accountId }: { accountId: string }) {
     const heldPath = `/accounts/training?${new URLSearchParams([['ids', accountId]])}`;
     const held = useApiQuery<Held[]>(heldPath);
+    const qualifications = useApiQuery<{ medic: boolean; engineer: boolean }>(`/accounts/${encodeURIComponent(accountId)}/qualifications`);
     const catalogue = useApiQuery<CatalogueTraining[]>('/trainings');
     const categories = useApiQuery<TrainingCategory[]>('/training-categories');
     const failed = held.isError || catalogue.isError || categories.isError;
@@ -50,8 +52,8 @@ export function TrainingCard({ accountId }: { accountId: string }) {
     const count = groups.reduce((sum, item) => sum + item.held, 0);
     return <section className="pn rs" aria-labelledby="training-title">
         <h2 id="training-title">Training and qualifications{pending || failed ? null : <em className="cnt">{`${count} held`}</em>}</h2>
-        {failed ? <p className="emp">Training did not load</p>
-            : pending ? <p className="emp">Loading training</p>
+        {failed ? <PageFailed title="Training did not load" onRetry={() => { void held.refetch(); void catalogue.refetch(); void categories.refetch(); }} />
+            : pending ? <PageLoading label="Loading training" />
                 : ids.length && groups.length ? <div className="tgs">{groups.map(item => <div className="tg" key={item.name}>
                     <div className="tgl"><span>{item.name}</span><em>{`${item.held}/${item.total}`}</em></div>
                     {item.ladder
@@ -59,5 +61,9 @@ export function TrainingCard({ accountId }: { accountId: string }) {
                         : <div className="chw">{item.items.map(step => <span className="tch" key={step.label}>{step.label}</span>)}</div>}
                 </div>)}</div>
                     : <p className="emp">No training recorded</p>}
+        <QueryView query={qualifications} failed="Qualifications did not load">{data => {
+            const names = [data.medic ? 'Medic' : null, data.engineer ? 'Engineer' : null].filter(Boolean);
+            return names.length ? <div className="qrow"><span className="ql">Qualifications</span><div className="chw">{names.map(name => <span className="tch" key={name}>{name}</span>)}</div></div> : null;
+        }}</QueryView>
     </section>;
 }

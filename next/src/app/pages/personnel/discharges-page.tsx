@@ -1,10 +1,10 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
 import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
-import { useApiMutation, useApiQuery, useSetApiData } from '../../query';
+import { settleAccountWrite, useApiMutation, useApiQuery, useSetApiData } from '../../query';
 import { usePhone } from '../../shell/use-phone';
 import { QueryView } from '../../states';
 import { DischargeHistory, DischargeRow, type DischargeCollection } from './discharge-rows';
@@ -12,7 +12,6 @@ import { Pager, PersonnelFrame, SearchField } from './personnel-frame';
 import { ReinstateDialog } from './reinstate-dialog';
 
 const sizes = [10, 15, 30];
-const existsBody = (recipient: string) => ({ recipient, type: 'Reinstate Member', displayValue: 'Member', displayFrom: 'Discharged' });
 
 function useDebounced(value: string, delay: number) {
     const [settled, setSettled] = useState(value);
@@ -25,23 +24,29 @@ function useDebounced(value: string, delay: number) {
 
 function useDischargeActions() {
     const { api, messages } = useCore();
+    const client = useQueryClient();
     const setData = useSetApiData();
     const [pending, setPending] = useState<string[]>([]);
     const [requesting, setRequesting] = useState<DischargeCollection | null>(null);
     const hold = (id: string, on: boolean) => setPending(current => on ? [...current, id] : current.filter(item => item !== id));
-    const reinstate = useMutation<DischargeCollection[], ApiError, DischargeCollection>({ mutationFn: person => api.request('GET', `/discharges/reinstate/${person.id}`) });
+    const reinstate = useMutation<DischargeCollection[], ApiError, DischargeCollection>({
+        mutationFn: async person => {
+            const path = `/discharges/reinstate/${person.id}`;
+            const result = await api.request<DischargeCollection[]>('POST', path);
+            await settleAccountWrite(client, 'POST', path, { accountId: person.accountId });
+            return result;
+        }
+    });
     const create = useApiMutation<{ recipient: string; reason: string }>('POST', '/commandrequests/create/reinstate');
-    const exists = useApiMutation<ReturnType<typeof existsBody>, boolean>('POST', '/commandrequests/exists');
     return {
         pending, requesting, busy: create.isPending,
         startRequest: (person: DischargeCollection) => { hold(person.id, true); setRequesting(person); },
         cancelRequest: () => { if (requesting) hold(requesting.id, false); setRequesting(null); },
         reinstate: (person: DischargeCollection) => {
             hold(person.id, true);
-            reinstate.mutate(person, {
-                onSuccess: response => { hold(person.id, false); setData<DischargeCollection[]>('/discharges', () => response); },
-                onError: () => { hold(person.id, false); messages.show(`Failed to reinstate ${person.name} as a member`); }
-            });
+            void reinstate.mutateAsync(person)
+                .catch((error: ApiError) => messages.show(`Failed to reinstate ${person.name} as a member: ${error.error || 'The request failed'}`))
+                .finally(() => hold(person.id, false));
         },
         submitRequest: (reason: string) => {
             const person = requesting;
@@ -50,7 +55,7 @@ function useDischargeActions() {
                 onSuccess: () => {
                     hold(person.id, false);
                     setRequesting(null);
-                    exists.mutate(existsBody(person.accountId), { onSuccess: found => setData<DischargeCollection[]>('/discharges', current => (current ?? []).map(item => item.id === person.id ? { ...item, requestExists: found } : item)) });
+                    setData<DischargeCollection[]>('/discharges', current => (current ?? []).map(item => item.id === person.id ? { ...item, requestExists: true } : item));
                 },
                 onError: () => { hold(person.id, false); setRequesting(null); messages.show(`Failed to create request to reinstate ${person.name} as a member`); }
             });
@@ -82,7 +87,7 @@ function DischargeList({ people, initialFilter, refresh }: { people: DischargeCo
     const rows = filtered.slice(page * size, page * size + size);
     return <>
         <div className="p1bar">{refresh}<SearchField label="Filter discharges" placeholder="Filter by name" value={filter} onChange={value => { setFilter(value); setOpen(null); write({ filter: value, page: 0 }); }} /><span className="f" /><Pager start={page * size + 1} end={Math.min(page * size + size, filtered.length)} total={filtered.length} onPrevious={() => go(page - 1)} onNext={() => go(page + 1)} /></div>
-        <div className="pn p1dl">
+        <div className="pn p1dl list-rows">
             {rows.length ? rows.map(person => <div key={person.id}>
                 <DischargeRow person={person} open={open === person.id} phone={phone} onToggle={() => setOpen(open === person.id ? null : person.id)} />
                 {open === person.id ? <DischargeHistory person={person} phone={phone} actions={{ personnel: permissions.includes('PERSONNEL'), pending: actions.pending.includes(person.id), onReinstate: () => actions.reinstate(person), onRequest: () => actions.startRequest(person) }} /> : null}

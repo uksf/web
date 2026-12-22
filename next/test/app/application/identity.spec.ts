@@ -55,6 +55,32 @@ test('a guest reads the information and creates an account with a password', asy
     expect(await page.evaluate(() => window.localStorage.getItem('access_token'))).toBeTruthy();
 });
 
+test('guest information offers secure Discord help and sign in', async ({ page }) => {
+    await openApplication(page, null);
+    await expect(page.getByTestId('application').getByRole('link', { name: 'Sign in', includeHidden: true })).toHaveAttribute('href', '/login');
+    const links = page.getByRole('link', { name: 'Discord', exact: true });
+    await expect(links).toHaveCount(3);
+    for (const link of await links.all()) await expect(link).toHaveAttribute('href', 'https://discord.uk-sf.co.uk');
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.getByRole('heading', { name: 'Identity' })).toBeVisible();
+});
+
+test('country catalogue failure offers a retry', async ({ page }) => {
+    let requests = 0;
+    await page.route('**/countries.json', async route => {
+        requests++;
+        if (requests === 1) await route.fulfill({ status: 503, body: 'Unavailable' });
+        else await route.continue();
+    });
+    await openApplication(page, null);
+    await toIdentity(page);
+    await expect(page.getByRole('alert')).toContainText('Countries could not be loaded');
+    await page.getByRole('button', { name: 'Retry countries' }).click();
+    await page.getByRole('combobox', { name: 'Nation of Residence' }).click();
+    await expect(page.getByRole('option', { name: 'United Kingdom' })).toBeVisible();
+    expect(requests).toBe(2);
+});
+
 test('identity shows the date of birth and email rules and the API error', async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(window, 'PublicKeyCredential', { value: undefined, configurable: true }));
     await openApplication(page, null, [http.post(`${apiUrl}/accounts/create`, () => apiError('An account with that email already exists'))]);
@@ -114,4 +140,37 @@ test('a browser whose scrollTo returns a promise still advances to Identity', as
     await openApplication(page, null);
     await toIdentity(page);
     expect(errors).toEqual([]);
+});
+
+test('date of birth rejects a later date in the current year but accepts today and leap day', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-01-15T12:00:00Z'));
+    await openApplication(page, null);
+    await toIdentity(page);
+    await page.getByLabel('Day').fill('16');
+    await page.getByLabel('Month').fill('1');
+    await page.getByLabel('Year').fill('2026');
+    await expect(page.getByText('Surely a time traveller has better things to do?')).toBeVisible();
+    await page.getByLabel('Day').fill('15');
+    await expect(page.getByText('Surely a time traveller has better things to do?')).toHaveCount(0);
+    await page.getByLabel('Day').fill('29');
+    await page.getByLabel('Month').fill('2');
+    await page.getByLabel('Year').fill('2024');
+    await expect(page.getByText(/Invalid date|time traveller/)).toHaveCount(0);
+});
+
+test('a password signup whose account load fails stores nothing and shows the recovery message', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(window, 'PublicKeyCredential', { value: undefined, configurable: true }));
+    await openApplication(page, null, [
+        http.post(`${apiUrl}/accounts/create`, () => HttpResponse.json({ token: 'issued-token' })),
+        http.get(`${apiUrl}/auth/refresh`, () => HttpResponse.json({ token: 'issued-token' })),
+        http.get(`${apiUrl}/accounts`, () => HttpResponse.json({ error: 'no', statusCode: 500 }, { status: 500 }))
+    ]);
+    await toIdentity(page);
+    await fillIdentity(page);
+    await page.getByLabel('Password (min 12 chars)').fill('a-long-password');
+    await page.getByLabel('Confirm Password').fill('a-long-password');
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.getByRole('dialog')).toContainText('Your account was created, but sign-in did not finish. Sign in with the same email.');
+    await expect(page.getByRole('button', { name: 'Next' })).toBeEnabled();
+    expect(await page.evaluate(() => [window.localStorage.getItem('access_token'), window.sessionStorage.getItem('access_token')])).toEqual([null, null]);
 });

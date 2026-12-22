@@ -50,8 +50,8 @@ export function FilesToolbar({ view, counts, onView }: { view: FilesView; counts
     );
 }
 
-export function FilesPage({ children, dialog }: { children: ReactNode; dialog?: ReactNode }) {
-    const [scrolled, setScrolled] = useState(false);
+export function FilesPage({ children, dialog, initiallyScrolled = false }: { children: ReactNode; dialog?: ReactNode; initiallyScrolled?: boolean }) {
+    const [scrolled, setScrolled] = useState(initiallyScrolled);
     useEffect(() => {
         const update = () => setScrolled(window.scrollY > 100);
         update();
@@ -62,7 +62,7 @@ export function FilesPage({ children, dialog }: { children: ReactNode; dialog?: 
 }
 
 export function FilesTable({ files, archived = false }: { files: MissionFile[]; archived?: boolean }) {
-    return <div className="pn tbl" aria-label={archived ? 'Archived mission files' : 'Active mission files'}><FileHead />{files.map(file => <FileRow file={file} archived={archived} key={file.name} />)}</div>;
+    return <div className="pn tbl" aria-label={archived ? 'Archived mission files' : 'Active mission files'}><FileHead /><div className="rows3">{files.map(file => <FileRow file={file} archived={archived} key={file.name} />)}</div></div>;
 }
 
 export function PageButtons({ range, pages, current }: { range: string; pages: (number | null)[]; current: number }) {

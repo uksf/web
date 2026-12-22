@@ -54,3 +54,45 @@ test('a status 0 save keeps the typed draft', async ({ page }) => {
     await expect(editor).toContainText('Medics carry more.');
     await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
 });
+
+test('saving prevents edits until the submitted document is returned', async ({ page }) => {
+    await mockInfo(page, 'member');
+    let release: (() => void) | undefined;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    await page.route(`${apiUrl}/docs/folders/*/documents/*/content`, async route => {
+        if (route.request().method() !== 'PUT') return route.fallback();
+        await pending;
+        await route.fulfill({ json: { text: saved, lastUpdated: '2026-12-15T00:00:00Z' } });
+    });
+    await edit(page);
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.locator('.ql-editor')).toHaveAttribute('contenteditable', 'false');
+    await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
+    release?.();
+    await expect(page.getByTestId('document')).toContainText('Server saved this text.');
+});
+
+test('a reconnect retains the draft and submits its original version', async ({ page }) => {
+    const state = infoState();
+    let submitted: { newText: string; lastKnownUpdated: string } | undefined;
+    await mockInfo(page, 'member', state, [http.put(`${apiUrl}/docs/folders/:id/documents/:doc/content`, async ({ request }) => {
+        submitted = await request.json() as typeof submitted;
+        return HttpResponse.json({ error: 'Document changed', statusCode: 409 }, { status: 409 });
+    })]);
+    let reads = 0;
+    await page.route(`${apiUrl}/docs/folders/*/documents/*/content`, route => {
+        if (route.request().method() === 'GET') reads++;
+        return route.fallback();
+    });
+    const editor = await edit(page);
+    const before = reads;
+    state.docs.content['d-sop'] = { text: saved, lastUpdated: '2026-12-15T00:00:00Z' };
+    await page.evaluate(() => { window.dispatchEvent(new Event('offline')); window.dispatchEvent(new Event('online')); });
+    await expect.poll(() => reads).toBeGreaterThan(before);
+    await expect(editor).toContainText('Medics carry more.');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Document changed')).toBeVisible();
+    expect(submitted?.lastKnownUpdated).toBe('2026-12-11T10:00:00Z');
+    expect(submitted?.newText).toContain('Medics carry more.');
+    await expect(editor).toContainText('Medics carry more.');
+});

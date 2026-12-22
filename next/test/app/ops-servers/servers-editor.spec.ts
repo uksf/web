@@ -2,6 +2,19 @@ import { expect, test } from '@playwright/test';
 import { offlineServers } from './servers-fixtures';
 import { openServers } from './setup';
 
+test('a reserved server name is checked on the read route and never posted to kill or disable', async ({ page }) => {
+    const { calls } = await openServers(page, 'admin', { servers: offlineServers() });
+    await page.getByRole('link', { name: /Add server/ }).first().click();
+    const form = page.getByRole('form', { name: 'New server' });
+    await form.getByLabel('Name', { exact: true }).fill('killall');
+    await expect(form).toContainText('killall is a reserved server name');
+    await expect(form.getByRole('button', { name: 'Add server' })).toBeDisabled();
+    await form.getByLabel('Name', { exact: true }).fill('disabled');
+    await expect(form).toContainText('disabled is a reserved server name');
+    await expect(form.getByRole('button', { name: 'Add server' })).toBeDisabled();
+    expect(calls.some(call => call.method === 'POST' && (call.path === '/gameservers/killall' || call.path === '/gameservers/disabled'))).toBe(false);
+});
+
 test('an admin adds a server with three headless clients', async ({ page }) => {
     const { calls } = await openServers(page, 'admin', { servers: offlineServers() });
     await page.getByRole('link', { name: /Add server/ }).first().click();
@@ -27,16 +40,21 @@ test('editing a server patches its settings, and mod changes post the mods', asy
     await page.getByRole('link', { name: 'Edit' }).click();
     const form = page.getByRole('form', { name: 'Edit Quaternary' });
     await expect(form.getByRole('radio', { name: '1' })).toHaveAttribute('aria-checked', 'true');
+    await expect(form.getByLabel('Server password', { exact: true })).toHaveValue('stored-pass');
     await form.getByRole('radio', { name: '2' }).click();
     await form.getByRole('button', { name: 'Save' }).click();
-    await expect.poll(() => calls.find(call => call.method === 'PATCH')?.body).toMatchObject({ id: 'server-quaternary', name: 'Quaternary', numberHeadlessClients: 2 });
+    await expect.poll(() => calls.find(call => call.method === 'PATCH')?.body).toMatchObject({ id: 'server-quaternary', name: 'Quaternary', numberHeadlessClients: 2, password: 'stored-pass', adminPassword: 'stored-admin' });
+    expect(calls.some(call => call.method === 'GET' && call.path === '/gameservers/server-quaternary')).toBe(true);
     await expect(page.getByTestId('server-detail')).toBeVisible();
 });
 
 test('a SERVERS member edits only the mods', async ({ page }) => {
-    const { calls } = await openServers(page, 'servers', { servers: offlineServers() }, '/operations/servers?server=server-quaternary&edit=1');
+    const servers = offlineServers().map(server => ({ ...server, password: '', adminPassword: '' }));
+    const { calls } = await openServers(page, 'servers', { servers }, '/operations/servers?server=server-quaternary&edit=1');
     const form = page.getByRole('form', { name: 'Edit Quaternary' });
     await expect(form.getByLabel('Name', { exact: true })).toBeDisabled();
+    await expect(form.getByLabel('Server password', { exact: true })).toHaveCount(0);
+    await expect(form.getByLabel('Admin password', { exact: true })).toHaveCount(0);
     await form.getByRole('checkbox', { name: '@zen loaded by all' }).click();
     await form.getByRole('button', { name: 'Save' }).click();
     await expect.poll(() => calls.find(call => call.path.endsWith('/mods'))?.method).toBe('POST');

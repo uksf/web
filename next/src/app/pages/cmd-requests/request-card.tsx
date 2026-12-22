@@ -36,7 +36,7 @@ export function RequestCard({ request, accountId, busy, onDecide }: { request: R
     const override = canOverride(request, accountId);
     return <article className="pn rqc" aria-label={`${request.displayType} for ${request.data.displayRecipient}`}>
         <div className="rqh"><TypeTag colorKey={request.colorKey} displayType={request.displayType} /><b>{request.data.displayRecipient}</b><span className="f" /><span className="mt">{`${stamp(request.data.dateCreated)} · by ${request.data.displayRequester}`}</span></div>
-        <div className="rqb"><Change request={request.data} /><div className="rsn">{request.displayReason}</div></div>
+        <div className="rqb"><Change request={request.data} /><div className="rsn">{request.reasonHidden ? 'Reason hidden' : request.displayReason}</div></div>
         <div className="rqf"><span className="rlb">Reviewers</span><Reviewers request={request} accountId={accountId} /><span className="f" />
             {override ? <OverrideMenu onPick={state => onDecide(request, state, true)} /> : null}
             {review ? <><button type="button" className="gb" disabled={busy} onClick={() => onDecide(request, reviewState.rejected, false)}><i className="mi" aria-hidden="true">close</i>Reject</button><button type="button" className="gd" disabled={busy} onClick={() => onDecide(request, reviewState.approved, false)}><i className="mi" aria-hidden="true">check</i>Approve</button></> : null}

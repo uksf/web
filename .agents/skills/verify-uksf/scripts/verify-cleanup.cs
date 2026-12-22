@@ -36,9 +36,9 @@ if (!Regex.IsMatch(runId, "^v[0-9]{14}-[0-9a-f]{16}$"))
 
 var dryRun = args.Contains("--dry-run");
 var kinds = args.Skip(2).Where(x => x != "--dry-run").ToHashSet();
-if (kinds.Count == 0 || kinds.Except(["account", "funnel", "mission", "application"]).Any())
+if (kinds.Count == 0 || kinds.Except(["account", "funnel", "mission", "application", "fixtures"]).Any())
 {
-    Console.Error.WriteLine($"refusing: cleanup needs record kinds 'account', 'funnel', 'application' or 'mission' from the run's manifest, got '{string.Join(" ", args.Skip(2))}'");
+    Console.Error.WriteLine($"refusing: cleanup needs record kinds 'account', 'funnel', 'application', 'mission' or 'fixtures' from the run's manifest, got '{string.Join(" ", args.Skip(2))}'");
     return 4;
 }
 
@@ -85,6 +85,29 @@ long? unitMembersTotalBefore = null;
 async Task<long> UnitMembersTotal() =>
     (await Collection("units").Find(FilterDefinition<BsonDocument>.Empty).Project(Builders<BsonDocument>.Projection.Include("members")).ToListAsync())
         .Sum(x => (long)x.GetValue("members", new BsonArray()).AsBsonArray.Count);
+
+if (kinds.Contains("fixtures"))
+{
+    var fixtures = Manifest("fixture-writes.json");
+    if (fixtures is null) return Refuse("the fixture manifest is missing");
+    if (fixtures.Value.GetProperty("accountId").GetString() != accountId?.ToString()) return Refuse("the fixture manifest does not name the pinned account");
+    void Recorded(string collection, params string[] ids)
+    {
+        var objectIds = ids.Where(x => !string.IsNullOrEmpty(x)).Select(ObjectId.Parse).ToList();
+        if (objectIds.Count == 0) return;
+        var match = filter.In("_id", objectIds);
+        deletions.Add((collection, Collection(collection), match));
+        remainingChecks[collection] = (Collection(collection), match);
+    }
+    Recorded("discharges", fixtures.Value.GetProperty("dischargeId").GetString()!);
+    Recorded("gameServers", fixtures.Value.GetProperty("serverId").GetString()!);
+    Recorded("modpackBuilds", fixtures.Value.GetProperty("buildId").GetString()!);
+    Recorded("units", fixtures.Value.GetProperty("sharedUnitIds").EnumerateArray().Select(x => x.GetString()!).Append(fixtures.Value.GetProperty("takenUnitId").GetString()!).ToArray());
+    var tokens = fixtures.Value.TryGetProperty("steamLinks", out var links) ? links.EnumerateArray().Select(x => x.GetString()!).Where(x => !string.IsNullOrEmpty(x)).ToList() : [];
+    var steam = filter.Or(filter.Eq("accountId", accountId.ToString()), tokens.Count == 0 ? filter.Eq("_id", "") : filter.In("_id", tokens));
+    deletions.Add(("steamLinkTransactions", Collection("steamLinkTransactions"), steam));
+    remainingChecks["steamLinkTransactions"] = (Collection("steamLinkTransactions"), steam);
+}
 
 if (kinds.Contains("application"))
 {

@@ -5,7 +5,9 @@ export type MissionFixture = { id: string; title: string; scheduledTime: string;
 
 export const ironWake2: MissionFixture = { id: 'm2', title: 'Iron Wake 2', scheduledTime: '2026-11-07T19:30:00Z', missionName: 'kr_iron_wake_2.Altis', warno: '<h3>1. Situation</h3>', serverName: 'UKSF Main server' };
 export const ironWake1: MissionFixture = { id: 'm1', title: 'Iron Wake 1', scheduledTime: '2026-10-31T19:30:00Z', missionName: 'kr_iron_wake_1.Altis', status: 1, serverName: 'UKSF Main server' };
-export const liveIronWake2: MissionFixture = { ...ironWake2, launchedAt: '2026-11-07T19:30:00Z' };
+export const liveIronWake2: MissionFixture = { ...ironWake2, launchedAt: '2026-11-07T19:30:00Z', launchedServerId: 's-main' };
+export const mainServer = { id: 's-main', name: 'UKSF Main server', status: { running: true, startedAt: '2026-11-07T19:30:00Z', mission: 'kr_iron_wake_2', map: 'Altis', ao: null } };
+export const runningMain = (): RequestHandler => http.get(`${apiUrl}/gameservers`, () => HttpResponse.json({ servers: [mainServer] }));
 
 export const homeNow = new Date('2026-11-04T20:30:00Z');
 export const liveNow = new Date('2026-11-07T20:42:00Z');

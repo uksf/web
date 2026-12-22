@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Select } from '../../../ui/select';
 import { useAuth, useAuthState } from '../../../core/auth-context';
+import { isAbort } from '../../../core/auth';
 import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
 import { useApiQuery } from '../../query';
@@ -39,12 +40,21 @@ function Impersonate() {
     const accounts = useApiQuery<Account[]>('/accounts/active');
     const [account, setAccount] = useState('');
     const [pending, setPending] = useState(false);
+    const turn = useRef(new AbortController());
+    useEffect(() => () => turn.current.abort(), []);
     const options = (accounts.data ?? []).map(item => ({ value: item.id, label: item.displayName }));
     const name = options.find(option => option.value === account)?.label;
     const impersonate = () => {
         if (!account || pending) return;
         setPending(true);
-        auth.impersonate(account).then(() => { client.clear(); navigate('/home'); }, (error: ApiError) => { setPending(false); messages.show(error?.error || 'Impersonation failed'); });
+        const signal = turn.current.signal;
+        auth.impersonate(account, signal).then(() => {
+            client.clear();
+            navigate('/home');
+        }, (error: ApiError) => {
+            if (isAbort(error) || signal.aborted) return;
+            messages.show(error?.error || 'Impersonation failed');
+        }).finally(() => setPending(false));
     };
     return <div className="pn imp"><div className="ar">Super admin only</div><b style={{ fontSize: 15 }}>Impersonate an account</b>{options.length
         ? <Select className="inp2" value={account || options[0].value} options={options} onChange={setAccount} label="Select account to impersonate">{name ? <span className="val">{name}</span> : <span className="ph">Select account to impersonate</span>}<span className="f" /><i className="mi">arrow_drop_down</i></Select>
@@ -61,7 +71,10 @@ export function ToolsPage() {
         if (running.includes(tool.name)) return;
         setRunning(current => [...current, tool.name]);
         const done = () => setRunning(current => current.filter(name => name !== tool.name));
-        api.request<unknown>(tool.method, tool.path, tool.method === 'POST' ? {} : undefined).then(response => { done(); if (tool.message) messages.show(tool.message(response)); }, (error: ApiError) => { done(); if (tool.failed) messages.show(tool.path.includes('gamedata') ? error?.error || tool.failed : tool.failed); });
+        api.request<unknown>(tool.method, tool.path, tool.method === 'POST' ? {} : undefined).then(
+            response => { done(); if (tool.message) messages.show(tool.message(response)); },
+            (error: ApiError) => { done(); messages.show(`${tool.name}: ${error?.error || tool.failed || 'The tool failed'}`); }
+        );
     };
     const start = (tool: Tool) => tool.confirm ? setConfirm({ ...tool.confirm, onConfirm: () => run(tool) }) : run(tool);
     return <AdminPage tab="Tools" overlay={confirm ? <AdminDialog confirm={confirm} onClose={() => setConfirm(undefined)} /> : null}>

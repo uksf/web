@@ -33,13 +33,13 @@ export function PhoneServer({ spec, actions }: { spec: ServersView; actions: Ser
 export function PhoneLog({ actions }: { actions: ServerActions }) {
     const [source, setSource] = useState(logSources[0]);
     const { search, setQuery, step } = useLogSearch();
-    const toggle = useLogToggles();
+    const { on, toggle } = useLogToggles();
     const [tapped, setTapped] = useState<number | undefined>(tappedLine);
     return <div className="qo"><div className="pd4"><a className="bk4" href={route('Mobile-93-Phone-Server')}><i className="mi">arrow_back</i>Main</a><div className="hd"><b>Main</b><StatePill state="Running" /><span className="f" /><button type="button" className="b2" onClick={actions.onStop}>Stop</button></div><div className="plg">
         <div className="r"><Segments label="Log source" options={logSources} value={source} onChange={setSource} /><span className="f" />{toggle('times', 'schedule', 'Times')}{toggle('follow', 'vertical_align_bottom', 'Follow')}<a className="ib3" href={logDownload} download="Main.log" aria-label="Download the log"><i className="mi">download</i></a></div>
         <div className="r"><div className="q"><i className="mi">search</i><input aria-label="Search the log" value={search.query} onChange={event => setQuery(event.target.value)} /><small>{search.hits.length ? `${search.current + 1} of ${search.hits.length}` : 'No matches'}</small></div><StepButton up onStep={step} /><StepButton up={false} onStep={step} /></div>
         <div className="r">{toggle('level', 'tune', 'Level · 2')}{toggle('components', 'category', 'Components')}{toggle('mods', 'extension', 'Mods')}</div>
-        <div className="lgb"><LogLines search={search} tapped={tapped} onTap={n => setTapped(n === tapped ? undefined : n)} /><Minimap /></div>
+        <div className="lgb"><LogLines search={search} tapped={tapped} onTap={n => setTapped(n === tapped ? undefined : n)} times={on.times} /><Minimap /></div>
     </div></div></div>;
 }
 

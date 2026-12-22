@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import { useHub } from '../../hubs';
-import { useApiQuery, useSetApiData } from '../../query';
+import { useLiveQuery } from '../../live-query';
 import { PageFailed, PageLoading } from '../../states';
 import type { Layout } from './admin-layout';
 import { momentTime, Plot, Spark } from './resource-plot';
-import { alertLevel, alertTarget, appendLive, coreCount, degrees, figure, ghz, groupMission, hostCpuPercent, instanceAi, instanceFps, liveCharts, mib, orderedArma, percent, pressure, rate, ruleName, runLabel, serverFor, type ArmaSample, type ResourceSample, type ResourcesLive, type RunningServer } from './resource-model';
+import {
+    acceptServerReading, alertLevel, alertTarget, appendLive, coreCount, degrees, figure, ghz, groupMission, hostCpuPercent, instanceAi, instanceFps,
+    liveCharts, mib, orderedArma, percent, pressure, pruneSnaps, rate, readingSampleAt, ruleName, runLabel, serverFor, snapshotSampleAt, type FpsSnap,
+    type ArmaSample, type ResourceSample, type ResourcesLive, type RunningServer
+} from './resource-model';
 import { UsageTables } from './resource-tables';
 
 const heatColour = (load: number | null) => load === null ? 'rgba(255,240,210,.08)' : load >= 95 ? '#d04444' : load >= 75 ? '#e8b540' : `rgba(79,134,198,${(0.25 + load / 100 * 0.75).toFixed(2)})`;
@@ -36,11 +40,31 @@ function Servers({ sample, layout, servers }: { sample: ResourceSample; layout: 
         const instances = orderedArma(sample.arma.filter(arma => arma.run === run));
         const title = run === 'op' ? 'Managed servers' : `Untracked Arma: ${runLabel(run)}`;
         const reading = (arma: ArmaSample) => { const server = serverFor(arma, servers); return { fps: instanceFps(arma, server), ai: instanceAi(arma, server) }; };
-        if (layout === 'phone') return <div className="pn" style={{ padding: '4px 0' }} key={run}><div className="ah" style={{ padding: '8px 14px 4px' }}><b>{title}</b><span className="pl ok">Running</span></div>{instances.map(arma => { const { fps, ai } = reading(arma); return <div className={level(arma.series) === 'red' ? 'psv red' : 'psv'} key={arma.series}><div className="t"><b>{arma.label}</b><small>{arma.players !== null ? `${arma.role === 'hc' ? 'headless client' : 'server'} · ${arma.players} players` : arma.role === 'hc' ? 'headless client' : 'server'}</small><span className="f" /><span>{percent(arma.mainThread)}</span></div><span className="mt"><span className={bar(arma.series)} style={{ width: `${Math.min(100, arma.mainThread ?? 0)}%` }} /></span><div className="psk"><span>FPS <b>{figure(fps)}</b></span><span>AI <b>{figure(ai)}</b></span><span>CPU <b>{coreCount(arma.cpu)}</b></span><span>Memory <b>{mib(arma.rssMiB)}</b></span></div></div>; })}</div>;
+        if (layout === 'phone') return <div className="pn" style={{ padding: '4px 0' }} key={run}>
+            <div className="ah" style={{ padding: '8px 14px 4px' }}><b>{title}</b><span className="pl ok">Running</span></div>
+            {instances.map(arma => {
+                const { fps, ai } = reading(arma);
+                const role = arma.role === 'hc' ? 'headless client' : 'server';
+                return <div className={level(arma.series) === 'red' ? 'psv red' : 'psv'} key={arma.series}>
+                    <div className="t"><b>{arma.label}</b><small>{arma.players !== null ? `${role} · ${arma.players} players` : role}</small>
+                        <span className="f" /><span>{percent(arma.mainThread)}</span></div>
+                    <span className="mt"><span className={bar(arma.series)} style={{ width: `${Math.min(100, arma.mainThread ?? 0)}%` }} /></span>
+                    <div className="psk"><span>FPS <b>{figure(fps)}</b></span><span>AI <b>{figure(ai)}</b></span>
+                        <span>CPU <b>{coreCount(arma.cpu)}</b></span><span><b>{mib(arma.rssMiB)}</b></span></div>
+                </div>;
+            })}
+        </div>;
         const tablet = layout === 'tablet';
         const heads = tablet ? ['Instance', 'Server load', 'FPS', 'AI', 'Players'] : ['Instance', 'Server load', 'FPS', 'AI', 'Busiest other thread', 'CPU', 'Memory', 'Players'];
         const mission = groupMission(instances, servers);
-        return <div className="pn am2" style={{ padding: '0 0 4px' }} key={run}><div className="ah" style={{ padding: '12px 16px 2px' }}><b>{title}</b><span className="pl ok">Running</span><span className="f" /><span className="mu sm">{mission ?? `${instances.length} ${instances.length === 1 ? 'instance' : 'instances'}`}</span></div><div><div className="r hd">{heads.map(head => <span key={head}>{head}</span>)}</div>{instances.map(arma => { const { fps, ai } = reading(arma); return <ServerRow arma={arma} level={level(arma.series)} bar={bar(arma.series)} tablet={tablet} fps={fps} ai={ai} key={arma.series} />; })}</div></div>;
+        return <div className="pn am2" style={{ padding: '0 0 4px' }} key={run}>
+            <div className="ah" style={{ padding: '12px 16px 2px' }}><b>{title}</b><span className="pl ok">Running</span><span className="f" />
+                <span className="mu sm">{mission ?? `${instances.length} ${instances.length === 1 ? 'instance' : 'instances'}`}</span></div>
+            <div><div className="r hd">{heads.map(head => <span key={head}>{head}</span>)}</div>{instances.map(arma => {
+                const { fps, ai } = reading(arma);
+                return <ServerRow arma={arma} level={level(arma.series)} bar={bar(arma.series)} tablet={tablet} fps={fps} ai={ai} key={arma.series} />;
+            })}</div>
+        </div>;
     })}</>;
 }
 
@@ -60,14 +84,17 @@ function Tiles({ samples, sample, phone }: { samples: ResourceSample[]; sample: 
     return <div className="ht">{tiles.map(tile => <div className="pn" key={tile.label}><span className="lb">{tile.label}<span className="f" /></span><span className="v">{`${tile.value} `}<small>{tile.note}</small></span><Spark values={tile.spark} color={tile.color} />{tile.lines.map(([name, value]) => <span className="ln" key={name}>{name}<b>{value}</b></span>)}</div>)}</div>;
 }
 
-function Live({ live, layout }: { live: ResourcesLive; layout: Layout }) {
-    const [point, setPoint] = useState<number>();
+function Live({ live, layout, snaps }: { live: ResourcesLive; layout: Layout; snaps: FpsSnap[] }) {
+    const [selectedTime, setSelectedTime] = useState<number>();
     const sample = live.latest;
     if (!live.supported) return <div className="mu" style={{ padding: '24px 0' }}>Resource monitoring runs only on the Linux host</div>;
     if (!sample) return <div className="mu" style={{ padding: '24px 0' }}>Waiting for the first sample…</div>;
     const phone = layout === 'phone';
     const times = live.samples.map(item => Date.parse(item.at));
-    const charts = liveCharts(live.samples);
+    const selectedIndex = selectedTime === undefined ? -1 : times.indexOf(selectedTime);
+    const point = selectedIndex < 0 ? undefined : selectedIndex;
+    const setPoint = (index?: number) => setSelectedTime(index === undefined ? undefined : times[index]);
+    const charts = liveCharts(live.samples, snaps, phone);
     const alerts = sample.alerts;
     const pills = alerts.map(alert => <span className={`pl ${alert.level}`} key={alert.rule + alert.target}>{`${ruleName(alert.rule)} · ${alertTarget(sample, alert)}${alert.detail ? ` · ${alert.detail}` : ''}`}</span>);
     return <>
@@ -84,13 +111,34 @@ function Live({ live, layout }: { live: ResourcesLive; layout: Layout }) {
 }
 
 export function LiveView({ layout }: { layout: Layout }) {
-    const query = useApiQuery<ResourcesLive>('/resources/live', { staleTime: Infinity });
-    const setData = useSetApiData();
+    const [snaps, setSnaps] = useState<FpsSnap[]>([]);
+    const record = (at: string | undefined, servers: RunningServer[] | undefined) => {
+        if (at && servers) setSnaps(current => [...pruneSnaps(current, at), { at, servers }]);
+    };
+    const { query, publish } = useLiveQuery<ResourcesLive>('/resources/live', data => record(snapshotSampleAt(data), data.servers));
     useHub('resources', {
-        ReceiveResourceSample: sample => setData<ResourcesLive | undefined>('/resources/live', current => current && { ...current, samples: appendLive(current.samples, sample as ResourceSample), latest: sample as ResourceSample }),
-        ReceiveRunningServers: next => setData<ResourcesLive | undefined>('/resources/live', current => current && { ...current, servers: next as RunningServer[] })
+        ReceiveResourceSample: next => {
+            const sample = next as ResourceSample;
+            publish(current => {
+                if (current.latest && Date.parse(current.latest.at) > Date.parse(sample.at)) return current;
+                return { ...current, samples: appendLive(current.samples, sample), latest: sample };
+            });
+        },
+        ReceiveRunningServers: (...args: unknown[]) => {
+            const servers = args[0] as RunningServer[];
+            const hasRevision = typeof args[1] === 'number' && Number.isFinite(args[1]);
+            const revision = hasRevision ? args[1] as number : 0;
+            const sampleAt = readingSampleAt(args);
+            publish(current => {
+                const known = current.serversRevision ?? 0;
+                if (hasRevision && !acceptServerReading(known, revision)) return current;
+                if (sampleAt) record(sampleAt, servers);
+                if (hasRevision && !sampleAt && revision <= known) return current;
+                return { ...current, servers, serversRevision: hasRevision && revision > known ? revision : known };
+            });
+        }
     }, () => void query.refetch());
     if (query.isPending) return <PageLoading />;
     if (query.isError) return <PageFailed title="Resources did not load" detail={query.error?.error} onRetry={() => void query.refetch()} />;
-    return <Live live={query.data} layout={layout} />;
+    return <Live live={query.data} layout={layout} snaps={snaps} />;
 }

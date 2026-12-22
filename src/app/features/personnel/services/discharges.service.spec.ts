@@ -11,7 +11,8 @@ describe('DischargesService', () => {
 
     beforeEach(() => {
         mockHttpClient = {
-            get: vi.fn().mockReturnValue(of([]))
+            get: vi.fn().mockReturnValue(of([])),
+            post: vi.fn().mockReturnValue(of([]))
         };
         TestBed.configureTestingModule({
             providers: [
@@ -30,6 +31,6 @@ describe('DischargesService', () => {
 
     it('reinstateDischarge calls correct endpoint', () => {
         service.reinstateDischarge('abc123').subscribe();
-        expect(mockHttpClient.get).toHaveBeenCalledWith('http://localhost:5500/discharges/reinstate/abc123');
+        expect(mockHttpClient.post).toHaveBeenCalledWith('http://localhost:5500/discharges/reinstate/abc123', null);
     });
 });

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApiQuery, useSetApiData } from '../../query';
-import { usePhone } from '../../shell/use-phone';
+import { useMedia, usePhone } from '../../shell/use-phone';
 import { QueryView } from '../../states';
 import { NewRequestDialog } from '../cmd-requests/new-request-dialog';
 import type { RequestKind } from '../cmd-requests/request-kinds';
@@ -15,8 +15,6 @@ import { memberName, type Member, type Paged, type UnitTree } from './types';
 import { flattenTree } from './unit-tree';
 
 const tabletQuery = '(max-width: 1023px)';
-const subscribe = (notify: () => void) => { const list = window.matchMedia(tabletQuery); list.addEventListener('change', notify); return () => list.removeEventListener('change', notify); };
-const useTablet = () => useSyncExternalStore(subscribe, () => window.matchMedia(tabletQuery).matches, () => false);
 
 export function MembersPage() {
     const state = useMembersState();
@@ -28,7 +26,7 @@ export function MembersPage() {
 function Members({ state, path, query }: { state: ReturnType<typeof useMembersState>; path: string; query: ReturnType<typeof useMembers> }) {
     const { filter, page, size, sort, view, grouped, selected, update } = state;
     const phone = usePhone();
-    const tablet = useTablet() && !phone;
+    const tablet = useMedia(tabletQuery) && !phone;
     const showError = useShowError();
     const setData = useSetApiData();
     const tree = useApiQuery<UnitTree>('/units/tree');
@@ -60,7 +58,7 @@ function Members({ state, path, query }: { state: ReturnType<typeof useMembersSt
     const toggleGroup = () => update({ group: grouped ? null : 'true', page: null });
     const collapse = <button type="button" className="ib gb" aria-label={allCollapsed ? 'Expand all units' : 'Collapse all units'} onClick={() => setCollapsed(allCollapsed || !root ? [] : groupIds(root))}><i className="mi">{allCollapsed ? 'unfold_more' : 'unfold_less'}</i></button>;
     const pager = <span className="m6pg">{`${start} – ${end} of ${total}`}<button type="button" aria-label="Previous page" disabled={page === 0} onClick={() => update({ page: page - 1 ? String(page - 1) : null })}><i className="mi">chevron_left</i></button><button type="button" aria-label="Next page" disabled={end >= total} onClick={() => update({ page: String(page + 1) })}><i className="mi">chevron_right</i></button></span>;
-    const listPanel = <div className={`pn m6t m7l ${grouped ? 'mBl' : 'mFl'}`}>{list}</div>;
+    const listPanel = <div className={`pn m6t m7l list-rows ${grouped ? 'mBl' : 'mFl'}`}>{list}</div>;
     const overlays = <>
         {phone && current ? <Sheet title="Member" onBack={() => update({ member: null })}><div className="mFs">{detail(current)}</div></Sheet> : null}
         {request ? <NewRequestDialog kind={request.kind} memberIds={[request.memberId]} onClose={() => setRequest(null)} onCreated={() => void query.refetch()} /> : null}
@@ -77,7 +75,7 @@ function Members({ state, path, query }: { state: ReturnType<typeof useMembersSt
             {grouped ? hint : null}
             {views}
             <button type="button" className={`gb${grouped ? ' sel2' : ''}`} aria-pressed={grouped} onClick={toggleGroup}><i className="mi">account_tree</i>Group by unit</button>
-            {grouped ? null : <Select id="command-member-sort" label="Sort members" value={sort} options={sorts} onChange={value => { const [mode, dir] = value.split(':'); update({ sort: mode === 'name' ? null : mode, dir: dir === '1' ? null : dir, page: null }); }} className="gb m6sort" iconClassName="mi" />}
+            {grouped ? null : <Select id="command-member-sort" label="Sort members" value={sort} options={sorts} onChange={value => { const [mode, dir] = value.split(':'); update({ sort: value === 'rank:1' ? null : mode, dir: dir === '1' ? null : dir, page: null }); }} className="gb m6sort" iconClassName="mi" />}
             <span className="f" />
             {grouped ? collapse : pager}
         </div>

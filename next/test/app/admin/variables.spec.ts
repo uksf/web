@@ -103,6 +103,36 @@ test('Variables on a phone pick the group from a menu', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
 
+test('Add stays disabled until the key check succeeds, and a failed check can be retried', async ({ page }) => {
+    let fail = false;
+    let release = () => undefined as void;
+    let held = new Promise<void>(resolve => { release = resolve; });
+    const { recorder } = await adminApi(page, recorder => [
+        route(recorder, 'get', '/variables', variableItems),
+        route(recorder, 'post', '/variables/:key', async () => { await held; return fail ? apiError('Variables unavailable', 500) : null; }),
+        route(recorder, 'put', '/variables', {})
+    ]);
+    await page.clock.install();
+    await page.goto('/admin/variables');
+    await page.getByRole('textbox', { name: 'Key', exact: true }).fill('BUILD_NEW');
+    await page.getByRole('textbox', { name: 'Item' }).fill('value');
+    await page.clock.runFor(100);
+    expect(recorder.find('POST', '/variables/BUILD_NEW'), 'check ran during the debounce').toHaveLength(0);
+    await expect(page.getByRole('button', { name: 'Add variable' })).toBeDisabled();
+    expect(recorder.find('PUT', '/variables')).toHaveLength(0);
+    fail = true;
+    await page.clock.runFor(200);
+    await expect.poll(() => recorder.find('POST', '/variables/BUILD_NEW')).toHaveLength(1);
+    release();
+    await expect(page.getByRole('alert')).toContainText('Variables unavailable');
+    await expect(page.getByRole('button', { name: 'Add variable' })).toBeDisabled();
+    fail = false;
+    held = new Promise<void>(resolve => { release = resolve; });
+    await page.getByRole('button', { name: 'Retry' }).click();
+    release();
+    await expect(page.getByRole('button', { name: 'Add variable' })).toBeEnabled();
+});
+
 test('Variables that fail to load show the failed state', async ({ page }) => {
     await adminApi(page, recorder => [route(recorder, 'get', '/variables', () => apiError('Server error', 500))]);
     await page.goto('/admin/variables');

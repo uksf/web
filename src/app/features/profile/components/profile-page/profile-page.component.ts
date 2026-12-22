@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { AccountService } from '@app/core/services/account.service';
 import { UrlService } from '@app/core/services/url.service';
@@ -30,6 +31,7 @@ import { NgxPermissionsModule } from 'ngx-permissions';
 import { DatePipe } from '@angular/common';
 import { CountryImage } from '../../../../shared/pipes/country.pipe';
 import { PasskeysCardComponent } from '../passkeys-card/passkeys-card.component';
+import { connectProfileDiscord, connectProfileSteam } from './profile-connections';
 
 @Component({
     selector: 'app-profile-page',
@@ -57,6 +59,7 @@ import { PasskeysCardComponent } from '../passkeys-card/passkeys-card.component'
 })
 export class ProfilePageComponent extends DestroyableComponent implements OnInit {
     dialog = inject(MatDialog);
+    private http = inject(HttpClient);
     private accountService = inject(AccountService);
     private route = inject(ActivatedRoute);
     private profileService = inject(ProfileService);
@@ -238,48 +241,11 @@ export class ProfilePageComponent extends DestroyableComponent implements OnInit
     }
 
     connectSteam() {
-        this.dialog
-            .open(ConfirmationModalComponent, {
-                data: {
-                    message:
-                        "By pressing 'Continue' you will be redirected to <b>steamcommunity.com</b> where you will be asked to log in." +
-                        '\n\nWe can only see your Steam User ID.' +
-                        '\nWe can read no more information about your account than this.',
-                    button: 'Continue'
-                }
-            })
-            .afterClosed()
-            .pipe(first())
-            .subscribe({
-                next: (result) => {
-                    if (result) {
-                        window.location.href = this.urls.apiUrl + '/steamconnection';
-                    }
-                }
-            });
+        connectProfileSteam(this.dialog, this.http, this.urls.apiUrl);
     }
 
     connectDiscord() {
-        this.dialog
-            .open(ConfirmationModalComponent, {
-                data: {
-                    message:
-                        "By pressing 'Continue' you will be redirected to <b>discord.com</b> where you will be asked to log in." +
-                        '\n\nWe can only see your Discord User ID.' +
-                        '\nWe can read no more information about your account than this.' +
-                        '\nWe will automatically add you to our Discord server.',
-                    button: 'Continue'
-                }
-            })
-            .afterClosed()
-            .pipe(first())
-            .subscribe({
-                next: (result) => {
-                    if (result) {
-                        window.location.href = this.urls.apiUrl + '/discordconnection';
-                    }
-                }
-            });
+        connectProfileDiscord(this.dialog, this.urls.apiUrl);
     }
 
     private populateSettings() {

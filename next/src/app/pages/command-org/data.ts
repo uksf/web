@@ -1,8 +1,8 @@
 import { useAuthState } from '../../../core/auth-context';
-import { useCore } from '../../core-context';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ApiError } from '../../../core/api';
-import { isApiError, useApiQuery } from '../../query';
+import { useCore } from '../../core-context';
+import { isApiError, settleAccountWrite, useApiQuery } from '../../query';
 import { memberName, type Member, type Paged } from './types';
 
 export const censusPath = '/command/members?page=1&pageSize=1000&query=&sortMode=Name&sortDirection=1&viewMode=All';
@@ -17,7 +17,15 @@ export function holders(census: Paged<Member> | undefined, matches: (member: Mem
 
 export function useDelete<TResult = unknown>(path: (id: string) => string) {
     const { api } = useCore();
-    return useMutation<TResult, ApiError, string>({ mutationFn: id => api.request<TResult>('DELETE', path(id)) });
+    const client = useQueryClient();
+    return useMutation<TResult, ApiError, string>({
+        mutationFn: async id => {
+            const resolved = path(id);
+            const result = await api.request<TResult>('DELETE', resolved);
+            await settleAccountWrite(client, 'DELETE', resolved);
+            return result;
+        }
+    });
 }
 
 export function useIsAdmin(): boolean {

@@ -1,5 +1,6 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
+import { PageHeader } from '../../../ui/page-header';
 import { QueryView } from '../../states';
 import { usePhone } from '../../shell/use-phone';
 import { stacks, unitHref, useChart, type ChartNode, type ChartType, type UnitMember } from './units-data';
@@ -43,8 +44,21 @@ function PhoneBranch({ node, medics }: { node: ChartNode; medics: boolean }) {
     return <li><UnitNode node={node} medics={medics} />{node.children.length ? <ul>{node.children.map(child => <PhoneBranch key={child.id} node={child} medics={medics} />)}</ul> : null}</li>;
 }
 
+function revealSelected(nav: HTMLElement) {
+    const tab = nav.querySelector('[aria-current="page"]')?.getBoundingClientRect();
+    if (!tab) return;
+    const view = nav.getBoundingClientRect();
+    const right = Math.min(view.right, window.innerWidth);
+    if (tab.right > right) nav.scrollLeft += tab.right - right;
+    if (tab.left < view.left) nav.scrollLeft -= view.left - tab.left;
+}
+
 export function OrbatTabs({ type }: { type: ChartType }) {
-    return <nav className="u6stabs" aria-label="ORBAT views">{views.map(view => <Link key={view.type} to={view.to} className={view.type === type ? 'on' : ''} aria-current={view.type === type ? 'page' : undefined}>{view.label}</Link>)}</nav>;
+    const nav = useRef<HTMLElement>(null);
+    useEffect(() => { if (nav.current) revealSelected(nav.current); }, [type]);
+    return <nav ref={nav} className="u6stabs" aria-label="ORBAT views">
+        {views.map(view => <Link key={view.type} to={view.to} className={view.type === type ? 'on' : ''} aria-current={view.type === type ? 'page' : undefined}>{view.label}</Link>)}
+    </nav>;
 }
 
 export function OrbatPage({ type }: { type: ChartType }) {
@@ -52,8 +66,7 @@ export function OrbatPage({ type }: { type: ChartType }) {
     const query = useChart(type);
     const medics = type === 'combat';
     return <div className={phone ? 'app-units phone' : 'app-units'} data-testid="orbat">
-        <div className="ph"><div><h1>Units</h1></div></div>
-        <OrbatTabs type={type} />
+        <PageHeader title="Units" tabs={<OrbatTabs type={type} />} />
         <QueryView query={query} failed="The ORBAT failed to load">{root => phone
             ? <div className="u8v u8-cols"><ul><PhoneBranch node={root} medics={medics} /></ul></div>
             : <div className="u6oc u8t u8-cols" role="region" tabIndex={0} aria-label="Organisation chart"><ul><DeskBranch node={root} medics={medics} /></ul></div>}

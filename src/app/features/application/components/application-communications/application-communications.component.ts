@@ -1,6 +1,8 @@
 import { Component, OnInit, Output, EventEmitter, inject, ChangeDetectionStrategy } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { first } from 'rxjs/operators';
 import { UrlService } from '@app/core/services/url.service';
+import { startSteamConnection } from '@app/core/services/steam-connection';
 import { MatDialog } from '@angular/material/dialog';
 import { MessageModalComponent } from '@app/shared/modals/message-modal/message-modal.component';
 import { AccountService } from '@app/core/services/account.service';
@@ -22,6 +24,7 @@ import { ButtonComponent } from '../../../../shared/components/elements/button-p
 })
 export class ApplicationCommunicationsComponent implements OnInit {
     private profileService = inject(ProfileService);
+    private http = inject(HttpClient);
     private urls = inject(UrlService);
     dialog = inject(MatDialog);
     private accountService = inject(AccountService);
@@ -179,7 +182,9 @@ export class ApplicationCommunicationsComponent implements OnInit {
             .subscribe({
                 next: (result) => {
                     if (result) {
-                        window.location.href = this.urls.apiUrl + '/steamconnection/application';
+                        startSteamConnection(this.http, this.urls.apiUrl, true, (message) => {
+                            this.dialog.open(MessageModalComponent, { data: { message } });
+                        });
                     }
                 }
             });

@@ -40,6 +40,21 @@ test('an admin cannot add a release while a draft exists', async ({ page }) => {
     await expect(page.getByRole('button', { name: 'New release' })).toBeDisabled();
 });
 
+test('arrow keys move from Patch to Major', async ({ page }) => {
+    const { sent } = await mockModpack(page, 'admin', data => { data.releases = releases(false); });
+    await page.goto('/modpack/releases');
+    await page.getByRole('button', { name: 'New release' }).click();
+    const dialog = page.getByRole('dialog', { name: 'New release' });
+    const patch = dialog.getByRole('radio', { name: /5\.24\.3 Patch/ });
+    await expect(patch).toBeChecked();
+    await page.keyboard.press('Tab');
+    await expect(patch).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(dialog.getByRole('radio', { name: /6\.0\.0 Major/ })).toBeChecked();
+    await dialog.getByRole('button', { name: 'Create' }).click();
+    expect(sent).toEqual([{ method: 'POST', path: '/modpack/releases/6.0.0', body: {} }]);
+});
+
 test('an admin creates a new release with the patch version by default', async ({ page }) => {
     const { sent } = await mockModpack(page, 'admin', data => { data.releases = releases(false); });
     await page.goto('/modpack/releases');
@@ -138,3 +153,26 @@ test('a failed load shows the failed state', async ({ page }) => {
     await page.goto('/modpack/releases');
     await expect(page.getByTestId('modpack')).toContainText('Releases did not load');
 });
+
+for (const action of ['save', 'regenerate', 'release'] as const) {
+    test(`a failed ${action} reports the reason and keeps the draft`, async ({ page }) => {
+        const failure = () => HttpResponse.json({ error: `${action} unavailable`, statusCode: 500 }, { status: 500 });
+        await mockModpack(page, 'admin', () => undefined, [
+            http.patch(`${apiUrl}/modpack/releases/:version`, failure),
+            http.put(`${apiUrl}/modpack/releases/:version/changelog`, failure),
+            http.put(`${apiUrl}/modpack/releases/:version`, failure)
+        ]);
+        await page.goto('/modpack/releases');
+        const detail = page.getByRole('region', { name: 'Release 5.24.3' });
+        if (action === 'save') {
+            await detail.getByRole('button', { name: 'Edit draft' }).click();
+            await detail.getByRole('textbox', { name: 'Changelog' }).fill('Unsaved changelog');
+            await detail.getByRole('button', { name: 'Save draft' }).click();
+        } else {
+            await detail.getByRole('button', { name: action === 'release' ? 'Release 5.24.3' : 'Regenerate changelog' }).click();
+        }
+        await expect(page.getByText(`${action} unavailable`)).toBeVisible();
+        if (action === 'save') await expect(detail.getByRole('textbox', { name: 'Changelog' })).toHaveValue('Unsaved changelog');
+        else await expect(detail).toContainText('Typhoon - New textures');
+    });
+}

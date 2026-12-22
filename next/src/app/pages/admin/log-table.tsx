@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Select } from '../../../ui/select';
 import { useHub } from '../../hubs';
@@ -20,17 +20,38 @@ export function useLogs<T>(path: string, chipKey?: { url: string; api: string; a
     const size = (pageSizes as readonly string[]).includes(params.get('size') ?? '') ? params.get('size') as PageSize : '25';
     const chips = chipKey ? (params.get(chipKey.url) ?? '').split(',').filter(Boolean) : [];
     const [typed, setTyped] = useState(filter);
-    const update = (changes: Record<string, string | null>) => setParams(current => {
-        const next = new URLSearchParams(current);
+    const typedRef = useRef(typed);
+    const setParamsRef = useRef(setParams);
+    typedRef.current = typed;
+    setParamsRef.current = setParams;
+    const write = (changes: Record<string, string | null>, replace: boolean) => {
+        const before = new URLSearchParams(window.location.search);
+        const next = new URLSearchParams(window.location.search);
         for (const [key, value] of Object.entries(changes)) {
             if (value) next.set(key, value); else next.delete(key);
         }
-        return next;
-    }, { replace: true });
+        if (next.toString() === before.toString()) return;
+        setParamsRef.current(next, { replace });
+    };
+    const update = (changes: Record<string, string | null>, replace = true) => {
+        const cleaned = typedRef.current.trim().toLowerCase();
+        const live = new URLSearchParams(window.location.search).get('filter') ?? '';
+        const pending: Record<string, string | null> = cleaned === live ? {} : { filter: cleaned || null, page: null };
+        write({ ...pending, ...changes }, replace);
+    };
+    useEffect(() => { setTyped(filter); }, [filter]);
+    useEffect(() => {
+        const sync = () => setTyped(new URLSearchParams(window.location.search).get('filter') ?? '');
+        window.addEventListener('popstate', sync);
+        return () => window.removeEventListener('popstate', sync);
+    }, []);
     useEffect(() => {
         const cleaned = typed.trim().toLowerCase();
-        if (cleaned === filter) return;
-        const timer = setTimeout(() => update({ filter: cleaned || null, page: null }), 150);
+        const timer = setTimeout(() => {
+            const current = new URLSearchParams(window.location.search).get('filter') ?? '';
+            if (cleaned === current) return;
+            write({ filter: cleaned || null, page: null }, false);
+        }, 150);
         return () => clearTimeout(timer);
     }, [typed]);
     const query = new URLSearchParams({ page: String(page + 1), pageSize: size, sortDirection: '1', sortField: 'timestamp', filter });

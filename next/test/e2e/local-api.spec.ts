@@ -1,6 +1,7 @@
 import { expect, test, type Page, type Response } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { deepLinks, everyPath } from '../../src/app/route-paths';
+import { deepLinks } from '../../src/app/route-paths';
+import { everyPath } from '../route-inventory';
 import { awaitingApi } from './awaiting-api';
 
 type Credentials = { email: string; password: string };

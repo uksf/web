@@ -35,6 +35,8 @@ export function matchesFilter(group: VoiceGroup, filter: string): boolean {
     return !needle || groupName(group).toLowerCase().includes(needle) || group.voiceId.includes(needle);
 }
 
+export const sampleKey = (voice: NpcVoice) => `${voice.id}@${voice.createdAt}`;
+export const listedSamples = (group: VoiceGroup | undefined): NpcVoice[] => group ? [...(group.base ? [group.base] : []), ...group.moods.flatMap(mood => mood.state === 'ready' && mood.variant ? [mood.variant] : [])] : [];
 export const isGenerating = (job: NpcVoiceJob | undefined) => !!job?.moods.some(task => task.status === moodStatus.pending);
 export const moodLabel = (mood: string) => mood.charAt(0).toUpperCase() + mood.slice(1);
 export const readyCount = (group: VoiceGroup) => group.moods.filter(mood => mood.state === 'ready').length;

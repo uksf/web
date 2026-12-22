@@ -14,7 +14,9 @@ export class FetchDouble {
     calls: { url: string; init?: RequestInit }[] = [];
     responses: (Response | Error)[] = [];
     fetch: typeof fetch = async (input, init) => {
-        this.calls.push({ url: String(input), init });
+        const recorded = init ? { ...init } : undefined;
+        if (recorded && 'signal' in recorded) delete recorded.signal;
+        this.calls.push({ url: String(input), init: recorded });
         const result = this.responses.shift();
         if (!result) throw new Error('No response queued');
         if (result instanceof Error) throw result;

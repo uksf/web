@@ -7,10 +7,11 @@ using MongoDB.Driver;
 
 const string Email = "e2e.application.applicant@uksf-verify.invalid";
 const string VisitorId = "e2e-application-applicant";
-var usage = "usage: application-db <api-settings-json> seed-teamspeak|seed-discord|cleanup";
+var usage = "usage: application-db <api-settings-json> seed-teamspeak|seed-steam|seed-discord|cleanup";
 var seeds = new Dictionary<string, (string Field, BsonValue Value)>
 {
     ["seed-teamspeak"] = ("teamspeakIdentities", new BsonArray { 999_001 }),
+    ["seed-steam"] = ("steamname", "verify-applicant"),
     ["seed-discord"] = ("discordId", "100000000000000001")
 };
 

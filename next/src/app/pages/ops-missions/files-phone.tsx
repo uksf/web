@@ -5,6 +5,7 @@ import type { FilesView, Usage } from './files-data';
 import { Last, MapTag, type RowActions } from './files-table';
 import { fileSize, shortDate } from './format';
 import { useDismiss } from '../../../ui/use-dismiss';
+import { Segments } from '../ops-servers/editor-fields';
 
 function RowMenu({ file, archived, actions }: { file: MissionFile; archived: boolean; actions: RowActions }) {
     const [open, setOpen] = useState(false);
@@ -20,16 +21,27 @@ function RowMenu({ file, archived, actions }: { file: MissionFile; archived: boo
     </span>;
 }
 
-export function PhoneFiles({ files, usage, view, counts, uploading, onView, onUpload, actions }: { files: MissionFile[]; usage: Map<string, Usage>; view: FilesView; counts: [number, number]; uploading: string; onView: (next: Partial<FilesView>) => void; onUpload: () => void; actions: RowActions }) {
-    const segment = (archived: boolean, label: string, count: number) => {
-        const on = view.archived === archived;
-        const pick = () => onView({ archived, page: 1 });
-        return <span className={on ? 'on' : ''} role="radio" aria-checked={on} tabIndex={on ? 0 : -1} onClick={pick} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pick(); } }}>{label} <small>{count}</small></span>;
-    };
+const fileViews = ['active', 'archived'] as const;
+
+export function FilesSwitch({ archived, counts, onView }: { archived: boolean; counts: [number, number]; onView: (next: Partial<FilesView>) => void }) {
+    const names = [<>Active <small>{counts[0]}</small></>, <>Archived <small>{counts[1]}</small></>];
+    const pick = (value: (typeof fileViews)[number]) => onView({ archived: value === 'archived', page: 1 });
+    return <Segments label="Mission files" options={fileViews} names={names} value={archived ? 'archived' : 'active'} onChange={pick} />;
+}
+
+type PhoneFilesProps = {
+    files: MissionFile[]; usage: Map<string, Usage>; view: FilesView; counts: [number, number]; uploading: string;
+    onView: (next: Partial<FilesView>) => void; onUpload: () => void; actions: RowActions;
+};
+
+export function PhoneFiles({ files, usage, view, counts, uploading, onView, onUpload, actions }: PhoneFilesProps) {
     return <div className="qo"><div className="qm3">
-        <div className="inp3"><Icon name="search" /><input className={view.filter ? 'val' : undefined} placeholder="Filter by mission or map" aria-label="Filter by mission or map" value={view.filter} onChange={event => onView({ filter: event.target.value, page: 1 })} /></div>
+        <div className="inp3"><Icon name="search" />
+            <input className={view.filter ? 'val' : undefined} placeholder="Filter by mission or map" aria-label="Filter by mission or map" value={view.filter}
+                onChange={event => onView({ filter: event.target.value, page: 1 })} />
+        </div>
         <div className="row3">
-            <span className="seg3" role="radiogroup" aria-label="Mission files">{segment(false, 'Active', counts[0])}{segment(true, 'Archived', counts[1])}</span>
+            <FilesSwitch archived={view.archived} counts={counts} onView={onView} />
             <span className="f" />
             <button type="button" className="b1" disabled={!!uploading} onClick={onUpload}><Icon name={uploading ? 'autorenew' : 'upload'} />{uploading ? 'Uploading' : 'Upload'}</button>
         </div>

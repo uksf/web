@@ -6,6 +6,7 @@ import { of, throwError } from 'rxjs';
 import { AccountService } from './account.service';
 import { UrlService } from './url.service';
 import { SessionService } from './authentication/session.service';
+import { MessageModalComponent } from '@app/shared/modals/message-modal/message-modal.component';
 import { Account, MembershipState } from '@app/shared/models/account';
 
 describe('AccountService', () => {
@@ -55,6 +56,7 @@ describe('AccountService', () => {
 
     afterEach(() => {
         checkConnectionsSpy.mockRestore();
+        vi.unstubAllGlobals();
     });
 
     describe('getAccount', () => {
@@ -119,6 +121,34 @@ describe('AccountService', () => {
             service.clear();
 
             expect(service.account).toBeUndefined();
+        });
+    });
+
+    describe('connectSteam', () => {
+        it('starts steam with a signed-in post of this origin, not a get', () => {
+            const assign = vi.fn();
+            vi.stubGlobal('window', { location: { origin: 'http://127.0.0.1:4391', href: 'http://127.0.0.1:4391/home', assign } });
+            mockHttpClient.post = vi.fn(() => of({ url: 'http://localhost:5500/steamconnection/challenge/token-1' }));
+
+            service.connectSteam();
+
+            expect(mockHttpClient.post).toHaveBeenCalledWith('http://localhost:5500/steamconnection/start', {
+                returnOrigin: 'http://127.0.0.1:4391',
+                application: false
+            }, { withCredentials: true });
+            expect(assign).toHaveBeenCalledWith('http://localhost:5500/steamconnection/challenge/token-1');
+            expect(window.location.href).not.toBe('http://localhost:5500/steamconnection');
+        });
+
+        it('shows the steam start error and does not navigate', () => {
+            const assign = vi.fn();
+            vi.stubGlobal('window', { location: { origin: 'http://127.0.0.1:4391', href: 'http://127.0.0.1:4391/home', assign } });
+            mockHttpClient.post = vi.fn(() => throwError(() => ({ error: 'Return origin is not allowed', statusCode: 400 })));
+
+            service.connectSteam();
+
+            expect(assign).not.toHaveBeenCalled();
+            expect(mockDialog.open).toHaveBeenCalledWith(MessageModalComponent, { data: { message: 'Return origin is not allowed' } });
         });
     });
 });

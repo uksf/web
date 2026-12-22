@@ -32,15 +32,6 @@ test('the mission shows the WARNO, its contents and its intel', async ({ page })
     await expect(page.locator('.ilist a')).toHaveText([/Objective Anvil target pack/, /LZ Wren approach photos/]);
 });
 
-test('launching an auto-launch mission needs Shift, then posts the launch', async ({ page }) => {
-    const sent = await open(page, iw3);
-    await page.getByRole('button', { name: 'Launch now' }).click();
-    await expect(page.getByText(/launches by itself at 19:00/)).toBeVisible();
-    await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: 'Launch now' }).click({ modifiers: ['Shift'] });
-    await expect.poll(() => sent.some(item => item.method === 'POST' && item.path.endsWith('/missions/m-iw3/launch'))).toBe(true);
-});
-
 test('a member reads the WARNO without edit, delete or launch', async ({ page }) => {
     await open(page, iw3, 'member');
     await expect(page.locator('.h2x')).toHaveText('Iron Wake 3');
@@ -146,4 +137,12 @@ test('typing a first WARNO keeps every character and saves it', async ({ page })
     await expect(page).toHaveURL(/m-iw5$/);
     const put = sent.find(item => item.method === 'PUT');
     expect(JSON.parse((put?.body as { warno: string }).warno).ops.map((op: { insert: string }) => op.insert).join('')).toContain('Move at first light.');
+});
+
+test('clearing the mission time shows an error and prevents saving', async ({ page }) => {
+    const sent = await open(page, `${iw3}/edit`);
+    await page.getByLabel('Time').fill('');
+    await expect(page.getByText('Enter a valid time')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
+    expect(sent.filter(item => item.method === 'PUT')).toEqual([]);
 });

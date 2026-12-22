@@ -15,8 +15,8 @@ export function ageColour(application: DetailedApplication): string {
 export const ageText = ({ years, months }: DetailedApplication['age']) => `${years} ${years === 1 ? 'year' : 'years'}${months > 0 ? ` ${months} ${months === 1 ? 'month' : 'months'}` : ''}`;
 
 export function useContacts(id: string) {
-    const teamspeak = useOnline(paths.teamspeak(id)).data;
-    const discord = useOnline(paths.discord(id)).data;
+    const teamspeak = useOnline(paths.teamspeak(id));
+    const discord = useOnline(paths.discord(id));
     return { teamspeak, discord };
 }
 
@@ -26,11 +26,20 @@ export function discordText(state: OnlineState | null | undefined, displayName: 
     return state.nickname === '' ? 'Offline (not in server)' : 'Offline';
 }
 
+function contactText(query: ReturnType<typeof useOnline>, displayName?: string): string {
+    if (query.isPending) return 'Checking';
+    if (query.isError) return 'Unavailable';
+    if (displayName !== undefined) return discordText(query.data, displayName);
+    return query.data?.online ? `Online as ${query.data.nickname}` : 'Offline';
+}
+
 export function ContactStrip({ application }: { application: DetailedApplication }) {
     const { teamspeak, discord } = useContacts(application.account.id);
     return <div className="pn rvstrip" data-testid="contacts">
-        <span><i className="mi" aria-hidden="true">headset_mic</i><i className={teamspeak?.online ? 'dt on' : 'dt'} />{teamspeak?.online ? <b>{`Online as ${teamspeak.nickname}`}</b> : 'TeamSpeak offline'}</span>
-        <span><i className="mi" aria-hidden="true">forum</i><i className={discord?.online ? 'dt on' : 'dt'} />{discord?.online ? <b>{`Discord ${discordText(discord, application.displayName).toLowerCase()}`}</b> : `Discord ${discordText(discord, application.displayName).toLowerCase()}`}</span>
+        <span><i className="mi" aria-hidden="true">headset_mic</i><i className={teamspeak.data?.online ? 'dt on' : 'dt'} />
+            {teamspeak.data?.online ? <b>{contactText(teamspeak)}</b> : `TeamSpeak ${contactText(teamspeak).toLowerCase()}`}
+        </span>
+        <span><i className="mi" aria-hidden="true">forum</i><i className={discord.data?.online ? 'dt on' : 'dt'} />{`Discord ${contactText(discord, application.displayName).toLowerCase()}`}</span>
         <a href={application.steamProfile} target="_blank" rel="noreferrer">Steam profile</a>
         <a href={`mailto:${application.account.email}`} target="_blank" rel="noreferrer">{application.account.email}</a>
     </div>;
@@ -39,8 +48,8 @@ export function ContactStrip({ application }: { application: DetailedApplication
 export function ContactsPanel({ application }: { application: DetailedApplication }) {
     const { teamspeak, discord } = useContacts(application.account.id);
     return <div className="pn rvp"><h3>Contacts</h3><div className="rvk">
-        <div><small>TeamSpeak</small><span className={teamspeak?.online ? 'on' : 'no'}>{teamspeak?.online ? `Online as ${teamspeak.nickname}` : 'Offline'}</span></div>
-        <div><small>Discord</small><span className={discord?.online ? 'on' : 'no'}>{discordText(discord, application.displayName)}</span></div>
+        <div><small>TeamSpeak</small><span className={teamspeak.data?.online ? 'on' : 'no'}>{contactText(teamspeak)}</span></div>
+        <div><small>Discord</small><span className={discord.data?.online ? 'on' : 'no'}>{contactText(discord, application.displayName)}</span></div>
         <div><small>Steam</small><a href={application.steamProfile} target="_blank" rel="noreferrer">Steam profile</a></div>
         <div><small>Email</small><a href={`mailto:${application.account.email}`} target="_blank" rel="noreferrer">{application.account.email}</a></div>
     </div></div>;
