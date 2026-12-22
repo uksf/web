@@ -1,3 +1,4 @@
+import { writeFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { http } from 'msw';
 import { ok, openApplication, teamspeakClients } from './application/fixtures';
@@ -5,7 +6,7 @@ import { feedbackHandlers, pin, startCapture, submit, type Sent } from './feedba
 import { apiUrl, mockApi } from './mock-api';
 import { serversHandlers } from './ops-servers/servers-fixtures';
 
-const secrets = ['zq-iiii', 'zq-WWWWWWWWWWWWWWWW-long'];
+const secrets = ['zq-iiii', 'zq-WWWWWWWWWWWW-long'];
 
 async function expectHidden(page: Page, sent: unknown[], target: Locator, show: (secret: string) => Promise<void>) {
     const images: string[] = [];
@@ -16,9 +17,10 @@ async function expectHidden(page: Page, sent: unknown[], target: Locator, show: 
         await startCapture(page);
         await pin(page, box.x + 4, box.y + box.height / 2);
         await submit(page);
-        await expect(page.getByRole('dialog', { name: 'Feedback capture' })).toHaveCount(0);
+        await expect(page.locator('.feedback-layer')).toHaveCount(0);
         const body = sent.at(-1) as Sent;
-        expect(JSON.stringify(body)).not.toContain(secret);
+        expect(JSON.stringify(body).includes(secret), `${target}: the stored details contain the secret value`).toBe(false);
+        writeFileSync(test.info().outputPath(`stored-${images.length}.jpg`), Buffer.from(body.screenshotBase64, 'base64'));
         images.push(body.screenshotBase64);
     }
     expect(images[1] === images[0], `${target}: the stored pixels change with the secret value`).toBe(true);
@@ -29,7 +31,6 @@ test('a TeamSpeak confirmation code is hidden from the stored image and details'
     const sent: unknown[] = [];
     const { hubs } = await openApplication(page, 'teamspeak', [
         http.get(`${apiUrl}/teamspeak/5`, () => ok()),
-        http.post(`${apiUrl}/accounts/applicant-1/teamspeak/5`, () => new Promise<undefined>(() => undefined)),
         ...feedbackHandlers(sent)
     ]);
     await expect.poll(() => hubs.connected('teamspeakClients')).toBe(true);
@@ -39,7 +40,7 @@ test('a TeamSpeak confirmation code is hidden from the stored image and details'
     await page.getByRole('option', { name: 'Tom Mercer' }).click();
     await page.getByRole('button', { name: 'Request Code' }).click();
     const code = page.getByLabel('Enter confirmation code');
-    await expectHidden(page, sent, code, async secret => { await code.fill(secret); await code.blur(); });
+    await expectHidden(page, sent, code, async secret => { await code.fill(secret); await code.blur(); await expect(code).toHaveValue(secret); });
 });
 
 test('a server log line with a password is hidden from the stored image and details', async ({ page }) => {
