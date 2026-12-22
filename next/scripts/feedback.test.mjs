@@ -26,7 +26,11 @@ function run(args, env = {}) {
 
 async function stub() {
     const hits = [];
-    const server = createServer((request, response) => {
+    const bodies = [];
+    const server = createServer(async (request, response) => {
+        const chunks = [];
+        for await (const chunk of request) chunks.push(chunk);
+        if (chunks.length > 0) bodies.push(JSON.parse(Buffer.concat(chunks).toString('utf8')));
         hits.push(`${request.method} ${request.url}`);
         const auth = request.headers.authorization ?? '';
         if (auth !== `Bearer ${token}`) {
@@ -61,6 +65,7 @@ async function stub() {
     const address = server.address();
     return {
         hits,
+        bodies,
         url: `http://127.0.0.1:${address.port}`,
         close: () => new Promise(resolve => server.close(resolve))
     };
@@ -110,5 +115,52 @@ test('list, show, shot and resolve talk to the API without printing the token', 
     } finally {
         await api.close();
         await rm(dir, { recursive: true }).catch(() => undefined);
+    }
+});
+
+test('resolve sends the note, and an empty body without one', async () => {
+    const api = await stub();
+    try {
+        const env = { UKSF_API_URL: api.url, UKSF_API_TOKEN: token };
+        const noted = await run(['resolve', 'cap-1', 'Fixed in the new header'], env);
+        const plain = await run(['resolve', 'cap-1'], env);
+        assert.equal(noted.code, 0, noted.stderr);
+        assert.equal(plain.code, 0, plain.stderr);
+        assert.deepEqual(api.bodies, [{ resolutionNote: 'Fixed in the new header' }, {}]);
+    } finally {
+        await api.close();
+    }
+});
+
+test('a refused token exits 1, names the request and reason, and does not print the token', async () => {
+    const api = await stub();
+    const wrong = 'wrong-token-do-not-print';
+    try {
+        for (const [args, path] of [[['list'], 'GET /feedback-captures'], [['shot', 'cap-1', join(tmpdir(), 'never-written.jpg')], 'GET /feedback-captures/cap-1/screenshot']]) {
+            const result = await run(args, { UKSF_API_URL: api.url, UKSF_API_TOKEN: wrong });
+            assert.equal(result.code, 1, `${args[0]}: ${result.stdout}${result.stderr}`);
+            assert.match(result.stderr.toLowerCase(), new RegExp(`^${path.toLowerCase()} failed: 401 unauthorized\\s*$`));
+            assert.equal(result.stdout, '');
+            assert.equal(result.stderr.includes(wrong), false, `${args[0]} printed the token`);
+        }
+    } finally {
+        await api.close();
+    }
+});
+
+test('plain http is refused except for localhost', async () => {
+    for (const url of ['http://api.example.test', 'http://localhost.example.test', 'http://127.0.0.1.example.test', 'ftp://localhost', 'localhost:5500']) {
+        const result = await run(['list'], { UKSF_API_URL: url, UKSF_API_TOKEN: token });
+        assert.equal(result.code, 1, `${url}: ${result.stdout}${result.stderr}`);
+        assert.match(result.stderr, /UKSF_API_URL must use https/, url);
+        assert.equal(result.stderr.includes(token), false, `${url}: the token was printed`);
+    }
+    const api = await stub();
+    try {
+        const local = await run(['list'], { UKSF_API_URL: api.url.replace('127.0.0.1', 'localhost'), UKSF_API_TOKEN: token });
+        assert.match(`${local.stdout}${local.stderr}`, /cap-1|ECONNREFUSED/);
+        assert.doesNotMatch(local.stderr, /must use https/);
+    } finally {
+        await api.close();
     }
 });
