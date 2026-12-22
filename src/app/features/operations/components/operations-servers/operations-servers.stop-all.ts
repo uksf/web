@@ -15,20 +15,21 @@ export function serversToStop(servers: GameServer[]): GameServer[] {
 }
 
 export function stopAllAfterConfirmation(host: StopAllHost): void {
+    const named = serversToStop(host.servers);
     host.dialog
-        .open(ConfirmationModalComponent, { data: { message: stopAllConfirmationMessage(serversToStop(host.servers)) } })
+        .open(ConfirmationModalComponent, { data: { message: stopAllConfirmationMessage(named) } })
         .afterClosed()
         .pipe(first())
         .subscribe({
             next: (result) => {
                 if (result) {
-                    runStopAll(host);
+                    runStopAll(host, named);
                 }
             }
         });
 }
 
-function runStopAll(host: StopAllHost): void {
+function runStopAll(host: StopAllHost, named: GameServer[]): void {
     host.stoppingAll = true;
     host.gameServersService
         .stopAllServers()
@@ -39,16 +40,24 @@ function runStopAll(host: StopAllHost): void {
             })
         )
         .subscribe({
-            next: (response) => showStopAllResult(host, response),
+            next: (response) => showStopAllResult(host, named, response),
             error: (error) => showUploadError(host, error)
         });
 }
 
-function showStopAllResult(host: StopAllHost, { stopped, notStopped }: StopAllServersResponse): void {
+function showStopAllResult(host: StopAllHost, named: GameServer[], { stopped, notStopped }: StopAllServersResponse): void {
+    const unnamed = stopped.filter(({ id }) => !named.some((server) => server.id === id));
+    const parts: string[] = [];
+    if (unnamed.length > 0) {
+        parts.push(`These servers were also stopped:\n\n${unnamed.map(({ name }) => name).join('\n')}`);
+    }
     if (notStopped.length > 0) {
-        host.dialog.open(MessageModalComponent, { data: { message: notStoppedMessage(notStopped) } });
+        parts.push(notStoppedMessage(notStopped));
     } else if (stopped.length === 0) {
-        host.dialog.open(MessageModalComponent, { data: { message: 'No server was stopped' } });
+        parts.push('No server was stopped');
+    }
+    if (parts.length > 0) {
+        host.dialog.open(MessageModalComponent, { data: { message: parts.join('\n\n') } });
     }
 }
 

@@ -59,7 +59,7 @@ describe('OperationsServersComponent stop all', () => {
                 provideHttpClientTesting(),
                 { provide: UrlService, useValue: { apiUrl } },
                 { provide: MatDialog, useValue: dialog },
-                { provide: Router, useValue: { url: '/operations/servers' } },
+                { provide: Router, useValue: { url: '/operations/servers', navigate: () => new Promise<boolean>(() => {}) } },
                 { provide: PermissionsService, useValue: permissions },
                 { provide: ServersHubService, useValue: { connect: vi.fn(), disconnect: vi.fn(), on: vi.fn(), off: vi.fn(), reconnected$: new Subject<void>() } },
                 { provide: ActivatedRoute, useValue: { snapshot: { queryParams: {} } } }
@@ -207,6 +207,21 @@ describe('OperationsServersComponent stop all', () => {
         expect(messages()).toEqual(['These servers were not stopped:\n\nTraining: The server is still launching.\nEvent: The server no longer exists.']);
     });
 
+    it('names a server that stopped although the confirmation did not name it', () => {
+        openPage([loadedServer('Main'), loadedServer('Training', { currentMissionSessionId: null })]);
+        clickStopAll();
+        answer(true);
+        http.expectOne(stopAllUrl).flush({
+            stopped: [
+                { id: 'main', name: 'Main' },
+                { id: 'training', name: 'Training' }
+            ],
+            notStopped: [{ id: 'event', name: 'Event', reason: 'The server is still launching.' }]
+        });
+
+        expect(messages()).toEqual(['These servers were also stopped:\n\nTraining\n\nThese servers were not stopped:\n\nEvent: The server is still launching.']);
+    });
+
     it('says that no server was stopped when both lists are empty', () => {
         openPage([loadedServer('Main')]);
         clickStopAll();
@@ -216,17 +231,17 @@ describe('OperationsServersComponent stop all', () => {
         expect(messages()).toEqual(['No server was stopped']);
     });
 
-    it('shows the API error and enables the button again when the request fails', () => {
+    it('shows the API reason and enables the button again when an admin disabled control meanwhile', () => {
         openPage([loadedServer('Main')]);
         clickStopAll();
         answer(true);
         http.expectOne(stopAllUrl).flush(
-            { statusCode: 400, error: 'Server control is disabled', detailCode: 0, validation: null },
-            { status: 400, statusText: 'Bad Request' }
+            { statusCode: 403, error: 'Server control has been disabled by an admin', detailCode: 0, validation: null },
+            { status: 403, statusText: 'Forbidden' }
         );
         fixture.detectChanges();
 
-        expect(messages()).toEqual(['Server control is disabled']);
+        expect(messages()).toEqual(['Server control has been disabled by an admin']);
         expect(button('Stop all').disabled).toBe(false);
     });
 });
