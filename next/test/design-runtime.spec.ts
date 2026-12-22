@@ -39,7 +39,7 @@ test('a support.js that still points at unpkg.com fails the render at once witho
 });
 
 test('a missing vendor file stops the render before the page loads', async ({ page }) => {
-    await expect(useDesignRuntime(page, origin, '/nonexistent-design-vendor')).rejects.toThrow(/design runtime asset \/nonexistent-design-vendor\/(react|react-dom)\.production\.min\.js is missing or unreadable|design runtime asset \/nonexistent-design-vendor\/babel\.min\.js is missing or unreadable/);
+    await expect(useDesignRuntime(page, origin, '/nonexistent-design-vendor')).rejects.toThrow(/design runtime asset \/nonexistent-design-vendor\/(react\.production|react-dom\.production|babel)\.min\.js is missing or unreadable/);
 });
 
 const editors = [
