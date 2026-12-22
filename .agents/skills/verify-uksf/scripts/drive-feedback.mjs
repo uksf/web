@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { openSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { API, credentials, ensureAccount, launch, promoteSession, recordFunnel } from "./account-session.mjs";
-import { driverArguments, holdLease, requireOwned, reserveEvidence } from "./verify-lib.mjs";
+import { driverArguments, holdLease, recordOwnership, requireOwned, reserveEvidence, seed } from "./verify-lib.mjs";
 
 const { runDir, runId, scripts } = driverArguments("drive-feedback.mjs");
 const evidence = join(runDir, "evidence", "feedback");
@@ -46,7 +46,10 @@ try {
   await startNext();
   await nextReady();
   ({ browser, page } = await launch(runId));
-  await ensureAccount(page, { runDir, runId, scripts, fresh: false });
+  const account = await ensureAccount(page, { runDir, runId, scripts, fresh: false });
+  seed(runDir, scripts, runId, account.accountId, "prepare");
+  recordOwnership(runDir, "fixtures");
+  seed(runDir, scripts, runId, account.accountId, "apply");
   await promoteSession(page, runId);
   const { email, password } = credentials(runId);
   await page.goto(`${NEXT}/login`);
