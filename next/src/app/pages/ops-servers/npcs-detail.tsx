@@ -83,11 +83,11 @@ export function VoiceDetail({ group, actions, phone }: { group: VoiceGroup; acti
         <div className="hd"><b>{name}</b><VoiceId id={group.voiceId} /></div>
         {source}{generate || remove ? <div className="acts">{generate}{remove}</div> : null}
         <div className="sec2"><h4>Moods</h4><small>{`${ready} of 5 ready`}</small></div>
-        <div className="pm4">{group.moods.map(mood => <div key={mood.mood} style={{ position: 'relative' }}>{play(mood)}<span className="t"><b>{moodLabel(mood.mood)}</b><MoodChip mood={mood} /></span>
+        <div className="pm4">{group.moods.map(mood => <div className="lrow s74 p57" key={mood.mood} style={{ position: 'relative' }}>{play(mood)}<span className="t"><b>{moodLabel(mood.mood)}</b><MoodChip mood={mood} /></span>
             <RowMenu list={moodActions(mood, !!base, actions, upload)} mood={mood} /></div>)}</div>{input}</div>;
     return <div className="pn dt4" data-testid="voice-detail"><div className="hd"><b>{name}</b><VoiceId id={group.voiceId} /><span className="f" />{generate}{remove}</div>{source}
         <div className="sec2"><h4>Moods</h4><small>{`${ready} of 5 ready. A missing mood uses the source sample`}</small></div>
-        <div className="ml4">{group.moods.map(mood => <div key={mood.mood}>{play(mood)}<b>{moodLabel(mood.mood)}</b>
+        <div className="ml4">{group.moods.map(mood => <div className="lrow s74" key={mood.mood}>{play(mood)}<b>{moodLabel(mood.mood)}</b>
             <span><MoodChip mood={mood} />{mood.state === 'failed' && mood.error ? <span className="err4" style={{ marginLeft: 8 }}>{mood.error}</span> : null}</span>
             <RowActions list={moodActions(mood, !!base, actions, upload)} mood={mood} busy={actions.busy} /></div>)}</div>
             {input}</div>;

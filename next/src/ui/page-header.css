@@ -3,7 +3,7 @@
     gap: 16px !important;
 }
 
-.app-main:not(.home):not(:has(> .app-home, > .info-docs, > #ops-root)),
+.app-main:not(.home):not(:has(> .app-home, > .info-docs, > #ops-root, .app-prof, .app-login-page, .app-apply)),
 #main > #ops-root .pg {
     padding-top: 18px !important;
 }

@@ -57,7 +57,7 @@ export function Gallery<T>({ title, items, render, empty, extra, initial = 0 }: 
 export function IntelList({ pages, base, tag }: { pages: IntelPage[]; base: string; tag?: string }) {
     if (!pages.length) return <div className="pn ilist empty"><span className="emp eic"><Icon name="menu_book" />No intel pages</span></div>;
     return <div className="pn ilist">
-        {pages.map(page => <Link to={`${base}/intel/${page.id}`} key={page.id}><Icon name="menu_book" /><span>{page.title}</span>
+        {pages.map(page => <Link className="lrow s74 m56" to={`${base}/intel/${page.id}`} key={page.id}><Icon name="menu_book" /><span>{page.title}</span>
         {tag ? <span className="tg">{tag}</span> : <Icon name="chevron_right" />}</Link>)}</div>;
 }
 

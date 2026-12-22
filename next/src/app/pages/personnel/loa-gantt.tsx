@@ -36,7 +36,7 @@ export function LoaGantt({ gantt, label, selection }: { gantt: Gantt; label: str
     const rows: ReactNode[] = [];
     for (const row of gantt.rows) {
         const open = selection.open === row.loa.id;
-        rows.push(<div className={['p4gr', open ? 'on' : '', row.dim ? 'qdim' : ''].filter(Boolean).join(' ')} key={row.loa.id}><span className="p4gn"><Name loa={row.loa} selection={selection} /></span><span className="p4gt">{row.bar ? <Bar bar={row.bar} /> : null}{row.label ? <span className="p4lab" style={{ left: `calc(${percent(row.label.left)} + 8px)` }}>{row.label.text}<Tags tags={row.label.tags} /></span> : null}</span></div>);
+        rows.push(<div className={['lrow s42 p0 p4gr', open ? 'on' : '', row.dim ? 'qdim' : ''].filter(Boolean).join(' ')} key={row.loa.id}><span className="p4gn"><Name loa={row.loa} selection={selection} /></span><span className="p4gt">{row.bar ? <Bar bar={row.bar} /> : null}{row.label ? <span className="p4lab" style={{ left: `calc(${percent(row.label.left)} + 8px)` }}>{row.label.text}<Tags tags={row.label.tags} /></span> : null}</span></div>);
         if (open) rows.push(<div className="p4gr qund" key={`${row.loa.id}-detail`}><span /><span className="p4gt"><LoaCard loa={row.loa} deletable={selection.access.canDelete(row.loa)} onDelete={() => selection.onDelete(row.loa)} /></span></div>);
     }
     return <div className="pn p4gantt" data-testid="loa-gantt">

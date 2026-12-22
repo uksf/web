@@ -110,7 +110,7 @@ export function BuildLog({
         <div className="lgb" ref={output} role="log" aria-label={step ? `${step.name} output` : 'Build output'}>
             {logs.length ? (
                 logs.map((item, lineIndex) => (
-                    <div key={lineIndex} data-line={lineIndex} className={lineIndex === line ? 'on' : ''}>
+                    <div key={lineIndex} data-line={lineIndex} className={item.text ? lineIndex === line ? 'lrow s32 on' : 'lrow s32' : ''} onClick={item.text ? () => selectLine(lineIndex) : undefined}>
                         {summary.finished && item.text ? (
                             <button
                                 type="button"
@@ -118,7 +118,7 @@ export function BuildLog({
                                 title={lineIndex === line ? 'Deselect line' : 'Link to this line'}
                                 aria-label={`Line ${lineIndex + 1}`}
                                 aria-pressed={lineIndex === line}
-                                onClick={() => selectLine(lineIndex)}
+                                onClick={event => { event.stopPropagation(); selectLine(lineIndex); }}
                             >
                                 {lineIndex + 1}
                             </button>
@@ -215,7 +215,7 @@ export function BuildLog({
                             return (
                                 <button
                                     type="button"
-                                    className={item.index === index ? 'on' : ''}
+                                    className={item.index === index ? 'lrow s42 on' : 'lrow s42'}
                                     aria-current={item.index === index ? 'step' : undefined}
                                     style={tone(itemStatus.colour)}
                                     key={item.index}

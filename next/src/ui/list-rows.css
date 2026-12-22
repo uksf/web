@@ -1,51 +1,4 @@
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(
-    .pn > .hli,
-    div > .pav,
-    .kb > .kc,
-    .mBg > .mBt.mBw,
-    .mbs > :is(a, button),
-    .ml3 > .mr3,
-    .ml4 > div,
-    .mws .mwr,
-    .p4body > .p4gr,
-    .pl4 > :is(a, button),
-    .pm4 > div,
-    .pn > .prow,
-    .pn > .pstp,
-    .pn > .hsx,
-    .pn > .pli,
-    .pn > .pwk,
-    .pn.bp > :is(.en, .tr2),
-    .pn.gl > :is(a, button),
-    .pn.ilist > :is(a, button),
-    .pn.lgs > :is(a, button),
-    .pn.lt > :is(.cla, .lr, .rw):not(.lh),
-    .pn.lt > .vr.v3,
-    .pn.m6t > :is(.mBi, .u7n),
-    .pn.mbv > :is(a, button),
-    .pn.p1dl .p1dr,
-    .pn.p1pl > .p1pr,
-    .pn.p1tb > .p1tr,
-    .pn.p4list > .p4r,
-    .pn.pqr > :is(a, button),
-    .pn.rct > .rcr,
-    .pn.rvp > .rvt,
-    .pn.sl8 > a,
-    .pn.tbl > .tr:not(.th), .pn.tbl > .rows3 > .tr,
-    .pn.tc > .tl,
-    .pn.u6tb2 > .u6tr:not(.th),
-    .pn.vl4 > a,
-    .qil > :is(a, button),
-    .qrd > .qro,
-    .sc10 > a,
-    .tl2 > :is(a, button),
-    .trl > .pt,
-    .pn > .cnr,
-    .pn > .st,
-    .pn.hp > .rr,
-    .lgl > div:has(> i),
-    .lgb > div:not(.lgl):not(.mm)
-) {
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow {
     box-sizing: border-box !important;
     flex-shrink: 0 !important;
     align-items: center;
@@ -54,111 +7,99 @@
     border-top: 0 !important;
     border-bottom: 1px solid rgba(255, 240, 210, 0.06) !important;
     border-radius: 0 !important;
+}
+
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow:not(.tile) {
     box-shadow: none !important;
 }
 
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(
-    .pn > .hli,
-    div > .pav,
-    .kb > .kc,
-    .mBg > .mBt.mBw,
-    .mbs > :is(a, button),
-    .ml3 > .mr3,
-    .ml4 > div,
-    .mws .mwr,
-    .p4body > .p4gr,
-    .pl4 > :is(a, button),
-    .pm4 > div,
-    .pn > .prow,
-    .pn > .pstp,
-    .pn > .hsx,
-    .pn > .pli,
-    .pn > .pwk,
-    .pn.bp > :is(.en, .tr2),
-    .pn.gl > :is(a, button),
-    .pn.ilist > :is(a, button),
-    .pn.lgs > :is(a, button),
-    .pn.lt > :is(.cla, .lr, .rw):not(.lh),
-    .pn.lt > .vr.v3,
-    .pn.m6t > :is(.mBi, .u7n),
-    .pn.mbv > :is(a, button),
-    .pn.p1pl > .p1pr,
-    .pn.p1tb > .p1tr,
-    .pn.p4list > .p4r,
-    .pn.pqr > :is(a, button),
-    .pn.rct > .rcr,
-    .pn.rvp > .rvt,
-    .pn.sl8 > a,
-    .pn.tbl > .tr:not(.th), .pn.tbl > .rows3 > .tr,
-    .pn.tc > .tl,
-    .pn.u6tb2 > .u6tr:not(.th),
-    .pn.vl4 > a,
-    .qil > :is(a, button),
-    .qrd > .qro,
-    .sc10 > a,
-    .tl2 > :is(a, button),
-    .trl > .pt,
-    .pn > .cnr,
-    .pn > .st,
-    .pn.hp > .rr,
-    .lgl > div:has(> i),
-    .lgb > div:not(.lgl):not(.mm)
-):last-child,
-.app-shell.app-shell.app-shell.app-shell .pn.p1dl > :last-child > .p1dr:last-child { border-bottom-color: transparent !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow:is(.op, .on) {
+    align-items: start;
+}
 
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.pn, .kb, .mBg, .mbs, .ml3, .ml4, .mws, .p4body, .pl4, .pm4, .qil, .qrd, .sc10, .tl2, .trl, .lgl, .lgb):has(> :is(.hli, .pav, .kc, .mBt.mBw, .mr3, .mwr, .p4gr, .prow, .pstp, .hsx, .pli, .pwk, .en, .tr2, .cla, .lr, .rw, .vr.v3, .mBi, .u7n, .p1dr, .p1pr, .p1tr, .p4r, .rcr, .rvt, .tr, .tl, .u6tr, .qro, .pt, .cnr, .st, .rr)),
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.mbs, .ml4, .pl4, .pm4, .gl, .ilist, .lgs, .mbv, .pqr, .sl8, .vl4, .qil, .sc10, .tl2, .lgl, .lgb) { row-gap: 0 !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow:not(.nest):not(.tile):last-child,
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow:not(.nest):not(.tile):last-child:hover,
+.app-shell .pn.p1dl > :last-child > .lrow.nest:last-child,
+.app-shell .pn.p1dl > :last-child > .lrow.nest:last-child:hover {
+    border-bottom-color: transparent !important;
+}
 
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.mbs > :is(a, button), .pn > .pstp, .pn.bp > .tr2, .pn.gl > :is(a, button), .pn.lgs > :is(a, button), .pn.m6t > .u7n, .pn.p1dl .p1dr, .qrd > .qro, .sc10 > a, .tl2 > :is(a, button), .pn > .st, .pn.lt > .rw, .pn.lt > .vr.v3, .pn.rct > .rcr, .pn.p1tb > .p1tr, .pn.p4list > .p4r, .pn.u6tb2 > .u6tr:not(.th)) { min-height: 42px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; }
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.mws .mwr) { min-height: 42px !important; height: auto !important; max-height: none !important; padding-block: 4px !important; }
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.p4body > .p4gr:not(.qund)) { min-height: 42px !important; height: auto !important; max-height: none !important; padding-block: 0px !important; }
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.pn.tbl > .tr:not(.th), .pn.tbl > .rows3 > .tr) { min-height: 42px !important; height: auto !important; max-height: none !important; padding-block: 3px !important; }
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(div > .pav, .pn.sl8 > a, .qil > :is(a, button), .trl > .pt, .pn.m6t > .mBi, .pn > .pli, .pn.lt > .cla:not(.lh)) { min-height: 56px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; }
-.app-shell.app-shell.app-shell.app-shell .mbv .sc10 > a { min-height: 56px !important; }
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.pn.rvp > .rvt) { min-height: 56px !important; height: auto !important; max-height: none !important; padding-block: 5.5px !important; }
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.pl4 > :is(a, button), .pn > .prow) { min-height: 56px !important; height: auto !important; max-height: none !important; padding-block: 5px !important; }
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.pn > .pwk) { min-height: 56px !important; height: auto !important; max-height: none !important; padding-block: 1px !important; }
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.pn > .hli, .mBg > .mBt.mBw, .ml4 > div, .pn > .hsx, .pn.ilist > :is(a, button), .pn.mbv > :is(a, button), .pn.tc > .tl, .pn > .cnr, .pn.hp > .rr) { min-height: 74px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; }
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.kb > .kc) { min-height: 74px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; display: flex !important; flex-direction: column !important; justify-content: center !important; align-items: stretch !important; gap: 0 !important; }
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.ml3 > .mr3) { min-height: 74px !important; height: auto !important; max-height: none !important; padding-block: 2px !important; }
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.pn.vl4 > a) { min-height: 74px !important; height: auto !important; max-height: none !important; padding-block: 3px !important; }
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.pn.pqr > :is(a, button)) { min-height: 74px !important; height: auto !important; max-height: none !important; padding-block: 1px !important; }
-.app-shell .pm4 > div { min-height: 74px !important; height: auto !important; max-height: none !important; padding-block: 5px 7px !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) :has(> .lrow) {
+    row-gap: 0 !important;
+}
 
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.pn > .prow, .pn > .pwk, .pn > .pli, .pn.lt > .cla, .pn.rvp > .rvt, .pn.pqr > :is(a, button)) { justify-content: center; }
-.app-shell .kb > .kc .km { min-height: 0; }
-.app-shell .pn > .hsx > span { display: flex; align-items: center; }
-.app-shell .pn > .pwk > .t { margin-block: -3px; }
-.app-shell .pn > .pwk > .acts:not(:empty) { margin-bottom: 6px; }
+.app-shell .mBg { gap: 0 !important; }
 
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.pn.lt.lg32 > .lr:not(.lh):not(.op), .lgl > div:has(> i):not(.op), .lgb > div:not(.lgl):not(.mm):not(.on)) {
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32:not(.op):not(.on):not(.t8) {
     height: 32px !important;
     min-height: 32px !important;
     max-height: 32px !important;
     padding-block: 0 !important;
 }
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.pn.lt.lg32 > .lr:not(.lh):not(.op) > *, .lgl > div:has(> i):not(.op) > span, .lgb > div:not(.lgl):not(.mm):not(.on) > span) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.app-shell :is(.lgl > div.op, .lgb > div.on) { min-height: 32px; height: auto; }
-.app-shell :is(.lgl > div.op, .lgb > div.on) > span { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.app-shell .pn.lt.lg32 > .lr.t8:not(.op) > .t8m { display: block; line-height: inherit; -webkit-line-clamp: none; }
-.app-shell .pn.lt.lg32 > .lr.t8:not(.op) > .t8c { flex-direction: row; align-items: baseline; gap: 8px; }
+
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32:is(.op, .on),
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32.t8 {
+    min-height: 32px !important;
+    height: auto !important;
+    max-height: none !important;
+}
+
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32:not(.op):not(.on):not(.t8) > * {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32:is(.op, .on) > span {
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s42 { min-height: 42px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s56 { min-height: 56px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s74 { min-height: 74px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.p0 { padding-block: 0 !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.p1 { padding-block: 1px !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.p2 { padding-block: 2px !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.p3 { padding-block: 3px !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.p4 { padding-block: 4px !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.p5 { padding-block: 5px !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.p55 { padding-block: 5.5px !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.p57 { padding-block: 5px 7px !important; }
+
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.col {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+}
+
+.app-shell .lrow.col .km { min-height: 0; }
+.app-shell .lrow.hsx > span { display: flex; align-items: center; }
+.app-shell .lrow.pwk > .t { margin-block: -3px; }
+.app-shell .lrow.pwk > .acts:not(:empty) { margin-bottom: 6px; }
 
 @media (min-width: 640px) and (max-width: 1023px) {
-    .app-shell.app-shell.app-shell.app-shell .pn > .hli { min-height: 56px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; }
-    .app-shell.app-shell.app-shell.app-shell .pn.p1tb > .p1tr { min-height: 74px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; }
+    .app-shell .lrow.t56 { min-height: 56px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; }
+    .app-shell .lrow.t74 { min-height: 74px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; }
 }
 
 @media (max-width: 639px) {
-    .app-shell.app-shell.app-shell.app-shell .pn.ilist > :is(a, button) { min-height: 56px !important; }
-    .app-shell.app-shell.app-shell.app-shell .pn.u6tb2 > .u6tr:not(.th) { min-height: 56px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; }
-    .app-shell.app-shell.app-shell.app-shell .pn.p4list > .p4r { min-height: 56px !important; height: auto !important; max-height: none !important; padding-block: 5px !important; display: flex !important; flex-direction: column !important; justify-content: center !important; align-items: stretch !important; gap: 0 !important; }
+    .app-shell .lrow.m56 { min-height: 56px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; }
+    .app-shell .lrow.m56.col { padding-block: 5px !important; }
 }
 
 .app-shell .pn:is(.gl, .m6t).list-rows { padding: 8px !important; }
+
+@media (min-width: 1024px) {
+    .app-shell .modpack .sc10.list-rows { padding: 8px !important; }
+}
+
+.app-shell .trb.list-rows { padding: 8px !important; }
 .app-shell .list-rows :is(a, button) { cursor: pointer; }
-.app-shell .list-rows > :is(a, button, .lr, .cla, .mBi, .mwr, .u7n, .td, .tr):not(.lh):not(.th):hover,
-.app-shell .list-rows > .rows3 > .tr:hover,
-.app-shell .list-rows .p1dr:hover { background: rgba(255, 240, 210, 0.05) !important; }
-.app-shell .list-rows > :is(a, button, .lr, .cla, .mBi, .mwr, .u7n, .td, .tr):not(.lh):not(.th):is(.on, [aria-current='page'], [aria-current='true'], [aria-pressed='true']),
-.app-shell .list-rows .p1dr.on { background: rgba(254, 196, 0, 0.1) !important; }
+.app-shell .list-rows .lrow:hover { background: rgba(255, 240, 210, 0.05) !important; }
+.app-shell .list-rows .lrow:is(.on, [aria-current='page'], [aria-current='true'], [aria-pressed='true']) { background: rgba(254, 196, 0, 0.1) !important; }
 .app-shell .list-rows :is(a, button):focus-visible { outline: 2px solid #e0c27a; outline-offset: -2px; }

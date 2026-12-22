@@ -38,7 +38,7 @@ function UnitDetail({ unit }: { unit: Unit }) {
         <span className="k2">Members</span>
         {rest.length ? <div className="pn u6tb2">{rest.map(member => {
             const attachment = attachmentLabel(member);
-            return <div className="u6tr" key={member.name}>
+            return <div className="lrow s42 m56 u6tr" key={member.name}>
                 <span className="u6n">{member.name}</span><span className="u6r">{member.role}</span>
                 <span className="u7med">{attachment ? <><i className="mi">medical_services</i>{attachment}</> : null}</span>
             </div>;

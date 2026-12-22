@@ -86,7 +86,7 @@ function Detail({ mod, section, datesFailed }: { mod: WorkshopMod; section: Sect
 export function Row({ mod, section, actions, datesFailed }: { mod: WorkshopMod; section: SectionKey; actions: Action[]; datesFailed: boolean }) {
     const [info, setInfo] = useState(false);
     return (
-        <div className="mwr" data-testid="workshop-mod">
+        <div className="lrow s42 p4 mwr" data-testid="workshop-mod">
             <b>
                 <button type="button" className="mpk-name" aria-expanded={info} onClick={() => setInfo(!info)}>
                     <ModName name={mod.name} />
@@ -139,7 +139,7 @@ export function PhoneRow({ mod, section, actions, datesFailed }: { mod: Workshop
     ];
     const inline = actions.filter((action) => action.label !== 'Uninstall');
     return (
-        <div className="pwk" data-testid="workshop-mod">
+        <div className="lrow s56 p1 pwk" data-testid="workshop-mod">
             <span className="t">
                 <b>
                     <ModName name={mod.name} />

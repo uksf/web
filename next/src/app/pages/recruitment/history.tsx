@@ -78,7 +78,7 @@ export function History({ recruiters }: { recruiters: Recruiter[] }) {
                 {result.data && !result.data.data.length ? <div className="rcr"><span className="s">No applications match</span></div> : null}
                 {(result.data?.data ?? []).map(row => {
                     const outcome = historyOutcome(row);
-                    return <Link key={row.account.id} to={applicationHref(row.account.id)} className="rcr"><b>{row.displayName}</b><span className="s">{row.recruiter}</span><span className="s">{shortDate(row.account.application.dateCreated)}</span><span className="o" style={{ '--oc': outcome.colour } as CSSProperties}><i className="mi" aria-hidden="true">{outcome.icon}</i>{outcome.label}</span><span className="s">{days(row.daysProcessed)}</span></Link>;
+                    return <Link key={row.account.id} to={applicationHref(row.account.id)} className="lrow s42 rcr"><b>{row.displayName}</b><span className="s">{row.recruiter}</span><span className="s">{shortDate(row.account.application.dateCreated)}</span><span className="o" style={{ '--oc': outcome.colour } as CSSProperties}><i className="mi" aria-hidden="true">{outcome.icon}</i>{outcome.label}</span><span className="s">{days(row.daysProcessed)}</span></Link>;
                 })}
             </div>}
     </>;

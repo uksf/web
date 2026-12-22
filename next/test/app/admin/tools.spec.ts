@@ -28,7 +28,8 @@ for (const [name, method, path] of simple) {
         const { recorder } = await adminApi(page, recorder => [route(recorder, method.toLowerCase() as 'get', path, async () => { await held; return {}; }), ...adminHandlers(recorder)]);
         await page.goto('/admin/tools');
         await page.getByRole('button', { name: `Run ${name}` }).click();
-        await expect(page.getByRole('status', { name: `${name} running` })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Running', exact: true })).toBeDisabled();
+        await expect(page.getByRole('status', { name: `${name} running` })).toHaveCount(1);
         release();
         await expect(page.getByRole('button', { name: `Run ${name}` })).toBeVisible();
         expect(recorder.find(method, path)).toHaveLength(1);

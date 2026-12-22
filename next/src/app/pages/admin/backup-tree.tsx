@@ -19,7 +19,7 @@ function Branch({ path, depth, actions }: { path?: string; depth: number; action
         const mode = actions.mode(node);
         const [icon, verb] = actionFor[mode];
         const act = mode === 'selected' ? actions.deselect : mode === 'inside' ? actions.exclude : actions.include;
-        return [<div className="tr2" style={indent} key={node.path}>
+        return [<div className="lrow s42 tr2" style={indent} key={node.path}>
             {node.hasChildren ? <button type="button" className="mi" aria-expanded={expanded} aria-label={`${expanded ? 'Collapse' : 'Expand'} ${node.name}`} onClick={() => setOpen(expanded ? open.filter(item => item !== node.path) : [...open, node.path])}>{expanded ? 'expand_more' : 'chevron_right'}</button> : <i className="mi" aria-hidden="true" style={{ width: 18 }} />}
             <i className="mi">{node.isDirectory ? 'folder' : 'description'}</i><span className={mode === 'selected' ? 'ok' : undefined}>{node.name}</span><span className="f" />
             <button type="button" className="mi" aria-label={`${verb} ${node.path}`} onClick={() => act(node)}>{icon}</button>

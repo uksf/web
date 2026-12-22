@@ -51,7 +51,7 @@ export function NewReleaseDialog({ previous, onClose, onCreated }: { previous: s
                         {options.map((option) => {
                             const on = selected === option.version;
                             return (
-                                <label className={`qro${on ? ' on' : ''}`} key={option.version}>
+                                <label className={`lrow s42 qro${on ? ' on' : ''}`} key={option.version}>
                                     <input
                                         className="rd"
                                         type="radio"

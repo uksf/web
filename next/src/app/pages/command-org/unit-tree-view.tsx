@@ -18,7 +18,7 @@ export function UnitTreeView({ units, selected, canDrag, phone, onSelect, onMove
         const parent = node.children.length > 0;
         const open = !collapsed.includes(node.id);
         const showDrop = move && target?.node.id === node.id;
-        const classes = `u7n${parent ? ' p' : ''}${selected === node.id ? ' on' : ''}${dragged?.node.id === node.id ? ' gone' : ''}${move && move.parentId === node.id ? ' tgt' : ''}`;
+        const classes = `lrow s42 u7n${parent ? ' p' : ''}${selected === node.id ? ' on' : ''}${dragged?.node.id === node.id ? ' gone' : ''}${move && move.parentId === node.id ? ' tgt' : ''}`;
         return <div key={node.id} className={classes} style={depth(unit.depth)} data-testid="unit-row"
             onDragOver={event => { if (!dragged) return; event.preventDefault(); setTarget(unit); }} onDrop={drop}>
             {canDrag && unit.parent ? <button type="button" className="hdl" draggable aria-label={`Move ${node.name}`} title="Drag to move, or use the arrow keys"

@@ -19,7 +19,7 @@ const depth = (level: number) => ({ '--d': level }) as CSSProperties;
 function DocumentRow({ document, folder, level, selected, actions }: { document: DocumentMetadata; folder: FolderMetadata; level: number; selected: boolean; actions: TreeActions }) {
     const [menu, setMenu] = useState(false);
     const href = selected ? '/information/docs' : `/information/docs?folder=${folder.id}&document=${document.id}`;
-    return <div className={`td${selected ? ' on' : ''}${menu ? ' act' : ''}`} style={depth(level)}>
+    return <div className={`lrow td${selected ? ' on' : ''}${menu ? ' act' : ''}`} style={depth(level)}>
         <Link to={href} aria-current={selected ? 'page' : undefined}><i className="mi" aria-hidden="true">description</i><span>{document.name}</span></Link>
                 {document.canWrite ? <span className="ta"><span className="mw">
             <button type="button" className="ib sm" aria-label={`Options for ${document.name}`} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}><i className="mi">more_horiz</i>
@@ -37,7 +37,7 @@ function FolderRow({ folder, level, ...props }: TreeProps & { folder: FolderMeta
     const empty = children.length === 0 && folder.documents.length === 0;
     const open = expanded.has(folder.id) && !empty;
     return <>
-        <div className={`tf${menu ? ' act' : ''}`} style={depth(level)}>
+        <div className={`lrow tf${menu ? ' act' : ''}`} style={depth(level)}>
                         <button type="button" className="tt" aria-expanded={empty ? undefined : open} disabled={empty} onClick={() => onToggle(folder.id)}>
                 <i aria-hidden="true" className={`mi${empty ? ' blank' : ''}`}>{open ? 'expand_more' : 'chevron_right'}</i><i className="mi" aria-hidden="true">folder</i><span>{folder.name}</span></button>
                         {folder.canWrite ? <span className="ta">

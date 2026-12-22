@@ -65,7 +65,20 @@ export function ServerLog({ server, line, phone, stop }: { server: GameServer; l
     const hits = useMemo(() => needle ? shown.flatMap((row, index) => row.text.toLowerCase().includes(needle) ? [index] : []) : [], [shown, needle]);
     const hit = hits.length ? Math.min(current, hits.length - 1) : 0;
     const { ref, start, end, onScroll, scroll } = useVisible(shown.length, rowHeight);
-    const scrollTo = (index: number) => { if (ref.current) ref.current.scrollTop = Math.max(0, index * rowHeight - ref.current.clientHeight / 2); };
+    const [extra, setExtra] = useState(0);
+    const openedAt = tapped === undefined ? -1 : shown.findIndex(row => row.n === tapped);
+    useLayoutEffect(() => {
+        const root = ref.current;
+        const row = root?.querySelector<HTMLElement>('.lrow.op');
+        const menu = root?.querySelector<HTMLElement>('.tapm');
+        const grown = row ? Math.max(0, row.getBoundingClientRect().height - rowHeight) + (menu?.getBoundingClientRect().height ?? 0) : 0;
+        setExtra(current => current === grown ? current : grown);
+    }, [openedAt, shown, times, query, tapped, start, end]);
+    const scrollTo = (index: number) => {
+        if (!ref.current) return;
+        const bump = openedAt >= 0 && openedAt < index ? extra : 0;
+        ref.current.scrollTop = Math.max(0, index * rowHeight + bump - ref.current.clientHeight / 2);
+    };
     useLayoutEffect(() => { if (follow && ref.current) ref.current.scrollTop = ref.current.scrollHeight; }, [follow, shown.length]);
     useEffect(() => { if (line && stream.complete) { const index = shown.findIndex(row => row.n === line); if (index >= 0) scrollTo(index); } }, [stream.complete]);
     const step = (by: number) => {
@@ -87,7 +100,7 @@ export function ServerLog({ server, line, phone, stop }: { server: GameServer; l
     const rows = shown.slice(start, end).map(row => {
         const mark = row.n === currentLine ? 'cur' : needle && row.text.toLowerCase().includes(needle) ? 'hit' : '';
         const number = <i><button type="button" aria-label={`Line ${row.n} actions`} aria-expanded={row.n === tapped} onClick={event => { event.stopPropagation(); tap(row.n); }}>{row.n}</button></i>;
-        const body = <div className={row.n === tapped ? `op ${mark}` : mark} key={row.n} onClick={() => tap(row.n)}>{number}<LineText line={row.text} query={needle} times={times} /></div>;
+        const body = <div className={['lrow s32', row.n === tapped ? 'op' : '', mark].filter(Boolean).join(' ')} key={row.n} onClick={() => tap(row.n)}>{number}<LineText line={row.text} query={needle} times={times} /></div>;
         return row.n === tapped ? [<TapMenu key="tapm" row={row} onCopy={copyLink} />, body] : body;
     });
     const total = shown.length * rowHeight;
@@ -98,7 +111,7 @@ export function ServerLog({ server, line, phone, stop }: { server: GameServer; l
     };
     const lines = <div className="lgb"><div className="lgl" ref={ref} onScroll={scrolled} data-testid="log-lines">
         <LogState stream={stream} shown={shown.length} total={tagged.length} />
-        <div style={{ height: start * rowHeight }} />{rows}<div style={{ height: (shown.length - end) * rowHeight }} />
+        <div style={{ height: start * rowHeight + (openedAt >= 0 && openedAt < start ? extra : 0) }} />{rows}<div style={{ height: (shown.length - end) * rowHeight + (openedAt >= end ? extra : 0) }} />
     </div><div className="mm" data-testid="log-minimap" aria-hidden="true"><Markers shown={shown} /><span className="v" style={view} /></div></div>;
     const pickSource = (value: string) => { setSource(value); setTapped(undefined); };
     const sourceSwitch = sources.length > 1 ? <Segments label="Log source" options={sources} value={source} onChange={pickSource} /> : null;

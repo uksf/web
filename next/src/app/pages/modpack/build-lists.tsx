@@ -35,7 +35,7 @@ export function DevList({ builds, selected, admin, onNew }: { builds: BuildSumma
                         <Link
                             to={`?build=${build.id}`}
                             replace
-                            className={build.id === selected ? 'on' : ''}
+                            className={build.id === selected ? 'lrow s56 on' : 'lrow s56'}
                             aria-current={build.id === selected ? 'page' : undefined}
                             style={tone(status.colour)}
                             key={build.id}
@@ -64,7 +64,7 @@ export function RcList({ groups, group, selected }: { groups: RcGroup[]; group?:
         <nav className="pn mrv list-rows" aria-label="Release candidates">
             {groups.map((item) => (
                 <Fragment key={item.version}>
-                    <Link to={`?version=${encodeURIComponent(item.version)}`} replace aria-expanded={item.version === group}>
+                    <Link to={`?version=${encodeURIComponent(item.version)}`} replace className="lrow" aria-expanded={item.version === group}>
                         {item.version}
                         <small>
                             <i className="mi">{item.version === group ? 'expand_more' : 'chevron_right'}</i>
@@ -77,7 +77,7 @@ export function RcList({ groups, group, selected }: { groups: RcGroup[]; group?:
                                   <Link
                                       to={`?version=${encodeURIComponent(item.version)}&build=${build.id}`}
                                       replace
-                                      className={`sub${build.id === selected ? ' on' : ''}`}
+                                      className={`lrow sub${build.id === selected ? ' on' : ''}`}
                                       aria-current={build.id === selected ? 'page' : undefined}
                                       style={tone(status.colour)}
                                       key={build.id}
@@ -128,7 +128,7 @@ export function PhoneDevList({ builds }: { builds: BuildSummary[] }) {
             {builds.map((build) => {
                 const status = buildStatus(build);
                 return (
-                    <Link to={`?build=${build.id}`} className="prow" style={tone(status.colour)} key={build.id}>
+                    <Link to={`?build=${build.id}`} className="lrow s56 p5 prow" style={tone(status.colour)} key={build.id}>
                         <span className="t">
                             <i className="mi">{status.icon}</i>
                             <b>{`#${build.buildNumber}`}</b>
@@ -153,7 +153,7 @@ export function PhoneRcList({ groups }: { groups: RcGroup[] }) {
         <div className="pn mpk-list">
             {groups.map((group) => (
                 <Fragment key={group.version}>
-                    <button type="button" className="prow" aria-expanded={open === group.version} onClick={() => setOpen(open === group.version ? '' : group.version)}>
+                    <button type="button" className="lrow s56 p5 prow" aria-expanded={open === group.version} onClick={() => setOpen(open === group.version ? '' : group.version)}>
                         <span className="t">
                             <b>{group.version}</b>
                             <span className="f" />
@@ -164,7 +164,7 @@ export function PhoneRcList({ groups }: { groups: RcGroup[] }) {
                         ? group.builds.map((build) => {
                               const status = buildStatus(build);
                               return (
-                                  <Link to={`?version=${encodeURIComponent(group.version)}&build=${build.id}`} className="prow sub" style={tone(status.colour)} key={build.id}>
+                                  <Link to={`?version=${encodeURIComponent(group.version)}&build=${build.id}`} className="lrow s56 p5 prow sub" style={tone(status.colour)} key={build.id}>
                                       <span className="t">
                                           <i className="mi">{status.icon}</i>
                                           {rcLabel(build)}

@@ -104,6 +104,15 @@ test('the build log selects the running step, streams lines and links a line', a
     await expect(page.getByRole('log', { name: 'Prep output' })).toBeVisible();
 });
 
+test('a log line in a running build opens from a click on the text', async ({ page }) => {
+    await mockModpack(page, 'member');
+    await page.goto('/modpack/builds-dev?build=build-964&log=true');
+    const log = page.getByRole('log', { name: 'Build UKSF output' });
+    await log.getByText('INFO Built uksf_weapons.pbo').click();
+    await expect(page).toHaveURL(/line=\d+/);
+    await expect(log.locator('.lrow.on')).toContainText('INFO Built uksf_weapons.pbo');
+});
+
 test('a finished build log keeps the selected step and line in the URL', async ({ page }) => {
     await mockModpack(page, 'member');
     await page.goto('/modpack/builds-dev?build=build-963&log=true&step=3');

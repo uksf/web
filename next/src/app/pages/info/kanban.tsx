@@ -10,7 +10,7 @@ type StartDrag = (card: BoardCard, from: number) => (event: PointerEvent<HTMLEle
 const colour = (key: number) => ({ '--sc': columnColours[key] ?? columnColours[0] }) as CSSProperties;
 
 function CardTile({ card, column, phone, dragging, start, open }: { card: BoardCard; column: number; phone: boolean; dragging: boolean; start: StartDrag; open: () => void }) {
-    return <button type="button" className={`kc${dragging ? ' drag' : ''}`} data-card={card.id} onPointerDown={start(card, column)} onClick={open}>
+    return <button type="button" className={`lrow s74 col kc${dragging ? ' drag' : ''}`} data-card={card.id} onPointerDown={start(card, column)} onClick={open}>
         <b>{card.title}</b>
         {card.labels.length || card.assigneeName ? <div className="km">
             {card.labels.map(label => <span className="lb tint" key={label} style={{ '--lc': labelColour(label) } as CSSProperties}>{label}</span>)}

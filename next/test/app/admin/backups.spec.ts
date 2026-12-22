@@ -19,7 +19,7 @@ test('Backups load the runs, the drive tree and the selection', async ({ page })
     await page.goto('/admin/backups');
     await expect(page.locator('.rt .rw')).toHaveCount(6);
     await expect(page.locator('.rw.fail')).toContainText('Google Drive upload failed: invalid_grant');
-    await expect(page.locator('.rt .rw').nth(1)).toContainText('26 Oct 2026, 03:59uksf-backup-20261026-025959.zip.enc981 files1,676.1 MB');
+    await expect(page.locator('.rt .rw').nth(1)).toContainText('26 Oct 2026, 03:59:00uksf-backup-20261026-025959.zip.enc981 files1,676.1 MB');
     await expect(tree(page).locator('.tr2')).toHaveCount(8);
     expect(recorder.last('GET', '/backups/tree')?.query).toEqual({});
     await openArma(page);
@@ -95,7 +95,9 @@ test('Run backup now asks first, posts, and polls the runs while one is running'
     await expect(dialog).toContainText('This dumps mongo, builds the archive and uploads it.');
     await dialog.getByRole('button', { name: 'Run backup' }).click();
     await expect.poll(() => recorder.last('POST', '/backups/run')?.body).toEqual({});
-    await expect(page.getByRole('button', { name: 'Running' })).toBeDisabled();
+    const head = page.locator('.bh');
+    await expect(head.getByRole('button', { name: 'Running', exact: true })).toBeDisabled();
+    await expect(head.getByRole('status', { name: 'Backup running' })).toHaveCount(1);
     await expect(page.locator('.rt .rw')).toHaveCount(6);
     const before = recorder.find('GET', '/backups/runs').length;
     list = [{ ...runningRun, state: 1, archiveName: 'uksf-backup-20261028-025959.zip.enc', fileCount: 990, archiveBytes: 1700 * 1024 * 1024, driveFileId: 'drive28' }, ...runs];

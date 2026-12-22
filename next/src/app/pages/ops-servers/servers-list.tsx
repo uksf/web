@@ -45,7 +45,7 @@ export function ServerList({ servers, selected, flags, admin, onMove }: { server
     };
     return <div className="pn sl8 outlined list-rows" data-testid="server-list">
         {admin ? <div className="add10"><Link to="?add=1"><i className="mi">add</i>Add server</Link></div> : null}
-        {servers.map((server, index) => <Link className={[server.id === selected ? 'on' : '', over === index ? 'dragover' : ''].join(' ').trim()}
+        {servers.map((server, index) => <Link className={['lrow s56', server.id === selected ? 'on' : '', over === index ? 'dragover' : ''].filter(Boolean).join(' ')}
             to={serverLink(server.id)} key={server.id} aria-current={server.id === selected ? 'true' : undefined}
             draggable={admin} onDragStart={event => { if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'; setDragging(index); }}
                 onDragOver={event => { if (dragging !== null) { event.preventDefault(); setOver(index); } }}
