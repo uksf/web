@@ -31,6 +31,12 @@ Last clean pass: web `4bbf2e8e` with API `f09f386d`, 2026-12-09. Not exercised l
 - [application-details.md](application-details.md): the applicant fills the Details step and submits the application. Driver: `drive-signup.mjs --details`.
 - [sign-in.md](sign-in.md): an existing account signs in with email and password. Driver: `drive-signup.mjs`, after the sign-up.
 - [game-server-mission-events.md](game-server-mission-events.md): the Arma extension reports a mission start, player presence, and mission end. Driver: `drive-mission.mjs`.
+- [steam-link.md](steam-link.md): Steam linking from Communications and the profile. Driver: `drive-steam.mjs`.
+- [discharge-reinstatement.md](discharge-reinstatement.md): the Reinstate button is visible. The submit is blocked. Driver: `drive-reinstatement.mjs`.
+- [recruiter-availability.md](recruiter-availability.md): the SR1 availability switch is visible. The click is blocked. Driver: `drive-availability.mjs`.
+- [server-editor.md](server-editor.md): editing a stopped run-owned server keeps its stored passwords. Driver: `drive-server.mjs`.
+- [unit-name.md](unit-name.md): a taken unit name is refused in the editor. Driver: `drive-unit.mjs`.
+- [build-log.md](build-log.md): a finished build shows its steps in order. Driver: `drive-build.mjs`.
 
 ## Known local failures
 
