@@ -1,15 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
+import { http, HttpResponse, type RequestHandler } from 'msw';
 import { homeNow } from './home/home-fixtures';
-import { mockApi } from './mock-api';
+import { apiUrl, mockApi } from './mock-api';
 import { groupFindings, unexplained, type Finding } from './sweep-known';
-import { routeMarkerShown } from './sweep-ready';
+import { bodyHasMarker, routeMarkerShown } from './sweep-ready';
 import { sweepRoutes } from './sweep-routes';
 import { sweepHandlers } from './sweep-fixtures';
 
-async function open(page: Page, path: string) {
+async function open(page: Page, path: string, extra: RequestHandler[] = []) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.clock.setFixedTime(homeNow);
-    await mockApi(page, { role: 'admin', extra: sweepHandlers() });
+    await mockApi(page, { role: 'admin', extra: [...extra, ...sweepHandlers()] });
     await page.goto(path);
     await page.locator('#main').waitFor();
 }
@@ -45,3 +46,43 @@ for (const pattern of ['/modpack/builds-dev', '/modpack/builds-rc']) {
         expect(textVerdict(route.path, route.text, shown), `${pattern} marker "${route.text}" was not in the body`).toEqual([]);
     });
 }
+
+const shellRequests = ['/accounts', '/auth/refresh', '/version', '/notifications'];
+const pageDataFails = http.get(`${apiUrl}/*`, ({ request }) => shellRequests.includes(new URL(request.url).pathname) ? undefined : HttpResponse.json({ error: 'withheld', statusCode: 400 }, { status: 400 }));
+const markerOf = (pattern: string) => sweepRoutes().find(item => item.pattern === pattern)!;
+
+for (const pattern of ['/recruitment', '/information', '/information/docs', '/operations/campaigns/:campaignId/intel/new', '/operations/campaigns/:campaignId/operations/:operationId/intel/new', '/operations/campaigns/:campaignId/operations/:operationId/missions/:missionId/intel/new']) {
+    test(`${pattern} passes when its page data loads`, async ({ page }) => {
+        const { path, text } = markerOf(pattern);
+        await open(page, path);
+        expect(await routeMarkerShown(page, text), `${pattern} marker "${text}" was not in the body`).toBe(true);
+    });
+
+    test(`${pattern} fails when only its heading renders`, async ({ page }) => {
+        const { path, text } = markerOf(pattern);
+        await open(page, path, [pageDataFails]);
+        await page.waitForLoadState('networkidle');
+        await expect(page.locator('#main')).not.toBeEmpty();
+        expect(await page.evaluate(bodyHasMarker, text), `${pattern} accepted "${text}" with its page data withheld`).toBe(false);
+    });
+}
+
+test('the member profile fails when another profile is shown', async ({ page }) => {
+    const member = markerOf('/profile/:id');
+    await open(page, '/profile/member-1');
+    await page.getByRole('heading', { name: 'James Hartley' }).waitFor();
+    expect(await page.evaluate(bodyHasMarker, member.text), `${member.path} accepted "${member.text}" on the page of James Hartley`).toBe(false);
+});
+
+for (const path of ['', '/qualifications', '/deployments']) {
+    test(`an unknown account id is rejected at /accounts/:id${path}`, async ({ page }) => {
+        await open(page, '/profile/member-2');
+        const replies = await page.evaluate(async urls => Promise.all(urls.map(async url => (await fetch(url)).status)), ['member-2', 'nobody'].map(id => `${apiUrl}/accounts/${id}${path}`));
+        expect(replies).toEqual([200, 404]);
+    });
+}
+
+test('text inside an element that has no box of its own counts as shown', async ({ page }) => {
+    await page.setContent('<main id="main"><div style="display:contents">Server is not running</div><p style="display:none">Hidden text</p></main>');
+    expect([await page.evaluate(bodyHasMarker, 'Server is not running'), await page.evaluate(bodyHasMarker, 'Hidden text')]).toEqual([true, false]);
+});

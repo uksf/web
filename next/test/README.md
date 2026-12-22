@@ -14,9 +14,9 @@ Implement a section generator in `tools/boards/` that renders the fixture and wr
 
 ## Route sweep
 
-`test/app/sweep.spec.ts` opens every registered route and redirect at 1440x900, 1366x768 and 375x812. On each it checks that the page's own text is shown outside the navigation, that the address is right, that text controls and rows are at least 24px high, that buttons and inputs do not clip their text or icons, that the page asks for nothing the mock API lacks, and that the console has no errors. `scroll.spec.ts` checks that content can be scrolled into view and `controls.spec.ts` checks horizontal overflow, so the sweep does neither.
+`test/app/sweep.spec.ts` opens every registered route and redirect at 1440x900, 1366x768 and 375x812. On each it checks that the page's own text is shown outside the navigation, that the address is right, that text controls and rows are at least 24px high, that buttons and inputs do not clip their text or icons, that every request succeeds and every image, stylesheet, font and script gets its own content, and that the console has no errors. Pass a failure that a page is meant to cause to `watchPage` in `test/app/sweep-watch.ts` as its URL and reason. `scroll.spec.ts` checks that content can be scrolled into view and `controls.spec.ts` checks horizontal overflow, so the sweep does neither.
 
-A new route needs a marker in `test/app/sweep-routes.ts`: text from the page body that appears at all three sizes. Without one the sweep fails and names the route.
+A new route needs a marker in `test/app/sweep-routes.ts`: text from the route's fixture data that appears in the page body at all three sizes. A heading that stays when the data fails to load is not a marker; use fixed text only for a page that loads no data. Without one the sweep fails and names the route.
 
 `test/app/sweep-known.json` lists the findings that exist today. The sweep fails on a new finding, a changed one, and one that is gone. After a deliberate change, record the list again from `next/`:
 

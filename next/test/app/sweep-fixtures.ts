@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { adminHandlers } from './admin/admin-handlers';
 import { Recorder } from './admin/admin-mocks';
 import { lifecycleServers } from './admin/lifecycle-fixtures';
+import { entries } from './admin/page-fixtures';
 import { commandHandlers, initialState } from './command-org/command-mock';
 import { requestHandlers } from './cmd-requests/handlers';
 import { homeData } from './home/home-fixtures';
@@ -15,9 +16,19 @@ import { npcsHandlers } from './ops-servers/npcs-fixtures';
 import { missions as serverMissions, runningServers, serversHandlers } from './ops-servers/servers-fixtures';
 import { futureLoas } from './personnel/fixtures';
 import { personnelMocks } from './personnel/personnel-mocks';
-import { hartley, passkeys, ranks } from './profile/profile-mock';
+import { hartley, passkeys, ranks, whitlock } from './profile/profile-mock';
 import { recruitmentApi } from './recruit-units/rec-mock';
 import { airTroopUnit, unitsApi } from './recruit-units/units-fixtures';
+
+const profiles = [hartley, whitlock];
+const backups = entries.map((entry, index) => ({ ...entry, path: `D:\\Example\\Folder ${index + 1}` }));
+
+function accountRoute(path: string, reply: (account: typeof hartley | typeof whitlock) => Response): RequestHandler {
+    return http.get(`${apiUrl}/accounts/:id${path}`, ({ params }) => {
+        const account = profiles.find(item => item.id === params.id);
+        return account ? reply(account) : HttpResponse.json({ error: `Account ${params.id} not found`, statusCode: 404 }, { status: 404 });
+    });
+}
 
 export function sweepHandlers(): RequestHandler[] {
     const info = infoState();
@@ -28,6 +39,7 @@ export function sweepHandlers(): RequestHandler[] {
         http.post(`${apiUrl}/application/analytics/event`, () => new HttpResponse(null, { status: 200 })),
         http.get(`${apiUrl}/units/air-troop`, () => HttpResponse.json(airTroopUnit)),
         http.post(`${apiUrl}/auth/passkey/options`, () => HttpResponse.json({ flowId: 'none', options: { challenge: 'AAAA', rpId: '127.0.0.1', timeout: 1, userVerification: 'discouraged' } })),
+        http.get(`${apiUrl}/backups/entries`, () => HttpResponse.json(backups)),
         ...opsHandlers(opsData()),
         ...commandHandlers(initialState(), []),
         ...requestHandlers([]),
@@ -42,9 +54,9 @@ export function sweepHandlers(): RequestHandler[] {
         ...homeData(),
         ...docsHandlers(info.docs),
         ...boardHandlers(info, []),
-        http.get(`${apiUrl}/accounts/:id/qualifications`, () => HttpResponse.json({ medic: false, engineer: false })),
-        http.get(`${apiUrl}/accounts/:id/deployments`, () => HttpResponse.json({ operations: 0, fieldHours: null, lastDeployed: null, mostPlayedMap: null, attendance: [], inField: { accuracyPercent: null, onFootMetres: 0, flownMetres: null, timesWounded: 0, timesUnconscious: 0, explosivesPlaced: 0 } })),
-        http.get(`${apiUrl}/accounts/:id`, () => HttpResponse.json(hartley)),
+        accountRoute('/qualifications', () => HttpResponse.json({ medic: false, engineer: false })),
+        accountRoute('/deployments', () => HttpResponse.json({ operations: 0, fieldHours: null, lastDeployed: null, mostPlayedMap: null, attendance: [], inField: { accuracyPercent: null, onFootMetres: 0, flownMetres: null, timesWounded: 0, timesUnconscious: 0, explosivesPlaced: 0 } })),
+        accountRoute('', account => HttpResponse.json(account)),
         http.get(`${apiUrl}/passkeys`, () => HttpResponse.json(passkeys)),
         http.get(`${apiUrl}/ranks`, () => HttpResponse.json(ranks))
     ];

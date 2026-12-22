@@ -10,14 +10,17 @@ export function bodyHasMarker(marker: string): boolean {
     if (!main || !marker) return false;
     const framed = [...main.querySelectorAll('iframe')].some(frame => frame.title.includes(marker) && frame.clientWidth > 0 && frame.clientHeight > 0);
     if (framed) return true;
+    const pageLinks = 'nav:not([aria-label="Docs"]), [role="navigation"]';
     const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const parent = (node as Text).parentElement;
         if (!parent || !(node.textContent ?? '').includes(marker)) continue;
-        if (parent.closest('nav, [role="navigation"]')) continue;
+        if (parent.closest(pageLinks)) continue;
         const computed = getComputedStyle(parent);
         if (computed.display === 'none' || computed.visibility === 'hidden') continue;
-        const box = parent.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const box = range.getBoundingClientRect();
         if (box.width > 0 && box.height > 0) return true;
     }
     return false;
