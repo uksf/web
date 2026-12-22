@@ -1,5 +1,6 @@
-import { expect, type Browser, type Page, type Route } from '@playwright/test';
+import { expect, type Browser, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { useDesignRuntime, type DesignRuntime } from './design-runtime';
 import { origin } from './origin';
 
 export async function requireUsedFonts(page: Page) {
@@ -26,39 +27,21 @@ export async function requireUsedFonts(page: Page) {
     expect(failures, 'used font faces failed to load').toEqual([]);
 }
 
-export async function renderPage(browser: Browser, path: string, width: number, height: number, board = true) {
-    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'Europe/London', reducedMotion: 'reduce' });
-    await context.addInitScript(() => {
-        let seed = 1;
-        Math.random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-    });
-    const page = await context.newPage();
-    await page.clock.setFixedTime(new Date('2026-11-04T12:00:00Z'));
+export async function openPage(page: Page, runtime: DesignRuntime, path: string, board: boolean) {
+    await runtime.during(renderBoard(page, path, board));
+}
+
+async function renderBoard(page: Page, path: string, board: boolean) {
     const css = (await readFile('public/fonts/fonts.css', 'utf8')).replaceAll('/fonts/', `${origin}/fonts/`);
     await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: css }));
     await page.route('https://fonts.gstatic.com/**', route => route.abort());
-    const vendor = {
-        'react.production.min.js': new URL('./vendor/react.production.min.js', import.meta.url),
-        'react-dom.production.min.js': new URL('./vendor/react-dom.production.min.js', import.meta.url),
-        'babel.min.js': new URL('./vendor/babel.min.js', import.meta.url),
-    };
-    const serveVendor = async (route: Route) => {
-        const file = Object.entries(vendor).find(([name]) => route.request().url().includes(name))?.[1];
-        if (!file) return route.abort();
-        await route.fulfill({ contentType: 'text/javascript', body: await readFile(file) });
-    };
-    await page.route(/unpkg\.com/, serveVendor);
-    await page.route(`${origin}/vendor/**`, serveVendor);
-    await page.route('**/support.js', async route => {
-        const response = await route.fetch();
-        const body = (await response.text())
-            .replaceAll('https://unpkg.com/react@18.3.1/umd/react.production.min.js', `${origin}/vendor/react.production.min.js`)
-            .replaceAll('https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js', `${origin}/vendor/react-dom.production.min.js`)
-            .replaceAll('https://unpkg.com/@babel/standalone@7.29.0/babel.min.js', `${origin}/vendor/babel.min.js`)
-            .replaceAll('{ src: url, integrity: sri }', '{ src: url }');
-        await route.fulfill({ contentType: 'text/javascript', body });
-    });
-    await page.goto(`${origin}${board || path.startsWith('/design/') ? '' : '/__boards'}${path}`);
+    const url = `${origin}${board || path.startsWith('/design/') ? '' : '/__boards'}${path}`;
+    try {
+        await page.goto(url);
+    } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (!message.includes('net::ERR_ABORTED') && !message.includes('interrupted')) throw error;
+    }
     await page.locator(board ? '#dc-root' : '#root > *').waitFor();
     if (board) await page.waitForFunction(() => [...document.querySelectorAll<HTMLCanvasElement>('canvas[data-px]')].every(canvas => {
         const context = canvas.getContext('2d');
@@ -78,5 +61,16 @@ export async function renderPage(browser: Browser, path: string, width: number, 
     expect(fonts.some(font => font.startsWith('Material Icons:') && font.endsWith(':loaded'))).toBe(true);
     if (!board || path.includes('Home-1-Home')) expect(fonts.some(font => font.startsWith('JetBrains Mono:') && font.endsWith(':loaded'))).toBe(true);
     await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}::-webkit-scrollbar{display:none}' });
+}
+
+export async function renderPage(browser: Browser, path: string, width: number, height: number, board = true) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'Europe/London', reducedMotion: 'reduce' });
+    await context.addInitScript(() => {
+        let seed = 1;
+        Math.random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    });
+    const page = await context.newPage();
+    await page.clock.setFixedTime(new Date('2026-11-04T12:00:00Z'));
+    await openPage(page, await useDesignRuntime(page, origin), path, board);
     return { page, context };
 }

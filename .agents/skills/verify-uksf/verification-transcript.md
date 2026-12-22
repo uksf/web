@@ -1,6 +1,6 @@
 # Verification transcript
 
-Generated 2026-12-20T13:58:12Z on Arc by the verify-uksf maintainer pass, from the web worktree root. Each `$` line is the exact command the script ran through `eval`, followed by its output and exit status. The variables are:
+Generated 2026-12-20T13:58:12Z on the Linux host by the verify-uksf maintainer pass, from the web worktree root. Each `$` line is the exact command the script ran through `eval`, followed by its output and exit status. The variables are:
 
 - `A`: the uksf/api checkout.
 - `CHK`: `~/.pi/agent/skills/maintain-verification-skill/scripts/surface-check.mjs`, the checker that SKILL.md names under Entry-point coverage.
