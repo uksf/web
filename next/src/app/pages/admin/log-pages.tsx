@@ -1,3 +1,4 @@
+import { secretMark } from '../../shell/feedback-redact';
 import { useState } from 'react';
 import { AdminPage, useLayout } from './admin-layout';
 import { longDate, shortDate } from './format';
@@ -10,8 +11,6 @@ type DiscordLog = BasicLog & { discordUserEventType: number; instigatorId: strin
 
 const levelNames = ['DEBUG', 'INFO', 'ERROR', 'WARNING'];
 const levelColour: Record<string, string> = { DEBUG: '#9e9e9e', INFO: '#8aa4c0', WARNING: '#e0b43c', ERROR: '#e57373' };
-const mayHoldSecret = /VariableItem|password|passcode|token|secret|[?&](code|validation|reset)=/i;
-const secretMark = (text: string) => mayHoldSecret.test(text) || undefined;
 const statusColour = (status: number) => status >= 500 ? '#e57373' : '#e0b43c';
 
 function useOpen() {

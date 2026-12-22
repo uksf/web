@@ -7,6 +7,7 @@ import { levels, lineTags, lineTime, LineText, passes, type LogFilters, type Log
 import { useLogStream, type LogStream } from './log-stream';
 import { serverState, type GameServer } from './servers-model';
 import { serverLink, StatePill } from './servers-list';
+import { secretMark } from '../../shell/feedback-redact';
 import { errorText, saveBlob, useTransfer } from './transfer';
 
 const overscan = 30;
@@ -87,7 +88,7 @@ export function ServerLog({ server, line, phone, stop }: { server: GameServer; l
     const rows = shown.slice(start, end).map(row => {
         const mark = row.n === currentLine ? 'cur' : needle && row.text.toLowerCase().includes(needle) ? 'hit' : '';
         const number = <i><button type="button" aria-label={`Line ${row.n} actions`} aria-expanded={row.n === tapped} onClick={event => { event.stopPropagation(); tap(row.n); }}>{row.n}</button></i>;
-        const body = <div className={mark} key={row.n} onClick={() => tap(row.n)}>{number}<LineText line={row.text} query={needle} times={times} /></div>;
+        const body = <div data-feedback-secret={secretMark(row.text)} className={mark} key={row.n} onClick={() => tap(row.n)}>{number}<LineText line={row.text} query={needle} times={times} /></div>;
         return row.n === tapped ? [<TapMenu key="tapm" row={row} onCopy={copyLink} />, body] : body;
     });
     const total = shown.length * rowHeight;

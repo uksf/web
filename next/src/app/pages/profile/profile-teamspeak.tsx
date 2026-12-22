@@ -56,7 +56,7 @@ export function TeamspeakDialog({ accountId, identities, onClose }: { accountId:
     if (step === 'code') {
         return <ProfileDialog icon="headset_mic" title="Connect TeamSpeak" onClose={onClose}>
             <p>Paste the code from the message we sent you in TeamSpeak. It connects as soon as the code is complete</p>
-            <div className="fld"><label htmlFor="teamspeak-code">Enter confirmation code</label><input id="teamspeak-code" className="inp" autoComplete="off" value={code} onChange={event => changeCode(event.target.value)} /></div>
+            <div className="fld"><label htmlFor="teamspeak-code">Enter confirmation code</label><input id="teamspeak-code" data-feedback-secret className="inp" autoComplete="off" value={code} onChange={event => changeCode(event.target.value)} /></div>
             <p className="sm">No message? Go back and choose your own name</p>
             <DialogButtons><CancelButton onClick={onClose} /></DialogButtons>
         </ProfileDialog>;

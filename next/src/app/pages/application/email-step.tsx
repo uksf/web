@@ -52,7 +52,7 @@ export function EmailStep({ account }: { account: ApplicantAccount }) {
         <section className="pn frm">
             <div className="mailrow"><i className="mi">mail</i><b>{account.email}</b><span className="muted">{resent ? 'New code sent' : 'Code sent'}</span></div>
             <div className="tx"><p>Copy the confirmation code from the email and paste it below. The code is checked as soon as you paste it</p></div>
-            <div className="fld"><label htmlFor={id}>Enter confirmation code <em>*</em></label><div className={code ? 'inp' : 'inp ph'}><input id={id} className="f" placeholder="Paste the code from the email" autoComplete="one-time-code" value={code} disabled={pending} onChange={event => change(event.target.value)} /></div></div>
+            <div className="fld"><label htmlFor={id}>Enter confirmation code <em>*</em></label><div className={code ? 'inp' : 'inp ph'}><input id={id} data-feedback-secret className="f" placeholder="Paste the code from the email" autoComplete="one-time-code" value={code} disabled={pending} onChange={event => change(event.target.value)} /></div></div>
             <div className="acts"><span className="muted">No code, or it does not work? A new code replaces the old one</span><span className="sp" /><button type="button" className={blocked ? 'btn q sm off' : 'btn q sm'} disabled={blocked} onClick={resend}>Resend Code</button></div>
         </section>
         <Help />

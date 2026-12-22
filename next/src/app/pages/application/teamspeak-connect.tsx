@@ -60,7 +60,7 @@ export function TeamspeakConnect({ account, onConnected }: { account: ApplicantA
     </section>;
     if (mode.state === 'code') return <section className="pn frm">
         <div className="tx"><p>Paste the confirmation code from the message sent to you in TeamSpeak into the box below</p><p>If you did not receive a message with a code, please try again and ensure you select your own TeamSpeak name from the list</p></div>
-        <div className="fld"><label htmlFor={codeId}>Enter confirmation code <em>*</em></label><div className={code ? 'inp' : 'inp ph'}><input id={codeId} className="f" placeholder="Paste the code from TeamSpeak" autoComplete="off" value={code} disabled={pending} onChange={event => change(event.target.value)} /></div></div>
+        <div className="fld"><label htmlFor={codeId}>Enter confirmation code <em>*</em></label><div className={code ? 'inp' : 'inp ph'}><input id={codeId} data-feedback-secret className="f" placeholder="Paste the code from TeamSpeak" autoComplete="off" value={code} disabled={pending} onChange={event => change(event.target.value)} /></div></div>
     </section>;
     return <section className="pn frm">
         <div className="tx"><p>Join our TeamSpeak server at <a href={teamspeakUrl}>uk-sf.co.uk</a></p><p>When you press Request Code, we send a code to you in TeamSpeak</p><p className="warn">Select your own name from the list, or the code goes to someone else</p></div>

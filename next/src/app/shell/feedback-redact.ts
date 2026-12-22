@@ -4,6 +4,7 @@ const secretPair = new RegExp(`([?&](?:${secretNames})=)[^\\s&#"']+`, 'gi');
 const secretPath = /(\/passwordReset\/)[^\s/?#"']+/gi;
 const bearer = /Bearer\s+\S+/gi;
 const jwt = /eyJ[A-Za-z0-9_-]{10,}(\.[A-Za-z0-9_-]+){0,2}/g;
+const mayHoldSecret = /VariableItem|password|passcode|token|secret|[?&](code|validation|reset)=/i;
 const halfPairs = /[\ud800-\udfff]/gu;
 
 export function clipText(value: string, max: number): string {
@@ -21,6 +22,10 @@ export function safeRoute(href: string): string {
 
 export function redact(value: string): string {
     return clipText(value.replace(bearer, 'Bearer [redacted]').replace(jwt, '[redacted]').replace(secretPair, '$1[redacted]').replace(secretPath, '$1[redacted]'), 300);
+}
+
+export function secretMark(text: string): true | undefined {
+    return mayHoldSecret.test(text) || undefined;
 }
 
 function secretField(node: Element): boolean {
