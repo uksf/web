@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -10,9 +10,9 @@ const scripts = fileURLToPath(new URL(".", import.meta.url));
 const scratch = mkdtempSync(join(tmpdir(), "surface-api-build-test-"));
 after(() => rmSync(scratch, { recursive: true, force: true }));
 
-function node(args, input = "") {
+function node(args, input = "", env = {}) {
   return new Promise((done) => {
-    const child = spawn(process.execPath, args, { cwd: scripts, env: { ...process.env, NODE_TEST_CONTEXT: "" } });
+    const child = spawn(process.execPath, args, { cwd: scripts, env: { ...process.env, NODE_TEST_CONTEXT: "", ...env } });
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (chunk) => (stdout += chunk));
@@ -52,4 +52,44 @@ test("surface.mjs and surface-api.test.mjs run at the same time", async () => {
   assert.match(surface.stdout, /^game:fixture$/m);
   assert.doesNotMatch(suite.stdout + suite.stderr, contention, suite.stdout);
   assert.equal(suite.status, 0, suite.stdout + suite.stderr);
+});
+
+const buildOnly = `import { buildSurfaceApi } from "./surface-api-build.mjs";
+buildSurfaceApi(process.argv[1]);`;
+
+function privateTemp(name) {
+  const temp = join(scratch, name);
+  const runfiles = join(temp, ...(process.platform === "darwin" ? ["Library", "Application Support"] : []), "dotnet", "runfile");
+  for (const parent of [temp, runfiles]) mkdirSync(join(parent, "surface-api-foreign"), { recursive: true });
+  const build = (source) => node(["--input-type=module", "-e", buildOnly, source], "", { TEMP: temp, TMP: temp, TMPDIR: temp, XDG_DATA_HOME: temp, ...(process.platform === "darwin" ? { HOME: temp, NUGET_PACKAGES: join(homedir(), ".nuget", "packages"), DOTNET_ROOT: process.env.DOTNET_ROOT ?? join(homedir(), ".dotnet") } : {}) });
+  const remaining = () => [temp, runfiles].map((parent) => readdirSync(parent).filter((entry) => entry.startsWith("surface-api-")));
+  return { build, remaining };
+}
+
+const onlyForeign = [["surface-api-foreign"], ["surface-api-foreign"]];
+const good = join(scripts, "surface-api.cs");
+const broken = join(scratch, "broken.cs");
+writeFileSync(broken, "int x = missing;");
+
+test("a successful build removes only its own directories", async () => {
+  const { build, remaining } = privateTemp("success");
+  const result = await build(good);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(remaining(), onlyForeign);
+});
+
+test("a compiler failure names the error and removes only its own directories", async () => {
+  const { build, remaining } = privateTemp("compiler-failure");
+  const result = await build(broken);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /surface-api\.cs exited 1: [\s\S]*error CS0103/);
+  assert.deepEqual(remaining(), onlyForeign);
+});
+
+test("a build that fails beside a build that succeeds leaves neither one's directories", async () => {
+  const { build, remaining } = privateTemp("simultaneous");
+  const [passed, failed] = await Promise.all([build(good), build(broken)]);
+  assert.equal(passed.status, 0, passed.stderr);
+  assert.match(failed.stderr, /error CS0103/);
+  assert.deepEqual(remaining(), onlyForeign);
 });
