@@ -58,7 +58,7 @@ function CampaignForm({ campaign }: { campaign?: Campaign }) {
             off={!name.trim()} pending={pending} onSubmit={submit}
             extra={campaign && campaign.status !== CampaignStatus.Past ? <button type="button" className="b2 del" onClick={() => { recount(counts); setDeleting(true); }}>
             <Icon name="delete_outline" />Delete campaign</button> : undefined}>
-            {failed ? <div className="err" role="alert">{failed}</div> : null}
+            {failed ? <div data-feedback-secret className="err" role="alert">{failed}</div> : null}
             {campaign?.status === CampaignStatus.Past ? <div className="muted">Past campaigns cannot be deleted</div> : null}
             {fields}{editor}
             {campaign ? <>

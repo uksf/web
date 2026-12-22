@@ -18,6 +18,6 @@ export function ServerDialogs({ dialog, servers, onCancel, onConfirm }: { dialog
     if (!report.reports.length) return <NoticeDialog icon="check_circle" title={`Uploaded ${report.mission}`} onClose={onConfirm} />;
     return <NoticeDialog icon="report_problem" title={`Mission file: ${report.mission}`} onClose={onConfirm}>
         <div className="rr">{report.reports.map((item, index) => <div className={item.error ? 'error' : 'warning'} key={index}>
-        <i className="mi">{item.error ? 'error' : 'warning'}</i><b>{item.title}</b><span>{item.detail}</span>
+        <i className="mi">{item.error ? 'error' : 'warning'}</i><b data-feedback-secret>{item.title}</b><span data-feedback-secret>{item.detail}</span>
         </div>)}</div></NoticeDialog>;
 }

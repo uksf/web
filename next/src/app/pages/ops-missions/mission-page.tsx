@@ -78,7 +78,7 @@ function MissionDetail({ place, dto, next }: { place: Required<Place>; dto: Miss
                 {can.command && !played ? <button type="button" className="b3" aria-label="Delete mission" onClick={() => { recount([intelQuery]); setDeleting(true); }}><Icon name="delete_outline" className="dlx" /></button> : null}
                 {played ? aar : <LaunchButton dto={dto} campaignId={campaignId} label="Launch now" />}
             </div></div>
-            {failed ? <div className="err" role="alert">{failed}</div> : null}
+            {failed ? <div data-feedback-secret className="err" role="alert">{failed}</div> : null}
             <Facts items={missionFacts(dto)} />
             {mission.warno
                 ? <>

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from '../../../ui/button';
 import type { ApiClient } from '../../../core/api';
 import type { Rank } from './types';
@@ -28,7 +28,7 @@ export function useRankDraft(initial: RankDraft, editing?: Rank) {
     return { draft, update, errors, valid };
 }
 
-function Cell({ label, value, error, placeholder, focus, onChange }: { label: string; value: string; error?: string | null; placeholder?: string; focus?: boolean; onChange: (value: string) => void }) {
+function Cell({ label, value, error, placeholder, focus, onChange }: { label: string; value: string; error?: ReactNode; placeholder?: string; focus?: boolean; onChange: (value: string) => void }) {
     const input = <span className={`ki${error ? ' bad' : focus ? ' on' : ''}${placeholder && !value ? ' ph' : ''}`}><span><input aria-label={label} aria-invalid={error ? true : undefined} placeholder={placeholder} value={value} autoFocus={focus} onChange={event => onChange(event.target.value)} /></span></span>;
     if (!error) return input;
     return <span className="kib">{input}<span className="ferr" role="alert"><i className="mi">error_outline</i>{error}</span></span>;

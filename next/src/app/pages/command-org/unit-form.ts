@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { ApiClient } from '../../../core/api';
 import type { Unit } from './types';
 import { checkFailure, checkReady, useCheck } from './use-check';
@@ -43,7 +43,7 @@ export function useUnitDraft(initial: UnitDraft, units: Unit[], editing?: Unit) 
         discordRoleId: useCheck(draft.discordRoleId, draft.discordRoleId !== initial.discordRoleId, check),
         callsign: useCheck(draft.callsign, draft.callsign !== initial.callsign, check)
     };
-    const error = (field: TextField): string | null => {
+    const error = (field: TextField): ReactNode => {
         if (required[field] && touched.includes(field) && !draft[field].trim()) return required[field] ?? null;
         if (field === 'icon') return null;
         const result = results[field];

@@ -21,7 +21,7 @@ export function useTrainingDraft(initial: TrainingDraft, editing?: Training) {
         shortName: useCheck(draft.shortName, draft.shortName !== initial.shortName, unique(editing?.id)),
         teamspeakGroup: useCheck(draft.teamspeakGroup, draft.teamspeakGroup !== initial.teamspeakGroup, unique(editing?.id))
     };
-    const errors = Object.fromEntries(fields.map(([field, , message]) => [field, checkFailure(checks[field]) ?? (checks[field].status === 'success' && checks[field].value === false ? message : null)])) as Record<keyof TrainingDraft, string | null>;
+    const errors = Object.fromEntries(fields.map(([field, , message]) => [field, checkFailure(checks[field]) ?? (checks[field].status === 'success' && checks[field].value === false ? message : null)])) as Record<keyof TrainingDraft, ReactNode>;
     const valid = Boolean(draft.name.trim()) && JSON.stringify(draft) !== JSON.stringify(initial) && fields.every(([field]) => checkReady(checks[field]) && !errors[field]);
     const update = (field: keyof TrainingDraft, value: string) => setDraft(current => ({ ...current, [field]: value }));
     return { draft, update, errors, valid };

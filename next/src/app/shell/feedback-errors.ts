@@ -12,6 +12,14 @@ function keep<T>(list: T[], item: T) {
     if (list.length > 20) list.shift();
 }
 
+function recordedPath(path: string): string {
+    try {
+        return clipText(safeRoute(path).split('?')[0], 300);
+    } catch {
+        return '[unreadable path]';
+    }
+}
+
 export function installFeedbackErrors(api: ApiClient): () => void {
     const mine = nothing();
     held = mine;
@@ -22,7 +30,7 @@ export function installFeedbackErrors(api: ApiClient): () => void {
     };
     api.observer = ({ method, path, status }) => {
         if (path.startsWith('/feedback-captures')) return;
-        keep(mine.apiErrors, { method, path: clipText(safeRoute(path).split('?')[0], 300), status, at: new Date().toISOString() });
+        keep(mine.apiErrors, { method, path: recordedPath(path), status, at: new Date().toISOString() });
     };
     return () => {
         console.error = realError;

@@ -49,7 +49,7 @@ export function TeamspeakDialog({ accountId, identities, onClose }: { accountId:
     if (step === 'success' || step === 'failure') {
         const failed = step === 'failure';
         return <ProfileDialog icon={failed ? 'error_outline' : 'check'} tone={failed ? 'red' : 'green'} title={failed ? 'TeamSpeak did not connect' : 'TeamSpeak connected'} onClose={onClose}>
-            <p>{failed ? error : 'Your TeamSpeak name now updates with your rank and role'}</p>
+            <p data-feedback-secret={failed ? true : undefined}>{failed ? error : 'Your TeamSpeak name now updates with your rank and role'}</p>
             <DialogButtons><CancelButton label="Close" onClick={onClose} />{failed ? <button type="button" className="btn sm" onClick={() => { setSelected(''); setStep('select'); }}>Try again</button> : null}</DialogButtons>
         </ProfileDialog>;
     }

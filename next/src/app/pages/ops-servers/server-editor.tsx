@@ -80,7 +80,7 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
         const check = key === 'name' ? nameCheck : key === 'apiPort' ? portCheck : undefined;
         const duplicate = key === 'name' ? 'That name is already in use' : 'That API port is already in use';
         const message = check?.fault || (check?.taken ? duplicate : touched && missing[key]);
-        return message ? <small className="fe4">{message}</small> : null;
+        return message ? <small data-feedback-secret={check?.fault ? true : undefined} className="fe4">{message}</small> : null;
     };
     const field = (label: string, key: TextKey, wide = '') => {
         const numeric = key === 'port' || key === 'apiPort';
@@ -118,7 +118,7 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
     const saveButton = <button type="button" className={blocked ? 'b1 off' : 'b1'} disabled={blocked} onClick={() => void save()}>{saving ? 'Saving' : server ? 'Save' : 'Add server'}</button>;
     const cancel = <button type="button" className="b2" onClick={() => onDone(server?.id)}>Cancel</button>;
     const title = server ? `Edit ${server.name}` : 'New server';
-    const problem = failure ? <div className="fe4" role="alert">{failure}</div> : null;
+    const problem = failure ? <div data-feedback-secret className="fe4" role="alert">{failure}</div> : null;
     if (phone) return <div className="qo"><div className="ft4">{cancel}{saveButton}</div>
         <div className="pd4 ef" role="form" aria-label={title}><Link className="bk4" to="?"><i className="mi">arrow_back</i>Servers</Link>
         <div className="hd"><b>{server ? server.name : 'New server'}</b><span className="f" />{server ? <StatePill state={serverState(server)} /> : null}</div>

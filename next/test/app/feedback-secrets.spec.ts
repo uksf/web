@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { allow, pin, startCapture, submit, type Sent } from './feedback-harness';
+import { allow, pin, recording, startCapture, submit, type Sent } from './feedback-harness';
 import { paged } from './admin/log-fixtures';
 import { apiUrl } from './mock-api';
 import { offlineServers, serversHandlers } from './ops-servers/servers-fixtures';
@@ -91,7 +91,7 @@ test('one-time codes are left out of the stored route and console errors', async
     const sent = await allow(page);
     await page.goto('/home?validation=zq-one-time&token=zq-one-time&tab=dropped&page=2');
     await expect(page.getByTestId('feedback-trigger')).toBeVisible();
-    await page.waitForFunction(() => !/native code/.test(String(console.error)));
+    await recording(page);
     await page.evaluate(() => {
         console.error('Failed to load https://x.test/a?tab=1&access_token=zq-one-time and /auth/passwordReset/zq-one-time');
     });

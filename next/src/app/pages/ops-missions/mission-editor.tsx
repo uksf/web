@@ -73,7 +73,7 @@ function MissionForm({ place, mission }: { place: { campaignId: string; operatio
     return <Body flat>
         <Pickers place={{ campaignId, operationId, missionId: mission?.id }} missionLabel={mission ? undefined : 'New mission'} />
         <EditForm wide title={mission ? 'Editing mission' : 'New mission'} cancel={back} submit={mission ? 'Save' : 'Create'} off={!title.trim() || !scheduledTime} pending={pending} onSubmit={submit}>
-            {failed ? <div className="err" role="alert">{failed}</div> : null}
+            {failed ? <div data-feedback-secret className="err" role="alert">{failed}</div> : null}
             <div className="ef g2"><Field label="Title" value={title} onChange={setTitle} /><SelectField label="Server" options={serverOptions} value={chosenServer} placeholder="Choose a server" onChange={setServer} /></div>
             <div className="ef g3">
                 <SelectField label="Mission file" options={fileOptions} value={file} placeholder="Choose a mission file" onChange={setFile} />

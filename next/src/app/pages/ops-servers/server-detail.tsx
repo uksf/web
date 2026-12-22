@@ -59,7 +59,7 @@ export function LaunchResultBlock({ result, onDismiss }: { result: LaunchResult;
         <span className="f" /><button type="button" className="b2 sm" onClick={onDismiss}>Dismiss</button></div>
         <div className="lm">{result.summary}</div>
         <div className="rr">{result.problems.map((problem, index) => <div className={problem.error ? 'error' : 'warning'} key={index}>
-        <i className="mi">{problem.error ? 'error' : 'warning'}</i><b>{problem.title}</b><span>{problem.detail}</span></div>)}</div></div>;
+        <i className="mi">{problem.error ? 'error' : 'warning'}</i><b data-feedback-secret>{problem.title}</b><span data-feedback-secret>{problem.detail}</span></div>)}</div></div>;
 }
 
 export function HeadActions({ server, admin, canEditMods, locked, pending, now, actions }: Omit<DetailProps, 'missions' | 'mission' | 'result'>) {

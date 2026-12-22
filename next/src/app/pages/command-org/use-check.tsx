@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useCore } from '../../core-context';
 import { isApiError } from '../../query';
 import type { ApiClient } from '../../../core/api';
@@ -30,8 +30,8 @@ export function useCheck<T>(value: string, active: boolean, request: (api: ApiCl
     return result?.version === version ? result.check : { status: 'pending' };
 }
 
-export function checkFailure<T>(check: Check<T>): string | null {
-    return check.status === 'error' ? `Could not check uniqueness: ${check.reason || 'Request failed'}. Change the value to retry.` : null;
+export function checkFailure<T>(check: Check<T>): ReactNode {
+    return check.status === 'error' ? <span>Could not check uniqueness: <span data-feedback-secret>{check.reason || 'Request failed'}</span>. Change the value to retry.</span> : null;
 }
 
 export function checkReady<T>(check: Check<T>): boolean {

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { http, HttpResponse } from 'msw';
-import { allow, pin, startCapture, submit, type Sent } from './feedback-harness';
+import { allow, pin, recording, startCapture, submit, type Sent } from './feedback-harness';
 import { apiUrl } from './mock-api';
 
 const halfPair = /[\ud800-\udfff]/u;
@@ -153,7 +153,7 @@ test('stored text is never cut through a surrogate pair', async ({ page }) => {
     const sent = await allow(page);
     await page.goto('/home');
     await expect(page.getByTestId('feedback-trigger')).toBeVisible();
-    await page.waitForFunction(() => !/native code/.test(String(console.error)));
+    await recording(page);
     await page.evaluate(() => {
         console.error(`${'x'.repeat(299)}\u{1F600} tail`);
         const label = document.createElement('button');

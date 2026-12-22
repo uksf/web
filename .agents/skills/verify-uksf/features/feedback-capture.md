@@ -7,7 +7,7 @@ An allowed account freezes the live React site, pins comments to elements or dra
 - `GET /feedback-captures/allowed` returns `{ allowed: true }` or `{ allowed: false }`. A missing or empty `FEEDBACK_CAPTURE_ACCOUNT_IDS` list allows nobody. The check uses the real account, which is the impersonator while impersonating.
 - Create, list, read, screenshot, and resolve refuse anyone not on that list. Unauthenticated callers get 401.
 - The React trigger loads only after the allowed check. The overlay is a separate chunk, so other accounts do not download it.
-- Any element with `data-feedback-secret` is a fixed-size mask in the image and is left out of the pin text. Log text, build output, their search fields, failed-page details and message dialogs always carry it. Inline API errors in the rank, role, training and mission forms do not.
+- Any element with `data-feedback-secret` is a fixed-size mask in the image and is left out of the pin text. Log text, build output, their search fields, failed-page details, message dialogs, inline API errors in forms and validation reports always carry it. A new place that shows raw API error or report text must add it: nothing enforces it.
 - A route change while a capture is open closes it with a message.
 - `next/scripts/feedback.mjs` lists, shows, saves a screenshot, and resolves a capture. It reads `UKSF_API_URL` and `UKSF_API_TOKEN` and never prints the token.
 

@@ -76,7 +76,7 @@ export function UploadVoice({ takenIds, phone, onDone }: UploadProps) {
             <ul className="gd4"><li>One speaker, 3 to 15 seconds, no music or background noise</li><li>Read in a calm, neutral voice. The moods add the emotion</li><li>Voices are male. Arma has no female character models</li></ul>
             <span className="chk4" role="checkbox" aria-checked={generate} tabIndex={0} onClick={toggle} onKeyDown={toggleKeys(toggle)}>
                 <i className="mi">{generate ? 'check_box' : 'check_box_outline_blank'}</i>Generate all five moods after upload</span>
-            {failure ? <span className="err4" role="alert">{failure}</span> : null}
+            {failure ? <span data-feedback-secret className="err4" role="alert">{failure}</span> : null}
             <div className="ft4"><span className="f" /><button type="button" className="b2" onClick={() => onDone(null, false)}>Cancel</button>
                 <button type="button" className={valid ? 'b1' : 'b1 off'} disabled={!valid} onClick={() => void submit()}><i className="mi">upload</i>{pending ? 'Uploading' : 'Upload'}</button></div>
         </div>

@@ -53,7 +53,7 @@ function OperationForm({ campaignId, operation }: { campaignId: string; operatio
             off={!title.trim()} pending={pending} onSubmit={submit}
             extra={operation ? <button type="button" className="b2 del" onClick={() => { recount(counts); setDeleting(true); }}>
             <Icon name="delete_outline" />Delete operation</button> : undefined}>
-            {failed ? <div className="err" role="alert">{failed}</div> : null}
+            {failed ? <div data-feedback-secret className="err" role="alert">{failed}</div> : null}
             <div className="ef g2"><Field label="Title" value={title} onChange={setTitle} /><SelectField label="Status" options={statusOptions} value={status} onChange={setStatus} /></div>
             <Brief title="Brief" label="Brief" value={brief} placeholder="Write the brief, or add it later" onChange={setBrief} />
             {operation ? <>

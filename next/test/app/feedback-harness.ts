@@ -116,3 +116,5 @@ export async function expectHidden(page: Page, sent: unknown[], target: Locator,
     }
     expect(images[1] === images[0], `${target}: the stored pixels change with the secret value`).toBe(true);
 }
+
+export const recording = (page: Page) => page.waitForFunction(() => String(console.error).includes('consoleErrors'));

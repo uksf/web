@@ -48,7 +48,7 @@ function IntelView({ place, page }: { place: Place; page: IntelPage }) {
                             <button type="button" className="b3" aria-label="Delete intel page" onClick={() => setDeleting(true)}><Icon name="delete_outline" className="dlx" /></button></> : null}
                     </div>
                 </div>
-                {failed ? <div className="err" role="alert">{failed}</div> : null}
+                {failed ? <div data-feedback-secret className="err" role="alert">{failed}</div> : null}
                 <Facts items={[['menu_book', `Intel for ${owner}`]]} />
                 {page.body ? <RichView value={page.body} className="wd" label={page.title} /> : <div className="prose emp">This page is empty</div>}
             </div>
@@ -73,7 +73,7 @@ function IntelForm({ place, page }: { place: Place; page?: IntelPage }) {
         <Body flat>
             <Pickers place={place} />
             <EditForm wide title={page ? 'Editing intel page' : 'New intel page'} cancel={back} submit={page ? 'Save' : 'Create'} off={!title.trim()} pending={pending} onSubmit={submit}>
-                {failed ? <div className="err" role="alert">{failed}</div> : null}
+                {failed ? <div data-feedback-secret className="err" role="alert">{failed}</div> : null}
                 <div className="ef g2"><Field label="Title" value={title} placeholder="Title" onChange={setTitle} /></div>
                 <Brief title="Page" label="Page" prose value={body} placeholder={`Write the intel for ${owner}`} onChange={setBody} />
             </EditForm>

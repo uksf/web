@@ -1,11 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { http, HttpResponse } from 'msw';
-import { allow, pin, startCapture, submit, type Sent } from './feedback-harness';
+import { allow, pin, recording, startCapture, submit, type Sent } from './feedback-harness';
 import { apiUrl } from './mock-api';
 import { serversHandlers } from './ops-servers/servers-fixtures';
 
 const refused = () => HttpResponse.json({ error: 'refused', statusCode: 500 }, { status: 500 });
-const recording = (page: Page) => page.waitForFunction(() => !/native code/.test(String(console.error)));
 
 async function capturedErrors(page: Page, sent: unknown[]) {
     await startCapture(page);
@@ -93,3 +92,43 @@ test('the client reports to nobody until an observer is set and after it is remo
     }, ['/src/core/api.ts', '/src/app/shell/feedback-errors.ts']);
     expect(seen).toEqual({ observers: [null, null], during: ['/during', '/auth/passwordReset/[redacted]'], after: [], samePageFetch: true });
 });
+
+test('a path the recorder cannot read leaves the API error and the 401 sign-out as they are', async ({ page }) => {
+    await page.goto('/settings.json');
+    const seen = await page.evaluate(async ([apiPath, errorsPath]) => {
+        const { ApiClient } = await import(apiPath);
+        const { installFeedbackErrors, readFeedbackErrors } = await import(errorsPath);
+        const refusal = { error: 'The session has ended', statusCode: 401, detailCode: 7, validation: { reports: [] } };
+        let signedOut = 0;
+        const api = new ApiClient('http://x.test', () => 'token', () => Promise.resolve(new Response(JSON.stringify(refusal), { status: 401 })), () => { signedOut += 1; });
+        const uninstall = installFeedbackErrors(api);
+        const refused = await api.request('GET', '//[').catch((error: unknown) => error instanceof Error ? String(error) : error);
+        const recorded = readFeedbackErrors().apiErrors.map(({ method, path, status }: { method: string; path: string; status: number }) => ({ method, path, status }));
+        uninstall();
+        return { refused, signedOut, recorded };
+    }, ['/src/core/api.ts', '/src/app/shell/feedback-errors.ts']);
+    expect(seen).toEqual({
+        refused: { error: 'The session has ended', statusCode: 401, detailCode: 7, validation: { reports: [] } },
+        signedOut: 1,
+        recorded: [{ method: 'GET', path: '[unreadable path]', status: 401 }]
+    });
+});
+
+for (const [name, from, to] of [['phone to desktop', 390, 1440], ['desktop to phone', 1440, 390]] as const) {
+    test(`a failed call is still recorded after a resize from ${name}`, async ({ page }) => {
+        await page.setViewportSize({ width: from, height: 900 });
+        let failing = true;
+        const sent = await allow(page, [], { role: 'admin', extra: [http.get(`${apiUrl}/variables`, () => failing ? refused() : HttpResponse.json([]))] });
+        await page.goto('/home');
+        await recording(page);
+        await page.evaluate(() => {
+            window.history.pushState({}, '', '/admin/variables');
+            window.dispatchEvent(new PopStateEvent('popstate'));
+        });
+        await expect(page.getByText('The variables did not load')).toBeVisible();
+        failing = false;
+        await page.setViewportSize({ width: to, height: 900 });
+        await expect(page.getByTestId(to === 390 ? 'tab-bar' : 'side-nav')).toBeVisible();
+        expect(await capturedErrors(page, sent)).toContainEqual(expect.objectContaining({ method: 'GET', path: '/variables', status: 500 }));
+    });
+}
