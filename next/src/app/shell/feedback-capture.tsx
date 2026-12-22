@@ -38,10 +38,19 @@ export function FeedbackCapture({ onClose }: { onClose: () => void }) {
 
     const close = useRef(onClose);
     close.current = onClose;
+    const shot = useRef<Promise<Blob> | null>(null);
+
+    function takeShot() {
+        const taken = captureViewport();
+        shot.current = taken;
+        taken.catch(() => { shot.current = null; });
+        return taken;
+    }
 
     useEffect(() => {
         const node = root.current;
         if (node === null) return;
+        void takeShot();
         const release = freezePage(node, () => close.current());
         node.focus();
         return release;
@@ -72,7 +81,7 @@ export function FeedbackCapture({ onClose }: { onClose: () => void }) {
         if (!canSubmit) return;
         setStatus('saving');
         try {
-            const shot = await blobBase64(await captureViewport());
+            const screenshotBase64 = await blobBase64(await (shot.current ?? takeShot()));
             const errors = readFeedbackErrors();
             await api.request('POST', '/feedback-captures', {
                 route: safeRoute(window.location.href),
@@ -82,7 +91,7 @@ export function FeedbackCapture({ onClose }: { onClose: () => void }) {
                 apiErrors: errors.apiErrors,
                 consoleErrors: errors.consoleErrors,
                 contentType: 'image/jpeg',
-                screenshotBase64: shot
+                screenshotBase64
             }, { handleForbidden: false });
             setStatus('saved');
         } catch {

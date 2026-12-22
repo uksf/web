@@ -1,34 +1,14 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { http, HttpResponse } from 'msw';
-import { apiUrl, mockApi } from './mock-api';
+import { allow, startCapture } from './feedback-harness';
+import { mockApi } from './mock-api';
 
 const shots = 'C:/Users/Tim/.agent-scratch/feedback-shots';
 mkdirSync(shots, { recursive: true });
 
-async function allow(page: Page, posts: Array<{ status: number; body: unknown }> = []) {
-    let index = 0;
-    const sent: unknown[] = [];
-    await mockApi(page, {
-        role: 'member',
-        extra: [
-            http.get(`${apiUrl}/feedback-captures/allowed`, () => HttpResponse.json({ allowed: true })),
-            http.post(`${apiUrl}/feedback-captures`, async ({ request }) => {
-                sent.push(await request.json());
-                const next = posts[Math.min(index, posts.length - 1)] ?? { status: 200, body: { id: 'cap-1' } };
-                index += 1;
-                return HttpResponse.json(next.body, { status: next.status });
-            })
-        ]
-    });
-    return sent;
-}
-
 async function openCapture(page: Page) {
     await page.goto('/home');
-    await page.getByTestId('feedback-trigger').getByRole('button', { name: 'Feedback' }).click();
-    await expect(page.getByRole('dialog', { name: 'Feedback capture' })).toBeVisible();
-    await expect(page.getByTestId('feedback-panel')).toHaveAttribute('data-ready', 'yes');
+    await startCapture(page);
 }
 
 test('the trigger is hidden unless the API allows capture', async ({ page }) => {

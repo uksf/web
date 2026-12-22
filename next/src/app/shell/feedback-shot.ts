@@ -1,47 +1,64 @@
-import { secretField } from './feedback-redact';
+import { createContext, destroyContext, domToForeignObjectSvg } from 'modern-screenshot';
+import { shotClone } from './feedback-clone';
 
-function directText(node: HTMLElement): string {
-    if (secretField(node)) return '';
-    return [...node.childNodes].filter(child => child.nodeType === Node.TEXT_NODE).map(child => child.textContent ?? '').join(' ').replace(/\s+/g, ' ').trim();
-}
+const target = 1_000_000;
+const limit = 3_900_000;
+const timeLimit = 12_000;
+const xmlForbidden = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ud800-\udfff\ufffe\uffff]/gu;
+const steps = [
+    { quality: 0.85, scale: 1 },
+    { quality: 0.7, scale: 1 },
+    { quality: 0.5, scale: 1 },
+    { quality: 0.5, scale: 0.75 },
+    { quality: 0.4, scale: 0.5 }
+];
 
-function paint(ctx: CanvasRenderingContext2D, width: number, height: number) {
-    const nodes = document.body.querySelectorAll('*');
-    let drawn = 0;
-    for (const node of nodes) {
-        if (drawn > 500 || !(node instanceof HTMLElement) || node.closest('[data-feedback-capture]')) continue;
-        const rect = node.getBoundingClientRect();
-        if (rect.width < 2 || rect.height < 2 || rect.bottom < 0 || rect.right < 0 || rect.top > height || rect.left > width) continue;
-        const style = getComputedStyle(node);
-        if (style.visibility === 'hidden' || style.display === 'none') continue;
-        if (style.backgroundColor && style.backgroundColor !== 'rgba(0, 0, 0, 0)' && style.backgroundColor !== 'transparent') {
-            ctx.fillStyle = style.backgroundColor;
-            ctx.fillRect(rect.left, rect.top, Math.min(rect.width, width), Math.min(rect.height, height));
-        }
-        const text = directText(node).slice(0, 80);
-        if (!text) continue;
-        ctx.fillStyle = style.color;
-        ctx.font = `${style.fontSize} ${style.fontFamily}`;
-        ctx.fillText(text, Math.max(0, rect.left + 2), Math.min(height - 4, rect.top + 14));
-        drawn += 1;
+async function pageImage(width: number, height: number): Promise<HTMLImageElement> {
+    const context = await createContext(document.documentElement, { width, height, timeout: 1, ...shotClone(document.documentElement) });
+    context.timeout = timeLimit / 2;
+    try {
+        const svg = await domToForeignObjectSvg(context);
+        const image = new Image();
+        image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg).replace(xmlForbidden, ''))}`;
+        await image.decode();
+        return image;
+    } finally {
+        destroyContext(context);
     }
 }
 
-export async function captureViewport(): Promise<Blob> {
-    const width = Math.max(1, window.innerWidth);
-    const height = Math.max(1, window.innerHeight);
+async function encode(image: HTMLImageElement, width: number, height: number, { quality, scale }: typeof steps[number]): Promise<Blob> {
     const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
+    canvas.width = Math.max(1, Math.floor(width * scale));
+    canvas.height = Math.max(1, Math.floor(height * scale));
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('screenshot');
-    const token = getComputedStyle(document.documentElement);
-    ctx.fillStyle = token.getPropertyValue('--bg').trim() || getComputedStyle(document.body).backgroundColor;
-    ctx.fillRect(0, 0, width, height);
-    paint(ctx, width, height);
-    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.72));
-    if (!blob || blob.size < 8 || blob.size > 3_800_000) throw new Error('screenshot');
+    if (!ctx) throw new Error('screenshot canvas is unavailable');
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+    if (!blob) throw new Error('screenshot encoding failed');
     return blob;
+}
+
+async function render(): Promise<Blob> {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const image = await pageImage(width, height);
+    let blob = await encode(image, width, height, steps[0]);
+    for (const step of steps.slice(1)) {
+        if (blob.size <= target) return blob;
+        blob = await encode(image, width, height, step);
+    }
+    if (blob.size > limit) throw new Error(`screenshot is ${blob.size} bytes`);
+    return blob;
+}
+
+export function captureViewport(): Promise<Blob> {
+    return new Promise((resolve, reject) => {
+        const timer = window.setTimeout(() => reject(new Error('screenshot timed out')), timeLimit);
+        render().then(resolve, reject).finally(() => window.clearTimeout(timer));
+    });
 }
 
 export function blobBase64(blob: Blob): Promise<string> {

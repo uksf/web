@@ -40,7 +40,7 @@ export function FeedbackTrigger() {
     if (!allowed) return null;
     return (
         <>
-            <span className="feedback-trigger" ref={trigger} data-testid="feedback-trigger">
+            <span className="feedback-trigger" ref={trigger} data-testid="feedback-trigger" onPointerDown={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
                 <Button type="button" onClick={() => setOpen(true)}>Feedback</Button>
             </span>
             {open ? (
