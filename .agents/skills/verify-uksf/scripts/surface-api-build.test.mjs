@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -61,9 +61,9 @@ function privateTemp(name) {
   const temp = join(scratch, name);
   const runfiles = join(temp, ...(process.platform === "darwin" ? ["Library", "Application Support"] : []), "dotnet", "runfile");
   for (const parent of [temp, runfiles]) mkdirSync(join(parent, "surface-api-foreign"), { recursive: true });
-  const build = (source) => node(["--input-type=module", "-e", buildOnly, source], "", { TEMP: temp, TMP: temp, TMPDIR: temp, XDG_DATA_HOME: temp, ...(process.platform === "darwin" ? { HOME: temp, NUGET_PACKAGES: join(homedir(), ".nuget", "packages"), DOTNET_ROOT: process.env.DOTNET_ROOT ?? join(homedir(), ".dotnet") } : {}) });
+  const build = (source, env = {}) => node(["--input-type=module", "-e", buildOnly, source], "", { TEMP: temp, TMP: temp, TMPDIR: temp, XDG_DATA_HOME: temp, ...(process.platform === "darwin" ? { HOME: temp, NUGET_PACKAGES: join(homedir(), ".nuget", "packages"), DOTNET_ROOT: process.env.DOTNET_ROOT ?? join(homedir(), ".dotnet") } : {}), ...env });
   const remaining = () => [temp, runfiles].map((parent) => readdirSync(parent).filter((entry) => entry.startsWith("surface-api-")));
-  return { build, remaining };
+  return { build, remaining, runfiles };
 }
 
 const onlyForeign = [["surface-api-foreign"], ["surface-api-foreign"]];
@@ -91,5 +91,27 @@ test("a build that fails beside a build that succeeds leaves neither one's direc
   const [passed, failed] = await Promise.all([build(good), build(broken)]);
   assert.equal(passed.status, 0, passed.stderr);
   assert.match(failed.stderr, /error CS0103/);
+  assert.deepEqual(remaining(), onlyForeign);
+});
+
+test("a build with malformed output removes only its own directories", async () => {
+  const { build, remaining, runfiles } = privateTemp("malformed-output");
+  const sdk = join(scratch, "malformed-sdk");
+  mkdirSync(sdk);
+  if (process.platform === "win32") copyFileSync(process.execPath, join(sdk, "dotnet.exe"));
+  else symlinkSync(process.execPath, join(sdk, "dotnet"));
+  const built = join(scratch, "malformed-built.txt");
+  const fake = join(scratch, "malformed-dotnet.cjs");
+  writeFileSync(fake, `const { basename, join } = require("node:path");
+const { mkdirSync, writeFileSync } = require("node:fs");
+if (basename(process.argv0).startsWith("dotnet")) {
+  const name = basename(process.argv.find((arg) => arg.endsWith(".cs")), ".cs") + "-0123abcd";
+  mkdirSync(join(${JSON.stringify(runfiles)}, name));
+  writeFileSync(${JSON.stringify(built)}, name);
+  process.stdout.write("this is not JSON");
+  process.exit(0);
+}`);
+  await build(good, { DOTNET_ROOT: sdk, NODE_OPTIONS: `--require ${JSON.stringify(fake)}` });
+  assert.match(readFileSync(built, "utf8"), /^surface-api-.*0123abcd$/);
   assert.deepEqual(remaining(), onlyForeign);
 });
