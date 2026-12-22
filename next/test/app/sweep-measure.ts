@@ -12,12 +12,29 @@ export function controlProblems(): ControlFinding[] {
         const first = String(element.className).split(/\s+/).find(Boolean);
         return first ? `${element.tagName.toLowerCase()}.${first}` : element.tagName.toLowerCase();
     };
+    const textOf = (element: Element) => (element.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 80);
+    const labelOf = (element: Element) => {
+        const labels = 'labels' in element && element.labels instanceof NodeList ? [...element.labels].map(label => (label.textContent ?? '').trim()).join(' ') : '';
+        const raw = element.getAttribute('aria-label') || labels || element.getAttribute('name') || element.getAttribute('placeholder') || '';
+        return generated(raw) ? '' : raw;
+    };
+    const recordOf = (element: Element) => {
+        const own = textOf(element);
+        for (let current = element.parentElement; current && current.id !== 'main'; current = current.parentElement) {
+            const selector = selectorOf(current);
+            const repeated = [...current.parentElement?.children ?? []].some(sibling => sibling !== current && selectorOf(sibling) === selector);
+            const text = textOf(current);
+            if (repeated && text && text !== own) return text;
+        }
+        return '';
+    };
     const describe = (element: Element) => {
-        const raw = element.getAttribute('aria-label') || element.getAttribute('name') || '';
-        const label = raw && !generated(raw) ? `[${raw}]` : '';
-        const text = (element.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40);
+        const type = element instanceof HTMLInputElement ? `[type=${element.type}]` : '';
         const id = element.id && !generated(element.id) ? `#${element.id}` : '';
-        return `${selectorOf(element)}${id}${label}${text ? ` "${text}"` : ''}`;
+        const label = labelOf(element);
+        const text = textOf(element);
+        const record = recordOf(element);
+        return `${selectorOf(element)}${id}${type}${label ? `[${label}]` : ''}${text ? ` "${text}"` : ''}${record ? ` in "${record}"` : ''}`;
     };
     const hiddenByDesign = (element: Element) => element.classList.contains('vh') || element.classList.contains('sr-only') || element.classList.contains('app-honeypot') || style(element).clipPath === 'inset(50%)';
     const visible = (element: Element) => {
