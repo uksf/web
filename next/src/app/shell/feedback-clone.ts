@@ -7,6 +7,15 @@ function inShot(node: Node): boolean {
     return !(node instanceof Element && node.matches('[data-feedback-capture], .feedback-trigger'));
 }
 
+function keepAutoMargins(live: HTMLElement, clone: HTMLElement) {
+    const computed = live.computedStyleMap?.();
+    const sides = ['margin-top', 'margin-right', 'margin-bottom', 'margin-left'].filter(side => computed?.get(side)?.toString() === 'auto');
+    if (sides.length === 0) return;
+    clone.style.removeProperty('margin-block');
+    clone.style.removeProperty('margin-inline');
+    for (const side of sides) clone.style.setProperty(side, 'auto');
+}
+
 function shift(style: CSSStyleDeclaration, live: CSSStyleDeclaration, left: number, top: number) {
     style.left = `${(parseFloat(live.left) || 0) + left}px`;
     style.top = `${(parseFloat(live.top) || 0) + top}px`;
@@ -41,6 +50,10 @@ function keepNestedReferences(clone: HTMLElement) {
 function scrollItems(clone: HTMLElement, left: number, top: number) {
     for (const item of clone.children) {
         if (!(item instanceof HTMLElement || item instanceof SVGElement) || /absolute|fixed/.test(item.style.position)) continue;
+        if ([item.style.marginTop, item.style.marginRight, item.style.marginBottom, item.style.marginLeft].includes('auto')) {
+            item.style.translate = `${-left}px ${-top}px`;
+            continue;
+        }
         const margin = (side: 'marginTop' | 'marginRight' | 'marginBottom' | 'marginLeft') => parseFloat(item.style[side]) || 0;
         item.style.margin = `${margin('marginTop') - top}px ${margin('marginRight') + left}px ${margin('marginBottom') + top}px ${margin('marginLeft') - left}px`;
     }
@@ -51,7 +64,9 @@ function hideScrollbars(live: HTMLElement, clone: HTMLElement, style: CSSStyleDe
     const gutter = live.offsetWidth - live.clientWidth - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth);
     clone.style.overflow = 'hidden';
     clone.style.scrollbarGutter = 'auto';
-    if (gutter >= 1) clone.style.paddingRight = `${parseFloat(style.paddingRight) + gutter}px`;
+    if (gutter < 1) return;
+    clone.style.removeProperty('padding-inline');
+    clone.style.paddingRight = `${parseFloat(style.paddingRight) + gutter}px`;
 }
 
 function scroll(live: HTMLElement, clone: HTMLElement) {
@@ -95,6 +110,7 @@ export function shotClone(root: Element) {
         onCloneEachNode(clone: Node) {
             const live = open.pop();
             if (!(live instanceof HTMLElement && clone instanceof HTMLElement)) return;
+            keepAutoMargins(live, clone);
             place(live, clone);
             keepNestedReferences(clone);
             if (live instanceof HTMLInputElement || live instanceof HTMLTextAreaElement) field(live, clone);

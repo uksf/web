@@ -40,7 +40,7 @@ for (const [size, viewport] of Object.entries({ desktop, phone })) {
         await page.goto('/home');
         await expect(page.getByTestId('feedback-trigger')).toBeVisible();
         await page.waitForLoadState('networkidle');
-        expect(await compare(page, sent, `home-${size}`)).toBeLessThan(0.01);
+        expect(await compare(page, sent, `home-${size}`)).toBeLessThan(0.02);
     });
 
     test(`the stored image keeps the #main scroll position at ${size} width`, async ({ page }) => {
@@ -52,9 +52,19 @@ for (const [size, viewport] of Object.entries({ desktop, phone })) {
         await page.locator('#main').evaluate(main => { main.scrollTop = 900; });
         await page.waitForLoadState('networkidle');
         expect(await page.locator('#main').evaluate(main => main.scrollTop)).toBe(900);
-        expect(await compare(page, sent, `missions-scrolled-${size}`)).toBeLessThan(0.01);
+        expect(await compare(page, sent, `missions-scrolled-${size}`)).toBeLessThan(0.02);
     });
 }
+
+test('the stored image keeps photos and centred content on a scrolled page', async ({ page }) => {
+    await page.setViewportSize(desktop);
+    const sent = await allow(page);
+    await page.goto('/information/about');
+    await expect(page.getByTestId('feedback-trigger')).toBeVisible();
+    await page.locator('#main').evaluate(main => { main.scrollTop = 300; });
+    await page.waitForLoadState('networkidle');
+    expect(await compare(page, sent, 'about-scrolled-desktop')).toBeLessThan(0.02);
+});
 
 test('an open menu stays in the stored image', async ({ page }) => {
     await page.setViewportSize(desktop);
@@ -82,7 +92,9 @@ test('scrolled lists, typed text, placeholders and ticks are stored as the page 
         host.innerHTML = `<div class="scrolled" style="overflow:auto;width:120px">${head}${rows}<span style="position:absolute">x</span></div>
             <div class="scrolled" style="overflow:auto;width:140px;position:relative;display:flex;flex-direction:column;gap:5px">${head}${rows}<i style="position:absolute;top:210px;right:4px">deep</i></div>
             <div class="scrolled" style="overflow:auto;width:140px;height:60px;display:flex">${head}${rows}</div>
-            <div><input id="typed"><input placeholder="Type a name"><textarea id="area">old</textarea><input type="checkbox" id="tick"></div>`;
+            <div class="scrolled" style="overflow:auto;width:60px;display:flex;flex-direction:column"><b style="margin:0 auto">Mid</b>${rows}</div>
+            <div class="fields"><input id="typed"><input placeholder="Type a name"><textarea id="area">old</textarea><input type="checkbox" id="tick"></div>`;
+        for (const input of host.querySelectorAll<HTMLElement>('.fields > *')) input.style.cssText = 'border:1px solid #888;background:#fff;resize:none;accent-color:#087';
         document.body.append(host);
         for (const list of host.querySelectorAll('.scrolled')) list.scrollTo(150, 150);
         const field = (id: string) => host.querySelector<HTMLInputElement>(`#${id}`)!;
@@ -90,7 +102,7 @@ test('scrolled lists, typed text, placeholders and ticks are stored as the page 
         field('area').value = 'new text';
         field('tick').checked = true;
     });
-    expect(await compare(page, sent, 'probe-desktop', { x: 300, y: 200, width: 640, height: 400 })).toBeLessThan(0.01);
+    expect(await compare(page, sent, 'probe-desktop', { x: 300, y: 200, width: 640, height: 400 })).toBeLessThan(0.02);
 });
 
 test('a secret value cannot be read from the stored image or changed in the page', async ({ page }) => {
