@@ -17,6 +17,8 @@ export type GameServerStatus = {
 export type ServerMod = { name: string; path: string; isDuplicate?: boolean; pathRelativeToServerExecutable?: string };
 export type LogSource = { name: string; isServer: boolean };
 
+export type ServerProcess = { processId: number; startedAt: string; bootId?: string | null; startTicks?: number | null };
+
 export type GameServer = {
     id: string;
     name: string;
@@ -33,6 +35,7 @@ export type GameServer = {
     mods: ServerMod[];
     serverMods: ServerMod[];
     status: GameServerStatus;
+    serverProcess?: ServerProcess | null;
     logSources?: LogSource[];
 };
 

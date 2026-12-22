@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { UrlService } from '@app/core/services/url.service';
 import { OrderUpdateRequest } from '@app/shared/models/order-update-request';
-import { GameServersUpdate, MissionUploadResponse, ServerMod, ServerModsResetResponse } from '../models/game-server';
+import { GameServersUpdate, MissionUploadResponse, ServerMod, ServerModsResetResponse, TrackedProcess } from '../models/game-server';
 
 @Injectable({ providedIn: 'root' })
 export class GameServersService {
@@ -44,8 +44,10 @@ export class GameServersService {
         return this.httpClient.post<void>(`${this.urls.apiUrl}/gameservers/${serverId}/stop`, null);
     }
 
-    killServer(serverId: string, confirmDataLoss: boolean): Observable<void> {
-        return this.httpClient.post<void>(`${this.urls.apiUrl}/gameservers/${serverId}/kill?confirmDataLoss=${confirmDataLoss}`, null);
+    killServer(serverId: string, confirmDataLoss: boolean, seen: TrackedProcess | null): Observable<void> {
+        return this.httpClient.post<void>(`${this.urls.apiUrl}/gameservers/${serverId}/kill?confirmDataLoss=${confirmDataLoss}`, JSON.stringify(seen), {
+            headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+        });
     }
 
     killAllTargets(): Observable<unknown[]> {

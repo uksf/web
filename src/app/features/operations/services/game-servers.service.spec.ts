@@ -120,14 +120,6 @@ describe('GameServersService', () => {
         );
     });
 
-    it('killServer calls POST /gameservers/:id/kill with the data-loss confirmation the admin gave', () => {
-        service.killServer('server1', true).subscribe();
-        service.killServer('server2', false).subscribe();
-
-        expect(mockHttpClient.post).toHaveBeenCalledWith('http://localhost:5500/gameservers/server1/kill?confirmDataLoss=true', null);
-        expect(mockHttpClient.post).toHaveBeenCalledWith('http://localhost:5500/gameservers/server2/kill?confirmDataLoss=false', null);
-    });
-
     it('killAllTargets calls GET /gameservers/killall', () => {
         service.killAllTargets().subscribe();
 

@@ -240,7 +240,7 @@ export class OperationsServersComponent extends DestroyableComponent implements 
         runStopServer(this, server);
     }
     runKill(server: GameServer, confirmDataLoss: boolean) {
-        runKillServer(this, server, confirmDataLoss);
+        runKillServer(this, server, confirmDataLoss, server.serverProcess ? { ...server.serverProcess } : null);
     }
     editServerMods(event: Event, server: GameServer) {
         openServerMods(this, event, server);
