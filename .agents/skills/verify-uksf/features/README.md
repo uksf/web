@@ -41,7 +41,7 @@ Last clean pass: web `4bbf2e8e` with API `f09f386d`, 2026-12-09. Not exercised l
 
 ## Known local failures
 
-- The home page's picture endpoint (`GET /instagram`) reads a configured `E:\Workspace\UKSF\homepagepictures` path that exists only on ultron. With the path absent it answers 200 with `[]` and logs no error. It does not affect the mapped features.
+- The home page's picture endpoint (`GET /instagram`) reads the folder that the `INSTAGRAM_LOCAL_CACHE` variable names (`InstagramService.cs` in `UKSF.Api.Integrations.Instagram`). When the host has no such folder it answers 200 with `[]` and logs no error. It does not affect the mapped features.
 
 ## Not yet mapped
 
