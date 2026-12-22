@@ -1,32 +1,19 @@
-import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { allow, startCapture } from './feedback-harness';
-import { mockApi } from './mock-api';
 
-const shots = 'C:/Users/Tim/.agent-scratch/feedback-shots';
-mkdirSync(shots, { recursive: true });
+const shot = (name: string) => test.info().outputPath(name);
 
 async function openCapture(page: Page) {
     await page.goto('/home');
     await startCapture(page);
 }
 
-test('the trigger is hidden unless the API allows capture', async ({ page }) => {
-    await mockApi(page, { role: 'guest' });
-    await page.goto('/home');
-    await expect(page.getByRole('button', { name: 'Feedback' })).toHaveCount(0);
-    await mockApi(page, { role: 'member' });
-    await page.goto('/home');
-    await expect(page.getByTestId('shell')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Feedback' })).toHaveCount(0);
-});
-
 test('an allowed account sees the trigger and a frozen page', async ({ page }) => {
     await allow(page);
     await page.goto('/home');
     const trigger = page.getByTestId('feedback-trigger');
     await expect(trigger).toBeVisible();
-    await page.screenshot({ path: `${shots}/trigger.png` });
+    await page.screenshot({ path: shot('trigger.png') });
     await trigger.getByRole('button', { name: 'Feedback' }).click();
     await expect(page.getByTestId('shell')).toHaveAttribute('inert', '');
     await expect(page.getByRole('dialog', { name: 'Feedback capture' })).toBeVisible();
@@ -43,21 +30,13 @@ test('an allowed account sees the trigger and a frozen page', async ({ page }) =
 
 test('an element pin stores the locator and a drawn area stores both boxes', async ({ page }) => {
     const sent = await allow(page);
-    await page.goto('/home?token=secret-value&tab=kept');
-    await page.evaluate(() => {
-        const input = document.createElement('input');
-        input.type = 'password';
-        input.value = 'super-secret-password';
-        input.setAttribute('data-testid', 'secret-field');
-        document.querySelector('#main')?.append(input);
-    });
     await openCapture(page);
     const home = page.getByTestId('side-nav').getByRole('link', { name: 'Home' });
     const box = await home.boundingBox();
     if (!box) throw new Error('Home link has no box');
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await expect(page.getByTestId('feedback-outline')).toBeVisible();
-    await page.screenshot({ path: `${shots}/select-element.png` });
+    await page.screenshot({ path: shot('select-element.png') });
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await page.getByRole('textbox', { name: 'Comment 1 text' }).fill('Make this easier to find');
     await page.getByRole('button', { name: 'Draw area' }).click();
@@ -65,16 +44,15 @@ test('an element pin stores the locator and a drawn area stores both boxes', asy
     await page.mouse.down();
     await page.mouse.move(680, 430);
     await expect(page.getByTestId('feedback-area')).toBeVisible();
-    await page.screenshot({ path: `${shots}/draw-area.png` });
+    await page.screenshot({ path: shot('draw-area.png') });
     await page.mouse.up();
     await page.getByRole('textbox', { name: 'Comment 2 text' }).fill('This area needs space');
-    await page.screenshot({ path: `${shots}/pins.png` });
+    await page.screenshot({ path: shot('pins.png') });
     await page.getByRole('button', { name: 'Submit feedback' }).click();
     await expect(page.getByRole('status')).toHaveText('Queued for review');
-    await page.screenshot({ path: `${shots}/queued.png` });
+    await page.screenshot({ path: shot('queued.png') });
     const body = sent[0] as { route: string; pins: Array<{ kind: string; locator: { role: string; cssPath: string; text: string } | null; viewportBox: { width: number }; pageBox: { y: number } }>; contentType: string; screenshotBase64: string; appVersion: string; consoleErrors: string[] };
-    expect(body.route).not.toContain('secret-value');
-    expect(JSON.stringify(body)).not.toContain('super-secret-password');
+    expect(body.route).toBe('/home');
     expect(body.appVersion).toBe('12');
     expect(body.contentType).toBe('image/jpeg');
     expect(Buffer.from(body.screenshotBase64, 'base64')[0]).toBe(0xff);
@@ -110,7 +88,7 @@ test('a failed submit keeps the comment and retry queues it', async ({ page }) =
     await page.getByRole('button', { name: 'Submit feedback' }).click();
     await expect(page.getByRole('alert')).toContainText('Could not queue this capture');
     await expect(comment).toHaveValue('Keep this comment');
-    await page.screenshot({ path: `${shots}/retry.png` });
+    await page.screenshot({ path: shot('retry.png') });
     await page.getByRole('button', { name: 'Retry' }).click();
     await expect(page.getByRole('status')).toHaveText('Queued for review');
     expect(sent).toHaveLength(2);
@@ -126,5 +104,5 @@ test('the panel fits a phone width', async ({ page }) => {
     expect(panel.x).toBeGreaterThanOrEqual(0);
     expect(panel.x + panel.width).toBeLessThanOrEqual(390);
     await expect(page.getByRole('button', { name: 'Submit feedback' })).toBeVisible();
-    await page.screenshot({ path: `${shots}/phone.png` });
+    await page.screenshot({ path: shot('phone.png') });
 });

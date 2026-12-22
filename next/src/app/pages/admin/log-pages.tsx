@@ -10,6 +10,8 @@ type DiscordLog = BasicLog & { discordUserEventType: number; instigatorId: strin
 
 const levelNames = ['DEBUG', 'INFO', 'ERROR', 'WARNING'];
 const levelColour: Record<string, string> = { DEBUG: '#9e9e9e', INFO: '#8aa4c0', WARNING: '#e0b43c', ERROR: '#e57373' };
+const mayHoldSecret = /VariableItem|password|passcode|token|secret|[?&](code|validation|reset)=/i;
+const secretMark = (text: string) => mayHoldSecret.test(text) || undefined;
 const statusColour = (status: number) => status >= 500 ? '#e57373' : '#e0b43c';
 
 function useOpen() {
@@ -20,7 +22,7 @@ function useOpen() {
 function PhoneAudit() {
     const logs = useLogs<AuditLog>('/logging/audit');
     const { open, toggle } = useOpen();
-    return <><FilterField value={logs.typed} onChange={logs.setTyped} /><LogBody logs={logs}>{rows => <div className="pn lt">{rows.map(row => <button type="button" className={row.id === open ? 'qr op' : 'qr'} aria-expanded={row.id === open} key={row.id} onClick={() => toggle(row.id)}><span className="w"><b>{row.who}</b><span className="mono">{shortDate(row.timestamp, false)}</span></span><p>{row.message}</p></button>)}</div>}</LogBody><Pager logs={logs} phone /></>;
+    return <><FilterField value={logs.typed} onChange={logs.setTyped} /><LogBody logs={logs}>{rows => <div className="pn lt">{rows.map(row => <button type="button" className={row.id === open ? 'qr op' : 'qr'} aria-expanded={row.id === open} key={row.id} onClick={() => toggle(row.id)}><span className="w"><b>{row.who}</b><span className="mono">{shortDate(row.timestamp, false)}</span></span><p data-feedback-secret={secretMark(row.message)}>{row.message}</p></button>)}</div>}</LogBody><Pager logs={logs} phone /></>;
 }
 
 function AuditList() {
@@ -32,7 +34,7 @@ function AuditList() {
     return <><Toolbar logs={logs} /><div className="pn lt list-rows"><Header template={template} names={['Time', 'Who', 'Message']} tablet={tablet} /><LogBody logs={logs}>{rows => rows.map(row => {
         const isOpen = row.id === open;
         const time = tablet ? shortDate(row.timestamp) : longDate(row.timestamp);
-        const line = <button type="button" className={[tablet ? 'lr t8' : 'lr', isOpen ? 'op' : ''].join(' ').trim()} style={columns(template)} aria-expanded={isOpen} key={row.id} onClick={() => toggle(row.id)}><span><span className="mono">{time}</span></span><span>{row.who}</span><span className={isOpen ? 'wr' : tablet ? 't8m' : undefined}>{row.message}</span></button>;
+        const line = <button type="button" className={[tablet ? 'lr t8' : 'lr', isOpen ? 'op' : ''].join(' ').trim()} style={columns(template)} aria-expanded={isOpen} key={row.id} onClick={() => toggle(row.id)}><span><span className="mono">{time}</span></span><span>{row.who}</span><span data-feedback-secret={secretMark(row.message)} className={isOpen ? 'wr' : tablet ? 't8m' : undefined}>{row.message}</span></button>;
         return isOpen ? [line, <CopyEntry key={`${row.id}-copy`} text={`${longDate(row.timestamp)}\t${row.who}\t${row.message}`} />] : line;
     })}</LogBody><Pager logs={logs} /></div></>;
 }
@@ -58,10 +60,10 @@ export function ErrorsPage() {
         const status = <span><span className="mlv" style={tone(statusColour(row.statusCode))}>{row.statusCode}</span></span>;
         const user = row.name || '—';
         const line = tablet
-            ? <button type="button" className={isOpen ? 'lr t8 op' : 'lr t8'} style={columns(template)} aria-expanded={isOpen} key={row.id} onClick={() => toggle(row.id)}><span><span className="mono">{shortDate(row.timestamp)}</span></span>{status}<span>{user}</span><span className={isOpen ? 'wr' : 't8m'}>{row.message}</span></button>
-            : <button type="button" className={isOpen ? 'lr op' : 'lr'} style={columns(template)} aria-expanded={isOpen} key={row.id} onClick={() => toggle(row.id)}><span><span className="mono">{longDate(row.timestamp)}</span></span>{status}<span><span className="mono">{row.method}</span></span><span>{row.endpointName || '—'}</span><span>{user}</span><span className={isOpen ? 'wr' : undefined}>{row.message}</span></button>;
+            ? <button type="button" className={isOpen ? 'lr t8 op' : 'lr t8'} style={columns(template)} aria-expanded={isOpen} key={row.id} onClick={() => toggle(row.id)}><span><span className="mono">{shortDate(row.timestamp)}</span></span>{status}<span>{user}</span><span data-feedback-secret={secretMark(row.message)} className={isOpen ? 'wr' : 't8m'}>{row.message}</span></button>
+            : <button type="button" className={isOpen ? 'lr op' : 'lr'} style={columns(template)} aria-expanded={isOpen} key={row.id} onClick={() => toggle(row.id)}><span><span className="mono">{longDate(row.timestamp)}</span></span>{status}<span><span className="mono">{row.method}</span></span><span>{row.endpointName || '—'}</span><span>{user}</span><span data-feedback-secret={secretMark(row.message)} className={isOpen ? 'wr' : undefined}>{row.message}</span></button>;
         const detail = errorDetail(row);
-        return isOpen ? [line, <CopyEntry key={`${row.id}-copy`} text={[`${longDate(row.timestamp)} ${row.statusCode} ${row.method}`, row.message, ...detail.map(([key, value]) => `${key}: ${value}`)].join('\n')}><dl className="kv">{detail.map(([key, value]) => [<dt key={`t${key}`}>{key}</dt>, <dd key={`d${key}`}>{value}</dd>])}</dl></CopyEntry>] : line;
+        return isOpen ? [line, <CopyEntry key={`${row.id}-copy`} text={[`${longDate(row.timestamp)} ${row.statusCode} ${row.method}`, row.message, ...detail.map(([key, value]) => `${key}: ${value}`)].join('\n')}><dl className="kv">{detail.map(([key, value]) => [<dt key={`t${key}`}>{key}</dt>, <dd data-feedback-secret={secretMark(value)} key={`d${key}`}>{value}</dd>])}</dl></CopyEntry>] : line;
     })}</LogBody><Pager logs={logs} /></div></AdminPage>;
 }
 
@@ -74,7 +76,7 @@ export function LogsPage() {
     const template = tablet ? '112px 64px minmax(0,1fr)' : '184px 90px minmax(0,1fr)';
     return <AdminPage tab="Logs"><Toolbar logs={logs} chips={levelChips} /><div className="pn lt list-rows"><Header template={template} names={['Time', 'Level', 'Message']} tablet={tablet} /><LogBody logs={logs}>{rows => rows.map(row => {
         const level = levelNames[row.level] ?? 'INFO';
-        return <div className={tablet ? 'lr t8' : 'lr'} style={columns(template)} key={row.id}><span><span className="mono">{tablet ? shortDate(row.timestamp) : longDate(row.timestamp)}</span></span><span><span className="mlv" style={tone(levelColour[level])}>{level}</span></span><span className={tablet ? 't8m' : undefined} title={row.message}>{row.message}</span></div>;
+        return <div className={tablet ? 'lr t8' : 'lr'} style={columns(template)} key={row.id}><span><span className="mono">{tablet ? shortDate(row.timestamp) : longDate(row.timestamp)}</span></span><span><span className="mlv" style={tone(levelColour[level])}>{level}</span></span><span data-feedback-secret={secretMark(row.message)} className={tablet ? 't8m' : undefined} title={row.message}>{row.message}</span></div>;
     })}</LogBody>{logs.result.data?.data.length ? <Pager logs={logs} /> : null}</div></AdminPage>;
 }
 
@@ -91,7 +93,7 @@ export function DiscordPage() {
         const [, event, colour] = discordEvents[row.discordUserEventType] ?? discordEvents[0];
         const label = <span><span className="mlv" style={tone(colour)}>{event}</span></span>;
         return tablet
-            ? <div className="lr t8" style={columns(template)} key={row.id}><span><span className="mono">{shortDate(row.timestamp)}</span></span>{label}<span>{row.instigatorName}</span><span className="t8m">{row.message}</span></div>
-            : <div className="lr" style={columns(template)} key={row.id}><span><span className="mono">{longDate(row.timestamp)}</span></span>{label}<span>{row.instigatorName}</span><span><span className="mono">{row.instigatorId}</span></span><span title={row.message}>{row.message}</span></div>;
+            ? <div className="lr t8" style={columns(template)} key={row.id}><span><span className="mono">{shortDate(row.timestamp)}</span></span>{label}<span>{row.instigatorName}</span><span data-feedback-secret={secretMark(row.message)} className="t8m">{row.message}</span></div>
+            : <div className="lr" style={columns(template)} key={row.id}><span><span className="mono">{longDate(row.timestamp)}</span></span>{label}<span>{row.instigatorName}</span><span><span className="mono">{row.instigatorId}</span></span><span data-feedback-secret={secretMark(row.message)} title={row.message}>{row.message}</span></div>;
     })}</LogBody>{logs.result.data?.data.length ? <Pager logs={logs} /> : null}</div></AdminPage>;
 }

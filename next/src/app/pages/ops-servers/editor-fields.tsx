@@ -33,7 +33,7 @@ export function Segments<T extends string | number>({ label, options, value, nam
 export function Secret({ id, label, value, disabled, onChange }: { id: string; label: string; value: string; disabled: boolean; onChange: (value: string) => void }) {
     const [shown, setShown] = useState(false);
     return <div className="sin">
-        <input id={id} type={shown ? 'text' : 'password'} aria-label={label} value={value} disabled={disabled} onChange={event => onChange(event.target.value)} />
+        <input id={id} data-feedback-secret type={shown ? 'text' : 'password'} aria-label={label} value={value} disabled={disabled} onChange={event => onChange(event.target.value)} />
         <i className="mi" role="button" tabIndex={0} aria-label={shown ? `Hide ${label}` : `Show ${label}`}
         onClick={() => setShown(!shown)} onKeyDown={toggleKeys(() => setShown(!shown))}>{shown ? 'visibility_off' : 'visibility'}</i></div>;
 }

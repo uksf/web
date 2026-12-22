@@ -1,4 +1,4 @@
-import { secretField } from './feedback-redact';
+import { clipText, secretNode } from './feedback-redact';
 
 export type Box = { x: number; y: number; width: number; height: number };
 
@@ -33,12 +33,17 @@ function clip(value: string | null, max: number): string | null {
     if (value === null) return null;
     const text = value.replace(/\s+/g, ' ').trim();
     if (text === '') return null;
-    return text.slice(0, max);
+    return clipText(text, max);
+}
+
+function publicText(node: Node): string {
+    if (node instanceof Text) return node.data;
+    if (node instanceof Element && secretNode(node)) return '';
+    return [...node.childNodes].map(publicText).join('');
 }
 
 function textOf(el: Element): string {
-    if (secretField(el)) return '';
-    return (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+    return publicText(el).replace(/\s+/g, ' ').trim();
 }
 
 export function boxOf(rect: DOMRect): Box {
@@ -78,7 +83,7 @@ function cssPath(el: Element): string {
         node = node.parentElement;
     }
     const path = parts.join(' > ');
-    return (path === '' ? el.tagName.toLowerCase() : path).slice(0, 500);
+    return clipText(path === '' ? el.tagName.toLowerCase() : path, 500);
 }
 
 export function locatorOf(el: Element): CaptureLocator {
@@ -87,10 +92,10 @@ export function locatorOf(el: Element): CaptureLocator {
     const labelled = role === 'button' || role === 'link' || role === 'heading' ? textOf(el) : null;
     return {
         role,
-        name: clip(el.getAttribute('aria-label') ?? labelled, 200),
+        name: secretNode(el) ? null : clip(el.getAttribute('aria-label') ?? labelled, 200),
         testId: clip(nearestTestId(el), 120),
         cssPath: cssPath(el),
-        text: textOf(el).slice(0, 200)
+        text: clipText(textOf(el), 200)
     };
 }
 

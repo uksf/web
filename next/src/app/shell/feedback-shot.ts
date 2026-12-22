@@ -37,7 +37,7 @@ async function encode(image: HTMLImageElement, width: number, height: number, { 
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
-    if (!blob) throw new Error('screenshot encoding failed');
+    if (!blob) throw new Error('screenshot encoding failed: the browser returned no image');
     return blob;
 }
 
@@ -50,13 +50,13 @@ async function render(): Promise<Blob> {
         if (blob.size <= target) return blob;
         blob = await encode(image, width, height, step);
     }
-    if (blob.size > limit) throw new Error(`screenshot is ${blob.size} bytes`);
+    if (blob.size > limit) throw new Error(`screenshot is ${blob.size} bytes, over the limit of ${limit}`);
     return blob;
 }
 
 export function captureViewport(): Promise<Blob> {
     return new Promise((resolve, reject) => {
-        const timer = window.setTimeout(() => reject(new Error('screenshot timed out')), timeLimit);
+        const timer = window.setTimeout(() => reject(new Error(`screenshot was not ready after ${timeLimit / 1000} seconds`)), timeLimit);
         render().then(resolve, reject).finally(() => window.clearTimeout(timer));
     });
 }
@@ -67,13 +67,13 @@ export function blobBase64(blob: Blob): Promise<string> {
         reader.onload = () => {
             const value = reader.result;
             if (typeof value !== 'string') {
-                reject(new Error('screenshot'));
+                reject(new Error('screenshot could not be read: the result is not text'));
                 return;
             }
             const comma = value.indexOf(',');
             resolve(comma === -1 ? value : value.slice(comma + 1));
         };
-        reader.onerror = () => reject(new Error('screenshot'));
+        reader.onerror = () => reject(new Error(`screenshot could not be read: ${reader.error?.message ?? 'unknown reason'}`));
         reader.readAsDataURL(blob);
     });
 }

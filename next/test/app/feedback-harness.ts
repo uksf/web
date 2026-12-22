@@ -2,7 +2,9 @@ import { expect, type Page } from '@playwright/test';
 import { http, HttpResponse } from 'msw';
 import { apiUrl, mockApi, type MockOptions } from './mock-api';
 
-export type Sent = { screenshotBase64: string };
+export type SentLocator = { role: string | null; name: string | null; cssPath: string; text: string };
+export type SentPin = { n: number; comment: string; locator: SentLocator | null };
+export type Sent = { screenshotBase64: string; route: string; viewport: { width: number; height: number; devicePixelRatio: number }; pins: SentPin[]; apiErrors: Array<{ path: string; status: number }>; consoleErrors: string[] };
 
 export async function allow(page: Page, posts: Array<{ status: number; body: unknown }> = [], options: MockOptions = { role: 'member' }) {
     await page.clock.setFixedTime(new Date('2026-12-07T19:30:12Z'));
@@ -30,6 +32,16 @@ export async function startCapture(page: Page) {
     await expect(page.getByTestId('feedback-panel')).toHaveAttribute('data-ready', 'yes');
 }
 
+export async function pin(page: Page, x: number, y: number, n = 1) {
+    await page.mouse.click(x, y);
+    await page.getByRole('textbox', { name: `Comment ${n} text` }).fill('Look here');
+}
+
+export async function submit(page: Page) {
+    await page.getByRole('button', { name: 'Submit feedback' }).click();
+    await expect(page.getByRole('status')).toHaveText('Queued for review');
+}
+
 export async function submitPin(page: Page) {
     await page.mouse.click(40, 160);
     await page.getByRole('textbox', { name: 'Comment 1 text' }).fill('Look here');
@@ -37,6 +49,21 @@ export async function submitPin(page: Page) {
 }
 
 export type Box = { x: number; y: number; width: number; height: number };
+
+export async function storedPixels(page: Page, jpegBase64: string, box: Box): Promise<string> {
+    return page.evaluate(async ({ url, area }) => {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = area.width;
+        canvas.height = area.height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('no canvas context for the stored image');
+        ctx.drawImage(image, -area.x, -area.y);
+        return canvas.toDataURL();
+    }, { url: `data:image/jpeg;base64,${jpegBase64}`, area: box });
+}
 
 export async function differingShare(page: Page, jpegBase64: string, other: string, box?: Box): Promise<{ share: number; width: number; height: number }> {
     const blank = await page.context().newPage();

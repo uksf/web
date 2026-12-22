@@ -6,7 +6,7 @@ export function EmailField({ id, value, onChange, placeholder, autoComplete }: {
 
 export function PasswordField({ id, label, value, onChange, bad, message, autoComplete }: { id: string; label: string; value: string; onChange: (value: string) => void; bad?: boolean; message?: string; autoComplete?: string }) {
     const [visible, setVisible] = useState(false);
-    return <div className="fld"><label htmlFor={id}>{label} <em>*</em></label><div className={bad ? 'inp bad' : 'inp'} onClick={event => event.currentTarget.querySelector('input')?.focus()}><input id={id} className="f" type={visible ? 'text' : 'password'} autoComplete={autoComplete} value={value} onChange={event => onChange(event.target.value)} required aria-invalid={bad || undefined} /><button type="button" className="mi" onClick={() => setVisible(!visible)} aria-label={visible ? 'Hide password' : 'Show password'}>visibility</button></div>{message ? <span className="fe">{message}</span> : null}</div>;
+    return <div className="fld"><label htmlFor={id}>{label} <em>*</em></label><div className={bad ? 'inp bad' : 'inp'} onClick={event => event.currentTarget.querySelector('input')?.focus()}><input id={id} data-feedback-secret className="f" type={visible ? 'text' : 'password'} autoComplete={autoComplete} value={value} onChange={event => onChange(event.target.value)} required aria-invalid={bad || undefined} /><button type="button" className="mi" onClick={() => setVisible(!visible)} aria-label={visible ? 'Hide password' : 'Show password'}>visibility</button></div>{message ? <span className="fe">{message}</span> : null}</div>;
 }
 
 export function StaySignedIn({ checked, onChange, trailing }: { checked: boolean; onChange: (value: boolean) => void; trailing?: React.ReactNode }) {

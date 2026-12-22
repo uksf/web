@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Button } from '../../ui/button';
+import type { Account } from '../../core/auth';
 import { useAuthState } from '../../core/auth-context';
 import { useCore } from '../core-context';
 import './feedback-trigger.css';
@@ -8,17 +9,16 @@ const Capture = lazy(() => import('./feedback-capture').then(module => ({ defaul
 
 export function FeedbackTrigger() {
     const { account } = useAuthState();
+    return account ? <AccountTrigger key={account.id} account={account} /> : null;
+}
+
+function AccountTrigger({ account }: { account: Account }) {
     const { api } = useCore();
     const trigger = useRef<HTMLSpanElement>(null);
     const [allowed, setAllowed] = useState(false);
     const [open, setOpen] = useState(false);
 
     useEffect(() => {
-        if (!account) {
-            setAllowed(false);
-            setOpen(false);
-            return;
-        }
         let live = true;
         api.request<{ allowed: boolean }>('GET', '/feedback-captures/allowed', undefined, { handleForbidden: false })
             .then(body => { if (live) setAllowed(body.allowed === true); })
@@ -27,8 +27,17 @@ export function FeedbackTrigger() {
     }, [account, api]);
 
     useEffect(() => {
-        if (!allowed) return;
-        void import('./feedback-errors').then(module => module.installFeedbackErrors());
+        if (!allowed) {
+            setOpen(false);
+            return;
+        }
+        let live = true;
+        let uninstall: (() => void) | undefined;
+        void import('./feedback-errors').then(module => { if (live) uninstall = module.installFeedbackErrors(); });
+        return () => {
+            live = false;
+            uninstall?.();
+        };
     }, [allowed]);
 
     const wasOpen = useRef(false);

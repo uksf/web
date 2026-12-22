@@ -1,10 +1,10 @@
-import { redact, safeRoute } from './feedback-redact';
+import { clipText, redact, safeRoute } from './feedback-redact';
 
 export type FeedbackApiError = { method: string; path: string; status: number; at: string };
+type Held = { apiErrors: FeedbackApiError[]; consoleErrors: string[] };
 
-const apiErrors: FeedbackApiError[] = [];
-const consoleErrors: string[] = [];
-let installed = false;
+const nothing = (): Held => ({ apiErrors: [], consoleErrors: [] });
+let held = nothing();
 
 function pathOf(input: RequestInfo | URL): string {
     const raw = input instanceof Request ? input.url : input instanceof URL ? input.href : input;
@@ -15,28 +15,36 @@ function pathOf(input: RequestInfo | URL): string {
     }
 }
 
-export function installFeedbackErrors(fetcher: typeof fetch = globalThis.fetch): void {
-    if (installed) return;
-    installed = true;
-    const originalError = console.error;
+function keep<T>(list: T[], item: T) {
+    list.push(item);
+    if (list.length > 20) list.shift();
+}
+
+export function installFeedbackErrors(): () => void {
+    const mine = nothing();
+    held = mine;
+    const realError = console.error;
+    const realFetch = window.fetch;
     console.error = (...args: unknown[]) => {
-        consoleErrors.push(redact(args.map(item => item instanceof Error ? item.message : String(item)).join(' ')));
-        if (consoleErrors.length > 20) consoleErrors.shift();
-        originalError(...args);
+        keep(mine.consoleErrors, redact(args.map(item => item instanceof Error ? item.message : String(item)).join(' ')));
+        realError(...args);
     };
-    const originalFetch = fetcher.bind(globalThis);
-    globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-        const response = await originalFetch(input, init);
+    window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+        const response = await realFetch.call(window, input, init);
         const path = pathOf(input);
         if (response.status >= 400 && !path.startsWith('/feedback-captures')) {
             const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).slice(0, 16);
-            apiErrors.push({ method, path: path.split('?')[0].slice(0, 300), status: response.status, at: new Date().toISOString() });
-            if (apiErrors.length > 20) apiErrors.shift();
+            keep(mine.apiErrors, { method, path: clipText(path.split('?')[0], 300), status: response.status, at: new Date().toISOString() });
         }
         return response;
     };
+    return () => {
+        console.error = realError;
+        window.fetch = realFetch;
+        held = nothing();
+    };
 }
 
-export function readFeedbackErrors() {
-    return { apiErrors: apiErrors.slice(), consoleErrors: consoleErrors.slice() };
+export function readFeedbackErrors(): Held {
+    return { apiErrors: held.apiErrors.slice(), consoleErrors: held.consoleErrors.slice() };
 }

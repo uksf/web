@@ -1,11 +1,10 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { allow, differingShare, startCapture, submitPin, type Box, type Sent } from './feedback-harness';
+import { allow, differingShare, startCapture, storedPixels, submitPin, type Box, type Sent } from './feedback-harness';
 import { archivedFiles } from './ops-missions/fixtures';
 import { opsData, opsHandlers } from './ops-missions/handlers';
 
-const stored = 'C:/Users/Tim/.agent-scratch/feedback-shots/stored';
-mkdirSync(stored, { recursive: true });
+const stored = (name: string) => test.info().outputPath(name);
 
 const desktop = { width: 1440, height: 900 };
 const phone = { width: 390, height: 844 };
@@ -23,9 +22,9 @@ async function pageShot(page: Page) {
 
 async function compare(page: Page, sent: unknown[], name: string, box?: Box) {
     const before = await pageShot(page);
-    writeFileSync(`${stored}/${name}-page.png`, before);
+    writeFileSync(stored(`${name}-page.png`), before);
     const jpeg = await capture(page, sent);
-    writeFileSync(`${stored}/${name}-stored.jpg`, Buffer.from(jpeg, 'base64'));
+    writeFileSync(stored(`${name}-stored.jpg`), Buffer.from(jpeg, 'base64'));
     const result = await differingShare(page, jpeg, `data:image/png;base64,${before.toString('base64')}`, box);
     const bytes = Buffer.from(jpeg, 'base64').length;
     console.log(`${name}: ${(result.share * 100).toFixed(3)}% differ, ${bytes} bytes, ${result.width}x${result.height}`);
@@ -122,18 +121,9 @@ test('a secret value cannot be read from the stored image or changed in the page
         }, secret);
         images.push(await capture(page, sent));
         expect(await page.locator('input[name="resetCode"]').inputValue()).toBe(secret);
-        writeFileSync(`${stored}/secret-${images.length}-stored.jpg`, Buffer.from(images[images.length - 1], 'base64'));
+        writeFileSync(stored(`secret-${images.length}-stored.jpg`), Buffer.from(images[images.length - 1], 'base64'));
     }
-    const pixels = await page.evaluate(async ({ urls, area }) => Promise.all(urls.map(async url => {
-        const image = new Image();
-        image.src = url;
-        await image.decode();
-        const canvas = document.createElement('canvas');
-        canvas.width = area.width;
-        canvas.height = area.height;
-        canvas.getContext('2d')!.drawImage(image, -area.x, -area.y);
-        return canvas.toDataURL();
-    })), { urls: images.map(image => `data:image/jpeg;base64,${image}`), area: box });
+    const pixels = await Promise.all(images.map(image => storedPixels(page, image, box)));
     expect(pixels[0].length).toBeGreaterThan(1000);
     expect(pixels[1]).toBe(pixels[0]);
 });

@@ -79,7 +79,7 @@ export function FeedbackPins({
                         <form className="feedback-note" data-capture-ui="" style={{ left: Math.min(pin.viewportBox.x + 16, window.innerWidth - 236), top: Math.min(pin.viewportBox.y, window.innerHeight - 140) }} onSubmit={event => event.preventDefault()}>
                             <label className="ui-field">
                                 <span>{`Comment ${pin.n}`}</span>
-                                <textarea aria-label={`Comment ${pin.n} text`} value={pin.comment} onChange={event => onComment(pin.id, event.target.value)} />
+                                <textarea maxLength={2000} aria-label={`Comment ${pin.n} text`} value={pin.comment} onChange={event => onComment(pin.id, event.target.value)} />
                             </label>
                         </form>
                     ) : null}

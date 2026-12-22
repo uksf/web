@@ -11,7 +11,7 @@ export type DetailActions = { onStop: () => void; onKill: () => void; onDelete: 
 export type DetailProps = { server: GameServer; missions: Mission[]; mission: Mission | null; result?: LaunchResult;
     admin: boolean; canEditMods: boolean; locked: boolean; pending: boolean; now: number; phone?: boolean; actions: DetailActions };
 
-const hidden = (value: string) => '•'.repeat(Math.max(8, Math.min(value.length, 12)));
+const hidden = (value: string) => <span data-feedback-secret>{'•'.repeat(Math.max(8, Math.min(value.length, 12)))}</span>;
 
 function LaunchedBy({ id }: { id: string }) {
     const name = useApiQuery<string>(id === 'Scheduler' ? null : `/displayName/${encodeURIComponent(id)}`);

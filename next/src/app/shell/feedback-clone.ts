@@ -1,4 +1,4 @@
-import { secretField } from './feedback-redact';
+import { secretNode } from './feedback-redact';
 
 const mask = '••••••••';
 
@@ -84,8 +84,17 @@ function scroll(live: HTMLElement, clone: HTMLElement) {
     clone.append(content);
 }
 
+function sizeFromMask(live: HTMLElement, clone: HTMLElement) {
+    if (getComputedStyle(live).getPropertyValue('field-sizing') !== 'content') return;
+    clone.style.removeProperty('inline-size');
+    clone.style.setProperty('width', 'auto');
+    clone.style.setProperty('field-sizing', 'content');
+}
+
 function field(live: HTMLInputElement | HTMLTextAreaElement, clone: HTMLElement) {
-    let value = live.value && secretField(live) ? mask : live.value;
+    const masked = live.value !== '' && secretNode(live);
+    let value = masked ? mask : live.value;
+    if (masked) sizeFromMask(live, clone);
     if (!value && live.placeholder) {
         value = live.placeholder;
         clone.style.webkitTextFillColor = getComputedStyle(live, '::placeholder').color;
@@ -99,6 +108,13 @@ function field(live: HTMLInputElement | HTMLTextAreaElement, clone: HTMLElement)
     clone.toggleAttribute('checked', live.checked);
 }
 
+const drawnAsImage = ['CANVAS', 'VIDEO'];
+
+function requireSameNode(live: Element | undefined, clone: Node): asserts live is Element {
+    if (live?.nodeName === clone.nodeName || (live && drawnAsImage.includes(live.nodeName) && clone.nodeName === 'IMG')) return;
+    throw new Error(`screenshot copy is out of step: the page has ${live?.nodeName ?? 'nothing'} and the copy has ${clone.nodeName}`);
+}
+
 export function shotClone(root: Element) {
     const open = [root];
     return {
@@ -109,11 +125,13 @@ export function shotClone(root: Element) {
         },
         onCloneEachNode(clone: Node) {
             const live = open.pop();
+            requireSameNode(live, clone);
             if (!(live instanceof HTMLElement && clone instanceof HTMLElement)) return;
             keepAutoMargins(live, clone);
             place(live, clone);
             keepNestedReferences(clone);
             if (live instanceof HTMLInputElement || live instanceof HTMLTextAreaElement) field(live, clone);
+            else if (secretNode(live)) clone.textContent = live.textContent ? mask : '';
             else scroll(live, clone);
         }
     };

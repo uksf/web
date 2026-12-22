@@ -1,3 +1,5 @@
+const pointerTypes = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click'] as const;
+
 export function freezePage(overlay: HTMLElement, onEscape: () => void): () => void {
     const frozen: Element[] = [];
     const shells = document.querySelectorAll('[data-testid="shell"]');
@@ -22,10 +24,15 @@ export function freezePage(overlay: HTMLElement, onEscape: () => void): () => vo
         event.preventDefault();
         event.stopPropagation();
     };
+    const keepFromPage = (event: Event) => {
+        if (event.composedPath().includes(overlay)) event.stopPropagation();
+    };
+    for (const type of pointerTypes) document.body.addEventListener(type, keepFromPage);
     const types = ['keydown', 'keyup', 'keypress', 'pointerdown', 'pointerup', 'click', 'wheel'] as const;
     for (const type of types) window.addEventListener(type, block, true);
     return () => {
         for (const type of types) window.removeEventListener(type, block, true);
+        for (const type of pointerTypes) document.body.removeEventListener(type, keepFromPage);
         document.documentElement.style.overflow = overflow;
         for (const child of frozen) {
             child.removeAttribute('inert');
