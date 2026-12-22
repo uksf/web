@@ -85,3 +85,61 @@ test('board logic that does not evaluate fails the render', async ({ page }) => 
     await withBoard(page, html => html.replace(/(<script[^>]*data-dc-script[^>]*>)/, "$1 throw new Error('logic probe exploded');"));
     await expect(openPage(page, failed, board, true)).rejects.toThrow(/design runtime reported an error: \[dc-runtime\] logic class eval FAILED for .*logic probe exploded/);
 });
+
+const depPath = '/node_modules/.vite/deps/react-dom_client.js';
+
+function depProbe() {
+    return `<!doctype html><div id="root"></div><script type="module">try { await import('${depPath}'); document.querySelector('#root').textContent = 'ready'; } catch { location.reload(); }</script>`;
+}
+
+async function answerDependency(page: Page, statuses: number[]) {
+    let hits = 0;
+    await page.route(`**${depPath}*`, route => {
+        const status = statuses[Math.min(hits, statuses.length - 1)];
+        hits += 1;
+        if (status >= 400) return route.fulfill({ status, contentType: 'text/plain', body: status === 504 ? 'Outdated Optimize Dep' : 'missing' });
+        return route.fulfill({ contentType: 'text/javascript', body: 'export {}' });
+    });
+    await page.route(`${origin}/probe-dep`, route => route.fulfill({ contentType: 'text/html', body: depProbe() }));
+}
+
+async function loadDependencyProbe(page: Page, failed: Promise<never>) {
+    const ready = page.locator('#root').getByText('ready').waitFor();
+    const nav = page.goto(`${origin}/probe-dep`).catch(error => {
+        const message = error instanceof Error ? error.message : String(error);
+        if (!message.includes('net::ERR_ABORTED') && !message.includes('interrupted')) throw error;
+    });
+    await Promise.race([failed, Promise.all([nav, ready])]);
+}
+
+test('a dependency that answers 504 once and then loads passes', async ({ page }) => {
+    const { failed } = await useDesignRuntime(page, origin);
+    await answerDependency(page, [504, 200]);
+    await loadDependencyProbe(page, failed);
+    await expect(page.locator('#root')).toHaveText('ready');
+});
+
+test('a dependency that answers 404 every time still fails the render', async ({ page }) => {
+    const { failed } = await useDesignRuntime(page, origin);
+    await answerDependency(page, [404]);
+    await expect(loadDependencyProbe(page, failed)).rejects.toThrow(`board script ${origin}${depPath} failed to load: HTTP 404`);
+});
+
+test('a dependency that answers 504 every time still fails the render', async ({ page }) => {
+    const { failed } = await useDesignRuntime(page, origin);
+    let hits = 0;
+    await page.route(`**${depPath}*`, route => { hits += 1; return route.fulfill({ status: 504, contentType: 'text/plain', body: 'Outdated Optimize Dep' }); });
+    await page.route(`${origin}/probe-dep`, route => route.fulfill({ contentType: 'text/html', body: depProbe() }));
+    await expect(loadDependencyProbe(page, failed)).rejects.toThrow(`board script ${origin}${depPath} failed to load: HTTP 504`);
+    expect(hits, 'a single outdated dependency response must not fail the render').toBeGreaterThan(1);
+});
+
+test('a 504 from a script outside the dependency cache still fails the render', async ({ page }) => {
+    const { failed } = await useDesignRuntime(page, origin);
+    const script = `${origin}/src/editor-probe.ts`;
+    await page.route(script, route => route.fulfill({ status: 504, contentType: 'text/plain', body: 'unavailable' }));
+    await page.route(`${origin}/probe-other`, route => route.fulfill({ contentType: 'text/html', body: `<!doctype html><script type="module" src="${script}"></script>` }));
+    const navigation = page.goto(`${origin}/probe-other`).catch(() => {});
+    await expect(failed).rejects.toThrow(`board script ${script} failed to load: HTTP 504`);
+    await navigation;
+});

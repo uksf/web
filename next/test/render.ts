@@ -35,7 +35,13 @@ async function renderBoard(page: Page, path: string, board: boolean) {
     const css = (await readFile('public/fonts/fonts.css', 'utf8')).replaceAll('/fonts/', `${origin}/fonts/`);
     await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: css }));
     await page.route('https://fonts.gstatic.com/**', route => route.abort());
-    await page.goto(`${origin}${board || path.startsWith('/design/') ? '' : '/__boards'}${path}`);
+    const url = `${origin}${board || path.startsWith('/design/') ? '' : '/__boards'}${path}`;
+    try {
+        await page.goto(url);
+    } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (!message.includes('net::ERR_ABORTED') && !message.includes('interrupted')) throw error;
+    }
     await page.locator(board ? '#dc-root' : '#root > *').waitFor();
     if (board) await page.waitForFunction(() => [...document.querySelectorAll<HTMLCanvasElement>('canvas[data-px]')].every(canvas => {
         const context = canvas.getContext('2d');

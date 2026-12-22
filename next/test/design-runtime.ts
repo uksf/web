@@ -29,11 +29,29 @@ export async function useDesignRuntime(page: Page, origin: string, vendorDir = d
     let fail: (error: Error) => void = () => {};
     const failed = new Promise<never>((_, reject) => { fail = reject; });
     failed.catch(() => {});
+    const seenOutdated = new Set<string>();
+    const outdatedDep = (url: string) => {
+        try {
+            return new URL(url).pathname.startsWith('/node_modules/.vite/deps/');
+        } catch {
+            return false;
+        }
+    };
+    const reloadAbort = (url: string, reason: string) => reason === 'net::ERR_ABORTED' && (seenOutdated.size > 0 || outdatedDep(url));
     page.on('requestfailed', request => {
-        if (request.resourceType() === 'script') fail(new Error(`board script ${request.url()} failed to load: ${request.failure()?.errorText ?? 'unknown error'}`));
+        if (request.resourceType() !== 'script') return;
+        const reason = request.failure()?.errorText ?? 'unknown error';
+        if (reloadAbort(request.url(), reason)) return;
+        fail(new Error(`board script ${request.url()} failed to load: ${reason}`));
     });
     page.on('response', response => {
-        if (response.request().resourceType() === 'script' && response.status() >= 400) fail(new Error(`board script ${response.url()} failed to load: HTTP ${response.status()}`));
+        if (response.request().resourceType() !== 'script' || response.status() < 400) return;
+        const url = response.url();
+        if (response.status() === 504 && outdatedDep(url) && !seenOutdated.has(url)) {
+            seenOutdated.add(url);
+            return;
+        }
+        fail(new Error(`board script ${url} failed to load: HTTP ${response.status()}`));
     });
     page.on('console', message => {
         if (message.type() === 'error' && message.location().url.endsWith('/support.js')) fail(new Error(`design runtime reported an error: ${message.text()}`));

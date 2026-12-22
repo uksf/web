@@ -40,7 +40,12 @@ for (const route of sweepRoutes()) {
             await page.clock.setFixedTime(homeNow);
             await mockApi(page, { role: route.role, extra: sweepHandlers() });
             await page.route('https://aar.uk-sf.co.uk/**', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>AAR</title>' }));
-            await page.goto(route.path);
+            try {
+                await page.goto(route.path);
+            } catch (error) {
+                const message = error instanceof Error ? error.message : String(error);
+                if (!message.includes('net::ERR_ABORTED') && !message.includes('interrupted')) throw error;
+            }
             await page.locator('#main').waitFor();
             await page.waitForLoadState('networkidle');
             const textShown = await routeMarkerShown(page, route.text);
