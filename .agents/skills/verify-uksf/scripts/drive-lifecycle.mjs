@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { openSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { API, credentials, ensureAccount, launch, promoteSession, recordFunnel } from "./account-session.mjs";
 import { driverArguments, holdLease, recordOwnership, requireOwned, reserveEvidence, seed } from "./verify-lib.mjs";
@@ -7,6 +7,7 @@ import { driverArguments, holdLease, recordOwnership, requireOwned, reserveEvide
 const { runDir, runId, scripts } = driverArguments("drive-lifecycle.mjs");
 const evidence = join(runDir, "evidence", "lifecycle");
 const NEXT = "http://localhost:4300";
+const webLog = join(evidence, "react-dev-server.log");
 const PUSH_MS = 5_000;
 const STUCK_MS = 180_000;
 const run = `lifecycle-${runId}`;
@@ -21,8 +22,8 @@ async function startNext() {
   if (await fetch(NEXT).then(() => true, () => false)) throw new Error("port 4300 is in use; this driver uses only the React dev server it starts");
   web = spawn("bunx", ["vite", "--host", "localhost", "--port", "4300", "--strictPort"], {
     cwd: join(process.cwd(), "next"),
-    env: { ...process.env, VITE_API_URL: API },
-    stdio: "ignore",
+    env: { ...process.env, VITE_API_URL: API, NO_COLOR: "1" },
+    stdio: ["ignore", openSync(webLog, "w"), "ignore"],
     detached: true,
   });
   web.unref();
@@ -37,10 +38,10 @@ async function nextReady() {
   const deadline = Date.now() + 60_000;
   while (Date.now() < deadline) {
     if (web.exitCode !== null) throw new Error(`the React dev server exited with ${web.exitCode}; check port 4300 and next/node_modules`);
-    if (await fetch(NEXT).then((response) => response.ok, () => false)) return;
+    if (readFileSync(webLog, "utf8").includes("ready in")) return;
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
-  throw new Error("the React dev server did not answer on 4300 within 60s");
+  throw new Error("the React dev server did not report that it was ready within 60s");
 }
 
 async function send(type, pairs) {

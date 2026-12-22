@@ -42,6 +42,8 @@ test('A stop is timed from its own request, not from the phase before it', async
     await open(page, () => [stop('fresh', '2026-10-17T13:23:00Z'), stop('old', '2026-10-17T13:19:00Z'), { ...stop('ahead', '2026-10-17T13:22:00Z', '2026-10-17T13:22:50Z'), goal: 'shutdown', phase: 'capture', phaseAt: '2026-10-17T13:22:30Z' }]);
     await expect(server(page, 'fresh').locator('.lc-r')).toContainText(/ending, \d+sshutdown/);
     await expect(server(page, 'fresh').locator('.lc-chip')).toHaveCount(0);
+    await server(page, 'fresh').getByRole('button').click();
+    await expect(server(page, 'fresh').locator('.lc-xr.ph')).toHaveText('play:running17 Oct 2026, 14:11:03');
     await expect(server(page, 'old').locator('.lc-chip')).toHaveText('Stuck');
     await expect(server(page, 'ahead').locator('.lc-r')).toContainText(/ending, \d+sshutdown/);
 });

@@ -53,9 +53,8 @@ function Detail({ row }: { row: LifecycleRow }) {
         <div className="lc-xr run"><span className={row.run ? 'mono' : 'lc-quiet'}>{row.run || 'not reported'}</span></div>
         <div className="lc-xl">Phase history</div>
         {row.phases.length ? row.phases.map((phase, index) => {
-            const current = index === row.phases.length - 1;
-            const tone = current && row.stopping ? 'lc-warn' : '';
-            return <div className="lc-xr ph" key={index}><span className={tone}>{phase.label}</span><span className="mono">{phase.at}</span>{current ? <span className={tone}>current</span> : null}</div>;
+            const tone = phase.current && row.stopping ? 'lc-warn' : '';
+            return <div className="lc-xr ph" key={index}><span className={tone}>{phase.label}</span><span className="mono">{phase.at}</span>{phase.current ? <span className={tone}>current</span> : null}</div>;
         }) : <div className="lc-xr run"><span className="lc-quiet">not reported</span></div>}
         {row.active.length ? <ProducerSection title="Producers" producers={row.active} /> : <><div className="lc-xl">Producers</div><div className="lc-xr run"><span className="lc-quiet">{row.reports ? 'none known' : 'not reported'}</span></div></>}
         <ProducerSection title="Departed" producers={row.departed} />

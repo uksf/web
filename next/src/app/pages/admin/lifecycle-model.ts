@@ -117,7 +117,7 @@ export function lifecycleRow(server: ServerLifecycle, now: number) {
         stuckNote: stuck && movedAt !== null ? `phase has not moved for ${ageText(now - movedAt)}` : '',
         reports: !running || !!server.run,
         run: server.run || '',
-        phases: (server.phases ?? []).map(item => ({ label: `${item.goal}:${item.phase}`, at: fullStamp(item.at) })),
+        phases: (server.phases ?? []).map((item, index, all) => ({ label: `${item.goal}:${item.phase}`, at: fullStamp(item.at), current: index === all.length - 1 && item.phase === phase })),
         ...producerGroups(server)
     };
 }
