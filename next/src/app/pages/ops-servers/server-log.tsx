@@ -104,7 +104,8 @@ export function ServerLog({ server, line, phone, stop }: { server: GameServer; l
     const sourceSwitch = sources.length > 1 ? <Segments label="Log source" options={sources} value={source} onChange={pickSource} /> : null;
     const counter = hits.length ? `${hit + 1} of ${hits.length}` : needle ? 'No matches' : '';
     const search = <div className="q"><i className="mi">search</i>
-        <input data-feedback-secret aria-label="Search the log" placeholder="Search" value={query} onChange={event => { setQuery(event.target.value); setCurrent(0); }} onKeyDown={event => { if (event.key === 'Enter') step(event.shiftKey ? -1 : 1); }} />
+        <input data-feedback-secret aria-label="Search the log" placeholder="Search"
+            value={query} onChange={event => { setQuery(event.target.value); setCurrent(0); }} onKeyDown={event => { if (event.key === 'Enter') step(event.shiftKey ? -1 : 1); }} />
         {phone ? <small>{counter}</small> : null}</div>;
     const steps = <><StepButton up disabled={!hits.length} onStep={step} /><StepButton up={false} disabled={!hits.length} onStep={step} /></>;
     const filterMenus = <>
