@@ -12,7 +12,13 @@ export type InputBox = { left: number; top: number; right: number; bottom: numbe
 const formControlCorrespondenceProperties = new Set(['overflow-x', 'overflow-y', 'overflow-block', 'overflow-inline', '-webkit-text-security']);
 
 export async function elements(page: Page, all: boolean, selectors: string[] = [], root = '.vh, .vp'): Promise<ElementSnapshot[]> {
-    const snapshots = await page.locator(root).first().evaluate((root, selectors) => [root, ...root.querySelectorAll('*')].map(element => {
+    const snapshots = await page.locator(root).first().evaluate((root, selectors) => {
+        const shapes = (target: Element) => [...target.querySelectorAll('*')].map(node => [node.tagName, ...[...node.attributes].filter(item => !item.name.startsWith('data-')).map(item => `${item.name}=${item.value}`)].join(' ')).join(', ');
+        const clipShape = (value: string) => value.replace(/^url\("#(.+)"\)$/, (_, id: string) => {
+            const target = document.getElementById(id);
+            return `url(${target ? shapes(target) : 'missing'})`;
+        });
+        return [root, ...root.querySelectorAll('*')].map(element => {
         const path: number[] = [];
         for (let node: Element | null = element; node && node !== root; node = node.parentElement) path.unshift([...node.parentElement!.children].indexOf(node));
         const computed = getComputedStyle(element);
@@ -29,7 +35,7 @@ export async function elements(page: Page, all: boolean, selectors: string[] = [
         const bottom = parseFloat(computed.borderBottomWidth) + parseFloat(computed.paddingBottom);
         return {
             path: path.join('/'), tag: element.tagName, classes: [...element.classList].sort(),
-            properties: Object.fromEntries([...computed].filter(key => !key.startsWith('--')).map(key => [key, computed.getPropertyValue(key)])),
+            properties: Object.fromEntries([...computed].filter(key => !key.startsWith('--')).map(key => [key, key === 'clip-path' ? clipShape(computed.getPropertyValue(key)) : computed.getPropertyValue(key)])),
             rect: [rect.x, rect.y, rect.width, rect.height],
             textRect: textBox ? [textBox.x, textBox.y, textBox.width, textBox.height] : undefined,
             contentRect: [rect.x + left, rect.y + top, rect.width - left - right, rect.height - top - bottom],
@@ -38,7 +44,7 @@ export async function elements(page: Page, all: boolean, selectors: string[] = [
             placeholder: field ? { shown: !field.value && !!field.placeholder, color: getComputedStyle(field, '::placeholder').color } : undefined,
             selectors: selectors.filter(selector => element.matches(selector)),
         };
-    }), selectors);
+    }); }, selectors);
     if (!all) for (const item of snapshots) item.properties = Object.fromEntries(Object.entries(item.properties).filter(([key]) => visual.test(key)));
     return snapshots;
 }
