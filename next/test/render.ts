@@ -28,28 +28,19 @@ export async function requireUsedFonts(page: Page) {
 }
 
 export async function openPage(page: Page, failed: Promise<never>, path: string, board: boolean) {
-    await Promise.race([failed, (async () => {
-        await page.goto(`${origin}${board || path.startsWith('/design/') ? '' : '/__boards'}${path}`);
-        await page.locator(board ? '#dc-root' : '#root > *').waitFor();
-        if (board) await page.waitForFunction(() => [...document.querySelectorAll<HTMLCanvasElement>('canvas[data-px]')].every(canvas => {
-            const context = canvas.getContext('2d');
-            return context && context.getImageData(0, 0, canvas.width, canvas.height).data.some((value, index) => index % 4 === 3 && value !== 0);
-        }));
-    })()]);
+    await Promise.race([failed, renderBoard(page, path, board)]);
 }
 
-export async function renderPage(browser: Browser, path: string, width: number, height: number, board = true) {
-    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'Europe/London', reducedMotion: 'reduce' });
-    await context.addInitScript(() => {
-        let seed = 1;
-        Math.random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-    });
-    const page = await context.newPage();
-    await page.clock.setFixedTime(new Date('2026-11-04T12:00:00Z'));
+async function renderBoard(page: Page, path: string, board: boolean) {
     const css = (await readFile('public/fonts/fonts.css', 'utf8')).replaceAll('/fonts/', `${origin}/fonts/`);
     await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: css }));
     await page.route('https://fonts.gstatic.com/**', route => route.abort());
-    await openPage(page, (await useDesignRuntime(page, origin)).failed, path, board);
+    await page.goto(`${origin}${board || path.startsWith('/design/') ? '' : '/__boards'}${path}`);
+    await page.locator(board ? '#dc-root' : '#root > *').waitFor();
+    if (board) await page.waitForFunction(() => [...document.querySelectorAll<HTMLCanvasElement>('canvas[data-px]')].every(canvas => {
+        const context = canvas.getContext('2d');
+        return context && context.getImageData(0, 0, canvas.width, canvas.height).data.some((value, index) => index % 4 === 3 && value !== 0);
+    }));
     await page.evaluate(async () => {
         const faces = ['400 16px "Archivo"', '500 16px "Archivo"', '600 16px "Archivo"', '700 16px "Archivo"', '800 16px "Archivo"', '400 16px "JetBrains Mono"', '500 16px "JetBrains Mono"', '600 16px "JetBrains Mono"', '700 16px "JetBrains Mono"', '400 16px "Material Icons"'];
         await Promise.all(faces.map(face => document.fonts.load(face)));
@@ -64,5 +55,16 @@ export async function renderPage(browser: Browser, path: string, width: number, 
     expect(fonts.some(font => font.startsWith('Material Icons:') && font.endsWith(':loaded'))).toBe(true);
     if (!board || path.includes('Home-1-Home')) expect(fonts.some(font => font.startsWith('JetBrains Mono:') && font.endsWith(':loaded'))).toBe(true);
     await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}::-webkit-scrollbar{display:none}' });
+}
+
+export async function renderPage(browser: Browser, path: string, width: number, height: number, board = true) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'Europe/London', reducedMotion: 'reduce' });
+    await context.addInitScript(() => {
+        let seed = 1;
+        Math.random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    });
+    const page = await context.newPage();
+    await page.clock.setFixedTime(new Date('2026-11-04T12:00:00Z'));
+    await openPage(page, (await useDesignRuntime(page, origin)).failed, path, board);
     return { page, context };
 }

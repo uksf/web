@@ -11,11 +11,6 @@ const cdnFiles = {
     'https://unpkg.com/@babel/standalone@7.29.0/babel.min.js': 'babel.min.js',
 };
 
-function isDesignScript(url: string) {
-    const { pathname } = new URL(url);
-    return pathname.startsWith('/design/') || pathname.startsWith(runtimePath);
-}
-
 async function readVendor(vendorDir: string) {
     const files = Object.values(cdnFiles);
     const bodies = await Promise.all(files.map(async name => {
@@ -35,14 +30,15 @@ export async function useDesignRuntime(page: Page, origin: string, vendorDir = d
     const failed = new Promise<never>((_, reject) => { fail = reject; });
     failed.catch(() => {});
     page.on('requestfailed', request => {
-        if (request.resourceType() === 'script' && isDesignScript(request.url())) fail(new Error(`design runtime script ${request.url()} failed to load: ${request.failure()?.errorText ?? 'unknown error'}`));
+        if (request.resourceType() === 'script') fail(new Error(`board script ${request.url()} failed to load: ${request.failure()?.errorText ?? 'unknown error'}`));
     });
     page.on('response', response => {
-        if (response.request().resourceType() === 'script' && response.status() >= 400 && isDesignScript(response.url())) fail(new Error(`design runtime script ${response.url()} failed to load: HTTP ${response.status()}`));
+        if (response.request().resourceType() === 'script' && response.status() >= 400) fail(new Error(`board script ${response.url()} failed to load: HTTP ${response.status()}`));
     });
     page.on('console', message => {
-        if (message.type() === 'error' && message.text().startsWith('[dc] failed to load React or boot')) fail(new Error(`design runtime failed to boot: ${message.text()}`));
+        if (message.type() === 'error' && message.location().url.endsWith('/support.js')) fail(new Error(`design runtime reported an error: ${message.text()}`));
     });
+    page.on('pageerror', error => fail(new Error(`board script threw on ${page.url()}: ${error.message}`)));
     await page.route(/unpkg\.com/, route => {
         fail(new Error(`design runtime requested ${route.request().url()} from unpkg.com; add the file to ${vendorDir} and to cdnFiles in test/design-runtime.ts`));
         return route.abort();
