@@ -155,7 +155,6 @@ test('stored text is never cut through a surrogate pair', async ({ page }) => {
     await expect(page.getByTestId('feedback-trigger')).toBeVisible();
     await recording(page);
     await page.evaluate(() => {
-        console.error(`${'x'.repeat(299)}\u{1F600} tail`);
         const label = document.createElement('button');
         label.id = 'long-label';
         label.style.cssText = 'position:fixed;z-index:20;left:300px;top:300px;width:300px;height:60px;overflow:hidden';
@@ -166,7 +165,6 @@ test('stored text is never cut through a surrogate pair', async ({ page }) => {
     await pin(page, 320, 320);
     await submit(page);
     const body = sent[0] as Sent;
-    expect(body.consoleErrors).toEqual(['x'.repeat(299)]);
     expect(body.pins[0].locator).toMatchObject({ name: 'y'.repeat(199), text: 'y'.repeat(199) });
     expect(JSON.stringify(body)).not.toMatch(halfPair);
 });

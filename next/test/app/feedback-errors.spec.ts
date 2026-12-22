@@ -62,7 +62,7 @@ test('signing out removes the error capture and forgets what it held', async ({ 
     await pin(page, 40, 160);
     await submit(page);
     const body = sent[0] as Sent;
-    expect(body.consoleErrors).toEqual(['second-account']);
+    expect(body.consoleErrors).toHaveLength(1);
     const paths = body.apiErrors.map(error => error.path);
     expect(paths).toContain('/version');
     expect(paths).not.toContain('/notifications/clear');
@@ -80,6 +80,35 @@ test('losing permission to capture removes the trigger and the error capture', a
     await expect(page.getByTestId('feedback-trigger')).toHaveCount(0);
     await expect.poll(() => recording(page)).toBe(false);
 });
+
+for (const [name, failure] of [
+    ['an API error', () => HttpResponse.json({ error: 'refused', statusCode: 500 }, { status: 500 })],
+    ['a network error', () => HttpResponse.error()]
+] as const) {
+    test(`a permission check that fails with ${name} keeps the trigger and the held errors`, async ({ page }) => {
+        await rememberReal(page);
+        let failing = false;
+        let checks = 0;
+        const answer = () => { checks++; return failing ? failure() : HttpResponse.json({ allowed: true }); };
+        const refuse = () => HttpResponse.json({ error: 'refused', statusCode: 500 }, { status: 500 });
+        await allow(page, [], { role: 'member', claims: { impersonator: 'admin-1' }, extra: [http.get(`${apiUrl}/feedback-captures/allowed`, answer), http.post(`${apiUrl}/notifications/clear`, refuse)] });
+        await page.goto('/home');
+        await expect.poll(() => recording(page)).toBe(true);
+        await page.getByRole('button', { name: /^Notifications/ }).click();
+        await page.getByText('Clear all').click();
+        await expect.poll(() => heldPaths(page)).toContain('/notifications/clear');
+        await page.keyboard.press('Escape');
+        failing = true;
+        const before = checks;
+        await page.getByRole('button', { name: 'Profile menu' }).click();
+        await page.getByRole('menuitem', { name: /Stop viewing/ }).click();
+        await expect.poll(() => checks).toBeGreaterThan(before);
+        await page.waitForLoadState('networkidle');
+        await expect(page.getByTestId('feedback-trigger')).toBeVisible();
+        expect(await recording(page)).toBe(true);
+        expect(await heldPaths(page)).toContain('/notifications/clear');
+    });
+}
 
 test('routes keep only navigation parameters, and token paths are hidden everywhere', async ({ page }) => {
     await page.goto('/settings.json');

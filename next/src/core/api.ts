@@ -77,12 +77,12 @@ export class ApiClient {
             });
         } catch (error) {
             if (options.signal?.aborted || aborted(error)) throw error;
-            this.observer?.({ method, path, status: 0 });
+            this.report({ method, path, status: 0 });
             throw this.error('Network error - unable to reach the server', 0);
         }
         options.signal?.throwIfAborted();
         if (!response.ok) {
-            this.observer?.({ method, path, status: response.status });
+            this.report({ method, path, status: response.status });
             const text = await response.text();
             options.signal?.throwIfAborted();
             let data: unknown;
@@ -94,6 +94,14 @@ export class ApiClient {
             throw this.error(response.statusText || 'Unknown error', response.status);
         }
         return response;
+    }
+
+    private report(failed: FailedRequest): void {
+        try {
+            this.observer?.(failed);
+        } catch (error) {
+            console.error('The API failure observer threw', error);
+        }
     }
 
     private error(error: string, statusCode: number): ApiError {

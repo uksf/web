@@ -22,7 +22,7 @@ function AccountTrigger({ account }: { account: Account }) {
         let live = true;
         api.request<{ allowed: boolean }>('GET', '/feedback-captures/allowed', undefined, { handleForbidden: false })
             .then(body => { if (live) setAllowed(body.allowed === true); })
-            .catch(() => { if (live) setAllowed(false); });
+            .catch(() => undefined);
         return () => { live = false; };
     }, [account, api]);
 

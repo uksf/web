@@ -68,6 +68,22 @@ test('failures of the feedback requests themselves are left out', async ({ page 
     expect((sent[1] as Sent).apiErrors.filter(error => error.path.startsWith('/feedback-captures'))).toEqual([]);
 });
 
+test('an observer that throws does not replace the request error or skip the sign-out', async ({ page }) => {
+    await page.goto('/settings.json');
+    const seen = await page.evaluate(async path => {
+        const { ApiClient } = await import(path);
+        let signOuts = 0;
+        const outcome: unknown[] = [];
+        for (const fetcher of [async () => new Response('{"error":"expired","statusCode":401}', { status: 401 }), async () => { throw new TypeError('offline'); }]) {
+            const api = new ApiClient('http://x.test', () => 'token', fetcher, () => { signOuts += 1; });
+            api.observer = () => { throw new Error('observer broke'); };
+            outcome.push(await api.request('GET', '/x').catch((error: { error: string; statusCode: number }) => ({ error: error.error, statusCode: error.statusCode })));
+        }
+        return { outcome, signOuts };
+    }, '/src/core/api.ts');
+    expect(seen).toEqual({ outcome: [{ error: 'expired', statusCode: 401 }, { error: 'Network error - unable to reach the server', statusCode: 0 }], signOuts: 1 });
+});
+
 test('the client reports to nobody until an observer is set and after it is removed', async ({ page }) => {
     await page.goto('/settings.json');
     const seen = await page.evaluate(async ([apiPath, errorsPath]) => {

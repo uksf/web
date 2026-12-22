@@ -87,18 +87,36 @@ test('a pin on a row keeps its other text and leaves out the secret inside it', 
     expect((sent[0] as Sent).pins[0].locator?.text).toBe('BUILD_TOKENEditDelete');
 });
 
-test('one-time codes are left out of the stored route and console errors', async ({ page }) => {
+test('one-time codes are left out of the stored route', async ({ page }) => {
     const sent = await allow(page);
     await page.goto('/home?validation=zq-one-time&token=zq-one-time&tab=dropped&page=2');
     await expect(page.getByTestId('feedback-trigger')).toBeVisible();
+    await startCapture(page);
+    await pin(page, 40, 160);
+    await submit(page);
+    expect((sent[0] as Sent).route).toBe('/home?page=2');
+});
+
+test('console errors are stored as a name and a time, never as text', async ({ page }) => {
+    const sent = await allow(page);
+    await page.goto('/home');
+    await expect(page.getByTestId('feedback-trigger')).toBeVisible();
     await recording(page);
     await page.evaluate(() => {
-        console.error('Failed to load https://x.test/a?tab=1&access_token=zq-one-time and /auth/passwordReset/zq-one-time');
+        for (const text of [
+            'Login failed: token zq-short-1', '{"password":"zq-short-1"}', 'password: hunter2 was rejected', 'Authorization: Basic dXNlcjpwYXNz',
+            'Set-Cookie: session=zq-short-1; Path=/', 'x-api-key zq-short-1', 'bearer:zq-short-1', 'TeamSpeak code 483920 did not match'
+        ]) console.error(text);
+        console.error('Query failed', new TypeError('token zq-short-1'));
+        const named = new Error('hidden');
+        named.name = 'token zq-short-1';
+        console.error(named);
     });
     await startCapture(page);
     await pin(page, 40, 160);
     await submit(page);
     const body = sent[0] as Sent;
-    expect(body.route).toBe('/home?page=2');
-    expect(body.consoleErrors).toEqual(['Failed to load https://x.test/a?tab=[redacted]&access_token=[redacted] and /auth/passwordReset/[redacted]']);
+    const plain = 'console.error at 2026-12-07T19:30:12.000Z';
+    expect(body.consoleErrors).toEqual([...Array.from({ length: 8 }, () => plain), 'TypeError at 2026-12-07T19:30:12.000Z', plain]);
+    expect(JSON.stringify({ ...body, screenshotBase64: '' })).not.toMatch(/zq-short-1|hunter2|dXNlcjpwYXNz|483920/);
 });

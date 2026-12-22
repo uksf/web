@@ -1,5 +1,5 @@
 import type { ApiClient } from '../../core/api';
-import { clipText, redact, safeRoute } from './feedback-redact';
+import { clipText, safeRoute } from './feedback-redact';
 
 export type FeedbackApiError = { method: string; path: string; status: number; at: string };
 type Held = { apiErrors: FeedbackApiError[]; consoleErrors: string[] };
@@ -20,12 +20,18 @@ function recordedPath(path: string): string {
     }
 }
 
+function consoleRecord(args: unknown[]): string {
+    const error = args.find(item => item instanceof Error);
+    const name = error && /^[A-Za-z]{1,40}$/.test(error.name) ? error.name : 'console.error';
+    return `${name} at ${new Date().toISOString()}`;
+}
+
 export function installFeedbackErrors(api: ApiClient): () => void {
     const mine = nothing();
     held = mine;
     const realError = console.error;
     console.error = (...args: unknown[]) => {
-        keep(mine.consoleErrors, redact(args.map(item => item instanceof Error ? item.message : String(item)).join(' ')));
+        keep(mine.consoleErrors, consoleRecord(args));
         realError(...args);
     };
     api.observer = ({ method, path, status }) => {
