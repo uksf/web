@@ -11,7 +11,7 @@ function countListeners(host: HTMLElement) {
     return live;
 }
 
-export function mountSand(tone: SandTone | null, noAo: boolean) {
+function mountSand(tone: SandTone | null, noAo: boolean) {
     const host = document.createElement('div');
     host.setAttribute('data-px-host', '');
     host.style.cssText = 'position:fixed;left:0;top:0;width:880px;height:764px;z-index:1000;background:#100e0b';
@@ -27,3 +27,9 @@ export function mountSand(tone: SandTone | null, noAo: boolean) {
         unmount: () => { flushSync(() => root.unmount()); host.remove(); }
     };
 }
+
+declare global {
+    interface Window { mountSand: typeof mountSand; sandHarness?: ReturnType<typeof mountSand> }
+}
+
+window.mountSand = mountSand;
