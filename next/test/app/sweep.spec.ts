@@ -81,7 +81,10 @@ for (const route of sweepRoutes()) {
             findings.push(...await page.evaluate(controlProblems));
             findings.push(...watched());
             const groups = groupFindings(findings);
-            if (process.env.SWEEP_RECORD) return record(route.path, size.name, groups);
+            if (process.env.SWEEP_RECORD) {
+                record(route.path, size.name, groups);
+                test.skip(true, 'recorded, not checked');
+            }
             const failures = unexplained(route.path, size.name, groups);
             expect(failures, failures.join('\n')).toEqual([]);
         });
