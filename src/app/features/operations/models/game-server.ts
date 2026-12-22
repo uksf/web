@@ -12,6 +12,7 @@ export interface GameServerStatus {
     mission: string;
     players: string[];
     startedAt: string | null;
+    currentMissionSessionId?: string | null;
 }
 
 export enum GameServerOption {
@@ -56,6 +57,20 @@ export interface GameServersUpdate {
 export interface GameServerUpdate {
     server: GameServer;
     instanceCount: number;
+}
+
+export interface StoppedGameServer {
+    id: string;
+    name: string;
+}
+
+export interface NotStoppedGameServer extends StoppedGameServer {
+    reason: string;
+}
+
+export interface StopAllServersResponse {
+    stopped: StoppedGameServer[];
+    notStopped: NotStoppedGameServer[];
 }
 
 export interface MissionUploadResponse {

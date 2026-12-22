@@ -20,6 +20,9 @@
                             <button (click)="killAll()" color="primary" mat-raised-button>Kill {{ instanceCount }} Arma Instances</button>
                             }
                         </ng-template>
+                        @if (canStopAll) {
+                        <button (click)="stopAll()" [disabled]="isDisabled || stoppingAll" color="primary" mat-raised-button>Stop all</button>
+                        }
                         <button (click)="uploader.click()" [disabled]="isDisabled" [ngClass]="{ uploading: uploadingFile }" class="uploading-button" color="primary" mat-raised-button>
                             @if (!uploadingFile) {
                             <span>Upload Mission</span>
