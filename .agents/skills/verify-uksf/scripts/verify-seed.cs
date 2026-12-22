@@ -139,7 +139,7 @@ if (args[3] == "running")
         return 5;
     }
 
-    var running = Builders<BsonDocument>.Update.Set("processId", 999999).Set("processStartedAt", DateTime.UtcNow).Set("status.running", true);
+    var running = Builders<BsonDocument>.Update.Set("processId", int.MaxValue).Set("processStartedAt", DateTime.UtcNow).Set("status.running", true);
     var updated = await database.GetCollection<BsonDocument>("gameServers").UpdateOneAsync(filter.And(filter.Eq("_id", ObjectId.Parse(Id("serverId"))), filter.Eq("apiPort", apiPort)), running);
     if (updated.MatchedCount != 1)
     {

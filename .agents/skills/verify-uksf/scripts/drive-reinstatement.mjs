@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { dismissTeamspeak, ensureAccount, launch, promoteSession, recordFunnel, watchApi, WEB } from "./account-session.mjs";
+import { reinstateButton } from "./drive-checks.mjs";
 import { driverArguments, holdLease, recordOwnership, requireOwned, reserveEvidence, seed } from "./verify-lib.mjs";
 
 const { runDir, runId, scripts } = driverArguments("drive-reinstatement.mjs");
@@ -23,8 +24,7 @@ try {
   await page.goto(`${WEB}/personnel/discharges?filter=${encodeURIComponent(fixtures.dischargeName)}`);
   await dismissTeamspeak(page);
   await page.getByText(fixtures.dischargeName, { exact: true }).waitFor();
-  const reinstate = page.getByRole("button", { name: "Reinstate" });
-  await reinstate.first().waitFor();
+  await reinstateButton(page, fixtures.dischargeName).waitFor();
   if (watched.some((call) => call.method === "POST" && call.url.includes("/discharges/reinstate"))) throw new Error("the page posted a reinstatement before it was clicked");
   const shot = join(evidence, "01-reinstate-visible.png");
   await page.screenshot({ path: shot, fullPage: true });

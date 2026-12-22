@@ -1,11 +1,13 @@
 # Unit names
 
-Two run-owned units share a name. The editor refuses a taken name. It also refuses to save the shared name unchanged, because Submit stays disabled when nothing changed. The base API already has `GET /units/exists/{check}`. The base page was not driven. The unchanged-name acceptance is the head API test named below.
+Two run-owned units share a name. The editor refuses a taken name, and it accepts a unit whose unchanged name another unit also has. An API test, named below, covers the save of an unchanged shared name.
 
 ## Sub-features
 
 - Changing the name to one another unit already has shows "That name is already in use" and sends no `PUT /units/{id}`.
-- Opening the shared-name unit does not show that message. The exists check skips a field the user has not changed. Submit stays disabled because nothing changed, so the unchanged name still cannot be saved through this UI.
+- Opening the shared-name unit does not show that message. The exists check skips a field the user has not changed. Submit is disabled while the validators run, about 200 ms after the dialog opens, and then the form is valid.
+- Submit then becomes enabled on an untouched unit that has a parent. The editor records its starting values before the unit list loads and sets the parent, so it counts the parent as a change (`add-unit-modal.component.ts`). The drive records this state and does not click Submit. A save that keeps the shared name is not driven.
+- `PUT /units/{id}` needs the Command or Admin permission (`UnitsController.cs`).
 - The API accepts an unchanged name that another unit already has, and refuses a changed name that another unit has. `UpdateUnitCommandHandlerTests.Should_only_accept_a_name_another_unit_has_when_it_is_unchanged` asserts that. `NameUniquenessHttpTests.A_name_already_used_in_another_case_is_refused_and_nothing_is_written` asserts the refusal.
 
 ## Entry points
@@ -24,8 +26,8 @@ Two run-owned units share a name. The editor refuses a taken name. It also refus
 
 `drive-unit.mjs <run> <run-id> <scripts>`
 
-1. Apply the recorded fixtures and sign in again. Open the uniquely named unit, set its name to the shared name, and wait for "That name is already in use". Fail if a `PUT /units` was sent.
-2. Open a shared-name unit. Record whether the taken-name message is visible. Fail if Submit is enabled.
+1. Apply the recorded fixtures and sign in again. Open the uniquely named unit, set its name to the shared name, and wait for "That name is already in use". Wait until the form settles: it is not pending, and its state has not changed for 600 ms. Fail if the form is valid, if Submit is enabled, or if a `PUT /units/{id}` was sent.
+2. Open a shared-name unit, change nothing, and wait until the form settles. Fail if the form is invalid or the taken-name message is visible. Record whether Submit is enabled.
 3. The result records `unchangedSharedNameSaved: false` and names the API test. It does not claim the UI saved the shared name.
 
 ## Data

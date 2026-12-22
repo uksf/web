@@ -1,12 +1,14 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { dismissTeamspeak, ensureAccount, launch, promoteSession, recordFunnel, watchApi, WEB } from "./account-session.mjs";
+import { maskedShot } from "./drive-checks.mjs";
 import { driverArguments, holdLease, recordOwnership, requireOwned, reserveEvidence, seed } from "./verify-lib.mjs";
 
 const { runDir, runId, scripts } = driverArguments("drive-server.mjs");
 const evidence = join(runDir, "evidence", "server");
 const entry = `verify-entry-${runId}`;
 const admin = `verify-admin-${runId}`;
+const passwordFields = ["Server Password", "Admin Password"];
 let page;
 let browser;
 
@@ -49,12 +51,12 @@ try {
   await valueIs("Admin Password", admin);
   await valueIs("Headless clients required", "1");
   const shot = join(evidence, "01-passwords-unchanged.png");
-  await page.screenshot({ path: shot, fullPage: true });
+  await maskedShot(page, shot, passwordFields);
   const result = { feature: "server-editor", pass: true, server: fixtures.serverName, headless: 1, passwordsUnchanged: true, launched: false, evidence, screenshot: shot };
   writeFileSync(join(evidence, "result.json"), JSON.stringify(result, null, 2));
   console.log(JSON.stringify({ feature: "server-editor", pass: true, passwordsUnchanged: true, launched: false, evidence }));
 } catch (error) {
-  if (page) await page.screenshot({ path: join(evidence, "failure.png"), fullPage: true }).catch(() => {});
+  if (page) await maskedShot(page, join(evidence, "failure.png"), passwordFields).catch(() => {});
   writeFileSync(join(evidence, "result.json"), JSON.stringify({ feature: "server-editor", pass: false, error: String(error) }, null, 2));
   console.error(String(error));
   process.exitCode = 1;

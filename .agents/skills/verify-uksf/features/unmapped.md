@@ -71,6 +71,11 @@
 - `api:GET /docs/folders/{folderId}`
 - `api:GET /docs/folders/{folderId}/documents/{documentId}`
 - `api:GET /docs/folders/{folderId}/documents/{documentId}/content`
+- `api:GET /feedback-captures`
+- `api:GET /feedback-captures/allowed`
+- `api:GET /feedback-captures/{id}`
+- `api:GET /feedback-captures/{id}/screenshot`
+- `api:GET /funding`
 - `api:GET /gameservers/disabled`
 - `api:GET /gameservers/killall`
 - `api:GET /gameservers/{id}/log/download`
@@ -182,8 +187,12 @@
 - `api:POST /discordcode/{discordId}`
 - `api:POST /docs/folders`
 - `api:POST /docs/folders/{folderId}/documents`
+- `api:POST /feedback-captures`
+- `api:POST /feedback-captures/{id}/resolve`
+- `api:POST /funding/ipn`
 - `api:POST /gameservers/disabled`
 - `api:POST /gameservers/killall`
+- `api:POST /gameservers/stopall`
 - `api:POST /gameservers/{check}`
 - `api:POST /gameservers/{id}/kill`
 - `api:POST /gameservers/{id}/launch`
