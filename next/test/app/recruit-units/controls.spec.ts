@@ -8,21 +8,21 @@ type Found = { at: string; problems: ControlProblem[] };
 
 const widths = [320, 375, 640, 768, 1024, 1280, 1440, 1920];
 
-async function routeReady(page: Page, path: string) {
+async function routeReady(page: Page, path: string, timeout?: number) {
     if (path === '/recruitment') {
-        await expect(page.getByTestId('applicant-card').first()).toBeVisible();
-        if ((page.viewportSize()?.width ?? 0) < 640) await expect(page.getByRole('tab', { name: 'History' })).toBeVisible();
-        else await expect(page.getByRole('textbox', { name: 'Search history' })).toBeVisible();
+        await expect(page.getByTestId('applicant-card').first()).toBeVisible({ timeout });
+        if ((page.viewportSize()?.width ?? 0) < 640) await expect(page.getByRole('tab', { name: 'History' })).toBeVisible({ timeout });
+        else await expect(page.getByRole('textbox', { name: 'Search history' })).toBeVisible({ timeout });
     } else if (path.startsWith('/recruitment/')) {
-        await expect(page.getByTestId('application-dates')).toBeVisible();
+        await expect(page.getByTestId('application-dates')).toBeVisible({ timeout });
         const chat = (page.viewportSize()?.width ?? 0) < 640 ? /SR1 chat/ : /Recruiter chat/;
-        await expect(page.getByRole('tab', { name: chat })).toBeVisible();
+        await expect(page.getByRole('tab', { name: chat })).toBeVisible({ timeout });
     } else if (path === '/units/air-troop') {
-        await expect(page.getByRole('heading', { name: 'Air Troop' })).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Back' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Air Troop' })).toBeVisible({ timeout });
+        await expect(page.getByRole('button', { name: 'Back' })).toBeVisible({ timeout });
     } else {
-        await expect(page.getByTestId('orbat').locator('.u8n').first()).toBeVisible();
-        await expect(page.getByRole('navigation', { name: 'ORBAT views' }).getByRole('link', { name: 'Auxiliary ORBAT' })).toBeAttached();
+        await expect(page.getByTestId('orbat').locator('.u8n').first()).toBeVisible({ timeout });
+        await expect(page.getByRole('navigation', { name: 'ORBAT views' }).getByRole('link', { name: 'Auxiliary ORBAT' })).toBeAttached({ timeout });
     }
 }
 
@@ -61,7 +61,7 @@ test('route audit rejects a failed recruitment response', async ({ page }) => {
     await mockApi(page, recruiterOptions({ failActive: true }).mock);
     await page.goto('/recruitment');
     await expect(page.getByText('Active applications failed to load')).toBeVisible();
-    await expect(routeReady(page, '/recruitment')).rejects.toThrow();
+    await expect(routeReady(page, '/recruitment', 400)).rejects.toThrow('applicant-card');
 });
 
 test('recruitment dialogs and tabs have only real controls', async ({ page }) => {
