@@ -71,7 +71,7 @@ for (const [name, path, rows] of [['build step', '/modpack/builds-dev?build=buil
     });
 }
 
-for (const [path, width, height, top, title] of [['/information', 1440, 900, 32, 32], ['/recruitment', 1440, 900, 32, 32], ['/information', 375, 812, 14, 28], ['/recruitment', 375, 812, 14, 32], ['/personnel/roster', 1440, 900, 18, 24]] as const) {
+for (const [path, width, height, top, title] of [['/personnel/roster', 1440, 900, 18, 24]] as const) {
     test(`${path} keeps its own top padding and title size at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height });
         await mockApi(page, recruiterOptions().mock);

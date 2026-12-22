@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 export type SelectOption = { value: string; label: string; content?: ReactNode };
@@ -12,7 +12,7 @@ export function Select<T extends string>({ id: controlId, label, options, value,
     const searchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const [open, setOpen] = useState(false);
     const [active, setActive] = useState(0);
-    const [position, setPosition] = useState({ left: 0, top: 0, width: 0 });
+    const [position, setPosition] = useState<{ left: number; top: number; width: number; maxHeight?: number }>({ left: 0, top: 0, width: 0 });
     const items = options.map(option => typeof option === 'string' ? { value: option, label: option } : option);
     const selected = items.findIndex(option => option.value === value);
 
@@ -35,6 +35,15 @@ export function Select<T extends string>({ id: controlId, label, options, value,
             window.removeEventListener('resize', close);
             window.removeEventListener('scroll', scroll, true);
         };
+    }, [open]);
+    useLayoutEffect(() => {
+        if (!open || !list.current || !button.current) return;
+        const { top, bottom } = button.current.getBoundingClientRect();
+        const height = list.current.offsetHeight;
+        const below = window.innerHeight - bottom;
+        if (height <= below) return;
+        const above = top > below;
+        setPosition(current => ({ ...current, top: above ? Math.max(0, top - height) : bottom, maxHeight: Math.min(height, above ? top : below) }));
     }, [open]);
     useEffect(() => () => clearTimeout(searchTimer.current), []);
     useEffect(() => {

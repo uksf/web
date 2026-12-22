@@ -3,7 +3,7 @@
     padding-top: 18px;
 }
 
-#main > :is(.info, .pers, .app-cmdreq, .app-command, .app-prof, .app-rec, .app-units, .modpack, .modpack-phone, .ops-servers),
+#main > :is(.info:where(:not(.info-docs)), .pers, .app-cmdreq, .app-command, .app-prof, .app-rec, .app-units, .modpack, .modpack-phone, .ops-servers),
 #main > .admin .pg,
 #main > #ops-root.ops-app .pg {
     gap: 16px;

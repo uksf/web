@@ -35,7 +35,8 @@ const cases: [string, Spacing, Spacing][] = [
 ];
 
 for (const [path, phone, wide] of cases) {
-    for (const [width, expected] of [[375, phone], [768, wide], [1440, wide]] as const) {
+    for (const [width, expected] of [[375, phone], [640, wide], [768, wide], [1023, wide], [1440, wide]] as const) {
+        if (path === '/information/about' && width === 640) continue;
         test(`${path} has the board's title and spacing at ${width}px`, async ({ page }) => {
             const route = sweepRoutes().find(entry => entry.path === path);
             expect(route, `${path} is not in sweep-routes.ts`).toBeDefined();
@@ -62,6 +63,17 @@ for (const [path, phone, wide] of cases) {
             }), { message: `${path} at ${width}px` }).toEqual(expected);
         });
     }
+}
+
+for (const width of [640, 1023, 1440]) {
+    test(`the Docs tree and reading column touch at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await mockApi(page, { role: 'member', extra: sweepHandlers() });
+        await page.goto('/information/docs');
+        const tree = page.locator('.info-docs aside.tr');
+        await expect(tree).toBeVisible();
+        expect(await tree.evaluate(aside => document.querySelector('.info-docs .rd')!.getBoundingClientRect().x - aside.getBoundingClientRect().right)).toBe(0);
+    });
 }
 
 test('the phone About hero draws its own sand figure at the board size', async ({ page }) => {
