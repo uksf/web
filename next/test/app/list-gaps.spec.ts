@@ -14,7 +14,7 @@ async function panelGaps(panel: Locator) {
         const between = (above: DOMRect, below: DOMRect) => Math.round(below.top - above.bottom);
         return {
             heading: between(heading, facts ?? rows[0]),
-            facts: facts ? between(facts, rows[0]) : 14,
+            facts: facts ? between(facts, rows[0]) : null,
             rows: rows.slice(1).map((row, index) => between(rows[index], row))
         };
     });
@@ -26,7 +26,7 @@ for (const width of [1440, 375]) {
         await mockApi(page, recruiterOptions().mock);
         await page.goto('/recruitment/tom');
         expect(await panelGaps(page.getByTestId('candidate')), 'Candidate').toEqual({ heading: 14, facts: 14, rows: [] });
-        expect(await panelGaps(page.getByTestId('experience')), 'Experience').toEqual({ heading: 14, facts: 14, rows: [0, 0] });
+        expect(await panelGaps(page.getByTestId('experience')), 'Experience').toEqual({ heading: 14, facts: null, rows: [0, 0] });
     });
 
     test(`the accepted application panels keep 14px between their blocks at ${width}px`, async ({ page }) => {
@@ -34,7 +34,7 @@ for (const width of [1440, 375]) {
         await openApplication(page, 'accepted');
         const panel = (name: string) => page.locator('.rvp').filter({ has: page.getByRole('heading', { name, exact: true }) });
         expect(await panelGaps(panel('Your details')), 'Your details').toEqual({ heading: 14, facts: 14, rows: [] });
-        expect(await panelGaps(panel('Experience')), 'Experience').toEqual({ heading: 14, facts: 14, rows: [0, 0] });
+        expect(await panelGaps(panel('Experience')), 'Experience').toEqual({ heading: 14, facts: null, rows: [0, 0] });
     });
 
     test(`kanban cards are separate rounded cards 8px apart at ${width}px`, async ({ page }) => {

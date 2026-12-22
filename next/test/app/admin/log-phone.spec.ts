@@ -3,13 +3,17 @@ import { adminApi, route } from './admin-mocks';
 import { auditRows, basicRows, discordRows, errorRows, paged } from './log-fixtures';
 import { variableItems } from './page-fixtures';
 
-async function openPhone(page: Page, path: string) {
+const longWord = 'co40_operation_long_winter_night_assault_on_the_northern_airfield_version_twelve.Altis.pbo';
+const longName = 'W'.repeat(32);
+const long = <T extends object>(rows: T[]) => rows.map(row => ({ ...row, message: longWord, who: longName, name: longName, instigatorName: longName }));
+
+async function openPhone(page: Page, path: string, shown = <T extends object>(rows: T[]) => rows) {
     await page.setViewportSize({ width: 375, height: 812 });
     await adminApi(page, recorder => [
-        route(recorder, 'get', '/logging/audit', paged(auditRows)),
-        route(recorder, 'get', '/logging/error', paged(errorRows)),
-        route(recorder, 'get', '/logging/basic', paged(basicRows)),
-        route(recorder, 'get', '/logging/discord', paged(discordRows)),
+        route(recorder, 'get', '/logging/audit', paged(shown(auditRows))),
+        route(recorder, 'get', '/logging/error', paged(shown(errorRows))),
+        route(recorder, 'get', '/logging/basic', paged(shown(basicRows))),
+        route(recorder, 'get', '/logging/discord', paged(shown(discordRows))),
         route(recorder, 'get', '/variables', variableItems)
     ]);
     await page.goto(path);
@@ -56,6 +60,32 @@ for (const [path, message, title, time, line] of pages) {
     });
 }
 
+for (const [path] of pages) {
+    test(`${path} keeps a long word and a long name inside the card at 375px`, async ({ page }) => {
+        await openPhone(page, path, long);
+        const card = page.locator('.qr').first();
+        await card.click();
+        await expect(card).toHaveAttribute('aria-expanded', 'true');
+        const cut = await card.evaluate((element, word) => {
+            const edge = element.getBoundingClientRect(), padding = parseFloat(getComputedStyle(element).paddingRight);
+            const message = [...element.querySelectorAll('p span')].find(span => span.textContent === word)!;
+            const range = document.createRange();
+            range.selectNodeContents(message);
+            const paragraph = element.querySelector('p')!.getBoundingClientRect();
+            const lines = [...range.getClientRects()];
+            const time = element.querySelector('.w .mono')!, panel = element.parentElement!;
+            return {
+                linesOutside: lines.filter(line => line.right > paragraph.right + 1 || line.bottom > paragraph.bottom + 1).length,
+                wraps: lines.length > 1,
+                timeOutside: time.getBoundingClientRect().right > edge.right - padding + 1,
+                timeLines: time.getClientRects().length,
+                sideways: panel.scrollWidth - panel.clientWidth
+            };
+        }, longWord);
+        expect(cut).toEqual({ linesOutside: 0, wraps: true, timeOutside: false, timeLines: 1, sideways: 0 });
+    });
+}
+
 test('/admin/errors opens the request detail and its copy control at 375px', async ({ page }) => {
     await openPhone(page, '/admin/errors');
     const card = page.locator('.qr').nth(2);
@@ -63,7 +93,6 @@ test('/admin/errors opens the request detail and its copy control at 375px', asy
     await expect(page.locator('.lx dl')).toContainText('URL/modpack/builds/963/rebuild');
     await expect(page.locator('.lx dl')).toContainText('ExceptionNullReferenceException');
     expect(await hitText(page.getByRole('button', { name: 'Copy entry' }))).toMatchObject({ start: true, end: true, inside: true });
-    if (process.env.PROBE_OUT) await page.screenshot({ path: `${process.env.PROBE_OUT}/errors-open.png` });
     await card.click();
     await expect(page.locator('.lx')).toHaveCount(0);
 });
