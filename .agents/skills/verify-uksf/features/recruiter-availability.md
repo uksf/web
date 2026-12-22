@@ -1,6 +1,6 @@
 # Recruiter availability
 
-The recruitment page has an SR1 State switch. Enabling it is blocked: the API only accepts a member of the shared recruiter unit. The base API already has `PUT /recruitment/recruiters/{accountId}/sr1-enabled`. The block is the same there. The base page was not driven.
+The recruitment page has an SR1 State switch. Enabling it is blocked: the API only accepts a member of the shared recruiter unit.
 
 ## Sub-features
 

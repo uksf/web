@@ -1,10 +1,10 @@
 # Game server editor
 
-An admin edits a stopped server that the run owns. An unchanged password stays the stored password. The edit does not start the server. The base page was not driven. The head proof is the saved record, not a claim about the base editor.
+An admin edits a stopped server that the run owns. An unchanged password stays the stored password. The edit does not start the server. The proof is the reopened dialog.
 
 ## Sub-features
 
-- The editor loads the stored password and admin password from `GET /gameservers/{id}` before save. Changing another field and submitting sends those loaded values back through `PATCH /gameservers`.
+- The editor loads the stored password and admin password from `GET /gameservers/{id}` before save. Changing another field and submitting sends those loaded values back through `PATCH /gameservers`. Both calls need the Admin permission.
 - The seeded server is not running, has no process id, and uses a port no other `gameServers` record uses. The drive changes "Headless clients required" from 0 to 1 and does not click launch.
 - `add-server-modal.fields.spec.ts` asserts an untouched password is hydrated and saved with the edited field.
 
@@ -27,7 +27,7 @@ An admin edits a stopped server that the run owns. An unchanged password stays t
 1. Apply the recorded fixtures and sign in again, then open the seeded server's edit dialog and wait until both password fields show the stored values.
 2. Set headless clients to 1 and submit.
 3. Fail if any request URL contains `/launch`.
-4. Reopen the dialog and check both passwords and the headless count. The evidence records that the passwords matched. It does not record the password values.
+4. Reopen the dialog and check both passwords and the headless count. The result JSON records that the passwords matched, not their values. The editor shows both passwords as plain text, so the pass and failure screenshots mask both fields.
 
 ## Data
 

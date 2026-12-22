@@ -55,6 +55,9 @@ try {
   ({ browser, page } = await launch(runId));
   watched = watchApi(page);
   const account = await ensureAccount(page, { runDir, runId, scripts, fresh: true });
+  await page.goto(`${WEB}/application?steamid=fail`);
+  await page.getByText("Steam failed to connect").waitFor();
+  await shot("application-fail");
   seed(runDir, scripts, runId, account.accountId, "prepare");
   recordOwnership(runDir, "fixtures");
   seed(runDir, scripts, runId, account.accountId, "apply");
@@ -72,7 +75,7 @@ try {
     pass: true,
     expect,
     profile,
-    applicationNotDriven: "Communications stays on TeamSpeak until the account has a TeamSpeak identity. Verify mode does not create one, so the application Steam button is not reached.",
+    applicationNotDriven: "Communications stays on TeamSpeak until the account has a TeamSpeak identity. POST /accounts/verify/comms sets TeamSpeak, Steam, and Discord together, so the application Steam button is not reached.",
     evidence,
     steps
   };

@@ -1,10 +1,10 @@
 # Discharge reinstatement
 
-Personnel can open a discharge and see Reinstate. The live submit is blocked: it writes shared state. On the base the reinstate route is `GET /discharges/reinstate/{id}`, not POST. The base drive also lists the discharge and does not click Reinstate.
+Personnel can open a discharge and see Reinstate. The live submit is blocked: it writes shared state. The write is `POST /discharges/reinstate/{id}`. A GET on that path answers 405.
 
 ## Sub-features
 
-- The discharges page lists the run's discharge and shows Reinstate when the account has the personnel permission and the discharge is not already reinstated.
+- The discharges page lists the run's discharge and shows a button that depends on the account's permission and the number of discharges in the collection (`personnel-discharges.component.html`). An account with the personnel permission sees Reinstate for fewer than 3 discharges. That button is disabled when the member is already reinstated or a reinstatement request exists. For 3 or more discharges the same account sees Request Reinstate when no reinstatement request exists, and neither button when one exists. An account without the personnel permission sees Request Reinstate, or no button when a request exists. Request Reinstate is disabled when the member is already reinstated. The drive covers only the first case, with one discharge and no request.
 - `POST /discharges/reinstate/{id}` updates the discharge collection and the account, assigns the member to the shared Basic Training unit, and writes notifications for other personnel. The drive does not click Reinstate.
 - `discharges.service.spec.ts` `reinstateDischarge calls correct endpoint` asserts the request the button would send.
 
@@ -23,7 +23,7 @@ Personnel can open a discharge and see Reinstate. The live submit is blocked: it
 `drive-reinstatement.mjs <run> <run-id> <scripts>`
 
 1. Sign in, or sign up if this drive is first. Apply the recorded fixtures, then sign in again so the token matches the promoted member.
-2. Open the discharges page and wait for the seeded discharge name and the Reinstate button.
+2. Open the discharges page and wait for the seeded discharge name. In that discharge's card, wait for the button named exactly Reinstate. Request Reinstate does not count.
 3. Do not click it. Fail if the page already posted `/discharges/reinstate`.
 4. The result is `blocked: true`. That is the safety block, not a successful reinstatement.
 
