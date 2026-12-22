@@ -27,6 +27,16 @@ function sameOccurrences(expected: Occurrence[], actual: Occurrence[]): boolean 
     return left.length === right.length && left.every((item, index) => item === right[index]);
 }
 
+export function conflictingIdentities(group: string, items: Occurrence[]): string[] {
+    const measures = new Map<string, string[]>();
+    for (const item of items) {
+        const seen = measures.get(item.identity) ?? [];
+        if (!seen.includes(item.measure)) seen.push(item.measure);
+        measures.set(item.identity, seen);
+    }
+    return [...measures.entries()].filter(([, seen]) => seen.length > 1).map(([identity, seen]) => `${group} identity ${identity} carries ${seen.join(' and ')}`);
+}
+
 export function groupFindings(findings: Finding[]): FindingGroup[] {
     const groups = new Map<string, FindingGroup>();
     for (const finding of findings) {

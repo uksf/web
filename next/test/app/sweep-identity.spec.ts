@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { groupFindings, unexplained, type KnownFinding } from './sweep-known';
+import { conflictingIdentities, groupFindings, unexplained, type KnownFinding } from './sweep-known';
 import { controlProblems } from './sweep-measure';
 
 const base = '<style>body{margin:0}*{box-sizing:border-box}input,button{display:block;border:0;padding:0;height:21px}</style>';
@@ -47,4 +47,18 @@ test('exchanged measurements of the same control in two records fail the sweep v
 
 test('an unchanged list in another order passes the sweep verdict', async ({ page }) => {
     expect(await verdict(page, backup('D:/Example/one', 200) + backup('D:/Example/two', 210), backup('D:/Example/two', 210) + backup('D:/Example/one', 200))).toBe('');
+});
+
+function backupEntry(path: string, nightlyWidth: number, subfolderWidth: number) {
+    return `<div class="en"><div class="erow"><i class="mi">folder</i><span class="mono">${path}</span><button type="button" class="mi dlx" aria-label="Stop backing up ${path}">delete_outline</button></div><div class="erow"><button type="button" class="chk2" role="switch" style="width:${nightlyWidth}px;height:20px"><span class="tg2"></span>In the nightly run</button><button type="button" class="chk2" role="checkbox" style="width:${subfolderWidth}px;height:20px"><i class="mi">check_box</i>Include subfolders</button></div></div>`;
+}
+
+test('nested backup rows that share an identity and differ in size are refused', async ({ page }) => {
+    const html = backupEntry('D:\\Example\\Folder 1', 134, 130) + backupEntry('D:\\Example\\Folder 2', 90, 80) + backupEntry('D:\\Example\\Folder 3', 110, 100);
+    const groups = await groupsOf(page, html);
+    const buttons = groups.find(group => group.invariant === 'size' && group.selector === 'button.chk2');
+    if (!buttons) throw new Error(`nested backup rows produced no button.chk2 size findings: ${groups.map(group => group.selector).join(', ')}`);
+    const conflicts = conflictingIdentities('size button.chk2', buttons.items);
+    const nightly = conflicts.find(item => item.includes('button.chk2 "In the nightly run" in "In the nightly runcheck_boxInclude subfolders"'));
+    expect(nightly, conflicts.join('\n') || 'no shared identity').toContain('carries 134x20 and 90x20');
 });

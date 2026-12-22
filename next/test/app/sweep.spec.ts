@@ -1,8 +1,11 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { mockApi } from './mock-api';
-import { groupFindings, knownFindings, unexplained, type Finding, type FindingGroup } from './sweep-known';
+import { conflictingIdentities, groupFindings, knownFindings, unexplained, type Finding, type FindingGroup } from './sweep-known';
 import { controlProblems } from './sweep-measure';
 import { routeMarkerShown } from './sweep-ready';
 import { sweepRoutes } from './sweep-routes';
@@ -21,6 +24,28 @@ test('every route has page text to look for and every known finding names a swep
     expect(routes.filter(route => !route.text).map(route => route.pattern), 'routes without a marker in sweep-routes.ts').toEqual([]);
     const swept = routes.map(route => route.path);
     expect(knownFindings.filter(entry => !swept.includes(entry.route)).map(entry => `${entry.id} ${entry.route}`), 'known findings for a route that is gone').toEqual([]);
+    const conflicts = knownFindings.flatMap(entry => Object.entries(entry.at).flatMap(([viewport, measured]) => conflictingIdentities(`${entry.id} ${entry.invariant} ${entry.selector} at ${viewport}`, measured.items ?? [])));
+    expect(conflicts, conflicts.join('\n')).toEqual([]);
+});
+
+test('a recorded group where one identity carries two measures is refused', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'sweep-record-'));
+    const identity = 'button.chk2 "In the nightly run" in "In the nightly runcheck_boxInclude subfolders"';
+    const recorded = { route: '/admin/backups', viewport: '1440x900', groups: [{ invariant: 'size', selector: 'button.chk2', count: 2, worst: 20, details: [], items: [{ identity, measure: '134x20' }, { identity, measure: '90x20' }] }] };
+    writeFileSync(join(folder, 'admin_backups-1440x900.json'), JSON.stringify(recorded));
+    const nextRoot = join(dirname(fileURLToPath(import.meta.url)), '../..');
+    let message = '';
+    try {
+        execFileSync('bun', ['test/app/sweep-record.ts', folder, join(folder, 'known.json')], { cwd: nextRoot, encoding: 'utf8' });
+    } catch (error) {
+        const stderr = error instanceof Error && 'stderr' in error ? String(error.stderr) : '';
+        message = `${error instanceof Error ? error.message : String(error)}\n${stderr}`;
+    } finally {
+        rmSync(folder, { recursive: true, force: true });
+    }
+    expect(message).toContain('/admin/backups size button.chk2 at 1440x900');
+    expect(message).toContain(identity);
+    expect(message).toContain('134x20 and 90x20');
 });
 
 test.describe.configure({ mode: 'parallel' });
