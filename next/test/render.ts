@@ -1,5 +1,6 @@
-import { expect, type Browser, type Page, type Route } from '@playwright/test';
+import { expect, type Browser, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { useDesignRuntime } from './design-runtime';
 import { origin } from './origin';
 
 export async function requireUsedFonts(page: Page) {
@@ -26,6 +27,17 @@ export async function requireUsedFonts(page: Page) {
     expect(failures, 'used font faces failed to load').toEqual([]);
 }
 
+export async function openPage(page: Page, failed: Promise<never>, path: string, board: boolean) {
+    await Promise.race([failed, (async () => {
+        await page.goto(`${origin}${board || path.startsWith('/design/') ? '' : '/__boards'}${path}`);
+        await page.locator(board ? '#dc-root' : '#root > *').waitFor();
+        if (board) await page.waitForFunction(() => [...document.querySelectorAll<HTMLCanvasElement>('canvas[data-px]')].every(canvas => {
+            const context = canvas.getContext('2d');
+            return context && context.getImageData(0, 0, canvas.width, canvas.height).data.some((value, index) => index % 4 === 3 && value !== 0);
+        }));
+    })()]);
+}
+
 export async function renderPage(browser: Browser, path: string, width: number, height: number, board = true) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'Europe/London', reducedMotion: 'reduce' });
     await context.addInitScript(() => {
@@ -37,33 +49,7 @@ export async function renderPage(browser: Browser, path: string, width: number, 
     const css = (await readFile('public/fonts/fonts.css', 'utf8')).replaceAll('/fonts/', `${origin}/fonts/`);
     await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: css }));
     await page.route('https://fonts.gstatic.com/**', route => route.abort());
-    const vendor = {
-        'react.production.min.js': new URL('./vendor/react.production.min.js', import.meta.url),
-        'react-dom.production.min.js': new URL('./vendor/react-dom.production.min.js', import.meta.url),
-        'babel.min.js': new URL('./vendor/babel.min.js', import.meta.url),
-    };
-    const serveVendor = async (route: Route) => {
-        const file = Object.entries(vendor).find(([name]) => route.request().url().includes(name))?.[1];
-        if (!file) return route.abort();
-        await route.fulfill({ contentType: 'text/javascript', body: await readFile(file) });
-    };
-    await page.route(/unpkg\.com/, serveVendor);
-    await page.route(`${origin}/vendor/**`, serveVendor);
-    await page.route('**/support.js', async route => {
-        const response = await route.fetch();
-        const body = (await response.text())
-            .replaceAll('https://unpkg.com/react@18.3.1/umd/react.production.min.js', `${origin}/vendor/react.production.min.js`)
-            .replaceAll('https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js', `${origin}/vendor/react-dom.production.min.js`)
-            .replaceAll('https://unpkg.com/@babel/standalone@7.29.0/babel.min.js', `${origin}/vendor/babel.min.js`)
-            .replaceAll('{ src: url, integrity: sri }', '{ src: url }');
-        await route.fulfill({ contentType: 'text/javascript', body });
-    });
-    await page.goto(`${origin}${board || path.startsWith('/design/') ? '' : '/__boards'}${path}`);
-    await page.locator(board ? '#dc-root' : '#root > *').waitFor();
-    if (board) await page.waitForFunction(() => [...document.querySelectorAll<HTMLCanvasElement>('canvas[data-px]')].every(canvas => {
-        const context = canvas.getContext('2d');
-        return context && context.getImageData(0, 0, canvas.width, canvas.height).data.some((value, index) => index % 4 === 3 && value !== 0);
-    }));
+    await openPage(page, (await useDesignRuntime(page, origin)).failed, path, board);
     await page.evaluate(async () => {
         const faces = ['400 16px "Archivo"', '500 16px "Archivo"', '600 16px "Archivo"', '700 16px "Archivo"', '800 16px "Archivo"', '400 16px "JetBrains Mono"', '500 16px "JetBrains Mono"', '600 16px "JetBrains Mono"', '700 16px "JetBrains Mono"', '400 16px "Material Icons"'];
         await Promise.all(faces.map(face => document.fonts.load(face)));
