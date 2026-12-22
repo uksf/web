@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     tags: ["dev-*"]
-    paths-ignore: ["next/**", ".github/workflows/deploy-next.yml"]
+    paths-ignore: ["next/**", ".agents/**", ".github/workflows/deploy-next.yml"]
   workflow_dispatch:
 
 permissions:
