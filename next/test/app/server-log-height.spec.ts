@@ -27,8 +27,10 @@ async function scrollTo(page: Page, log: Locator, top: number) {
 
 async function blanks(log: Locator) {
     return log.evaluate(element => {
+        element.scrollIntoView({ block: 'end' });
         const box = element.getBoundingClientRect();
-        const found: number[] = [];
+        const found: (number | string)[] = [];
+        if (box.top < 0 || box.bottom > window.innerHeight) found.push(`log spans ${box.top} to ${box.bottom} in a ${window.innerHeight}px viewport`);
         for (let y = box.top + 12; y < box.bottom - 20; y += 16) {
             const hits = document.elementsFromPoint(box.left + box.width / 2, y);
             if (!hits.some(hit => hit.closest('.lrow, .tapm'))) found.push(Math.round(y - box.top));

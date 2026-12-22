@@ -85,9 +85,9 @@ for (const [path, width, height, top, title] of [['/information', 1440, 900, 32,
 for (const width of [1440, 375]) {
     test(`Profile keeps 18px between its blocks at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
-        await mockApi(page);
+        await mockApi(page, recruiterOptions().mock);
         await page.goto('/profile');
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-        expect(await page.locator('.app-prof').evaluate(element => getComputedStyle(element).rowGap)).toBe('18px');
+        expect(await page.locator('#main').evaluate(element => getComputedStyle(element).rowGap)).toBe('18px');
     });
 }
