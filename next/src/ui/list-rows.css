@@ -30,18 +30,24 @@
 
 .app-shell .mBg { gap: 0 !important; }
 
-:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32:not(.op):not(.on):not(.t8) {
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32:not(.op):not(.on) {
     height: 32px !important;
     min-height: 32px !important;
     max-height: 32px !important;
     padding-block: 0 !important;
 }
 
-:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32:is(.op, .on),
-:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32.t8 {
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32:is(.op, .on) {
     min-height: 32px !important;
     height: auto !important;
     max-height: none !important;
+}
+
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.f42 {
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    padding-block: 0 !important;
 }
 
 :is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32:not(.op):not(.on):not(.t8) > * {

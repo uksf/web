@@ -110,7 +110,7 @@ export function BuildLog({
         <div className="lgb" ref={output} role="log" aria-label={step ? `${step.name} output` : 'Build output'}>
             {logs.length ? (
                 logs.map((item, lineIndex) => (
-                    <div key={lineIndex} data-line={lineIndex} className={item.text ? lineIndex === line ? 'lrow s32 on' : 'lrow s32' : ''} onClick={item.text ? () => selectLine(lineIndex) : undefined}>
+                    <div key={lineIndex} data-line={lineIndex} className={lineIndex === line ? 'lrow s32 on' : 'lrow s32'} onClick={item.text ? () => selectLine(lineIndex) : undefined}>
                         {summary.finished && item.text ? (
                             <button
                                 type="button"

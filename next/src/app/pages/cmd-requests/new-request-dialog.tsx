@@ -39,7 +39,7 @@ function PhoneDialog({ kind: initial, memberIds, onClose, onDone }: { kind?: Req
     return <div className="cmdreq-full" role="dialog" aria-modal="true" aria-label={kind ? kindLabel(kind) : 'New request'} ref={ref} tabIndex={-1}>
         <div className="fsh"><button type="button" className="ib" aria-label={kind && !initial ? 'Back' : 'Close'} onClick={back}><i className="mi" aria-hidden="true">{kind && !initial ? 'arrow_back' : 'close'}</i></button><h2 className="ttl3">{kind ? kindLabel(kind) : 'New request'}</h2></div>
         {kind ? <Form kind={kind} memberIds={memberIds} onDone={onDone} phone footer={state => <div className="fsf">{submitButton(state, true)}</div>} />
-            : <div className="tl2">{requestKinds.map(item => <button type="button" key={item.kind} onClick={() => setKind(item.kind)}><i className="mi" style={{ color: item.colour }} aria-hidden="true">{item.icon}</i><span className="f">{item.label}</span><i className="mi" aria-hidden="true">chevron_right</i></button>)}</div>}
+            : <div className="tl2">{requestKinds.map(item => <button type="button" className="lrow f42" key={item.kind} onClick={() => setKind(item.kind)}><i className="mi" style={{ color: item.colour }} aria-hidden="true">{item.icon}</i><span className="f">{item.label}</span><i className="mi" aria-hidden="true">chevron_right</i></button>)}</div>}
     </div>;
 }
 
