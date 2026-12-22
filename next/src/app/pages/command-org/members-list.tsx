@@ -5,7 +5,7 @@ import { memberName, type Member, type TreeNode } from './types';
 const depth = (value: number) => ({ '--d': value }) as CSSProperties;
 
 function MemberRow({ member, level, selected, onSelect }: { member: Member; level?: number; selected: boolean; onSelect: (member: Member) => void }) {
-    return <button type="button" className={`mBi${selected ? ' on' : ''}`} style={level === undefined ? undefined : depth(level)} aria-current={selected ? 'true' : undefined} onClick={() => onSelect(member)} data-testid="member-row">
+    return <button type="button" className={`lrow s56 mBi${selected ? ' on' : ''}`} style={level === undefined ? undefined : depth(level)} aria-current={selected ? 'true' : undefined} onClick={() => onSelect(member)} data-testid="member-row">
         <Flag nation={member.nation} /><b>{memberName(member)}</b><small>{member.roleObject?.name ?? ''}</small>
     </button>;
 }

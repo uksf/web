@@ -22,7 +22,7 @@ export function Last({ usage }: { usage?: Usage }) {
 }
 
 function Row({ file, usage, withMap, archived, actions }: { file: MissionFile; usage?: Usage; withMap: boolean; archived: boolean; actions: RowActions }) {
-    return <div className="tr" style={columns(withMap)} data-testid="file-row">
+    return <div className="lrow s42 p3 tr" style={columns(withMap)} data-testid="file-row">
         {withMap ? <span><MapTag map={file.map} /></span> : null}
         <span className="nm">{file.name}</span><span className="dim size">{fileSize(file.size)}</span><span className="mono">{shortDate(file.lastModified)}</span>
         <Last usage={usage} />

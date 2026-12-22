@@ -28,7 +28,7 @@ export function RankCard({ account, detailed, now }: { account: ProfileAccount; 
         <h2 id="rank-title">Rank and postings</h2>
         {steps.length ? <div className="rl"><ol className="rkl">{steps.map((step, index) => <li className={step.current ? 'rk cur' : 'rk'} key={`${step.rank}-${index}`}><span className="dot" /><b>{step.rank}</b><em>{step.date}</em></li>)}</ol></div> : null}
         {inRank ? <div className="tsub">{`Time in rank: ${inRank}`}</div> : null}
-        {moves.length ? <ol className="trl">{moves.map((move, index) => <li className={move.current ? 'pt cur' : 'pt'} key={`${move.unit}-${index}`}><div className="tx"><b>{move.unit}</b>{detailed ? <span>{move.range}</span> : null}</div></li>)}</ol> : null}
+        {moves.length ? <ol className="trl">{moves.map((move, index) => <li className={move.current ? 'lrow s56 pt cur' : 'lrow s56 pt'} key={`${move.unit}-${index}`}><div className="tx"><b>{move.unit}</b>{detailed ? <span>{move.range}</span> : null}</div></li>)}</ol> : null}
     </section>;
 }
 

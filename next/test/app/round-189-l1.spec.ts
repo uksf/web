@@ -118,7 +118,7 @@ test('personnel phone titles keep the base height on Discharges, Roster and LOAs
     await expect(page.locator('.phr nav')).toBeVisible();
 });
 
-test('desktop Variables, Members, Releases and Dev builds share an 8px inset and a 2px gap', async ({ page }) => {
+test('desktop Variables, Members, Releases and Dev builds share an 8px inset with no gap between rows', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const measure = () => {
         const list = document.querySelector('[data-measure]');
@@ -143,8 +143,8 @@ test('desktop Variables, Members, Releases and Dev builds share an 8px inset and
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/command/members');
     await expect(page.getByTestId('member-row').first()).toBeVisible();
-    await expect(page.locator('.mFp .m6t')).toHaveCSS('padding-top', '0px');
-    await expect(page.locator('.mFp .m6t')).toHaveCSS('padding-left', '0px');
+    await expect(page.locator('.mFp .m6t')).toHaveCSS('padding-top', '8px');
+    await expect(page.locator('.mFp .m6t')).toHaveCSS('padding-left', '8px');
     await page.setViewportSize({ width: 1440, height: 900 });
     await mockModpack(page, 'member');
     await page.goto('/modpack/releases');
@@ -153,7 +153,7 @@ test('desktop Variables, Members, Releases and Dev builds share an 8px inset and
     await page.goto('/modpack/builds-dev');
     await page.locator('.mbv .list-rows').evaluate(el => el.setAttribute('data-measure', ''));
     lists['Dev builds'] = await page.evaluate(measure);
-    for (const name of ['Variables', 'Members', 'Releases', 'Dev builds']) expect(lists[name], name).toEqual({ padding: '8px', gap: 2, inset: 9, expected: 9, divider: '1px' });
+    for (const name of ['Variables', 'Members', 'Releases', 'Dev builds']) expect(lists[name], name).toEqual({ padding: '8px', gap: 0, inset: 9, expected: 9, divider: '0px' });
 });
 
 async function tabTo(page: Page, selector: string) {

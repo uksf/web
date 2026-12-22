@@ -104,6 +104,29 @@ test('the build log selects the running step, streams lines and links a line', a
     await expect(page.getByRole('log', { name: 'Prep output' })).toBeVisible();
 });
 
+test('a log line in a running build opens from a click on the text', async ({ page }) => {
+    await mockModpack(page, 'member');
+    await page.goto('/modpack/builds-dev?build=build-964&log=true');
+    const log = page.getByRole('log', { name: 'Build UKSF output' });
+    await log.getByText('INFO Built uksf_weapons.pbo').click();
+    await expect(page).toHaveURL(/line=\d+/);
+    await expect(log.locator('.lrow.on')).toContainText('INFO Built uksf_weapons.pbo');
+});
+
+test('a log line in a running build opens from the keyboard', async ({ page }) => {
+    await mockModpack(page, 'member');
+    await page.goto('/modpack/builds-dev?build=build-964&log=true');
+    const log = page.getByRole('log', { name: 'Build UKSF output' });
+    const row = log.locator('.lrow', { hasText: 'INFO Built uksf_weapons.pbo' });
+    const line = row.getByRole('button', { name: /^Line \d+$/ });
+    await line.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/line=\d+/);
+    await expect(line).toHaveAttribute('aria-pressed', 'true');
+    await expect(row).toHaveClass(/\bon\b/);
+    expect((await row.boundingBox())?.height).toBe(32);
+});
+
 test('a finished build log keeps the selected step and line in the URL', async ({ page }) => {
     await mockModpack(page, 'member');
     await page.goto('/modpack/builds-dev?build=build-963&log=true&step=3');

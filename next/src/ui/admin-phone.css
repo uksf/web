@@ -9,10 +9,11 @@
 .admin.phone .qr{padding:10px 14px;border-top:1px solid var(--rule)}
 .admin.phone .qr:first-child{border-top:0}
 .admin.phone .qr.op{background:var(--wash)}
-.admin.phone .qr .w{display:flex;justify-content:space-between;font-size:13px;color:var(--dust)}
-.admin.phone .qr .w b{color:var(--text);font-weight:600}
-.admin.phone .qr p{margin:3px 0 0;font-size:14px;line-height:1.4;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.admin.phone .qr.op p{display:block}
+.admin.phone .qr .w{display:flex;gap:8px;justify-content:space-between;font-size:13px;color:var(--dust)}
+.admin.phone .qr .w b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-weight:600}
+.admin.phone .qr .w .mono{flex:none}
+.admin.phone .qr p{margin:3px 0 0;font-size:14px;line-height:1.4;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.admin.phone .qr.op p{display:block;white-space:pre-wrap}
 .admin.phone .tbp{position:absolute;z-index:6;left:0;right:0;bottom:0;height:72px;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:12px}
 .admin.phone .tbp a{flex:1 1 0%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--dust)}
 .admin.phone .tbp a.on{color:var(--gold);font-weight:700}

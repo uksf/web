@@ -1,62 +1,107 @@
-.list-rows { padding: 8px; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow {
+    box-sizing: border-box !important;
+    flex-shrink: 0 !important;
+    align-items: center;
+    align-content: center;
+    margin-block: 0 !important;
+    border-top: 0 !important;
+    border-bottom: 1px solid rgba(255, 240, 210, 0.06) !important;
+    border-radius: 0 !important;
+}
 
-.list-rows > a,
-.list-rows.gl > button,
-.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr):not(.lh):not(.th) {
-    border-radius: 6px !important;
-    border-left: 0 !important;
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow:not(.tile) {
     box-shadow: none !important;
-    margin-bottom: 2px;
-    border-top: 1px solid rgba(255, 240, 210, 0.08);
 }
 
-.list-rows :is(a, button) { cursor: pointer !important; }
-
-.list-rows > a:first-child,
-.list-rows > :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr:not(.th)):first-child {
-    border-top-color: transparent;
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow:is(.op, .on) {
+    align-items: start;
 }
 
-.list-rows > a.on,
-.list-rows > a[aria-current='page'],
-.list-rows > a[aria-current='true'],
-.list-rows.gl > button.on,
-.list-rows.gl > button[aria-pressed='true'],
-.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr):not(.lh):not(.th).on,
-.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td):not(.lh)[aria-current='true'],
-.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td):not(.lh)[aria-current='page'] {
-    background: rgba(254, 196, 0, 0.1) !important;
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow:not(.nest):not(.tile):last-child,
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow:not(.nest):not(.tile):last-child:hover,
+.app-shell .pn:is(.p1dl, .p4list) > :last-child > .lrow.nest:last-child,
+.app-shell .pn:is(.p1dl, .p4list) > :last-child > .lrow.nest:last-child:hover {
+    border-bottom-color: transparent !important;
 }
 
-.list-rows > a:hover,
-.list-rows.gl > button:hover,
-.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr):not(.lh):not(.th):hover {
-    background: rgba(255, 240, 210, 0.05) !important;
+:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.list-rows, .list-flush) { row-gap: 0 !important; }
+
+.app-shell .mBg { gap: 0 !important; }
+
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32:not(.op):not(.on) {
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    padding-block: 0 !important;
 }
 
-.list-rows > a:is(:hover, .on, [aria-current='page'], [aria-current='true']),
-.list-rows :is(.lr, .cla, .p1dr, .mBi, .mwr, .u7n, .td, .tr):not(.lh):not(.th):is(:hover, .on, [aria-current='page'], [aria-current='true']),
-.list-rows > a:is(:hover, .on) + a,
-.list-rows > :is(.lr, .cla, .mBi, .mwr, .u7n, .td, .tr):is(:hover, .on) + :is(.lr, .cla, .mBi, .mwr, .u7n, .td, .tr),
-.list-rows > div:has(:is(.p1dr:hover, .p1dr.on)) + div > .p1dr {
-    border-top-color: transparent;
-    border-bottom-color: transparent;
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32:is(.op, .on) {
+    min-height: 32px !important;
+    height: auto !important;
+    max-height: none !important;
 }
 
-.mbv .list-rows > a { margin-bottom: 6px; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.f42 {
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    padding-block: 0 !important;
+}
+
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32:not(.op):not(.on) > * {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32:is(.op, .on) > span {
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s42 { min-height: 42px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s56 { min-height: 56px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s74 { min-height: 74px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.p0 { padding-block: 0 !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.p1 { padding-block: 1px !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.p2 { padding-block: 2px !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.p3 { padding-block: 3px !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.p4 { padding-block: 4px !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.p5 { padding-block: 5px !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.p55 { padding-block: 5.5px !important; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.p57 { padding-block: 5px 7px !important; }
+
+.app-shell .lrow.hsx > span { display: flex; align-items: center; }
+.app-shell .lrow.pwk > .t { margin-block: -3px; }
+.app-shell .lrow.pwk > .acts:not(:empty) { margin-bottom: 6px; }
+
+@media (min-width: 640px) and (max-width: 1023px) {
+    .app-shell .lrow.t56 { min-height: 56px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; }
+    .app-shell .lrow.t74 { min-height: 74px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; }
+}
+
+@media (max-width: 639px) {
+    .app-shell .lrow.m56 { min-height: 56px !important; height: auto !important; max-height: none !important; padding-block: 6px !important; }
+    .app-shell .lrow.m56.col {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: stretch !important;
+        gap: 0 !important;
+        padding-block: 5px !important;
+    }
+}
+
+.app-shell .pn:is(.gl, .m6t).list-rows { padding: 8px !important; }
 
 @media (min-width: 1024px) {
-    .app-shell .admin .gl.list-rows,
-    .app-shell .app-command .m6t.list-rows,
-    .app-shell .modpack .sc10.list-rows { padding: 8px; }
-    .app-shell .modpack .sc10.list-rows > a,
-    .app-shell .mbv .list-rows > a { margin-bottom: 0; }
+    .app-shell .modpack .sc10.list-rows { padding: 8px !important; }
 }
 
-.admin .gl.list-rows,
-.admin.phone .gl.list-rows { padding: 6px 0; }
-
-.app-shell .list-rows :is(a, button):focus-visible {
-    outline: 2px solid #e0c27a;
-    outline-offset: -2px;
-}
+.app-shell .trb.list-rows { padding: 8px !important; }
+.app-shell .list-rows :is(a, button) { cursor: pointer; }
+.app-shell .list-rows .lrow:hover { background: rgba(255, 240, 210, 0.05) !important; }
+.app-shell .list-rows .lrow:is(.on, [aria-current='page'], [aria-current='true'], [aria-pressed='true']) { background: rgba(254, 196, 0, 0.1) !important; }
+.app-shell .list-rows :is(a, button):focus-visible { outline: 2px solid #e0c27a; outline-offset: -2px; }

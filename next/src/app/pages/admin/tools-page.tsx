@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
+import { RunningDots } from '../../../ui/running-dots';
 import { Select } from '../../../ui/select';
 import { useAuth, useAuthState } from '../../../core/auth-context';
 import { isAbort } from '../../../core/auth';
@@ -59,7 +60,7 @@ function Impersonate() {
     return <div className="pn imp"><div className="ar">Super admin only</div><b style={{ fontSize: 15 }}>Impersonate an account</b>{options.length
         ? <Select className="inp2" value={account || options[0].value} options={options} onChange={setAccount} label="Select account to impersonate">{name ? <span className="val">{name}</span> : <span className="ph">Select account to impersonate</span>}<span className="f" /><i className="mi">arrow_drop_down</i></Select>
         : <div className="inp2"><span className="ph">{accounts.isPending ? 'Loading accounts' : 'No accounts'}</span></div>}
-        <button type="button" className="gb" style={{ alignSelf: 'flex-start' }} disabled={!account || pending} onClick={impersonate}>{pending ? <span className="spin" role="status" aria-label="Impersonating" /> : null}Impersonate</button></div>;
+        <div className="impa"><button type="button" className="gb" disabled={!account || pending} onClick={impersonate}>Impersonate</button>{pending ? <RunningDots label="Impersonating" /> : null}</div></div>;
 }
 
 export function ToolsPage() {
@@ -79,8 +80,8 @@ export function ToolsPage() {
     const start = (tool: Tool) => tool.confirm ? setConfirm({ ...tool.confirm, onConfirm: () => run(tool) }) : run(tool);
     return <AdminPage tab="Tools" overlay={confirm ? <AdminDialog confirm={confirm} onClose={() => setConfirm(undefined)} /> : null}>
         <div className="uid">Your account ID <span className="mono">{account?.id}</span></div>
-        <div className="tg">{groups.map(([icon, title, tools, disabled]) => <div className="pn tc" key={title}><h3><i className="mi">{icon}</i>{title}</h3>{tools.map(tool => <div className="tl" key={tool.name}><div className="f"><b>{tool.name}</b><small>{tool.detail}</small></div>{running.includes(tool.name)
-            ? <button type="button" className="gb run dis" aria-disabled="true"><span className="spin" role="status" aria-label={`${tool.name} running`} />Running</button>
+        <div className="tg">{groups.map(([icon, title, tools, disabled]) => <div className="pn tc" key={title}><h3><i className="mi">{icon}</i>{title}</h3>{tools.map(tool => <div className="lrow s74 tl" key={tool.name}><div className="f"><b>{tool.name}</b><small>{tool.detail}</small></div>{running.includes(tool.name)
+            ? <><button type="button" className="gb run dis" aria-disabled="true" aria-label={`Running ${tool.name}`}>Running</button><RunningDots label={`${tool.name} running`} /></>
             : <button type="button" className="gb run" disabled={disabled} aria-label={`Run ${tool.name}`} onClick={() => start(tool)}><i className="mi">play_arrow</i>Run</button>}</div>)}</div>)}
             {permissions.includes('SUPERADMIN') ? <Impersonate /> : null}</div>
     </AdminPage>;

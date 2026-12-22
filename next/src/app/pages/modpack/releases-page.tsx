@@ -26,7 +26,7 @@ function ReleaseList({ releases, selected, admin, onNew, newDisabled }: { releas
                     <Link
                         to={`?version=${encodeURIComponent(release.version)}`}
                         replace
-                        className={release.version === selected ? 'on' : ''}
+                        className={release.version === selected ? 'lrow s42 on' : 'lrow s42'}
                         aria-current={release.version === selected ? 'page' : undefined}
                         key={release.version}
                     >
@@ -64,7 +64,7 @@ function PhoneList({ releases, admin, onNew, newDisabled }: { releases: Release[
             ) : null}
             <div className="pn mpk-list">
                 {releases.map((release) => (
-                    <Link to={`?version=${encodeURIComponent(release.version)}`} className="prow" key={release.version}>
+                    <Link to={`?version=${encodeURIComponent(release.version)}`} className="lrow s56 p5 prow" key={release.version}>
                         <span className="t">
                             <b>{release.version}</b>
                             {release.isDraft ? <span className="dr">Draft</span> : null}

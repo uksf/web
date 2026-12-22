@@ -10,7 +10,8 @@ test('Audit loads the first page from the API, pages forward and opens an entry'
     await expect(page.getByText('1,482 entries')).toBeVisible();
     expect(recorder.last('GET', '/logging/audit')?.query).toEqual({ page: '1', pageSize: '25', sortDirection: '1', sortField: 'timestamp', filter: '' });
     await expect(page.locator('.lr:not(.lh)')).toHaveCount(auditRows.length);
-    await expect(page.locator('.lr:not(.lh)').first()).toContainText("26 Oct 2026, 21:08SqnLdr.Hartley.JGame server stopped 'Main'");
+    await expect(page.locator('.lr:not(.lh) .mono').first()).toHaveText('26 Oct 2026, 21:08:17');
+    await expect(page.locator('.lr:not(.lh)').first()).toContainText("SqnLdr.Hartley.JGame server stopped 'Main'");
     await expect(page.getByText('1 – 25 of 1,482')).toBeVisible();
     await page.locator('.lr:not(.lh)').nth(4).click();
     await expect(page.locator('.lr.op')).toContainText('Discharge request approved');
@@ -40,6 +41,25 @@ test('Audit refreshes when the admin hub sends a new log', async ({ page }) => {
     rows = auditRows;
     hubs.send('admin', 'ReceiveLog', {});
     await expect(page.locator('.lr:not(.lh)')).toHaveCount(auditRows.length);
+});
+
+test('desktop log times show seconds on Audit, Errors, Logs and Discord', async ({ page }) => {
+    await adminApi(page, recorder => [
+        route(recorder, 'get', '/logging/audit', paged(auditRows)),
+        route(recorder, 'get', '/logging/error', paged(errorRows)),
+        route(recorder, 'get', '/logging/basic', paged(basicRows)),
+        route(recorder, 'get', '/logging/discord', paged(discordRows))
+    ]);
+    const times = [
+        ['/admin/audit', '26 Oct 2026, 21:08:17'],
+        ['/admin/errors', '23 Oct 2026, 01:52:54'],
+        ['/admin/logs', '26 Oct 2026, 18:54:25'],
+        ['/admin/discord', '17 Oct 2026, 14:23:00']
+    ] as const;
+    for (const [path, time] of times) {
+        await page.goto(path);
+        await expect(page.locator('.lr:not(.lh) .mono').first(), path).toHaveText(time);
+    }
 });
 
 test('Errors open to show the request detail', async ({ page }) => {

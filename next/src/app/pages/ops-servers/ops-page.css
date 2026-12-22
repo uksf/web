@@ -47,7 +47,7 @@
 .ops-page .dd.fm .o { width: 100%; }
 .ops-page .ldg { display: flex; align-items: center; gap: 10px; padding: 24px; color: var(--quiet); font-size: 14px; }
 .ops-page .pick .val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ops-page .lrow .pick { min-width: 0; }
+.ops-page .launch-row .pick { min-width: 0; }
 .ops-page .dd { right: 122px; max-height: 380px; overflow: auto; }
 .ops-page.ops-phone .dd { right: 0; }
 .ops-page .vl4 a { cursor: pointer; }

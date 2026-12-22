@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mockApi } from './mock-api';
 import { homeData } from './home/home-fixtures';
+import type { SandTone } from '../../src/ui/sand';
+import type {} from './sand-harness';
 
-type Harness = { listeners: () => string[]; unmount: () => void };
-type SandWindow = Window & { sandBase?: Record<string, Uint8ClampedArray>; sandHarness?: Harness; frameWork?: number[] };
+type SandWindow = Window & { sandBase?: Record<string, Uint8ClampedArray>; frameWork?: number[] };
 
 const hero = '[data-testid="hero"] canvas[data-sand]';
 const pageDust = '.app-shell > .fx canvas[data-sand]';
@@ -116,14 +117,16 @@ test('nothing moves under reduced motion', async ({ page }) => {
     expect(errors).toEqual([]);
 });
 
-async function openHarness(page: Page, tone: string | null, noAo: boolean) {
+async function openHarness(page: Page, tone: SandTone | null, noAo: boolean) {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await mockApi(page, { role: 'guest' });
-    await page.goto('/login');
-    await page.evaluate(async ({ tone, noAo }) => {
-        const harness = await import('/test/app/sand-harness.tsx' as string);
-        (window as SandWindow).sandHarness = harness.mountSand(tone, noAo);
-    }, { tone, noAo });
+    await page.route('**/sand-harness', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><body><script type="module" src="/test/app/sand-harness.tsx"></script></body>' }));
+    await page.goto('/sand-harness');
+    await page.waitForFunction(() => 'mountSand' in window);
+    await mountTone(page, tone, noAo);
+}
+
+async function mountTone(page: Page, tone: SandTone | null, noAo: boolean) {
+    await page.evaluate(({ tone, noAo }) => { window.sandHarness = window.mountSand(tone, noAo); }, { tone, noAo });
     await expect(page.locator('.harness-sand')).toHaveAttribute('data-ready', '1');
 }
 
@@ -150,22 +153,14 @@ test('tone sets the grain colour, and the no-AO hero draws the contour in the op
     const plain = await grainDrift(page, '#e2cd9f');
     expect(plain.grains).toBe(true);
     expect(plain.near).toBeGreaterThan(200);
-    await page.evaluate(() => (window as SandWindow).sandHarness!.unmount());
-    await page.evaluate(async () => {
-        const harness = await import('/test/app/sand-harness.tsx' as string);
-        (window as SandWindow).sandHarness = harness.mountSand('main', false);
-    });
-    await expect(page.locator('.harness-sand')).toHaveAttribute('data-ready', '1');
+    await page.evaluate(() => window.sandHarness!.unmount());
+    await mountTone(page, 'main', false);
     const gold = await grainDrift(page, '#fec400');
     expect(gold.grains).toBe(true);
     expect(gold.near).toBeGreaterThan(200);
     expect((await grainDrift(page, '#e2cd9f')).near).toBeLessThan(gold.near);
-    await page.evaluate(() => (window as SandWindow).sandHarness!.unmount());
-    await page.evaluate(async () => {
-        const harness = await import('/test/app/sand-harness.tsx' as string);
-        (window as SandWindow).sandHarness = harness.mountSand('training', true);
-    });
-    await expect(page.locator('.harness-sand')).toHaveAttribute('data-ready', '1');
+    await page.evaluate(() => window.sandHarness!.unmount());
+    await mountTone(page, 'training', true);
     const training = await grainDrift(page, '#8aa4c0');
     expect(training.grains).toBe(true);
     expect(training.near).toBeGreaterThan(200);
@@ -174,9 +169,9 @@ test('tone sets the grain colour, and the no-AO hero draws the contour in the op
 test('unmount removes the sand listeners', async ({ page }) => {
     const errors = watchErrors(page);
     await openHarness(page, 'side', false);
-    expect(await page.evaluate(() => (window as SandWindow).sandHarness!.listeners())).toEqual(['pointerdown', 'pointerleave', 'pointermove']);
+    expect(await page.evaluate(() => window.sandHarness!.listeners())).toEqual(['pointerdown', 'pointerleave', 'pointermove']);
     await page.mouse.move(400, 380, { steps: 5 });
-    await page.evaluate(() => (window as SandWindow).sandHarness!.unmount());
-    expect(await page.evaluate(() => (window as SandWindow).sandHarness!.listeners())).toEqual([]);
+    await page.evaluate(() => window.sandHarness!.unmount());
+    expect(await page.evaluate(() => window.sandHarness!.listeners())).toEqual([]);
     expect(errors).toEqual([]);
 });

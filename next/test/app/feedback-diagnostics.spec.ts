@@ -24,6 +24,7 @@ const audit = log('audit', message => ({ who: 'Hartley', message }));
 const discord = log('discord', message => ({ discordUserEventType: 4, instigatorId: '1', instigatorName: 'Hartley', channelName: '', name: '', message }));
 const steam = errorLog(secret => ({ url: `/steamconnection/challenge/${secret}` }));
 const openFirst = (page: Page) => page.locator('.lr:not(.lh), .qr').first().click();
+const cardMessage = (page: Page) => page.locator('.qr p').first().locator(':scope > span').last();
 const lastSpan = (page: Page) => page.locator('.lr:not(.lh)').first().locator(':scope > span').last();
 const builds = (secret: () => string) => {
     const data = defaultData();
@@ -42,7 +43,11 @@ const cases: Case[] = [
     { name: 'a JWT in an open error message', path: '/admin/errors', secrets: jwts, handlers: errorLog(message => ({ message })), show: openFirst, target: lastSpan },
     { name: 'a JWT in the audit log', path: '/admin/audit', secrets: jwts, handlers: audit, target: lastSpan },
     { name: 'a bearer credential in an open audit entry', path: '/admin/audit', secrets: bearers, handlers: audit, show: openFirst, target: lastSpan },
-    { name: 'a bearer credential in an open phone audit card', path: '/admin/audit', size: phone, secrets: bearers, handlers: audit, show: openFirst, target: page => page.locator('.qr p').first() },
+    { name: 'a bearer credential in an open phone audit card', path: '/admin/audit', size: phone, secrets: bearers, handlers: audit, show: openFirst, target: cardMessage },
+    { name: 'a JWT in an open phone error card', path: '/admin/errors', size: phone, secrets: jwts, handlers: errorLog(message => ({ message })), show: openFirst, target: cardMessage },
+    { name: 'a Steam challenge path in an open phone error card', path: '/admin/errors', size: phone, secrets: opaque, handlers: steam, show: openFirst, target: page => page.locator('dd').first() },
+    { name: 'a bearer credential in a phone application log card', path: '/admin/logs', size: phone, secrets: bearers, handlers: log('basic', message => ({ message })), target: cardMessage },
+    { name: 'a deleted message in a phone Discord card', path: '/admin/discord', size: phone, secrets: lines, handlers: discord, target: cardMessage },
     { name: 'a bearer credential in the application log', path: '/admin/logs', secrets: bearers, handlers: log('basic', message => ({ message })), target: lastSpan },
     { name: 'a bearer credential in the tablet application log', path: '/admin/logs', size: tablet, secrets: bearers, handlers: log('basic', message => ({ message })), target: lastSpan },
     { name: 'a deleted message in the Discord log', path: '/admin/discord', secrets: lines, handlers: discord, target: lastSpan },
@@ -99,7 +104,7 @@ test('a log keeps its time, level and row positions in the stored copy', async (
         const { secretNode } = await import(path);
         return [...node.children].map(cell => secretNode(cell) ? 'hidden' : cell.textContent);
     }, '/src/app/shell/feedback-redact.ts');
-    expect(copied).toEqual(['7 Dec 2026, 10:00', 'INFO', 'hidden']);
+    expect(copied).toEqual(['7 Dec 2026, 10:00:00', 'INFO', 'hidden']);
 });
 
 test('a long build log is back at its scroll position after a capture', async ({ page }) => {
@@ -107,7 +112,8 @@ test('a long build log is back at its scroll position after a capture', async ({
     await allow(page, [], { role: 'admin', extra: builds(() => 'long output\n'.repeat(300)) });
     await page.goto(`/modpack/builds-dev?build=${failedBuild}&log=true`);
     const log = page.getByRole('log');
-    await expect(log).toContainText('long output');
+    await log.locator('[data-line]').filter({ hasText: 'long output' }).last().click();
+    await log.evaluate(node => { node.scrollTop = node.scrollHeight; });
     const position = () => log.evaluate(node => node.scrollTop);
     await expect.poll(position).toBeGreaterThan(400);
     const before = await position();

@@ -126,7 +126,8 @@ export function HomePage() {
     const gallery = guest ? <Gallery /> : null;
     if (phone) return <div className="app-home phone" data-testid="home">{hero}{gallery}<Discord /><Teamspeak /></div>;
     return <div className="vh-m app-home" data-testid="home">
-        <div className="app-home-main">{hero}{gallery}</div>
+        {hero}
         <aside className="side" data-testid="sidebar"><Discord /><Teamspeak /></aside>
+        {gallery}
     </div>;
 }

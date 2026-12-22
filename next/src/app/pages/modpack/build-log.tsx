@@ -110,15 +110,15 @@ export function BuildLog({
         <div className="lgb" ref={output} role="log" aria-label={step ? `${step.name} output` : 'Build output'}>
             {logs.length ? (
                 logs.map((item, lineIndex) => (
-                    <div key={lineIndex} data-line={lineIndex} className={lineIndex === line ? 'on' : ''}>
-                        {summary.finished && item.text ? (
+                    <div key={lineIndex} data-line={lineIndex} className={lineIndex === line ? 'lrow s32 on' : 'lrow s32'} onClick={item.text ? () => selectLine(lineIndex) : undefined}>
+                        {item.text ? (
                             <button
                                 type="button"
                                 className="ln"
                                 title={lineIndex === line ? 'Deselect line' : 'Link to this line'}
                                 aria-label={`Line ${lineIndex + 1}`}
                                 aria-pressed={lineIndex === line}
-                                onClick={() => selectLine(lineIndex)}
+                                onClick={event => { event.stopPropagation(); selectLine(lineIndex); }}
                             >
                                 {lineIndex + 1}
                             </button>
@@ -209,13 +209,13 @@ export function BuildLog({
             </div>
             {build ? (
                 <div className="lgg">
-                    <nav className="pn lgs" aria-label="Build steps">
+                    <nav className="pn lgs list-flush" aria-label="Build steps">
                         {build.steps.map((item) => {
                             const itemStatus = stepStatus(item);
                             return (
                                 <button
                                     type="button"
-                                    className={item.index === index ? 'on' : ''}
+                                    className={item.index === index ? 'lrow s42 on' : 'lrow s42'}
                                     aria-current={item.index === index ? 'step' : undefined}
                                     style={tone(itemStatus.colour)}
                                     key={item.index}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ApiError } from '../../../core/api';
+import { RunningDots } from '../../../ui/running-dots';
 import { useCore } from '../../core-context';
 import { useApiQuery } from '../../query';
 import { PageFailed, QueryView } from '../../states';
@@ -20,7 +21,7 @@ const white = { color: '#f5f0e6' };
 
 function Runs({ runs }: { runs: BackupRun[] }) {
     if (!runs.length) return <div className="pn lt rt"><div className="est"><i className="mi">history</i><b>No backup runs yet</b><span>Run backup now starts the first one</span></div></div>;
-    return <div className="pn lt rt">{runs.map(run => <div className={run.state === failed ? 'rw fail tall' : 'rw'} key={run.id}>
+    return <div className="pn lt rt">{runs.map(run => <div className={run.state === failed ? 'lrow s42 rw fail tall' : 'lrow s42 rw'} key={run.id}>
         {run.state === running ? <span className="spin2" role="status" aria-label="Backup running" /> : <i className={run.state === failed ? 'mi bad' : 'mi ok'}>{run.state === failed ? 'error' : 'check_circle'}</i>}
         <span className="mono">{longDate(run.started)}</span><span className="mono" style={white}>{run.archiveName || 'Running…'}</span><span>{`${run.fileCount.toLocaleString('en-GB')} files`}</span><span>{megabytes(run.archiveBytes)}</span><i className="mi">{run.driveFileId ? 'cloud_done' : 'cloud_off'}</i>
         {run.state === failed && run.error ? <span data-feedback-secret className="er">{run.error}</span> : null}
@@ -83,7 +84,7 @@ function Backups({ entries, refetch }: { entries: BackupEntry[]; refetch: () => 
         );
     } });
     return <>
-        <div className="bh">{active ? <><button type="button" className="gd" disabled>Running…</button><span className="spin2" role="status" aria-label="Backup running" /></> : <button type="button" className="gd" disabled={!runsKnown} onClick={runNow}>Run backup now</button>}<button type="button" className="ib" aria-label="Refresh" onClick={() => { refetch(); void runsQuery.refetch(); }}><i className="mi">refresh</i></button></div>
+        <div className="bh">{active ? <><button type="button" className="gd" disabled>Running</button><RunningDots label="Backup running" /></> : <button type="button" className="gd" disabled={!runsKnown} onClick={runNow}>Run backup now</button>}<button type="button" className="ib" aria-label="Refresh" onClick={() => { refetch(); void runsQuery.refetch(); }}><i className="mi">refresh</i></button></div>
         <div className="ar">Recent runs</div>{runsQuery.isPending ? <div className="pn lt rt"><div className="est"><span className="spin2" role="status" aria-label="Loading runs" /></div></div> : runsQuery.isError ? <PageFailed title="Backup runs did not load" detail={runsQuery.error?.error} onRetry={() => void runsQuery.refetch()} /> : <Runs runs={runs} />}
         <div className="ar">What is backed up</div>
         <div className="bc"><BackupTree actions={actions} /><BackupEntries entries={entries} onUpdate={update} onDelete={entry => remove([entry], `Stop backing up '${entry.path}'?`)} /></div>

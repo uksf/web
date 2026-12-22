@@ -42,7 +42,7 @@ Last clean pass: web `4bbf2e8e` with API `f09f386d`, 2026-12-09. Not exercised l
 
 ## Known local failures
 
-- The home page's picture endpoint (`GET /instagram`) reads the folder named by the API variable `INSTAGRAM_LOCAL_CACHE`, a record in the database and not an environment variable (`InstagramService.cs` in `UKSF.Api.Integrations.Instagram`). When that folder does not exist on the host, it answers 200 with `[]`. Run `v20261221192054-c38c3c51dad788fd` on Arc got `200 []`, and its `api.log` had no error line that names Instagram. It does not affect the mapped features.
+- The home page's picture endpoint (`GET /instagram`) reads the folder named by the API variable `INSTAGRAM_LOCAL_CACHE`, a record in the database and not an environment variable (`InstagramService.cs` in `UKSF.Api.Integrations.Instagram`). When that folder does not exist on the host, it answers 200 with `[]`. A run on the Linux host on 2026-12-21 got `200 []`, and its `api.log` had no error line that names Instagram. It does not affect the mapped features.
 
 ## Not yet mapped
 

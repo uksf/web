@@ -2,7 +2,6 @@ const zone = 'Europe/London';
 
 const long = new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const short = new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
-const shortNoSeconds = new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const day = new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'short', year: 'numeric' });
 
 function parts(format: Intl.DateTimeFormat, at: string | Date) {
@@ -14,9 +13,9 @@ export function longDate(at: string | Date): string {
     return `${p.day} ${p.month} ${p.year}, ${p.hour}:${p.minute}`;
 }
 
-export function shortDate(at: string | Date, seconds = true): string {
-    const p = parts(seconds ? short : shortNoSeconds, at);
-    return `${p.day}/${p.month} ${p.hour}:${p.minute}${seconds ? `:${p.second}` : ''}`;
+export function shortDate(at: string | Date): string {
+    const p = parts(short, at);
+    return `${p.day}/${p.month} ${p.hour}:${p.minute}:${p.second}`;
 }
 
 const stamp = new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });

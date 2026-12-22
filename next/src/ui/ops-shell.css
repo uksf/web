@@ -1,5 +1,5 @@
 body:has(#ops-root) { background: var(--canvas); }
-#ops-root, #ops-root *:not(.img-logo, .ql-container, .ql-container *, .ql-editor, .ql-editor *) { all: revert; }
+#ops-root, #ops-root *:not(.img-logo, .ql-container, .ql-container *, .ql-editor, .ql-editor *, .phr, .phr *) { all: revert; }
 #ops-root, #ops-root * { box-sizing: border-box; }
 #ops-root a { text-decoration: none; }
 #ops-root .mi { font-family: var(--icon); font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; overflow-wrap: normal; direction: ltr; font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; }

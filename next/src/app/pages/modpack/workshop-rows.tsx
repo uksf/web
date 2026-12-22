@@ -3,7 +3,7 @@ import { steamPath } from './steam-path';
 import { Menu, type MenuItem } from './menu';
 import { hasError, modDetail, steamUrl, type SectionKey, type WorkshopMod } from './workshop-model';
 
-export type Action = { key: string; label: string; short?: string; icon: string; tone?: 'gold' | 'del'; run: () => void };
+export type Action = { key: string; label: string; short?: string; icon: string; text?: boolean; tone?: 'gold' | 'del'; run: () => void };
 
 function ModName({ name }: { name: string }) {
     return (
@@ -86,7 +86,7 @@ function Detail({ mod, section, datesFailed }: { mod: WorkshopMod; section: Sect
 export function Row({ mod, section, actions, datesFailed }: { mod: WorkshopMod; section: SectionKey; actions: Action[]; datesFailed: boolean }) {
     const [info, setInfo] = useState(false);
     return (
-        <div className="mwr" data-testid="workshop-mod">
+        <div className="lrow s42 p4 mwr" data-testid="workshop-mod">
             <b>
                 <button type="button" className="mpk-name" aria-expanded={info} onClick={() => setInfo(!info)}>
                     <ModName name={mod.name} />
@@ -97,8 +97,8 @@ export function Row({ mod, section, actions, datesFailed }: { mod: WorkshopMod; 
             </span>
             <span className="acts">
                 {actions.map((action) =>
-                    action.tone === 'gold' && action.key !== 'update' ? (
-                        <button type="button" className="gd" key={action.key} onClick={action.run}>
+                    (action.tone === 'gold' && action.key !== 'update') || action.text ? (
+                        <button type="button" className={action.text ? 'gb' : 'gd'} aria-label={action.text ? `${action.label} ${mod.name}` : undefined} key={action.key} onClick={action.run}>
                             {action.label}
                         </button>
                     ) : (
@@ -139,7 +139,7 @@ export function PhoneRow({ mod, section, actions, datesFailed }: { mod: Workshop
     ];
     const inline = actions.filter((action) => action.label !== 'Uninstall');
     return (
-        <div className="pwk" data-testid="workshop-mod">
+        <div className="lrow s56 p1 pwk" data-testid="workshop-mod">
             <span className="t">
                 <b>
                     <ModName name={mod.name} />

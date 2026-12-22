@@ -24,7 +24,7 @@ function Filter({ value, count, phone, onChange }: { value: string; count: numbe
 
 function VoiceList({ rows, selected }: { rows: VoiceGroup[]; selected?: string }) {
     return <div className="pn vl4 list-rows" data-testid="voice-list"><div className="add10"><Link to="?upload=1"><i className="mi">add</i>Upload voice</Link></div>
-        {rows.map(group => <Link className={group.voiceId === selected ? 'on' : ''} aria-current={group.voiceId === selected ? 'true' : undefined}
+        {rows.map(group => <Link className={group.voiceId === selected ? 'lrow s74 p3 on' : 'lrow s74 p3'} aria-current={group.voiceId === selected ? 'true' : undefined}
         to={voiceLink(group.voiceId)} key={group.voiceId}><b>{groupName(group)}</b><small>{group.voiceId}</small><MoodSummary group={group} /></Link>)}</div>;
 }
 
@@ -86,7 +86,7 @@ function NpcsView({ groups, layout, refetch }: { groups: VoiceGroup[]; layout: O
             ? <VoiceDetail group={group} actions={voiceActions(group)} phone />
             : <div className="ph4"><Filter value={filter} count={rows.length} phone onChange={setFilter} /><Hint />{banner}
             <div className="pl4" data-testid="voice-list">
-            {rows.map(row => <Link to={voiceLink(row.voiceId)} key={row.voiceId}><b>{groupName(row)}</b><small>{row.voiceId}</small><MoodSummary group={row} /></Link>)}</div>
+            {rows.map(row => <Link className="lrow s56 p5" to={voiceLink(row.voiceId)} key={row.voiceId}><b>{groupName(row)}</b><small>{row.voiceId}</small><MoodSummary group={row} /></Link>)}</div>
             {groups.length ? null : <div className="emp10"><i className="mi">record_voice_over</i>
             <b>There are no voices yet</b><span>Upload a voice sample to add the first one</span></div>}</div>;
         return <div className="p1body"><div className="rel"><div className="qo">{group && banner ? <div className="pd4">{banner}</div> : null}{body}</div>{dialog}</div></div>;

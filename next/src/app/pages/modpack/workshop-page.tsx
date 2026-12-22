@@ -78,8 +78,8 @@ export function WorkshopPage() {
     const actionsFor = (mod: WorkshopMod): Action[] => {
         const errorActions: Action[] = hasError(mod)
             ? [
-                  { key: 'error', label: 'View error', icon: 'error_outline', run: () => messages.show(mod.errorMessage || 'Unknown error') },
-                  ...(admin ? [{ key: 'retry', label: 'Retry', icon: 'refresh', run: () => post(mod, 'retry') }] : [])
+                  { key: 'error', label: 'View error', icon: 'error_outline', text: true, run: () => messages.show(mod.errorMessage || 'Unknown error') },
+                  ...(admin ? [{ key: 'retry', label: 'Retry', icon: 'refresh', text: true, run: () => post(mod, 'retry') }] : [])
               ]
             : [];
         if (!admin) return errorActions;

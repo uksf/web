@@ -30,13 +30,13 @@ export function MissionPicker({ missions, value, disabled, pending, onChange, on
     const launch = <button type="button" className={blocked ? 'b1 off' : 'b1'} disabled={blocked} onClick={onLaunch}>
         <i className={pending ? 'mi spin' : 'mi'}>{pending ? 'autorenew' : 'play_arrow'}</i>
         {pending ? 'Launching' : 'Launch'}</button>;
-    if (!open) return <div className="lrow">
+    if (!open) return <div className="launch-row">
         <button type="button" className="pick" role="combobox" aria-label="Mission" aria-expanded={false} aria-controls={listId} disabled={disabled || pending}
         onClick={() => { setActive(0); setOpen(true); }}>
         <span className={value ? 'val' : undefined}>{value ? missionLabel(value) : 'Select mission'}</span><i className="mi">arrow_drop_down</i></button>
         {launch}</div>;
     const header = needle ? `${shown.length} matching` : 'Latest missions';
-    return <><div className="lrow"><div className="pick">
+    return <><div className="launch-row"><div className="pick">
         <input className="val" role="combobox" aria-label="Mission" aria-expanded aria-controls={listId}
         aria-activedescendant={shown[active] ? `${listId}-${active}` : undefined} autoFocus placeholder="Type to filter" value={query}
         onChange={event => { setQuery(event.target.value); setActive(0); }} onKeyDown={keys}

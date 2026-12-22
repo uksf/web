@@ -79,7 +79,7 @@
 .app-rec .rvh{display:flex;align-items:center;gap:14px}
 .app-rec .rvh .bk{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:6px}
 .app-rec .rvh .bk .mi{font-size:22px;color:var(--text)}
-.app-rec .rvh h1{font-size:32px;margin:0;line-height:1.1}
+.app-rec .rvh h1{font-size:30px;margin:0;line-height:1.1}
 .app-rec .rvh .f{flex:1}
 .app-rec .rvh .who{display:flex;flex-direction:column;gap:6px}
 .app-rec .rvh .who small{font-size:13.5px;color:var(--dust)}

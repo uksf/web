@@ -15,6 +15,9 @@ const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 export const colourOf = (loa: Loa) => stateColours[loa.state] ?? 'late';
 export const covers = (loa: Loa, day: Day) => dayOf(loa.start) <= day && dayOf(loa.end) >= day;
+export const listed = (loa: Loa, day: Day | null) => loa.state !== 2 && (day === null || covers(loa, day));
+
+export const onLeave = (loas: Loa[], day: Day) => new Set(loas.filter(loa => listed(loa, day)).map(loa => loa.name)).size;
 
 export function tagsOf(loa: Loa): Tag[] {
     return [
@@ -32,7 +35,7 @@ function ganttRow(loa: Loa, start: Day, length: number, target: Day | null): Gan
     const from = dayOf(loa.start), to = dayOf(loa.end) + 1;
     const end = start + length;
     const tags = tagsOf(loa);
-    const dim = target !== null && !covers(loa, target);
+    const dim = !listed(loa, target);
     const left = Math.max(from, start), right = Math.min(to, end);
     if (right <= left) return { loa, dim, bar: null, label: null };
     const west = from < start, east = to > end;
@@ -67,7 +70,7 @@ export function buildStrips(loas: Loa[], today: Day, target: Day | null): Strips
     return {
         weeks: [shortDate(start), shortDate(start + 7)],
         head: days.map((day, index) => ({ letter: letters[index % 7], cls: `${kind(day)}${marker(day)}`.trim() })),
-        rows: loas.filter(loa => target === null || covers(loa, target)).map(loa => ({
+        rows: loas.filter(loa => target === null || listed(loa, target)).map(loa => ({
             loa, colour: colourOf(loa), tags: tagsOf(loa).filter(tag => tag.text !== 'Long term'),
             cells: days.map(day => `${covers(loa, day) ? 'on' : ''}${marker(day)}`.trim())
         }))

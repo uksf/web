@@ -111,11 +111,11 @@ export function BuildDetail({
     const stepList = steps.length ? (
         <>
             <h3>Steps</h3>
-            <div className={phone ? 'pn mpk-list' : 'mbs'}>
+            <div className={phone ? 'pn mpk-list' : 'mbs list-flush'}>
                 {steps.map((step) => {
                     const status = stepStatus(step);
                     return (
-                        <Link to={logLink(step.index + 1)} className={phone ? 'pstp' : step.running ? 'cur' : ''} style={tone(status.colour)} key={step.index}>
+                        <Link to={logLink(step.index + 1)} className={phone ? 'lrow s42 pstp' : step.running ? 'lrow s42 cur' : 'lrow s42'} style={tone(status.colour)} key={step.index}>
                             <span className={phone ? 'psn' : 'n'}>{step.index + 1}</span>
                             <i className="mi">{status.icon}</i>
                             {step.name}

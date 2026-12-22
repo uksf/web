@@ -45,7 +45,7 @@ export function PhoneFiles({ files, usage, view, counts, uploading, onView, onUp
             <span className="f" />
             <button type="button" className="b1" disabled={!!uploading} onClick={onUpload}><Icon name={uploading ? 'autorenew' : 'upload'} />{uploading ? 'Uploading' : 'Upload'}</button>
         </div>
-        {files.length ? <div className="ml3">{files.map(file => <div className="mr3" key={file.path} data-testid="file-row">
+        {files.length ? <div className="ml3">{files.map(file => <div className="lrow s74 p2 mr3" key={file.path} data-testid="file-row">
             <div><b className="nm">{file.name}</b><span className="mm3"><MapTag map={file.map} /><span>{`${shortDate(file.lastModified)} · ${fileSize(file.size)}`}</span></span><Last usage={usage.get(file.path)} /></div>
             <RowMenu file={file} archived={view.archived} actions={actions} />
         </div>)}</div> : <div className="empty3"><Icon name={view.filter ? 'search_off' : 'folder_off'} /><b>{view.filter ? `No missions match "${view.filter}"` : view.archived ? 'No archived missions' : 'No active missions'}</b></div>}

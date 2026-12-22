@@ -49,7 +49,7 @@ export function ConnectionsCard({ account, onConnect }: { account: ProfileAccoun
     const connected: Record<Service, boolean> = { Steam: !!account.steamname, Discord: !!account.discordId, TeamSpeak: !!account.teamspeakIdentities?.length };
     return <section className="pn" aria-labelledby="connections-title">
         <h2 id="connections-title">Connections</h2>
-        {connections.map(([icon, name]) => <div className="cnr" key={name}><i aria-hidden="true">{icon}</i><div className="tx"><b>{name}</b>{connected[name] ? <span className="ok">Connected</span> : <span>Not connected</span>}</div><button type="button" className="btn q sm" aria-label={`${connected[name] ? 'Reconnect' : 'Connect'} ${name}`} onClick={() => onConnect(name)}>{connected[name] ? 'Reconnect' : 'Connect'}</button></div>)}
+        {connections.map(([icon, name]) => <div className="lrow s74 cnr" key={name}><i aria-hidden="true">{icon}</i><div className="tx"><b>{name}</b>{connected[name] ? <span className="ok">Connected</span> : <span>Not connected</span>}</div><button type="button" className="btn q sm" aria-label={`${connected[name] ? 'Reconnect' : 'Connect'} ${name}`} onClick={() => onConnect(name)}>{connected[name] ? 'Reconnect' : 'Connect'}</button></div>)}
     </section>;
 }
 
@@ -69,7 +69,7 @@ export function SettingsCard({ account, viewer }: { account: ProfileAccount; vie
     const shown = settingLabels.filter(([key]) => key !== 'sr1Enabled' || can(viewer, 'RECRUITER'));
     return <section className="pn" aria-labelledby="settings-title">
         <h2 id="settings-title">Settings</h2>
-        {shown.map(([key, label]) => <div className="st" key={key}><button type="button" id={`setting-${key}`} className={settings[key] ? 'cb on' : 'cb'} role="checkbox" aria-checked={settings[key]} disabled={save.isPending} onClick={() => toggle(key)}><i aria-hidden="true">check</i></button><label htmlFor={`setting-${key}`}>{label}</label></div>)}
+        {shown.map(([key, label]) => <div className="lrow s42 st" key={key}><button type="button" id={`setting-${key}`} className={settings[key] ? 'cb on' : 'cb'} role="checkbox" aria-checked={settings[key]} disabled={save.isPending} onClick={() => toggle(key)}><i aria-hidden="true">check</i></button><label htmlFor={`setting-${key}`}>{label}</label></div>)}
         {save.error ? <p data-feedback-secret className="err" role="alert">{save.error.error}</p> : null}
     </section>;
 }

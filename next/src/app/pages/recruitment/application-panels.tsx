@@ -74,15 +74,15 @@ export function CandidatePanel({ application, columns }: { application: Detailed
             {field('Found us through', account.reference || '—')}
             {field('Military experience', account.militaryExperience ? 'Yes' : 'No')}
         </div>
-        <div className="rvt"><small>Background</small><p>{account.background || '—'}</p></div>
+        <div className="lrow s56 p55 rvt"><small>Background</small><p>{account.background || '—'}</p></div>
     </div>;
 }
 
 export function ExperiencePanel({ application }: { application: DetailedApplication }) {
     const roles = application.account.rolePreferences ?? [];
-    return <div className="pn rvp" data-testid="experience"><h3>Experience</h3>
-        <div className="rvt"><small>Arma experience</small><p>{application.account.armaExperience || '—'}</p></div>
-        <div className="rvt"><small>Previous units</small><p>{application.account.unitsExperience || '—'}</p></div>
-        <div className="rvt"><small>Role preferences</small>{roles.length ? <div className="rvch">{roles.map(role => <span key={role}>{role}</span>)}</div> : <p>None</p>}</div>
-    </div>;
+    return <div className="pn rvp" data-testid="experience"><h3>Experience</h3><div>
+        <div className="lrow s56 p55 rvt"><small>Arma experience</small><p>{application.account.armaExperience || '—'}</p></div>
+        <div className="lrow s56 p55 rvt"><small>Previous units</small><p>{application.account.unitsExperience || '—'}</p></div>
+        <div className="lrow s56 p55 rvt"><small>Role preferences</small>{roles.length ? <div className="rvch">{roles.map(role => <span key={role}>{role}</span>)}</div> : <p>None</p>}</div>
+    </div></div>;
 }

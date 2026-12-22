@@ -16,8 +16,8 @@ body:has(.ops-servers) { margin: 0px; }
 .ops-servers .drop .mi { font-size: 44px; color: var(--gold); }
 .ops-servers .drop b { font-size: 18px; color: var(--text); }
 .ops-servers .drop span { font-size: 14px; color: var(--quiet); }
-.ops-servers .lrow { display: flex; align-items: center; gap: 10px; }
-.ops-servers .lrow .pick { flex: 1 1 0%; height: 38px; }
+.ops-servers .launch-row { display: flex; align-items: center; gap: 10px; }
+.ops-servers .launch-row .pick { flex: 1 1 0%; height: 38px; }
 .ops-servers .sedit { display: grid; grid-template-columns: minmax(0px, 1.3fr) minmax(0px, 1fr); gap: 24px; }
 .ops-servers .swr { display: flex; align-items: center; gap: 12px; }
 .ops-servers .swr small { font-size: 12.5px; color: var(--quiet); }

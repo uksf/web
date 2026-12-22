@@ -5,9 +5,9 @@
 .ops-servers .pd4 .acts :is(a, button) { flex: 1 1 0%; justify-content: center; }
 .ops-servers .pd4 .tiles { grid-template-columns: 1fr 1fr; }
 .ops-servers:where(.ops-page-servers) .pd4 .acts :is(a, button) { display: inline-flex; align-items: center; gap: 6px; }
-.ops-servers .pd4 .lrow { flex-direction: column; align-items: stretch; }
-.ops-servers .pd4 .lrow .pick { height: 40px; flex: 0 0 auto; }
-.ops-servers .pd4 .lrow .b1 { justify-content: center; height: 36px; }
+.ops-servers .pd4 .launch-row { flex-direction: column; align-items: stretch; }
+.ops-servers .pd4 .launch-row .pick { height: 40px; flex: 0 0 auto; }
+.ops-servers .pd4 .launch-row .b1 { justify-content: center; height: 36px; }
 .ops-servers .pd4 .hd .f { flex: 1 1 0%; }
 .ops-servers .pd4 .sfg { grid-template-columns: 1fr 1fr; }
 .ops-servers .pd4 .sfg > .sfx { grid-column: 1 / -1; }

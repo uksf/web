@@ -28,7 +28,7 @@ export function MemberDetail({ member, troopName, onRequest, onQualifications, o
     const troop = member.attachedTroop ? troopName(member.attachedTroop) ?? 'a troop' : null;
     return <>
         <div className="m6sh"><Flag nation={member.nation} /><b>{memberName(member)}</b></div>
-        <div className="mBg">{tiles.map(([label, value, action, kind]) => <button type="button" className="mBt mBw" key={label} onClick={() => onRequest(kind)}><small>{label}</small><b>{value ?? 'Not set'}</b><span className="a">{action}<i className="mi">chevron_right</i></span></button>)}</div>
+        <div className="mBg">{tiles.map(([label, value, action, kind]) => <button type="button" className="lrow s74 tile mBt mBw" key={label} onClick={() => onRequest(kind)}><small>{label}</small><b>{value ?? 'Not set'}</b><span className="a">{action}<i className="mi">chevron_right</i></span></button>)}</div>
         <div><p className="m6k">Units</p><div className="mCu">{(member.unitObjects ?? []).map(unit => <div key={unit.id}>{unit.name}{unit.memberRole ? <span className="t">{unit.memberRole}</span> : null}</div>)}</div></div>
         <div><p className="m6k">Training</p><div className="m6tags">{member.trainings.map(training => <span key={training.id}>{training.name}</span>)}<button type="button" className="mFc" onClick={() => onRequest('training')}><i className="mi">add</i>Add or remove</button></div></div>
         <div><p className="m6k">Qualifications</p>

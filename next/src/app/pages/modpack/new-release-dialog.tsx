@@ -47,11 +47,11 @@ export function NewReleaseDialog({ previous, onClose, onCreated }: { previous: s
                 </div>
                 <div className="qfl">
                     <label id="release-version-label">New version</label>
-                    <div className="qrd" role="radiogroup" aria-labelledby="release-version-label">
+                    <div className="qrd list-flush" role="radiogroup" aria-labelledby="release-version-label">
                         {options.map((option) => {
                             const on = selected === option.version;
                             return (
-                                <label className={`qro${on ? ' on' : ''}`} key={option.version}>
+                                <label className={`lrow s42 qro${on ? ' on' : ''}`} key={option.version}>
                                     <input
                                         className="rd"
                                         type="radio"

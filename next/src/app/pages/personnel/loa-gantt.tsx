@@ -32,15 +32,15 @@ function Bar({ bar }: { bar: GanttBar }) {
     return <span className="p4bar" style={style}>{bar.west ? <span className="mi" aria-hidden="true">west</span> : null}{bar.text}{bar.tags ? <Tags tags={bar.tags} /> : null}{bar.east ? <span className="mi" aria-hidden="true">east</span> : null}</span>;
 }
 
-export function LoaGantt({ gantt, selection }: { gantt: Gantt; selection: Selection }) {
+export function LoaGantt({ gantt, label, selection }: { gantt: Gantt; label: string; selection: Selection }) {
     const rows: ReactNode[] = [];
     for (const row of gantt.rows) {
         const open = selection.open === row.loa.id;
-        rows.push(<div className={['p4gr', open ? 'on' : '', row.dim ? 'qdim' : ''].filter(Boolean).join(' ')} key={row.loa.id}><span className="p4gn"><Name loa={row.loa} selection={selection} /></span><span className="p4gt">{row.bar ? <Bar bar={row.bar} /> : null}{row.label ? <span className="p4lab" style={{ left: `calc(${percent(row.label.left)} + 8px)` }}>{row.label.text}<Tags tags={row.label.tags} /></span> : null}</span></div>);
+        rows.push(<div className={['lrow s42 p0 p4gr', open ? 'on' : '', row.dim ? 'qdim' : ''].filter(Boolean).join(' ')} key={row.loa.id}><span className="p4gn"><Name loa={row.loa} selection={selection} /></span><span className="p4gt">{row.bar ? <Bar bar={row.bar} /> : null}{row.label ? <span className="p4lab" style={{ left: `calc(${percent(row.label.left)} + 8px)` }}>{row.label.text}<Tags tags={row.label.tags} /></span> : null}</span></div>);
         if (open) rows.push(<div className="p4gr qund" key={`${row.loa.id}-detail`}><span /><span className="p4gt"><LoaCard loa={row.loa} deletable={selection.access.canDelete(row.loa)} onDelete={() => selection.onDelete(row.loa)} /></span></div>);
     }
     return <div className="pn p4gantt" data-testid="loa-gantt">
-        <div className="p4gr p4ax qax"><span /><span className="p4gt">{gantt.axis.map(tick => <span style={{ left: percent(tick.left) }} key={tick.text}>{tick.text}</span>)}{gantt.selected ? <b className="qselh" style={{ left: percent(gantt.selected.left) }}>{gantt.selected.text}</b> : null}</span></div>
+        <div className="p4gr p4ax qax"><span>{label}</span><span className="p4gt">{gantt.axis.map(tick => <span style={{ left: percent(tick.left) }} key={tick.text}>{tick.text}</span>)}{gantt.selected ? <b className="qselh" style={{ left: percent(gantt.selected.left) }}>{gantt.selected.text}</b> : null}</span></div>
         <div className="p4body"><div className="p4marks">{gantt.marks.map((mark, index) => mark.kind === 'qsel' ? <b className="qsel" style={{ left: percent(mark.left), width: percent(mark.width ?? 0) }} key={index} /> : <i className={mark.kind} style={{ left: percent(mark.left) }} key={index} />)}</div>{rows}</div>
         <div className="p4lg"><span><i className="op" />Saturday op</span><span><i className="tr" />Wednesday training</span><span><i className="nw" />Today</span><span className="f" />{[1, 0, 2].map(state => <Status state={state} key={state} />)}</div>
     </div>;
