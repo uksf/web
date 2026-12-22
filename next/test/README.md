@@ -11,3 +11,16 @@ The independently runnable generator fidelity gate compares live pages with rege
 Add a section to `test/manifest.ts` with each board's id, original filename, regenerated filename, live route, preview dimensions, role, fixture identifier, root selector, explicit tag correspondences and named pick IDs. Set `original` to null only for a new board awaiting owner review; it still runs the generator gate. Declare only the root classes that are intentionally different between the original and generated wrapper. Add each approved pick's in-memory correction to `test/picks.ts`; unregistered IDs fail. Do not edit originals.
 
 Implement a section generator in `tools/boards/` that renders the fixture and writes its board, then register it in `tools/boards/generate.ts`. Run `bun tools/boards/generate.ts <section>` from `next/`. Add fixtures to the live route and generator so both use the same declared fixture. Run `bunx playwright test test/fidelity.spec.ts test/raster.spec.ts --workers=1` twice. The gates iterate every registered section and write one report per section; the raster test repeats every approved original before and after its picks.
+
+## Route sweep
+
+`test/app/sweep.spec.ts` opens every registered route and redirect at 1440x900, 1366x768 and 375x812. On each it checks that the page's own text is shown outside the navigation, that the address is right, that text controls and rows are at least 24px high, that buttons and inputs do not clip their text or icons, that the page asks for nothing the mock API lacks, and that the console has no errors. `scroll.spec.ts` checks that content can be scrolled into view and `controls.spec.ts` checks horizontal overflow, so the sweep does neither.
+
+A new route needs a marker in `test/app/sweep-routes.ts`: text from the page body that appears at all three sizes. Without one the sweep fails and names the route.
+
+`test/app/sweep-known.json` lists the findings that exist today. The sweep fails on a new finding, a changed one, and one that is gone. After a deliberate change, record the list again from `next/`:
+
+```
+SWEEP_RECORD=<empty folder> bunx playwright test test/app/sweep.spec.ts --workers=2
+bun test/app/sweep-record.ts <folder> test/app/sweep-known.json
+```
