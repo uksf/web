@@ -86,3 +86,39 @@ test('text inside an element that has no box of its own counts as shown', async 
     await page.setContent('<main id="main"><div style="display:contents">Server is not running</div><p style="display:none">Hidden text</p></main>');
     expect([await page.evaluate(bodyHasMarker, 'Server is not running'), await page.evaluate(bodyHasMarker, 'Hidden text')]).toEqual([true, false]);
 });
+
+const cases = [
+    { name: 'text in a zero-width clamped grid cell', shown: false, html: '<div style="display:grid;grid-template-columns:112px 56px 132px minmax(0,1fr);gap:16px;padding:0 16px;width:343px"><span>12:00</span><span>API</span><span>Errors</span><span style="min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2">Server is not running</span></div>' },
+    { name: 'text clipped by an overflow:hidden ancestor', shown: false, html: '<div style="height:20px;overflow:hidden"><div style="height:200px"></div><p>Server is not running</p></div>' },
+    { name: 'text clipped sideways by an ancestor that scrolls only down', shown: false, html: '<div style="width:100px;height:100px;overflow-x:hidden;overflow-y:auto"><p style="margin-left:300px;width:200px">Server is not running</p></div>' },
+    { name: 'text left of the document origin', shown: false, html: '<p style="position:absolute;left:-5000px">Server is not running</p>' },
+    { name: 'text below the fold of a page that cannot scroll', shown: false, html: '<style>body{overflow:hidden}</style><div style="height:3000px"></div><p>Server is not running</p>' },
+    { name: 'text under an opaque cover', shown: false, html: '<p>Server is not running</p><div style="position:fixed;inset:0;background:white"></div>' },
+    { name: 'text below the fold in a scroll container', shown: true, html: '<div id="scroller" style="height:100px;overflow:auto"><div style="height:2000px"></div><p>Server is not running</p><div style="height:500px"></div></div>' },
+    { name: 'text below the fold of the document', shown: true, html: '<div style="height:3000px"></div><p>Server is not running</p>' },
+    { name: 'text in a display:contents parent', shown: true, html: '<div style="display:contents">Server is not running</div>' },
+    { name: 'text in a link that stretches over its card', shown: true, html: '<style>a::after{content:"";position:absolute;inset:0}</style><div style="position:relative"><a href="/x"><b>Server is not running</b></a></div>' },
+    { name: 'the visible start of a line that is cut off later', shown: true, html: `<p style="width:200px;overflow:hidden;white-space:nowrap">Server is not running ${'and more '.repeat(60)}</p>` }
+];
+
+for (const { name, shown, html } of cases) {
+    test(`${name} is ${shown ? 'shown' : 'not shown'}`, async ({ page }) => {
+        await page.setContent(`<!doctype html><main id="main">${html}</main>`);
+        expect(await page.evaluate(bodyHasMarker, 'Server is not running'), name).toBe(shown);
+    });
+}
+
+test('the check for shown text leaves every scroll position as it was', async ({ page }) => {
+    await page.setContent('<!doctype html><main id="main"><div style="height:3000px"></div><div id="scroller" style="height:100px;overflow:auto;scroll-behavior:smooth"><div style="height:2000px"></div><p>Server is not running</p></div></main>');
+    await page.evaluate(() => {
+        window.scrollTo(0, 40);
+        document.querySelector('#scroller')!.scrollTo({ top: 30, behavior: 'instant' });
+    });
+    expect(await page.evaluate(bodyHasMarker, 'Server is not running')).toBe(true);
+    expect(await page.evaluate(() => [window.scrollY, document.querySelector('#scroller')!.scrollTop])).toEqual([40, 30]);
+});
+
+test('a frame off the left edge of the document is not shown', async ({ page }) => {
+    await page.setContent('<!doctype html><main id="main"><iframe title="Replays" style="position:absolute;left:-5000px"></iframe></main>');
+    expect(await page.evaluate(bodyHasMarker, 'Replays')).toBe(false);
+});
