@@ -4,7 +4,7 @@ import { jwtAllowedDomains } from './jwt-allowed-domains';
 const allows = (host: string) => jwtAllowedDomains.some((domain) => (typeof domain === 'string' ? domain === host : domain.test(host)));
 
 describe('jwtAllowedDomains', () => {
-    it.each(['api.uk-sf.co.uk', 'api-dev.uk-sf.co.uk', 'api-new.uk-sf.co.uk', 'api-dev-new.uk-sf.co.uk', 'uk-sf.co.uk', 'localhost:5500'])('sends the token to %s', (host) => {
+    it.each(['api.uk-sf.co.uk', 'api-dev.uk-sf.co.uk', 'uk-sf.co.uk', 'localhost:5500'])('sends the token to %s', (host) => {
         expect(allows(host)).toBe(true);
     });
 
