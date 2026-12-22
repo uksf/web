@@ -32,7 +32,7 @@
     font-size: 24px !important;
     font-weight: 700;
     line-height: 1 !important;
-    letter-spacing: -0.3px !important;
+    letter-spacing: -0.3px;
 }
 
 #main .phr > nav,

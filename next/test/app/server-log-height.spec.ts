@@ -39,6 +39,11 @@ async function blanks(log: Locator) {
     });
 }
 
+const topRowIsOpened = (log: Locator) => log.evaluate(element => {
+    const box = element.getBoundingClientRect();
+    return document.elementsFromPoint(box.left + box.width / 2, box.top + 20).some(hit => hit.closest('.lrow.op'));
+});
+
 for (const [width, height] of [[1440, 900], [375, 812]]) {
     test(`an opened log line keeps its height in the scroll range when it is 100 rows away at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height });
@@ -60,15 +65,17 @@ for (const [width, height] of [[1440, 900], [375, 812]]) {
         expect((await metrics(log)).height, 'a closed line gives its extra height back').toBeLessThanOrEqual(start.height - grown);
     });
 
-    test(`an opened log line taller than 960px leaves no blank rows at ${width}px`, async ({ page }) => {
+    test(`an opened log line taller than 960px stays on screen while scrolling through it and leaves no blank rows at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height });
         const log = await openLog(page, words(width === 375 ? 500 : 1900));
         const opened = (await log.locator('.lrow.op').boundingBox())!.height;
         expect(opened).toBeGreaterThan(1500);
         const first = (openedLine - 1) * 32;
-        for (const top of [first - 200, first + 600, first + opened - 300, first + opened, first + opened + 960]) {
+        for (const top of [first - 200, first + 600, first + opened - 300, first + opened + 100, first + opened + 960]) {
             await scrollTo(page, log, top);
             expect(await blanks(log), `blank offsets at scroll ${top}`).toEqual([]);
+            const inside = top > first && top < first + opened;
+            expect(await topRowIsOpened(log), `opened line at the top at scroll ${top}`).toBe(inside);
         }
     });
 }
