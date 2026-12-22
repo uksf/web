@@ -36,6 +36,6 @@ Install the React app's packages first: `cd next && bun install --frozen-lockfil
 
 ## Data
 
-- `verify-seed.cs ... running` sets process id 999999, a start time, and `status.running` on the seeded server only. macOS never issues that process id. It refuses when a lifecycle report already exists for the server's api port. Nothing in the drive calls launch, stop, or kill.
-- The reports upsert one `gameServerLifecycleReports` record under the seeded api port. Cleanup deletes it and recounts it to zero.
+- `verify-seed.cs ... running` sets process id 999999, a start time, and `status.running` on the seeded server only. macOS never issues that process id. It refuses when a lifecycle report already exists for the server's api port, or when the seeded server is not at that port. Nothing in the drive calls launch, stop, or kill.
+- The reports upsert one `gameServerLifecycleReports` record under the seeded api port, with run `lifecycle-<run-id>`. Cleanup deletes and recounts by that run, so it never removes another run's report.
 - Not driven: telemetry uploads, saves, sessions, headless clients, and a departed producer. `next/test/app/admin/lifecycle.spec.ts` covers how the page shows them.

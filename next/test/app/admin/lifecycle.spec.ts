@@ -37,6 +37,41 @@ test('A server whose stop has not moved for three minutes is marked stuck and on
     await expect(server(page, 'long').locator('.lc-chip')).toHaveCount(0);
 });
 
+test('A stop is timed from its own request, not from the phase before it', async ({ page }) => {
+    const stop = (serverId: string, stopRequestedAt: string, stopPhaseEnteredAt: string | null = null) => ({ ...mainServer, serverId, status: { ...mainServer.status, stopPhase: 1, stopRequestedAt, stopPhaseEnteredAt } });
+    await open(page, () => [stop('fresh', '2026-10-17T13:23:00Z'), stop('old', '2026-10-17T13:19:00Z'), { ...stop('ahead', '2026-10-17T13:22:00Z', '2026-10-17T13:22:50Z'), goal: 'shutdown', phase: 'capture', phaseAt: '2026-10-17T13:22:30Z' }]);
+    await expect(server(page, 'fresh').locator('.lc-r')).toContainText(/ending, \d+sshutdown/);
+    await expect(server(page, 'fresh').locator('.lc-chip')).toHaveCount(0);
+    await expect(server(page, 'old').locator('.lc-chip')).toHaveText('Stuck');
+    await expect(server(page, 'ahead').locator('.lc-r')).toContainText(/ending, \d+sshutdown/);
+});
+
+test('A slow refresh finishes under constant pushes, then one more picks up the last change', async ({ page }) => {
+    let phase = 'running';
+    let held: Promise<void> | undefined;
+    let release = () => {};
+    const { recorder, hubs } = await open(page, async () => { const reply = [{ ...mainServer, phase }]; await held; return reply; });
+    await expect(server(page, 'main')).toBeVisible();
+    await expect.poll(() => hubs.connected('servers')).toBe(true);
+    const count = () => recorder.find('GET', '/gameservers/lifecycle').length;
+    const before = count();
+    const push = async () => { hubs.send('servers', 'ReceiveLifecycleChanged'); await page.waitForTimeout(100); await page.clock.runFor(1_100); };
+    held = new Promise(resolve => { release = resolve; });
+    phase = 'capture';
+    await push();
+    await expect.poll(count).toBe(before + 1);
+    phase = 'seal';
+    await push();
+    await push();
+    expect(count()).toBe(before + 1);
+    held = undefined;
+    release();
+    await expect(server(page, 'main').locator('.lc-r')).toContainText('capture');
+    await page.clock.runFor(1_100);
+    await expect(server(page, 'main').locator('.lc-r')).toContainText('seal');
+    expect(count()).toBe(before + 2);
+});
+
 test('Opening a server shows its run, phase history, departed producers and stray uploads', async ({ page }) => {
     await open(page, () => lifecycleServers);
     const side = server(page, 'side');

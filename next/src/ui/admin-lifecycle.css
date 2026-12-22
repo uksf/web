@@ -1,6 +1,6 @@
 .admin .lc-upd{display:flex;align-items:center;height:42px;min-height:42px;max-height:42px;gap:16px;font-size:13px;color:var(--dust);box-sizing:border-box}
 .admin .lc-upd .mono{color:var(--text)}
-.admin .lc{padding:0;overflow:hidden}
+.admin .lc-panel{padding:0;overflow:hidden}
 .admin .lc-grid{display:grid;grid-template-columns:minmax(0,148fr) minmax(0,150fr) minmax(0,188fr) minmax(0,336fr) minmax(0,246fr) 28px;column-gap:8px;align-items:center;padding:0 12px;box-sizing:border-box}
 .admin .lc-h{height:42px;min-height:42px;max-height:42px;font-size:12px;font-weight:600;color:var(--dust);border-bottom:1px solid rgba(255,240,210,.06)}
 .admin .lc-r{height:56px;min-height:56px;max-height:56px;border-bottom:1px solid rgba(255,240,210,.06);color:var(--text)}

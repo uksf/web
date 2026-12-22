@@ -66,6 +66,12 @@ List<string> Strings(JsonElement? manifest, string name)
 }
 
 var current = Existing();
+if (args[3] == "prepare" && Flag(current, "applied"))
+{
+    Console.WriteLine(JsonSerializer.Serialize(new { prepared = true, wrote = false, alreadyApplied = true }));
+    return 0;
+}
+
 if (args[3] == "prepare")
 {
     var units = database.GetCollection<BsonDocument>("units");
@@ -93,7 +99,7 @@ if (args[3] == "prepare")
     var prepared = new Dictionary<string, object>
     {
         ["accountId"] = accountId.ToString(),
-        ["applied"] = Flag(current, "applied"),
+        ["applied"] = false,
         ["dischargeId"] = Text(current, "dischargeId", ObjectId.GenerateNewId().ToString()),
         ["dischargeItemId"] = Text(current, "dischargeItemId", ObjectId.GenerateNewId().ToString()),
         ["serverId"] = Text(current, "serverId", ObjectId.GenerateNewId().ToString()),
@@ -127,17 +133,20 @@ string Id(string name) => manifest.GetProperty(name).GetString()!;
 if (args[3] == "running")
 {
     var apiPort = manifest.GetProperty("apiPort").GetInt32();
-    if (!Flag(current, "applied") || Flag(current, "lifecycleReport") || await database.GetCollection<BsonDocument>("gameServerLifecycleReports").CountDocumentsAsync(filter.Eq("_id", apiPort)) > 0)
+    if (!Flag(current, "applied") || await database.GetCollection<BsonDocument>("gameServerLifecycleReports").CountDocumentsAsync(filter.Eq("_id", apiPort)) > 0)
     {
         Console.Error.WriteLine($"refusing: the fixtures are not applied, or a lifecycle report already exists for api port {apiPort}");
         return 5;
     }
 
-    var recorded = JsonNode.Parse(await File.ReadAllTextAsync(manifestPath))!;
-    recorded["lifecycleReport"] = true;
-    await File.WriteAllTextAsync(manifestPath, recorded.ToJsonString());
     var running = Builders<BsonDocument>.Update.Set("processId", 999999).Set("processStartedAt", DateTime.UtcNow).Set("status.running", true);
-    await database.GetCollection<BsonDocument>("gameServers").UpdateOneAsync(filter.Eq("_id", ObjectId.Parse(Id("serverId"))), running);
+    var updated = await database.GetCollection<BsonDocument>("gameServers").UpdateOneAsync(filter.And(filter.Eq("_id", ObjectId.Parse(Id("serverId"))), filter.Eq("apiPort", apiPort)), running);
+    if (updated.MatchedCount != 1)
+    {
+        Console.Error.WriteLine($"refusing: server {Id("serverId")} does not exist at api port {apiPort}");
+        return 5;
+    }
+
     Console.WriteLine(JsonSerializer.Serialize(new { running = true, apiPort }));
     return 0;
 }

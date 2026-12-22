@@ -78,22 +78,26 @@ function producerGroups(server: ServerLifecycle) {
     };
 }
 
+function latestMove({ status, phase, phaseAt, goal }: ServerLifecycle) {
+    const reported = { phase: phase || '', goal: goal || '', movedAt: phaseAt ? Date.parse(phaseAt) : null };
+    if (status.stopPhase === stopPhase.none) return reported;
+    const enteredAt = status.stopPhaseEnteredAt ?? status.stopRequestedAt;
+    const stop = { phase: phaseNames[status.stopPhase] ?? 'stopping', goal: 'shutdown', movedAt: enteredAt ? Date.parse(enteredAt) : null };
+    return reported.phase && (reported.movedAt ?? 0) >= (stop.movedAt ?? 0) ? { ...reported, goal: reported.goal || stop.goal } : stop;
+}
+
 export type LifecycleRow = ReturnType<typeof lifecycleRow>;
 
 export function lifecycleRow(server: ServerLifecycle, now: number) {
     const { status, session, lastSave } = server;
     const stopping = status.stopPhase !== stopPhase.none;
     const running = server.processId !== null;
-    const phase = server.phase || phaseNames[status.stopPhase];
-    const moves = [server.phaseAt, stopping ? status.stopPhaseEnteredAt : null].filter((at): at is string => !!at).map(at => Date.parse(at));
-    const movedAt = moves.length ? Math.max(...moves) : null;
-    const waitingSince = movedAt ?? (status.stopRequestedAt ? Date.parse(status.stopRequestedAt) : null);
-    const stuck = stopping && waitingSince !== null && now - waitingSince > stuckAfterMs;
+    const { phase, goal, movedAt } = latestMove(server);
+    const stuck = stopping && movedAt !== null && now - movedAt >= stuckAfterMs;
     const missing = running ? 'not reported' : 'none reported';
     const phaseFact: Fact = phase
         ? { text: movedAt === null ? phase : `${phase}, ${ageText(now - movedAt)}`, tone: stopping ? 'lc-warn' : 'lc-ok' }
         : { text: running ? 'not reported' : 'none', tone: running ? 'lc-quiet' : '' };
-    const goal = server.goal || (stopping ? 'shutdown' : '');
     return {
         id: server.serverId,
         name: server.name,
@@ -110,7 +114,7 @@ export function lifecycleRow(server: ServerLifecycle, now: number) {
         mission: session ? session.mission || 'unnamed mission' : 'none',
         sessionDetail: !session ? 'no session' : session.ended ? `ended ${fullStamp(session.ended)}` : session.started ? `started ${fullStamp(session.started)}` : 'start not reported',
         stopNote: status.stopRequestedAt && stopping ? `Stop requested ${fullStamp(status.stopRequestedAt)}` : '',
-        stuckNote: stuck && waitingSince !== null ? `phase has not moved for ${ageText(now - waitingSince)}` : '',
+        stuckNote: stuck && movedAt !== null ? `phase has not moved for ${ageText(now - movedAt)}` : '',
         reports: !running || !!server.run,
         run: server.run || '',
         phases: (server.phases ?? []).map(item => ({ label: `${item.goal}:${item.phase}`, at: fullStamp(item.at) })),

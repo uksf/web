@@ -17,13 +17,16 @@ let web;
 let browser;
 let page;
 
-function startNext() {
+async function startNext() {
+  if (await fetch(NEXT).then(() => true, () => false)) throw new Error("port 4300 is in use; this driver uses only the React dev server it starts");
   web = spawn("bunx", ["vite", "--host", "localhost", "--port", "4300", "--strictPort"], {
     cwd: join(process.cwd(), "next"),
     env: { ...process.env, VITE_API_URL: API },
     stdio: "ignore",
     detached: true,
   });
+  web.unref();
+  process.on("exit", stopNext);
 }
 
 function stopNext() {
@@ -76,7 +79,7 @@ reserveEvidence(evidence);
 requireOwned(scripts, runId);
 const shot = (name) => page.screenshot({ path: join(evidence, `${name}.png`), fullPage: true });
 try {
-  startNext();
+  await startNext();
   await nextReady();
   ({ browser, page } = await launch(runId));
   const account = await ensureAccount(page, { runDir, runId, scripts, fresh: false });
@@ -90,8 +93,8 @@ try {
   const first = lifecycleReply();
   await page.goto(`${NEXT}/admin/lifecycle`);
   const servers = await (await first).json();
-  const names = await page.locator("[data-server] .lc-name b").allTextContents();
-  if (JSON.stringify(names) !== JSON.stringify(servers.map((server) => server.name))) throw new Error(`the page lists ${JSON.stringify(names)}, the API returned ${JSON.stringify(servers.map((server) => server.name))}`);
+  const listed = (expected) => JSON.stringify([...document.querySelectorAll("[data-server] .lc-name b")].map((name) => name.textContent)) === expected;
+  await page.waitForFunction(listed, JSON.stringify(servers.map((server) => server.name)), { timeout: PUSH_MS });
   const row = page.locator("[data-server]").filter({ hasText: fixtures.serverName });
   await row.getByText("Producers not reported by this modpack").waitFor();
   await shot("01-before-any-report");
@@ -120,7 +123,7 @@ try {
   if (timings.stuck < STUCK_MS - 5_000) throw new Error(`marked stuck after ${timings.stuck}ms`);
   await shot("04-stuck");
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.locator(".lc-card.stuck").filter({ hasText: fixtures.serverName }).waitFor();
+  await page.locator(".lc-card.stuck").filter({ hasText: fixtures.serverName }).scrollIntoViewIfNeeded();
   await shot("05-stuck-phone");
 
   const result = { feature: "server-lifecycle", pass: true, servers: servers.length, timingsMs: timings, evidence };
@@ -133,6 +136,5 @@ try {
   process.exitCode = 1;
 } finally {
   if (browser) await browser.close();
-  if (web) stopNext();
   try { recordFunnel(runDir, scripts, runId); } catch (error) { console.error(`funnel event ids were not recorded: ${error.message}`); }
 }

@@ -15,11 +15,17 @@ function useLifecycle() {
     const query = useApiQuery<ServerLifecycle[]>('/gameservers/lifecycle', { staleTime: 0, refetchInterval: pollMs });
     const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
     useEffect(() => () => clearTimeout(timer.current), []);
+    const fetching = useRef(false);
+    fetching.current = query.isFetching;
     const pushed = () => {
         if (timer.current) return;
-        timer.current = setTimeout(() => { timer.current = undefined; void query.refetch(); }, pushSettleMs);
+        timer.current = setTimeout(() => {
+            timer.current = undefined;
+            if (fetching.current) pushed();
+            else void query.refetch();
+        }, pushSettleMs);
     };
-    useHub('servers', { ReceiveLifecycleChanged: pushed, ReceiveServerUpdate: pushed, ReceiveServersUpdate: pushed }, () => void query.refetch());
+    useHub('servers', { ReceiveLifecycleChanged: pushed, ReceiveServerUpdate: pushed, ReceiveServersUpdate: pushed }, pushed);
     return query;
 }
 
@@ -75,7 +81,7 @@ function ServerRow({ row, open, onToggle }: { row: LifecycleRow; open: boolean; 
 function Table({ rows }: { rows: LifecycleRow[] }) {
     const [open, setOpen] = useState<string[]>([]);
     const toggle = (id: string) => setOpen(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
-    return <div className="pn lc">
+    return <div className="pn lc-panel">
         <div className="lc-grid lc-h"><span>Server</span><span>Process</span><span>Phase</span><span>Last save</span><span>Session</span><span /></div>
         {rows.map(row => <ServerRow row={row} open={open.includes(row.id)} onToggle={() => toggle(row.id)} key={row.id} />)}
     </div>;
@@ -114,8 +120,8 @@ export function LifecyclePage() {
     return <AdminPage tab="Lifecycle" body="lc-page">
         {query.isError ? <div className="lc-err" role="alert"><i className="mi" aria-hidden="true">error</i><span>Failed to load lifecycle</span></div> : null}
         <Updated at={query.dataUpdatedAt} cards={cards} />
-        {!rows ? <div className="pn lc"><div className="lc-load" role="status">Loading…</div></div>
-            : !rows.length ? <div className="pn lc"><div className="lc-load">No servers</div></div>
+        {!rows ? <div className="pn lc-panel"><div className="lc-load" role="status">Loading…</div></div>
+            : !rows.length ? <div className="pn lc-panel"><div className="lc-load">No servers</div></div>
             : cards ? <div className="lc-cards">{rows.map(row => <Card row={row} key={row.id} />)}</div> : <Table rows={rows} />}
     </AdminPage>;
 }
