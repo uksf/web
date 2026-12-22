@@ -1,23 +1,17 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { join } from "node:path";
-import { before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { dotnetEnv } from "./verify-lib.mjs";
+import { test } from "node:test";
+import { buildSurfaceApi } from "./surface-api-build.mjs";
 
-const reader = fileURLToPath(new URL("./surface-api.cs", import.meta.url));
-const dotnetRoot = process.env.DOTNET_ROOT ?? join(process.env.HOME, ".dotnet");
-const env = { ...dotnetEnv(), DOTNET_ROOT: dotnetRoot, PATH: `${dotnetRoot}:${process.env.PATH}` };
+const { env, args } = buildSurfaceApi();
 const events = `switch (gameServerEvent.Type) { case "fixture": break; }`;
 
 function read(files) {
   return new Promise((done) => {
-    const child = execFile("dotnet", ["run", "--disable-build-servers", reader], { env }, (error, stdout, stderr) => done(error ? { error: stderr.trim() || error.message } : { ids: JSON.parse(stdout.split("\n").find((line) => line.startsWith("SURFACE-API ")).slice(12)) }));
+    const child = execFile("dotnet", args, { env }, (error, stdout, stderr) => done(error ? { error: stderr.trim() || error.message } : { ids: JSON.parse(stdout.split("\n").find((line) => line.startsWith("SURFACE-API ")).slice(12)) }));
     child.stdin.end(JSON.stringify(files));
   });
 }
-
-before(() => read({ "GameServerEventHandler.cs": events }));
 
 const api = async (text, extra = {}) => {
   const result = await read({ "GameServerEventHandler.cs": events, "Probe.cs": text, ...extra });
