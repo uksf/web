@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { http, HttpResponse } from 'msw';
-import { allow, pin, startCapture, submit, type Sent } from './feedback-harness';
+import { allow, feedbackHandlers, pin, startCapture, submit, type Sent } from './feedback-harness';
+import { requestHandlers } from './cmd-requests/handlers';
 import { apiUrl, mockApi } from './mock-api';
 import { serversHandlers, offlineServers } from './ops-servers/servers-fixtures';
 
@@ -31,7 +32,7 @@ test('an open mission picker keeps its typed filter', async ({ page }) => {
     await expect(page.locator('.feedback-layer')).toHaveCount(0);
     await expect(input).toHaveValue('a');
     await expect(input).toBeFocused();
-    await page.getByRole('textbox', { name: 'Search servers' }).or(page.locator('.crumb, h1, header')).first().click();
+    await page.getByRole('button', { name: 'Notifications' }).first().click();
     await expect(input).toHaveCount(0);
 });
 
@@ -47,20 +48,18 @@ test('an open server log filter stays open', async ({ page }) => {
 
 test('an open searchable combobox keeps its typed search', async ({ page }) => {
     await page.setViewportSize(desktop);
-    const members = [{ id: 'm1', displayName: 'Cpl.Whitlock.S' }, { id: 'm2', displayName: 'Pte.Ellingham.O' }];
-    const sent = await allow(page, [], { role: 'admin', extra: [http.get(`${apiUrl}/accounts/members`, () => HttpResponse.json(members)), http.get(`${apiUrl}/ranks/:id?`, () => HttpResponse.json([]))] });
+    const sent = await allow(page, [], { role: 'admin', extra: requestHandlers([]) });
     await page.goto('/command/requests');
     await expect(page.getByTestId('feedback-trigger')).toBeVisible();
-    await page.getByRole('button', { name: /New request/ }).first().click();
-    await page.getByText(/^Promotion|^Rank/).first().click();
-    const search = page.getByRole('combobox').first();
+    await page.getByRole('button', { name: 'New request' }).click();
+    const search = page.getByRole('dialog', { name: 'New request' }).getByRole('combobox', { name: 'Recipients' });
     await search.click();
-    await search.pressSequentially('whit');
-    const option = page.locator('[role="option"]', { hasText: 'Whitlock' });
+    await search.pressSequentially('elling');
+    const option = page.locator('[role="option"]', { hasText: 'Ellingham' });
     await expect(option).toBeVisible();
     const input = page.locator('.ui-combo.open input');
-    expect(await pinOption(page, sent, option)).toMatchObject({ role: 'option', text: 'Cpl.Whitlock.S' });
-    await expect(input).toHaveValue('whit');
+    expect(await pinOption(page, sent, option)).toMatchObject({ role: 'option', text: expect.stringContaining('Ellingham') });
+    await expect(input).toHaveValue('elling');
 });
 
 for (const direction of ['Back', 'Forward'] as const) {
@@ -87,7 +86,6 @@ for (const direction of ['Back', 'Forward'] as const) {
 test('a pinned element that leaves the page keeps the details from pin time', async ({ page }) => {
     await page.setViewportSize(desktop);
     const sent: unknown[] = [];
-    const { feedbackHandlers } = await import('./feedback-harness');
     const { hubs } = await mockApi(page, { role: 'member', extra: feedbackHandlers(sent) });
     await page.goto('/home');
     await expect(page.getByTestId('feedback-trigger')).toBeVisible();
