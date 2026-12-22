@@ -13,8 +13,9 @@ import { modpackHandlers, defaultData } from './modpack/mock-modpack';
 import { opsData, opsHandlers } from './ops-missions/handlers';
 import { npcsHandlers } from './ops-servers/npcs-fixtures';
 import { missions as serverMissions, runningServers, serversHandlers } from './ops-servers/servers-fixtures';
+import { futureLoas } from './personnel/fixtures';
 import { personnelMocks } from './personnel/personnel-mocks';
-import { futureLoas, hartley, passkeys, ranks } from './profile/profile-mock';
+import { hartley, passkeys, ranks } from './profile/profile-mock';
 import { recruitmentApi } from './recruit-units/rec-mock';
 import { airTroopUnit, unitsApi } from './recruit-units/units-fixtures';
 
