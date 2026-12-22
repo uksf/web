@@ -1,6 +1,6 @@
 # Modpack build log
 
-A finished development build shows its steps in order. An older live update is not driven, because verify mode starts no build. The base page was not driven. The older-update rule is asserted by the component tests, not by a base drive.
+A finished development build shows its steps in order. An older live update is not driven, because verify mode starts no build. The component tests assert the older-update rule.
 
 ## Sub-features
 

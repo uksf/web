@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { openSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { API, credentials, ensureAccount, launch, promoteSession, recordFunnel } from "./account-session.mjs";
+import { pushWindow } from "./drive-checks.mjs";
 import { driverArguments, holdLease, recordOwnership, requireOwned, reserveEvidence, seed } from "./verify-lib.mjs";
 
 const { runDir, runId, scripts } = driverArguments("drive-lifecycle.mjs");
@@ -20,7 +21,7 @@ let page;
 
 async function startNext() {
   if (await fetch(NEXT).then(() => true, () => false)) throw new Error("port 4300 is in use; this driver uses only the React dev server it starts");
-  web = spawn("bunx", ["vite", "--host", "localhost", "--port", "4300", "--strictPort"], {
+  web = spawn("bun", ["x", "vite", "--host", "localhost", "--port", "4300", "--strictPort"], {
     cwd: join(process.cwd(), "next"),
     env: { ...process.env, VITE_API_URL: API, NO_COLOR: "1" },
     stdio: ["ignore", openSync(webLog, "w"), "ignore"],
@@ -58,12 +59,8 @@ async function send(type, pairs) {
 const report = (type, pairs) => send(type, { run, seq: ++sequence, ...pairs });
 const lifecycleReply = () => page.waitForResponse((response) => response.url().endsWith("/gameservers/lifecycle") && response.ok(), { timeout: 30_000 });
 
-async function pushed(step, act, locator) {
-  await lifecycleReply();
-  const from = Date.now();
-  await act();
-  await locator.waitFor({ timeout: PUSH_MS });
-  timings[step] = Date.now() - from;
+async function pushed(step, act, observe) {
+  timings[step] = await pushWindow({ reply: lifecycleReply, act, observe, limitMs: PUSH_MS });
 }
 
 async function signInNext() {
@@ -104,15 +101,14 @@ try {
     await report("lifecycle_goal", { goal: "play" });
     await report("lifecycle_phase", { goal: "play", phase: "running" });
     await report("lifecycle_producer", { id: 1, role: "server", seal: "open" });
-  }, row.getByText(/^running, \d+s$/));
-  await row.getByText("#1 server").waitFor({ timeout: 15_000 });
+  }, { "the running phase": row.getByText(/^running, \d+s$/), "the producer": row.getByText("#1 server", { exact: true }) });
   await shot("02-running");
 
   await pushed("shutdown", async () => {
     await report("lifecycle_goal", { goal: "shutdown" });
     await report("lifecycle_phase", { goal: "shutdown", phase: "ending" });
     await send("shutdown_ending", {});
-  }, row.getByText(/^Stop requested /));
+  }, { "the ending phase": row.getByText(/^ending, \d+s$/), "the stop request": row.getByText(/^Stop requested /) });
   const stoppedAt = Date.now();
   if (await row.getByText("Stuck", { exact: true }).count()) throw new Error("a server that has just begun to stop is marked stuck");
   await row.locator("button.lc-r").click();
