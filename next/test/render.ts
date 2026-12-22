@@ -1,6 +1,6 @@
 import { expect, type Browser, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { useDesignRuntime } from './design-runtime';
+import { useDesignRuntime, type DesignRuntime } from './design-runtime';
 import { origin } from './origin';
 
 export async function requireUsedFonts(page: Page) {
@@ -27,8 +27,8 @@ export async function requireUsedFonts(page: Page) {
     expect(failures, 'used font faces failed to load').toEqual([]);
 }
 
-export async function openPage(page: Page, failed: Promise<never>, path: string, board: boolean) {
-    await Promise.race([failed, renderBoard(page, path, board)]);
+export async function openPage(page: Page, runtime: DesignRuntime, path: string, board: boolean) {
+    await runtime.during(renderBoard(page, path, board));
 }
 
 async function renderBoard(page: Page, path: string, board: boolean) {
@@ -71,6 +71,6 @@ export async function renderPage(browser: Browser, path: string, width: number, 
     });
     const page = await context.newPage();
     await page.clock.setFixedTime(new Date('2026-11-04T12:00:00Z'));
-    await openPage(page, (await useDesignRuntime(page, origin)).failed, path, board);
+    await openPage(page, await useDesignRuntime(page, origin), path, board);
     return { page, context };
 }

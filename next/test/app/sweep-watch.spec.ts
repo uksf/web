@@ -38,19 +38,23 @@ test('only the listed URL and reason are expected', async ({ page }) => {
 const depPath = '/node_modules/.vite/deps/react-dom_client.js';
 const depUrl = `${site}${depPath}`;
 
-function depProbe() {
-    return `<!doctype html><div id="root"></div><script type="module">try { await import('${depPath}'); document.querySelector('#root').textContent = 'ready'; } catch { location.reload(); }</script>`;
+function depProbe(query = '') {
+    return `<!doctype html><div id="root"></div><script type="module">try { await import('${depPath}${query}'); document.querySelector('#root').textContent = 'ready'; } catch { location.reload(); }</script>`;
 }
 
-async function sweepDependency(page: Page, statuses: number[]) {
+async function sweepDependency(page: Page, statuses: number[], html: (visit: number) => string = () => depProbe(), afterReady = async () => {}) {
     let hits = 0;
+    let visits = 0;
     await page.route(`${depUrl}*`, route => {
         const status = statuses[Math.min(hits, statuses.length - 1)];
         hits += 1;
         if (status >= 400) return route.fulfill({ status, contentType: 'text/plain', body: status === 504 ? 'Outdated Optimize Dep' : 'missing' });
         return route.fulfill({ contentType: 'text/javascript', body: 'export {}' });
     });
-    await page.route(`${site}/`, route => route.fulfill({ contentType: 'text/html', body: depProbe() }));
+    await page.route(`${site}/`, route => {
+        visits += 1;
+        return route.fulfill({ contentType: 'text/html', body: html(visits) });
+    });
     const found = watchPage(page, []);
     const ready = page.locator('#root').getByText('ready').waitFor();
     const nav = page.goto(`${site}/`).catch(error => {
@@ -58,6 +62,7 @@ async function sweepDependency(page: Page, statuses: number[]) {
         if (!message.includes('net::ERR_ABORTED') && !message.includes('interrupted')) throw error;
     });
     await Promise.all([nav, ready]);
+    await afterReady();
     return found().map(item => `${item.invariant}: ${item.detail}`);
 }
 
@@ -75,22 +80,58 @@ test('a dependency that answers 404 every time is still a finding', async ({ pag
     expect(found().map(item => item.detail)).toContain(`GET ${depUrl} failed: HTTP 404`);
 });
 
-test('a dependency that answers 504 every time is still a finding', async ({ page }) => {
-    let hits = 0;
-    const first = page.waitForResponse(response => response.url() === depUrl && response.status() === 504);
-    const found = watchPage(page, []);
-    await page.route(`${depUrl}`, route => {
-        hits += 1;
-        return route.fulfill({ status: 504, contentType: 'text/plain', body: 'Outdated Optimize Dep' });
+test('a dependency that answers 504 again after the reload is a finding', async ({ page }) => {
+    expect(await sweepDependency(page, [504, 504, 200])).toContain(`request: GET ${depUrl} failed: HTTP 504`);
+});
+
+test('a dependency that answers 504 again under another version is a finding', async ({ page }) => {
+    const found = await sweepDependency(page, [504, 504, 200], visit => depProbe(`?v=${visit}`));
+    expect(found).toContain(`request: GET ${depUrl}?v=2 failed: HTTP 504`);
+});
+
+test('a dependency that answers 504 with no reload after it is a finding', async ({ page }) => {
+    const found = await sweepDependency(page, [504], () => `<!doctype html><div id="root"></div><script type="module">await import('${depPath}').catch(() => {}); document.querySelector('#root').textContent = 'ready';</script>`);
+    expect(found).toContain(`request: GET ${depUrl} failed: HTTP 504`);
+});
+
+test('a script outside the dependency folder that answers 504 once is a finding', async ({ page }) => {
+    await page.route(`${site}/src/main.js`, route => route.fulfill({ status: 504 }));
+    expect(await sweepDependency(page, [504, 200], visit => visit === 1 ? depProbe() : `${depProbe()}<script src="/src/main.js"></script>`)).toContain(`request: GET ${site}/src/main.js failed: HTTP 504`);
+});
+
+async function abortedFetch(page: Page) {
+    await page.route(`${site}/api/data`, () => {});
+    const sent = page.waitForRequest(`${site}/api/data`);
+    await page.evaluate(() => {
+        const controller = new AbortController();
+        Object.assign(window, { stop: () => controller.abort() });
+        fetch('/api/data', { signal: controller.signal }).catch(() => {});
     });
-    await page.route(`${site}/`, route => route.fulfill({ contentType: 'text/html', body: depProbe() }));
-    const nav = page.goto(`${site}/`).catch(error => {
-        const message = error instanceof Error ? error.message : String(error);
-        if (!message.includes('net::ERR_ABORTED') && !message.includes('interrupted')) throw error;
-    });
-    await first;
-    expect(found().map(item => item.detail), 'one outdated dependency response is not a finding').not.toContain(`GET ${depUrl} failed: HTTP 504`);
-    await expect.poll(() => hits).toBeGreaterThan(1);
-    await nav;
-    expect(found().map(item => item.detail)).toContain(`GET ${depUrl} failed: HTTP 504`);
+    await sent;
+    const failed = page.waitForEvent('requestfailed');
+    await page.evaluate(() => (window as unknown as { stop: () => void }).stop());
+    await failed;
+}
+
+test('a request aborted after the reload is a finding', async ({ page }) => {
+    expect(await sweepDependency(page, [504, 200], () => depProbe(), () => abortedFetch(page))).toEqual([`request: GET ${site}/api/data failed: net::ERR_ABORTED`]);
+});
+
+test('a request in flight and an error logged before the reload are not findings', async ({ page }) => {
+    const aborted: string[] = [];
+    page.on('requestfailed', request => aborted.push(request.url()));
+    await page.route(`${site}/slow.png`, () => {});
+    expect(await sweepDependency(page, [504, 200], visit => visit === 1 ? `${depProbe()}<img src="/slow.png"><script>console.error('module failed')</script>` : depProbe())).toEqual([]);
+    expect(aborted).toContain(`${site}/slow.png`);
+});
+
+test('findings stay when another page replaces the one with the outdated dependency', async ({ page }) => {
+    await page.route(`${site}/other`, route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><div id="root">ready</div>' }));
+    const found = await sweepDependency(page, [504], () => `<!doctype html><script type="module">await import('${depPath}').catch(() => {}); location.href = '/other';</script>`);
+    expect(found).toContain(`request: GET ${depUrl} failed: HTTP 504`);
+});
+
+test('a change of address inside the page does not end its document', async ({ page }) => {
+    const found = await sweepDependency(page, [504], () => `<!doctype html><div id="root"></div><script type="module">await import('${depPath}').catch(() => {}); history.pushState(null, '', '/moved'); history.pushState(null, '', '/'); document.querySelector('#root').textContent = 'ready';</script>`);
+    expect(found).toContain(`request: GET ${depUrl} failed: HTTP 504`);
 });

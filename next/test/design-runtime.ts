@@ -1,6 +1,7 @@
-import type { Page } from '@playwright/test';
+import type { Page, Request } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { watchDocuments } from './page-documents';
 
 export const defaultVendorDir = fileURLToPath(new URL('./vendor/', import.meta.url));
 export const runtimePath = '/__design-runtime/';
@@ -10,6 +11,8 @@ const cdnFiles = {
     'https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js': 'react-dom.production.min.js',
     'https://unpkg.com/@babel/standalone@7.29.0/babel.min.js': 'babel.min.js',
 };
+
+export type DesignRuntime = Awaited<ReturnType<typeof useDesignRuntime>>;
 
 async function readVendor(vendorDir: string) {
     const files = Object.values(cdnFiles);
@@ -29,34 +32,22 @@ export async function useDesignRuntime(page: Page, origin: string, vendorDir = d
     let fail: (error: Error) => void = () => {};
     const failed = new Promise<never>((_, reject) => { fail = reject; });
     failed.catch(() => {});
-    const seenOutdated = new Set<string>();
-    const outdatedDep = (url: string) => {
-        try {
-            return new URL(url).pathname.startsWith('/node_modules/.vite/deps/');
-        } catch {
-            return false;
-        }
+    const documents = watchDocuments<Error>(page);
+    const report = (error: Error, request?: Request) => {
+        if (!documents.add(error, request).discardable) fail(error);
     };
-    const reloadAbort = (url: string, reason: string) => reason === 'net::ERR_ABORTED' && (seenOutdated.size > 0 || outdatedDep(url));
     page.on('requestfailed', request => {
         if (request.resourceType() !== 'script') return;
-        const reason = request.failure()?.errorText ?? 'unknown error';
-        if (reloadAbort(request.url(), reason)) return;
-        fail(new Error(`board script ${request.url()} failed to load: ${reason}`));
+        report(new Error(`board script ${request.url()} failed to load: ${request.failure()?.errorText ?? 'unknown error'}`), request);
     });
     page.on('response', response => {
         if (response.request().resourceType() !== 'script' || response.status() < 400) return;
-        const url = response.url();
-        if (response.status() === 504 && outdatedDep(url) && !seenOutdated.has(url)) {
-            seenOutdated.add(url);
-            return;
-        }
-        fail(new Error(`board script ${url} failed to load: HTTP ${response.status()}`));
+        report(new Error(`board script ${response.url()} failed to load: HTTP ${response.status()}`), response.request());
     });
     page.on('console', message => {
-        if (message.type() === 'error' && message.location().url.endsWith('/support.js')) fail(new Error(`design runtime reported an error: ${message.text()}`));
+        if (message.type() === 'error' && message.location().url.endsWith('/support.js')) report(new Error(`design runtime reported an error: ${message.text()}`));
     });
-    page.on('pageerror', error => fail(new Error(`board script threw on ${page.url()}: ${error.message}`)));
+    page.on('pageerror', error => report(new Error(`board script threw on ${page.url()}: ${error.message}`)));
     await page.route(/unpkg\.com/, route => {
         fail(new Error(`design runtime requested ${route.request().url()} from unpkg.com; add the file to ${vendorDir} and to cdnFiles in test/design-runtime.ts`));
         return route.abort();
@@ -79,5 +70,10 @@ export async function useDesignRuntime(page: Page, origin: string, vendorDir = d
         for (const [url, name] of Object.entries(cdnFiles)) body = body.replaceAll(url, `${origin}${runtimePath}${name}`);
         await route.fulfill({ contentType: 'text/javascript', body });
     });
-    return { failed };
+    const requireNoFindings = () => {
+        const [first] = documents.findings();
+        if (first) throw first;
+    };
+    const during = (work: Promise<unknown>) => Promise.race([failed, work.finally(requireNoFindings)]);
+    return { failed, during };
 }
