@@ -82,7 +82,7 @@
 .app-command .u7n { cursor: default; }
 .app-command .u7n > button { appearance: none; border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; display: inline-flex; align-items: center; }
 .app-command .u7n > .hdl { cursor: grab; }
-.app-command .u7n > .nb { flex: 1; min-width: 0; height: 100%; gap: 6px; text-align: start; cursor: pointer; }
+.app-command .u7n > .nb { flex: 1; min-width: 0; align-self: stretch; gap: 6px; text-align: start; cursor: pointer; }
 .app-command .u7n > .nb > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app-command .u7n > .nb .ch { margin-left: auto; font-size: 18px; color: var(--quiet); }
 .app-command .u7n small { display: inline; }

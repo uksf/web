@@ -139,7 +139,7 @@ export function PhoneRow({ mod, section, actions, datesFailed }: { mod: Workshop
     ];
     const inline = actions.filter((action) => action.label !== 'Uninstall');
     return (
-        <div className="lrow s56 p1 pwk" data-testid="workshop-mod">
+        <div className="lrow s56 p1 stack pwk" data-testid="workshop-mod">
             <span className="t">
                 <b>
                     <ModName name={mod.name} />
