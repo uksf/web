@@ -1,11 +1,22 @@
-#main:has(.phr),
-#main .pg:has(> .phr) {
-    gap: 16px !important;
+#main:not(:has(> #ops-root, > .info-docs, > .app-home)),
+#main > #ops-root.ops-app .pg {
+    padding-top: 18px;
 }
 
-#main:not(:has(> #ops-root)):has(.phr),
-#main > #ops-root .pg:has(> .phr) {
-    padding-top: 18px !important;
+#main > :is(.info, .pers, .app-cmdreq, .app-command, .app-prof, .app-rec, .app-units, .modpack, .modpack-phone, .ops-servers),
+#main > .admin .pg,
+#main > #ops-root.ops-app .pg {
+    gap: 16px;
+}
+
+#main > :is(.info, .pers, .app-cmdreq, .app-command, .app-rec, .app-units, .modpack-phone, .ops-servers) > :is(.ph, .p1head) h1,
+#main > .admin .pg > .ph h1,
+#main > #ops-root.ops-app .pg > .ph h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.4px;
 }
 
 #main .phr {
@@ -32,7 +43,7 @@
     font-size: 24px !important;
     font-weight: 700;
     line-height: 1 !important;
-    letter-spacing: -0.3px;
+    letter-spacing: -0.4px !important;
 }
 
 #main .phr > nav,

@@ -1,8 +1,10 @@
 import './about-images.css';
 import './section.css';
+import './about-phone.css';
 import { Link } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
 import { Sand } from '../../../ui/sand';
+import { usePhone } from '../../shell/use-phone';
 import { discordUrl, teamspeakUrl, useInstagram } from '../home/home-data';
 
 const facts = [['Main ops', 'Saturday 19:30'], ['Training', 'Wednesday 19:30'], ['Running since', '2011'], ['Basic Training', '4 weeks']];
@@ -35,8 +37,9 @@ function JoinUs() {
 
 function About() {
     const { permissions } = useAuthState();
+    const phone = usePhone();
     return <div className="abt"><div className="hero"><div className="art">
-        <Sand name="about" /><div className="scrim" /></div><div className="cap">
+        <Sand name={phone ? 'about-phone' : 'about'} /><div className="scrim" /></div><div className="cap">
         <span className="ak">About UKSF</span><h1>British special forces, in Arma 3, since 2011</h1>
         <p className="lead">We are a milsim community that plays as a British special forces task force. This page tells you how we play, what we value,
         and how to join</p></div></div><div className="facts">{facts.map(([label, value]) => <div className="pn" key={label}>

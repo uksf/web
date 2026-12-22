@@ -61,6 +61,7 @@ export function handlers(options: MockOptions, hubs = new MockHubs()): RequestHa
             list = list.filter(item => !ids.includes(item.id));
             return new HttpResponse(null, { status: 200 });
         }),
+        http.get(`${apiUrl}/feedback-captures/allowed`, () => HttpResponse.json({ allowed: false })),
         http.get(`${apiUrl}/version`, () => HttpResponse.json(options.version ?? '12')),
         http.get(`${apiUrl}/teamspeak/onlineAccounts`, () => HttpResponse.json(options.online ?? onlineAccounts)),
         http.get(`${apiUrl}/discord/online`, () => HttpResponse.json(options.discord ?? { available: true, onlineCount: 23 })),

@@ -90,7 +90,7 @@
 }
 
 .app-cmdreq.phone { gap: 14px; }
-.app-cmdreq.phone .p1tabs { margin: 0 -16px; padding: 0 6px; }
+.vp .app-cmdreq .p1tabs { margin: 0 -16px; padding: 0 6px; }
 .app-cmdreq .pq { display: flex; flex-direction: column; gap: 12px; }
 .app-cmdreq .pq .new { justify-content: center; }
 .app-cmdreq .pqr { padding: 0; overflow: hidden; }

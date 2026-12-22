@@ -37,7 +37,7 @@ export function loadSandFields() {
     return fields;
 }
 
-export type SandFigure = 'about' | 'login' | 'profile' | 'profile-phone';
+export type SandFigure = 'about' | 'about-phone' | 'login' | 'profile' | 'profile-phone';
 
 const figures = new Map<SandFigure, Promise<SandField>>();
 

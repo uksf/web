@@ -162,7 +162,7 @@
 .app-rec.phone .pah{display:flex;align-items:center;gap:8px}
 .app-rec.phone .pah .bk{width:36px;height:36px;display:flex;align-items:center;justify-content:center;margin-left:-8px}
 .app-rec.phone .pah .bk .mi{font-size:22px;color:var(--text)}
-.app-rec.phone .pah h1{font-size:24px;margin:0}
+.app-rec.phone .pah h1{font-size:24px;line-height:1.5;margin:0}
 .app-rec.phone .pah .rvs{margin-left:4px}
 .app-rec.phone .pact{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .app-rec.phone .pact button{justify-content:center;height:42px}

@@ -4,13 +4,13 @@ import { bindSandPointer, runSand, sandSeed } from './site-sand-mount';
 import { siteSandSim, type SiteSand } from './site-sand-sim';
 import { siteApproved, type SandField, type SandHero } from './site-sand-spec';
 
-export type SandName = 'page' | 'page-phone' | 'page-out' | 'home' | 'phone' | 'phone-guest' | 'about' | 'login' | 'profile' | 'profile-phone';
+export type SandName = 'page' | 'page-phone' | 'page-out' | 'home' | 'phone' | 'phone-guest' | 'about' | 'about-phone' | 'login' | 'profile' | 'profile-phone';
 export type SandTone = 'main' | 'side' | 'training';
 
 export const toneColours: Record<SandTone, string> = { main: '#fec400', side: '#8fb08a', training: '#8aa4c0' };
 
 const heroNames = new Set<SandName>(['home', 'phone', 'phone-guest']);
-const figureNames: readonly SandName[] = ['about', 'login', 'profile', 'profile-phone'];
+const figureNames: readonly SandName[] = ['about', 'about-phone', 'login', 'profile', 'profile-phone'];
 const isFigure = (name: SandName): name is SandFigure => figureNames.includes(name);
 const heroSize = { w: 880, h: 764 };
 
