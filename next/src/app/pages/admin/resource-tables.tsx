@@ -46,7 +46,7 @@ export function UsageTables({ sample, phone }: { sample: ResourceSample; phone: 
         const items = tab === 'services'
             ? [...sample.groups].sort((left, right) => (right.cpu ?? 0) - (left.cpu ?? 0)).map(group => ({ key: group.name, name: group.name, right: coreCount(group.cpu), note: `${group.kind} · ${mib(group.memMiB)}` }))
             : [...processes].sort((left, right) => (right.cpu ?? 0) - (left.cpu ?? 0)).slice(0, 15).map(process => ({ key: String(process.pid), name: process.name, right: coreCount(process.cpu), note: `${process.group} · ${mib(process.rssMiB)} · PID ${process.pid}` }));
-        return <div className="pn list-flush" style={{ padding: 0 }}>{tabs}{items.map(item => <div className="lrow s56 pli" key={item.key}><div className="t"><b>{item.name}</b><span className="f" /><span>{item.right}</span></div><small>{item.note}</small></div>)}</div>;
+        return <div className="pn list-flush" style={{ padding: 0 }}>{tabs}{items.map(item => <div className="lrow s56 stack pli" key={item.key}><div className="t"><b>{item.name}</b><span className="f" /><span>{item.right}</span></div><small>{item.note}</small></div>)}</div>;
     }
     return <div className="pn tp">{tabs}{tab === 'services'
         ? <ResourceTable columns={groupColumns(sample)} rows={sample.groups} rowKey={row => row.name} level={row => level(row.name)} />

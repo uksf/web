@@ -17,6 +17,10 @@
     align-items: start;
 }
 
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.stack {
+    align-items: stretch;
+}
+
 :is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow:not(.nest):not(.tile):last-child,
 :is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow:not(.nest):not(.tile):last-child:hover,
 .app-shell .pn:is(.p1dl, .p4list) > :last-child > .lrow.nest:last-child,
