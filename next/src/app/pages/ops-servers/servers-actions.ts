@@ -3,13 +3,14 @@ import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
 import { isApiError, useApiMutation } from '../../query';
 import type { LaunchResult } from './server-detail';
-import { isSaving, type GameServer, type GameServersUpdate, type Mission, type MissionReport, type MissionUploadResponse, type ValidationReport } from './servers-model';
+import { isSaving, type GameServer, type GameServersUpdate, type Mission, type MissionReport, type MissionUploadResponse, type ServerProcess, type ValidationReport } from './servers-model';
 import { errorText, useTransfer } from './transfer';
 
-export type TrackedProcess = { processId: number; startedAt: string; bootId?: string | null; startTicks?: number | null };
+export type TrackedProcess = ServerProcess;
 
 export type ServerDialog =
-    | { kind: 'stop' | 'kill' | 'delete'; server: GameServer }
+    | { kind: 'stop' | 'delete'; server: GameServer }
+    | { kind: 'kill'; server: GameServer; seen: TrackedProcess | null }
     | { kind: 'killAll'; targets: TrackedProcess[] }
     | { kind: 'report'; report: MissionReport; rest: MissionReport[] }
     | { kind: 'mixed'; files: File[] };
@@ -20,6 +21,12 @@ const isReport = (value: unknown): value is ValidationReport => typeof value ===
 const controlDialog = (open: ServerDialog | null) => !!open && (open.kind === 'stop' || open.kind === 'kill' || open.kind === 'killAll' || open.kind === 'mixed');
 const lockedError: ApiError = { error: 'Server control has been disabled by an admin. Nothing was sent', statusCode: 423, detailCode: 0, validation: { reports: [] } };
 const staleKill = (error: unknown) => isApiError(error) && error.statusCode === 400 && error.error.includes('differ from the ones you confirmed');
+
+function copyProcess(server: GameServer): TrackedProcess | null {
+    const process = server.serverProcess;
+    if (!process) return null;
+    return { processId: process.processId, startedAt: process.startedAt, bootId: process.bootId ?? null, startTicks: process.startTicks ?? null };
+}
 
 function plural(count: number, word: string) {
     return `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -94,7 +101,7 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
         setDialog(null);
         if (!open) return;
         if (open.kind === 'stop') void busy(open.server.id, () => send(`/gameservers/${encodeURIComponent(open.server.id)}/stop`));
-        if (open.kind === 'kill') void busy(open.server.id, () => send(`/gameservers/${encodeURIComponent(open.server.id)}/kill?confirmDataLoss=${isSaving(open.server)}`));
+        if (open.kind === 'kill') void busy(open.server.id, () => send(`/gameservers/${encodeURIComponent(open.server.id)}/kill?confirmDataLoss=${isSaving(open.server)}`, open.seen));
         if (open.kind === 'delete') void busy(open.server.id, async () => { await api.request('DELETE', `/gameservers/${encodeURIComponent(open.server.id)}`); onDeleted(); });
         if (open.kind === 'killAll') void postKillAll(open.targets);
         if (open.kind === 'mixed') void upload(open.files);
@@ -134,5 +141,9 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
         order.mutateAsync({ previousIndex: from, newIndex: to }).catch(error => { messages.show(errorText(error, 'The order could not be saved')); refetch(); });
     };
     const toggleControl = (disabled: boolean) => send('/gameservers/disabled', { state: !disabled }).then(refetch).catch(error => messages.show(errorText(error, 'An error occurred')));
-    return { pending, results, dialog, uploading, setDialog, launch, stop, confirm, prepareKillAll, upload, dropFiles, move, toggleControl, dismiss: (id: string) => setResults(({ [id]: _, ...rest }) => rest) };
+    const openDialog = (next: Exclude<ServerDialog, { kind: 'kill' }> | { kind: 'kill'; server: GameServer } | null) => {
+        if (next?.kind === 'kill') setDialog({ kind: 'kill', server: next.server, seen: copyProcess(next.server) });
+        else setDialog(next);
+    };
+    return { pending, results, dialog, uploading, setDialog: openDialog, launch, stop, confirm, prepareKillAll, upload, dropFiles, move, toggleControl, dismiss: (id: string) => setResults(({ [id]: _, ...rest }) => rest) };
 }

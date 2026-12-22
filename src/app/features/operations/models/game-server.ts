@@ -28,11 +28,19 @@ export enum StopPhase {
     Delivering = 4
 }
 
+export interface TrackedProcess {
+    processId: number;
+    startedAt: string;
+    bootId?: string | null;
+    startTicks?: number | null;
+}
+
 export interface GameServer {
     id: string;
     name: string;
     launchedBy: string;
     status: GameServerStatus;
+    serverProcess?: TrackedProcess | null;
     serverOption?: GameServerOption;
     logSources?: RptLogSource[];
     missionSelection?: IDropdownElement;
