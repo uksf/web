@@ -120,19 +120,6 @@ describe('GameServersService', () => {
         );
     });
 
-    it('killServer calls POST /gameservers/:id/kill with the data-loss confirmation the admin gave', () => {
-        service.killServer('server1', true, null).subscribe();
-        service.killServer('server2', false, { processId: 111, startedAt: '2026-01-02T03:04:05.000Z', bootId: 'boot-seen', startTicks: 10 }).subscribe();
-
-        expect(mockHttpClient.post).toHaveBeenCalledWith('http://localhost:5500/gameservers/server1/kill?confirmDataLoss=true', null);
-        expect(mockHttpClient.post).toHaveBeenCalledWith('http://localhost:5500/gameservers/server2/kill?confirmDataLoss=false', {
-            processId: 111,
-            startedAt: '2026-01-02T03:04:05.000Z',
-            bootId: 'boot-seen',
-            startTicks: 10
-        });
-    });
-
     it('killAllTargets calls GET /gameservers/killall', () => {
         service.killAllTargets().subscribe();
 

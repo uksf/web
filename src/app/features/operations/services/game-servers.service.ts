@@ -45,7 +45,9 @@ export class GameServersService {
     }
 
     killServer(serverId: string, confirmDataLoss: boolean, seen: TrackedProcess | null): Observable<void> {
-        return this.httpClient.post<void>(`${this.urls.apiUrl}/gameservers/${serverId}/kill?confirmDataLoss=${confirmDataLoss}`, seen);
+        return this.httpClient.post<void>(`${this.urls.apiUrl}/gameservers/${serverId}/kill?confirmDataLoss=${confirmDataLoss}`, JSON.stringify(seen), {
+            headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+        });
     }
 
     killAllTargets(): Observable<unknown[]> {
