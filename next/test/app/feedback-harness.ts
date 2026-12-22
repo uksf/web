@@ -6,23 +6,23 @@ export type SentLocator = { role: string | null; name: string | null; cssPath: s
 export type SentPin = { n: number; comment: string; locator: SentLocator | null };
 export type Sent = { screenshotBase64: string; route: string; viewport: { width: number; height: number; devicePixelRatio: number }; pins: SentPin[]; apiErrors: Array<{ path: string; status: number }>; consoleErrors: string[] };
 
-export async function allow(page: Page, posts: Array<{ status: number; body: unknown }> = [], options: MockOptions = { role: 'member' }) {
+type Post = { status: number; body: unknown };
+
+export function feedbackHandlers(sent: unknown[], posts: Post[] = []) {
+    return [
+        http.get(`${apiUrl}/feedback-captures/allowed`, () => HttpResponse.json({ allowed: true })),
+        http.post(`${apiUrl}/feedback-captures`, async ({ request }) => {
+            const next = posts[Math.min(sent.length, posts.length - 1)] ?? { status: 200, body: { id: 'cap-1' } };
+            sent.push(await request.json());
+            return HttpResponse.json(next.body, { status: next.status });
+        })
+    ];
+}
+
+export async function allow(page: Page, posts: Post[] = [], options: MockOptions = { role: 'member' }) {
     await page.clock.setFixedTime(new Date('2026-12-07T19:30:12Z'));
-    let index = 0;
     const sent: unknown[] = [];
-    await mockApi(page, {
-        ...options,
-        extra: [
-            ...(options.extra ?? []),
-            http.get(`${apiUrl}/feedback-captures/allowed`, () => HttpResponse.json({ allowed: true })),
-            http.post(`${apiUrl}/feedback-captures`, async ({ request }) => {
-                sent.push(await request.json());
-                const next = posts[Math.min(index, posts.length - 1)] ?? { status: 200, body: { id: 'cap-1' } };
-                index += 1;
-                return HttpResponse.json(next.body, { status: next.status });
-            })
-        ]
-    });
+    await mockApi(page, { ...options, extra: [...(options.extra ?? []), ...feedbackHandlers(sent, posts)] });
     return sent;
 }
 

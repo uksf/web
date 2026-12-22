@@ -84,17 +84,8 @@ function scroll(live: HTMLElement, clone: HTMLElement) {
     clone.append(content);
 }
 
-function sizeFromMask(live: HTMLElement, clone: HTMLElement) {
-    if (getComputedStyle(live).getPropertyValue('field-sizing') !== 'content') return;
-    clone.style.removeProperty('inline-size');
-    clone.style.setProperty('width', 'auto');
-    clone.style.setProperty('field-sizing', 'content');
-}
-
 function field(live: HTMLInputElement | HTMLTextAreaElement, clone: HTMLElement) {
-    const masked = live.value !== '' && secretNode(live);
-    let value = masked ? mask : live.value;
-    if (masked) sizeFromMask(live, clone);
+    let value = live.value && secretNode(live) ? mask : live.value;
     if (!value && live.placeholder) {
         value = live.placeholder;
         clone.style.webkitTextFillColor = getComputedStyle(live, '::placeholder').color;

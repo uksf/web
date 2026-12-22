@@ -11,3 +11,7 @@
         bottom: 88px;
     }
 }
+
+input[data-feedback-secret] {
+    field-sizing: fixed !important;
+}
