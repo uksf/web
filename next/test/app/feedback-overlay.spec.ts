@@ -10,8 +10,8 @@ async function pinOver(page: Page, name: string, box: { x: number; y: number; wi
     await pin(page, box.x + box.width / 2, box.y + box.height / 2, n);
 }
 
-test('an open profile menu stays open while pins are placed', async ({ page }) => {
-    await page.setViewportSize({ width: 800, height: 1200 });
+for (const width of [800, 1440]) test(`an open profile menu stays open and uncovered at ${width}px wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 800 ? 1200 : 900 });
     const sent = await allow(page);
     await page.goto('/home');
     await expect(page.getByTestId('feedback-trigger')).toBeVisible();

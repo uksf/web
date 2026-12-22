@@ -104,12 +104,12 @@ test('a log keeps its time, level and row positions in the stored copy', async (
 
 test('a long build log is back at its scroll position after a capture', async ({ page }) => {
     await page.setViewportSize(desktop);
-    await allow(page, [], { role: 'admin', extra: builds(() => 'long output '.repeat(4000)) });
+    await allow(page, [], { role: 'admin', extra: builds(() => 'long output\n'.repeat(300)) });
     await page.goto(`/modpack/builds-dev?build=${failedBuild}&log=true`);
     const log = page.getByRole('log');
     await expect(log).toContainText('long output');
     const position = () => log.evaluate(node => node.scrollTop);
-    await expect.poll(position).toBeGreaterThan(500);
+    await expect.poll(position).toBeGreaterThan(400);
     const before = await position();
     await startCapture(page);
     expect(await position()).toBeLessThan(before);

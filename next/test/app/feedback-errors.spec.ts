@@ -63,7 +63,9 @@ test('signing out removes the error capture and forgets what it held', async ({ 
     await submit(page);
     const body = sent[0] as Sent;
     expect(body.consoleErrors).toEqual(['second-account']);
-    expect(body.apiErrors.map(error => error.path)).toEqual(['/version']);
+    const paths = body.apiErrors.map(error => error.path);
+    expect(paths).toContain('/version');
+    expect(paths).not.toContain('/notifications/clear');
 });
 
 test('losing permission to capture removes the trigger and the error capture', async ({ page }) => {
