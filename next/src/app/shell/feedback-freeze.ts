@@ -1,10 +1,22 @@
 const focusTypes = ['blur', 'focusout', 'focus', 'focusin'] as const;
 const pointerTypes = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click'] as const;
 
+function resetSideScroll(): () => void {
+    const scrolled = new Map<Element, { left: number; top: number }>();
+    for (const secret of document.querySelectorAll('[data-feedback-secret]')) {
+        for (let node = secret.parentElement; node !== null && !scrolled.has(node); node = node.parentElement) scrolled.set(node, { left: node.scrollLeft, top: node.scrollTop });
+    }
+    for (const [node, { left }] of scrolled) if (left) node.scrollLeft = 0;
+    return () => {
+        for (const [node, { left, top }] of scrolled) if (left || top) node.scrollTo({ left, top, behavior: 'instant' });
+    };
+}
+
 export function freezePage(overlay: HTMLElement, onEscape: () => void): () => void {
     const focused = document.activeElement;
     const keepPageFocus = (event: Event) => event.stopPropagation();
     for (const type of focusTypes) window.addEventListener(type, keepPageFocus, true);
+    const restoreScroll = resetSideScroll();
     document.documentElement.setAttribute('data-feedback-capturing', '');
     const frozen: Element[] = [];
     const shells = document.querySelectorAll('[data-testid="shell"]');
@@ -44,6 +56,7 @@ export function freezePage(overlay: HTMLElement, onEscape: () => void): () => vo
             child.removeAttribute('data-feedback-frozen');
         }
         document.documentElement.removeAttribute('data-feedback-capturing');
+        restoreScroll();
         if (focused instanceof HTMLElement && focused !== document.body) focused.focus({ preventScroll: true });
         for (const type of focusTypes) window.removeEventListener(type, keepPageFocus, true);
     };

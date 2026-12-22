@@ -76,7 +76,7 @@ for (const direction of ['Back', 'Forward'] as const) {
         await startCapture(page);
         await pin(page, 40, 160);
         await (direction === 'Back' ? page.goBack() : page.goForward());
-        await expect(page.getByRole('dialog', { name: 'Feedback capture' })).toHaveCount(0);
+        await expect(page.getByRole('dialog', { name: 'Feedback capture', exact: true })).toHaveCount(0);
         await expect(page.getByRole('dialog', { name: 'The page changed, so the feedback capture was closed' })).toBeVisible();
         await expect(page.getByTestId('shell')).not.toHaveAttribute('inert');
         expect(sent).toEqual([]);

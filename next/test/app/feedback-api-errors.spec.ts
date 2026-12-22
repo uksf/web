@@ -83,11 +83,13 @@ test('the client reports to nobody until an observer is set and after it is remo
         const uninstall = installFeedbackErrors(api);
         const samePageFetch = window.fetch === fetchBefore;
         await fail('/during?check=someone');
+        await fail('/auth/passwordReset/zq-one-time');
+        await fail('/feedback-captures/allowed');
         const during = paths();
         uninstall();
         await fail('/after');
         observers.push(api.observer);
         return { observers, during, after: paths(), samePageFetch };
     }, ['/src/core/api.ts', '/src/app/shell/feedback-errors.ts']);
-    expect(seen).toEqual({ observers: [null, null], during: ['/during'], after: [], samePageFetch: true });
+    expect(seen).toEqual({ observers: [null, null], during: ['/during', '/auth/passwordReset/[redacted]'], after: [], samePageFetch: true });
 });

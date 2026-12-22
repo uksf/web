@@ -87,20 +87,18 @@ test('a pin on a row keeps its other text and leaves out the secret inside it', 
     expect((sent[0] as Sent).pins[0].locator?.text).toBe('BUILD_TOKENEditDelete');
 });
 
-test('one-time codes are left out of the stored route and errors', async ({ page }) => {
+test('one-time codes are left out of the stored route and console errors', async ({ page }) => {
     const sent = await allow(page);
-    await page.goto('/home?validation=zq-one-time&token=zq-one-time&tab=kept');
+    await page.goto('/home?validation=zq-one-time&token=zq-one-time&tab=dropped&page=2');
     await expect(page.getByTestId('feedback-trigger')).toBeVisible();
     await page.waitForFunction(() => !/native code/.test(String(console.error)));
-    await page.evaluate(async () => {
+    await page.evaluate(() => {
         console.error('Failed to load https://x.test/a?tab=1&access_token=zq-one-time and /auth/passwordReset/zq-one-time');
-        await fetch('/auth/passwordReset/zq-one-time', { method: 'POST' });
     });
     await startCapture(page);
     await pin(page, 40, 160);
     await submit(page);
     const body = sent[0] as Sent;
-    expect(body.route).toBe('/home?tab=kept');
-    expect(body.consoleErrors).toEqual(['Failed to load https://x.test/a?tab=1&access_token=[redacted] and /auth/passwordReset/[redacted]']);
-    expect(body.apiErrors.map(error => error.path)).toEqual(['/auth/passwordReset/[redacted]']);
+    expect(body.route).toBe('/home?page=2');
+    expect(body.consoleErrors).toEqual(['Failed to load https://x.test/a?tab=[redacted]&access_token=[redacted] and /auth/passwordReset/[redacted]']);
 });

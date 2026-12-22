@@ -45,7 +45,7 @@ test('signing out removes the error capture and forgets what it held', async ({ 
     await expect.poll(() => recording(page)).toBe(true);
     await logError(page, 'first-account');
     await page.getByRole('button', { name: /^Notifications/ }).click();
-    await page.getByRole('button', { name: /^Clear all/ }).click();
+    await page.getByText('Clear all').click();
     await expect.poll(() => heldPaths(page)).toContain('/notifications/clear');
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Profile menu' }).click();

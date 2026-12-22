@@ -101,3 +101,19 @@ test('a log keeps its time, level and row positions in the stored copy', async (
     }, '/src/app/shell/feedback-redact.ts');
     expect(copied).toEqual(['7 Dec 2026, 10:00', 'INFO', 'hidden']);
 });
+
+test('a long build log is back at its scroll position after a capture', async ({ page }) => {
+    await page.setViewportSize(desktop);
+    await allow(page, [], { role: 'admin', extra: builds(() => 'long output '.repeat(4000)) });
+    await page.goto(`/modpack/builds-dev?build=${failedBuild}&log=true`);
+    const log = page.getByRole('log');
+    await expect(log).toContainText('long output');
+    const position = () => log.evaluate(node => node.scrollTop);
+    await expect.poll(position).toBeGreaterThan(500);
+    const before = await position();
+    await startCapture(page);
+    expect(await position()).toBeLessThan(before);
+    await page.getByRole('button', { name: 'Cancel' }).last().click();
+    await expect(page.locator('.feedback-layer')).toHaveCount(0);
+    expect(await position()).toBe(before);
+});

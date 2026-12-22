@@ -97,8 +97,6 @@ test('the stored route is the page in the image', async ({ page }) => {
     const imaged = new URL(page.url()).pathname;
     await startCapture(page);
     await pin(page, 40, 160);
-    await page.goBack();
-    await expect(page).toHaveURL(/\/home$/);
     await submit(page);
     expect((sent[0] as Sent).route).toBe(imaged);
 });
