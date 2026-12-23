@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 
 function DialogLayer({ children }: { children: ReactNode }) {
@@ -15,16 +15,20 @@ export function useEscape(onClose: () => void) {
     }, []);
 }
 
+const openModals: RefObject<HTMLDivElement | null>[] = [];
+
 function useModal(onClose: () => void) {
     const ref = useRef<HTMLDivElement>(null);
-    useEscape(onClose);
+    const isTop = () => openModals.at(-1) === ref;
+    useEscape(() => { if (isTop()) onClose(); });
     useEffect(() => {
         const previous = document.activeElement;
         const dialog = ref.current;
         const buttons = () => Array.from(dialog?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []);
+        openModals.push(ref);
         buttons()[0]?.focus();
         const contain = (event: KeyboardEvent) => {
-            if (event.key !== 'Tab') return;
+            if (event.key !== 'Tab' || !isTop()) return;
             const all = buttons();
             const index = all.findIndex(button => button === document.activeElement);
             event.preventDefault();
@@ -33,7 +37,9 @@ function useModal(onClose: () => void) {
         document.addEventListener('keydown', contain);
         return () => {
             document.removeEventListener('keydown', contain);
-            if (previous instanceof HTMLElement) previous.focus();
+            const wasTop = isTop();
+            openModals.splice(openModals.indexOf(ref), 1);
+            if (wasTop && previous instanceof HTMLElement) previous.focus();
         };
     }, []);
     return ref;
