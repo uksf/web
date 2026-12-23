@@ -11,6 +11,7 @@ test('a member sees the guide with all five Modpack tabs', async ({ page }) => {
     await expect(page.getByRole('link', { name: 'Download Arma3Sync' })).toHaveAttribute('href', 'https://uk-sf.co.uk/arma3sync-1-7-102.zip');
     await expect(page.getByRole('img', { name: 'Arma3Sync run as administrator' })).toBeVisible();
     const guide = page.getByTestId('guide-step');
+    await expect(guide).toContainText('Follow the steps in order');
     await expect(guide).toContainText('Step 1 of 9');
     await expect(guide.getByRole('region')).toHaveCount(1);
     await guide.getByRole('button', { name: 'Next' }).click();

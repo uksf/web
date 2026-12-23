@@ -6,7 +6,8 @@ import { usePhone } from '../../shell/use-phone';
 import { OpsLayout } from './ops-layout';
 import { Body, Gallery, IntelList, LinkButton, StateCard } from './parts';
 import { Pickers, AllCampaignsBar } from './pickers';
-import { RichView, richTextPlain } from './rich-view';
+import { BriefView } from './brief-view';
+import { richTextPlain } from './rich-view';
 import { queryState } from './states';
 
 export function OperationTile({ campaignId, operation, missions }: { campaignId: string; operation: Operation; missions: MissionDto[] }) {
@@ -51,7 +52,7 @@ function CampaignDetail({ campaign, operations, missions }: { campaign: Campaign
                 {past ? null : <LinkButton kind="b1" icon="add" label="New operation" to={`${campaignPath(campaign.id)}/operations/new`} />}</div> : null}</div>
             <Facts items={facts} />
             <Section title="Brief" />
-            {campaign.summary ? <RichView value={campaign.summary} className="prose" label="Campaign brief" /> : <div className="prose emp">No brief</div>}
+            {campaign.summary ? <BriefView key={campaign.id} value={campaign.summary} label="Campaign brief" /> : <div className="prose emp">No brief</div>}
             <Gallery title="Operations" items={ordered} initial={ordered.findIndex(operation => operation.status === 1)}
                 render={operation => <OperationTile campaignId={campaign.id} operation={operation} missions={missions} key={operation.id} />}
                 empty={<div className="pn oc emp eic"><Icon name="flag" />No operations yet</div>} />

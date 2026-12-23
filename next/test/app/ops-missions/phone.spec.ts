@@ -86,3 +86,27 @@ test('phone intel retains its content and edit action', async ({ page }) => {
     await expect(page.getByLabel('Title')).toHaveValue('Objective Anvil target pack');
     await fits(page);
 });
+
+test('a long brief on a phone shows four lines until the reader opens the rest', async ({ page }) => {
+    const data = opsData();
+    const words = Array.from({ length: 120 }, (_, index) => `word${index}`).join(' ');
+    data.campaigns = data.campaigns.map(item => item.id === 'c-kestrel' ? { ...item, summary: JSON.stringify({ ops: [{ insert: `${words}\n` }] }) } : item);
+    await page.clock.setFixedTime(now);
+    await mockApi(page, { role: 'admin', notifications: [], extra: opsHandlers(data, []) });
+    await page.goto(campaign);
+    const preview = page.locator('.brief-preview');
+    await expect(preview).toBeVisible();
+    expect(Math.round((await preview.boundingBox())!.height)).toBe(87);
+    await page.getByRole('button', { name: 'Read the whole brief' }).click();
+    await expect(preview).toHaveCount(0);
+    const whole = page.locator('.brief-view .ql-editor');
+    await expect(whole).toContainText('word119');
+    expect((await whole.boundingBox())!.height).toBeGreaterThan(200);
+    await fits(page);
+});
+
+test('a short brief on a phone needs no button', async ({ page }) => {
+    await open(page, '/operations/campaigns/c-hollow');
+    await expect(page.locator('.brief-view .ql-editor')).toContainText('Support the Takistani government');
+    await expect(page.getByRole('button', { name: 'Read the whole brief' })).toHaveCount(0);
+});

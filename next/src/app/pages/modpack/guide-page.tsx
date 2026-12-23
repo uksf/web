@@ -99,6 +99,13 @@ function DesktopGuide() {
         <div className="mgx">
             <GuideIndex current={current} onSelect={setCurrent} />
             <div className="guide-step" data-testid="guide-step">
+                <div className="pn mgi">
+                    <i className="mi">support_agent</i>
+                    <div>
+                        <b>Follow the steps in order</b>
+                        <small>If you need help, ask an SR1 on TeamSpeak or Discord</small>
+                    </div>
+                </div>
                 <div className="guide-step-top">
                     <span className="mgn">{help ? '?' : current + 1}</span>
                     <div>

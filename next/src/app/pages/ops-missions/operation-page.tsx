@@ -6,7 +6,8 @@ import { LaunchButton } from './launch';
 import { OpsLayout } from './ops-layout';
 import { Body, Gallery, IntelList, LinkButton } from './parts';
 import { Pickers } from './pickers';
-import { RichView, richTextPlain } from './rich-view';
+import { BriefView } from './brief-view';
+import { richTextPlain } from './rich-view';
 import { queryState } from './states';
 
 export function MissionTile({ campaignId, dto, next }: { campaignId: string; dto: MissionDto; next?: MissionDto }) {
@@ -47,7 +48,7 @@ function OperationDetail({ campaignId, operation, missions }: { campaignId: stri
             {past ? null : <LinkButton kind="b1" icon="add" label="New mission" to={`${base}/missions/new`} />}</div> : null}</div>
         <Facts items={facts} />
         <Section title="Brief" />
-        {operation.brief ? <RichView value={operation.brief} className="prose" label="Operation brief" /> : <div className="prose emp">No brief</div>}
+        {operation.brief ? <BriefView key={operation.id} value={operation.brief} label="Operation brief" /> : <div className="prose emp">No brief</div>}
         <Gallery title="Missions" items={ordered} initial={ordered.findIndex(dto => dto.mission.id === next?.mission.id)}
             render={dto => <MissionTile campaignId={campaignId} dto={dto} next={next} key={dto.mission.id} />}
             empty={<div className="pn mc emp eic"><Icon name="description" />No missions yet</div>} />
