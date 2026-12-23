@@ -1,0 +1,71 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import './tooltips.css';
+
+const controls = 'button, a[href], [role="button"], [role="switch"], label[aria-label]';
+const glyphs = '.mi, .i, [aria-hidden="true"], svg, canvas';
+const hoverDelay = 350;
+const edge = 8;
+
+export function tooltipText(control: Element): string {
+    const name = control.getAttribute('aria-label')?.trim();
+    if (!name || control.hasAttribute('title')) return '';
+    const copy = control.cloneNode(true) as Element;
+    const isGlyph = control.matches(glyphs);
+    copy.querySelectorAll(glyphs).forEach(item => item.remove());
+    return isGlyph || !copy.textContent?.trim() ? name : '';
+}
+
+export function Tooltips() {
+    const [tip, setTip] = useState<{ text: string; anchor: DOMRect } | null>(null);
+    const box = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        let timer = 0;
+        let current: Element | null = null;
+        const hide = () => { window.clearTimeout(timer); current = null; setTip(null); };
+        const show = (control: Element, delay: number) => {
+            window.clearTimeout(timer);
+            current = control;
+            const text = tooltipText(control);
+            if (!text) { setTip(null); return; }
+            timer = window.setTimeout(() => { if (control.isConnected) setTip({ text, anchor: control.getBoundingClientRect() }); }, delay);
+        };
+        const over = (event: PointerEvent) => {
+            if (event.pointerType === 'touch') return;
+            const control = event.target instanceof Element ? event.target.closest(controls) : null;
+            if (!control) { if (current) hide(); return; }
+            if (control !== current) show(control, hoverDelay);
+        };
+        const focus = (event: FocusEvent) => {
+            if (event.target instanceof Element && event.target.matches(controls) && event.target.matches(':focus-visible')) show(event.target, 0);
+        };
+        const key = (event: KeyboardEvent) => { if (event.key === 'Escape') hide(); };
+        document.addEventListener('pointerover', over);
+        document.addEventListener('focusin', focus);
+        document.addEventListener('focusout', hide);
+        document.addEventListener('pointerdown', hide);
+        document.addEventListener('keydown', key);
+        document.addEventListener('scroll', hide, true);
+        return () => {
+            hide();
+            document.removeEventListener('pointerover', over);
+            document.removeEventListener('focusin', focus);
+            document.removeEventListener('focusout', hide);
+            document.removeEventListener('pointerdown', hide);
+            document.removeEventListener('keydown', key);
+            document.removeEventListener('scroll', hide, true);
+        };
+    }, []);
+
+    useLayoutEffect(() => {
+        const node = box.current;
+        if (!node || !tip) return;
+        const { width, height } = node.getBoundingClientRect();
+        const below = tip.anchor.bottom + edge;
+        const left = tip.anchor.left + tip.anchor.width / 2 - width / 2;
+        node.style.left = `${Math.max(edge, Math.min(left, window.innerWidth - width - edge))}px`;
+        node.style.top = `${below + height + edge > window.innerHeight ? tip.anchor.top - height - edge : below}px`;
+    }, [tip]);
+
+    return tip ? <div className="app-tooltip" role="tooltip" ref={box}>{tip.text}</div> : null;
+}

@@ -12,7 +12,9 @@
 :is(.app-cmdreq, .cmdreq-layer) .gb .mi { font-size: 18px; color: inherit; }
 :is(.app-cmdreq, .cmdreq-layer) .gred { padding: 0 14px; border: 0; background: var(--danger); color: var(--on-danger); }
 :is(.app-cmdreq, .cmdreq-layer) :is(.gd, .gb, .gred):disabled { opacity: .45; cursor: not-allowed; }
-:is(.app-cmdreq, .cmdreq-layer) .app-spin.sm { width: 16px; height: 16px; border-width: 2px; }
+:is(.app-cmdreq, .cmdreq-layer) .app-spin.sm { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--hairline); border-top-color: var(--gold); animation: app-spin .8s linear infinite; }
+@keyframes app-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { :is(.app-cmdreq, .cmdreq-layer) .app-spin.sm { animation: none; } }
 :is(.app-cmdreq, .cmdreq-layer) .tt { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 4px; font-size: 12px; font-weight: 700; letter-spacing: .3px; white-space: nowrap; background: rgba(255,240,210,.07); color: var(--dust); }
 :is(.app-cmdreq, .cmdreq-layer) .tt .mi { color: var(--tc); font-size: 16px; }
 :is(.app-cmdreq, .cmdreq-layer) .chg { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; color: var(--dust); }

@@ -1,0 +1,5 @@
+.pager { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--dust); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pager > span { margin-right: 6px; }
+.pager > button { flex: none; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 6px; background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 240, 210, .2); color: var(--text); cursor: pointer; }
+.pager > button:disabled { opacity: .35; cursor: default; }
+.pager > button > i { font-family: var(--icon); font-style: normal; font-size: 20px; line-height: 1; }

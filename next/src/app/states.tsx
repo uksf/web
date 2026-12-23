@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { ApiError } from '../core/api';
+import { CrestLoader } from '../ui/crest-loader';
 import './states.css';
 
 export function PageLoading({ label = 'Loading' }: { label?: string }) {
-    return <section className="app-state" aria-busy="true" aria-live="polite" data-state="loading"><i className="app-spin" role="status" aria-label={label} /><b>{label}</b></section>;
+    return <section className="app-state loading" aria-busy="true" data-state="loading"><CrestLoader className="app-crest" /><p role="status">{label}</p></section>;
 }
 
 export function PageFailed({ title, detail = 'Your connection or the API did not answer', onRetry }: { title: string; detail?: string; onRetry?: () => void }) {

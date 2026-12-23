@@ -13,8 +13,9 @@
     box-shadow: none !important;
 }
 
-:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow:is(.op, .on) {
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32.op {
     align-items: start;
+    padding-block: calc((32px - 1lh) / 2) !important;
 }
 
 :is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.stack {

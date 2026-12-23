@@ -9,6 +9,7 @@ export { UpdateBanner } from './update-banner';
 export { ValidationReport } from './validation-report';
 export { EmptyState } from './empty';
 export { Field } from './field';
+export { Pager } from './pager';
 export { Select } from './select';
 export { Gallery } from './gallery';
 export { ListDetail } from './list-detail';

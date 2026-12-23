@@ -3,6 +3,19 @@
     outline-offset: 2px;
 }
 
+:where(button, a[href], [role='button'], [role='option'], [role='menuitem'], [role='tab'], summary, label:has(> input[type='checkbox'], > input[type='radio'])):hover:not(:disabled, [aria-disabled='true'], .lrow, .on) {
+    background-image: linear-gradient(rgba(255, 240, 210, 0.05), rgba(255, 240, 210, 0.05));
+}
+
+:where(.gd, .b1, .btn:not(.q), .app-bt.p, .ui-btn.primary):hover:not(:disabled, [aria-disabled='true'], .q) {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.18));
+}
+
+:where(p, li, small) > a[href]:hover:hover:hover {
+    background-image: none;
+    text-decoration: underline;
+}
+
 .app-shell :is(.gb, .ib, .btn.q, .ui-btn.quiet, .ui-btn.danger):hover {
     background: rgba(255, 240, 210, 0.05);
     color: #fff;
