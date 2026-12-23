@@ -76,8 +76,8 @@
 .info .td.on{background:rgba(254,196,0,.12);color:var(--text);font-weight:600}
 .info .td.on>a .mi{color:var(--gold)}
 .info .tf:hover,.info .td:not(.on):hover,.info .act{background:rgba(255,255,255,.05)}
-.info .ta{display:flex;align-items:center;gap:2px;opacity:0;position:absolute;right:2px;pointer-events:none}
-.info :is(.tf,.td):is(:hover,:focus-within,.act) .ta{opacity:1;pointer-events:auto}
+.info .ta{display:flex;align-items:center;gap:2px;opacity:0;position:absolute;right:2px}
+.info :is(.tf,.td):is(:hover,:focus-within,.act) .ta{opacity:1}
 .info .tf:is(:hover,:focus-within,.act):has(.ta)>.tt{padding-right:62px}
 .info .td:is(:hover,:focus-within,.act):has(.ta)>a{padding-right:32px}
 .info .mw{position:relative;display:inline-flex}

@@ -30,8 +30,8 @@ const cases: [string, Spacing, Spacing][] = [
     ['/recruitment', plain, plain],
     ['/units/air-troop', { size: '26px', track: '-0.4px', top: 21, tabs: null, gap: null }, { size: '32px', track: '-0.4px', top: 53.5, tabs: null, gap: null }],
     ['/recruitment/tom', { size: '24px', track: '-1px', top: 18, tabs: null, gap: null }, { size: '30px', track: '-1px', top: 19.5, tabs: null, gap: null }],
-    ['/information/about', { size: '34px', track: '-0.8px', top: 100.7, tabs: null, gap: null }, { size: '52px', track: '-1.4px', top: 228.1, tabs: null, gap: null }],
-    ['/application', { size: '26px', track: '-1px', top: 98, tabs: null, gap: null }, { size: '30px', track: '-1px', top: 99.5, tabs: null, gap: null }]
+    ['/information/about', { size: '34px', track: '-0.8px', top: 158.7, tabs: null, gap: null }, { size: '52px', track: '-1.4px', top: 292.1, tabs: null, gap: null }],
+    ['/application', { size: '26px', track: '-1px', top: 76, tabs: null, gap: null }, { size: '30px', track: '-1px', top: 76, tabs: null, gap: null }]
 ];
 
 for (const [path, phone, wide] of cases) {

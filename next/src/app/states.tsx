@@ -5,7 +5,7 @@ import { CrestLoader } from '../ui/crest-loader';
 import './states.css';
 
 export function PageLoading({ label = 'Loading' }: { label?: string }) {
-    return <section className="app-state loading" aria-busy="true" data-state="loading"><CrestLoader className="app-crest" /><p role="status">{label}</p></section>;
+    return <section className="app-state loading" aria-busy="true" data-state="loading"><CrestLoader className="app-crest" /><p role="status" aria-label={label}>{label}</p></section>;
 }
 
 export function PageFailed({ title, detail = 'Your connection or the API did not answer', onRetry }: { title: string; detail?: string; onRetry?: () => void }) {

@@ -107,6 +107,7 @@ test('scrolled lists, typed text, placeholders and ticks are stored as the page 
 test('a secret value cannot be read from the stored image or changed in the page', async ({ page }) => {
     await page.setViewportSize(desktop);
     const sent = await allow(page);
+    await page.addInitScript(() => { Math.random = () => 0; });
     const images: string[] = [];
     const box = { x: 300, y: 200, width: 400, height: 120 };
     for (const secret of ['iiii', 'WWWWWWWWWWWW-long']) {
