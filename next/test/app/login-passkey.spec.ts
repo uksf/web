@@ -135,3 +135,50 @@ test('removing one of several passkeys keeps this device marked, and removing th
         expect(await hint(page)).toBe(mark);
     }
 });
+
+const creationOptions = (path: string) => http.post(`${apiUrl}${path}`, () => HttpResponse.json({ flowId: 'flow-9', options: { challenge: 'Y2hhbGxlbmdl', user: { id: 'dXNlcg', name: 'james', displayName: 'James Hartley' }, rp: { name: 'UKSF' }, pubKeyCredParams: [] } }));
+
+for (const added of [false, true]) {
+    test(added ? 'adding a passkey as the old one is removed keeps this device marked' : 'removing the last two passkeys together clears the device mark', async ({ page }) => {
+        const answers = held();
+        await fakeWebAuthn(page, { conditional: false, createCapability: false });
+        await page.addInitScript(() => window.localStorage.setItem('device_has_passkey', 'true'));
+        await mockProfile(page, { passkeys: { hasPassword: true, passkeys: passkeys.passkeys.slice(0, added ? 1 : 2) }, extra: [
+            creationOptions('/passkeys/options'),
+            http.post(`${apiUrl}/passkeys`, async () => { await answers.wait; return HttpResponse.json({ ...passkeys.passkeys[0], id: 'pk9', name: 'New laptop' }); }),
+            http.delete(`${apiUrl}/passkeys/:id`, async () => { await answers.wait; return new HttpResponse(null, { status: 200 }); })
+        ] });
+        await page.goto('/profile');
+        const remove = async (name: string) => {
+            await page.getByRole('button', { name: `${name} options` }).click();
+            await page.getByRole('menuitem', { name: 'Remove passkey' }).click();
+            const sent = page.waitForRequest(request => request.method() === 'DELETE');
+            await page.getByRole('dialog').getByRole('button', { name: 'Remove passkey' }).click();
+            await sent;
+        };
+        if (added) await page.getByRole('button', { name: 'Add a passkey' }).click();
+        await remove('MacBook Pro');
+        if (!added) await remove('Bitwarden');
+        answers.release();
+        await expect(page.getByRole('button', { name: 'MacBook Pro options' })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Bitwarden options' })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'New laptop options' })).toHaveCount(added ? 1 : 0);
+        expect(await hint(page)).toBe(added ? 'true' : null);
+    });
+}
+
+test('a saved passkey is listed even when the browser cannot store the device mark', async ({ page }) => {
+    await fakeWebAuthn(page, { conditional: false, createCapability: false });
+    await page.addInitScript(() => {
+        const setItem = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key: string, value: string) {
+            if (key === 'device_has_passkey') throw new DOMException('full', 'QuotaExceededError');
+            setItem.call(this, key, value);
+        };
+    });
+    await mockProfile(page, { extra: [creationOptions('/passkeys/options'), http.post(`${apiUrl}/passkeys`, () => HttpResponse.json({ ...passkeys.passkeys[0], id: 'pk9', name: 'New laptop' }))] });
+    await page.goto('/profile');
+    await page.getByRole('button', { name: 'Add a passkey' }).click();
+    await expect(page.getByText('New laptop')).toBeVisible();
+    await expect(page.getByText('Passkey creation failed')).toHaveCount(0);
+});

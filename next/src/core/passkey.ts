@@ -60,7 +60,11 @@ export async function conditionalMediationAvailable(): Promise<boolean> {
 const devicePasskeyKey = 'device_has_passkey';
 
 export function rememberDevicePasskey(): void {
-    window.localStorage.setItem(devicePasskeyKey, 'true');
+    try {
+        window.localStorage.setItem(devicePasskeyKey, 'true');
+    } catch {
+        return;
+    }
 }
 
 export function forgetDevicePasskey(): void {

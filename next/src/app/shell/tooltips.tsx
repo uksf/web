@@ -6,6 +6,8 @@ const glyphs = '.mi, .i, [aria-hidden="true"], svg, canvas';
 const hoverDelay = 350;
 const edge = 8;
 
+const popoverSupported = () => typeof HTMLElement.prototype.showPopover === 'function';
+
 export function tooltipText(control: Element): string {
     const name = control.getAttribute('aria-label')?.trim();
     if (!name || control.hasAttribute('title')) return '';
@@ -62,8 +64,10 @@ export function Tooltips() {
     useLayoutEffect(() => {
         const node = box.current;
         if (!node || !tip) return;
-        if (node.matches(':popover-open')) node.hidePopover();
-        node.showPopover();
+        if (popoverSupported()) {
+            if (node.matches(':popover-open')) node.hidePopover();
+            node.showPopover();
+        }
         const { width, height } = node.getBoundingClientRect();
         const below = tip.anchor.bottom + edge;
         const left = tip.anchor.left + tip.anchor.width / 2 - width / 2;
@@ -71,5 +75,5 @@ export function Tooltips() {
         node.style.top = `${below + height + edge > window.innerHeight ? tip.anchor.top - height - edge : below}px`;
     }, [tip]);
 
-    return tip ? <div className="app-tooltip" role="tooltip" popover="manual" ref={box}>{tip.text}</div> : null;
+    return tip ? <div className="app-tooltip" role="tooltip" popover={popoverSupported() ? 'manual' : undefined} ref={box}>{tip.text}</div> : null;
 }

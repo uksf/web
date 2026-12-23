@@ -170,3 +170,25 @@ test('a tooltip shows over the full size image viewer', async ({ page }) => {
     await tooltip.evaluate(element => { element.style.visibility = 'hidden'; });
     expect(shown.equals(await page.screenshot({ clip: at! }))).toBe(false);
 });
+
+test('a tooltip still shows and closes in a browser without popovers', async ({ page }) => {
+    await page.addInitScript(() => {
+        const matches = Element.prototype.matches;
+        Element.prototype.matches = function (selector: string) {
+            if (selector.includes(':popover-open')) throw new DOMException('unknown pseudo-class', 'SyntaxError');
+            return matches.call(this, selector);
+        };
+        delete (HTMLElement.prototype as Partial<HTMLElement>).showPopover;
+        delete (HTMLElement.prototype as Partial<HTMLElement>).hidePopover;
+    });
+    await mockInfo(page, 'member');
+    await page.goto('/information/docs');
+    const back = page.getByRole('link', { name: 'Back to Information' });
+    const tooltip = page.locator('.app-tooltip');
+    await back.hover();
+    await expect(tooltip).toHaveText('Back to Information');
+    await expect(tooltip).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(tooltip).toHaveCount(0);
+    await expect(back).toBeVisible();
+});
