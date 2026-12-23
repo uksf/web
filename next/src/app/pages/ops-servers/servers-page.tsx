@@ -10,7 +10,7 @@ import { ServerLog } from './server-log';
 import { useServerActions } from './servers-actions';
 import { useLiveState, useNow, useServersData } from './servers-data';
 import { ServerList, ServerPick, ServerToolbar, type LaunchFlag } from './servers-list';
-import { isLive, isStopping, type GameServer, type GameServersUpdate } from './servers-model';
+import { isLive, isStopping, serversToStop, type GameServer, type GameServersUpdate } from './servers-model';
 import { PhoneServer, PhoneServers } from './servers-phone';
 
 const clock = (at: number) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -61,8 +61,8 @@ function ServersView({ data, disabled, isDisabled, layout, refetch, update }: Vi
     const done = (id?: string) => { refetch(); navigate(id ? `?server=${encodeURIComponent(id)}` : '?'); };
     const editor = (server?: GameServer) => <ServerEditor key={server?.id ?? 'new'} server={server} admin={admin} canEditMods={canEditMods} phone={phone}
         onDone={done} onDelete={() => server && actions.setDialog({ kind: 'delete', server })} />;
-    const toolbar = <ServerToolbar admin={admin} canKillAll={superadmin} disabled={disabled} instanceCount={data.instanceCount} uploading={actions.uploading} vertical={phone}
-        onToggle={() => void actions.toggleControl(disabled)} onKillAll={() => void actions.prepareKillAll()} onUpload={() => picker.current?.click()} />;
+    const toolbar = <ServerToolbar admin={admin} canKillAll={superadmin} canStopAll={serversToStop(servers).length > 0} stopping={actions.pending.includes('stopAll')} disabled={disabled} instanceCount={data.instanceCount} uploading={actions.uploading} vertical={phone}
+        onToggle={() => void actions.toggleControl(disabled)} onStopAll={actions.prepareStopAll} onKillAll={() => void actions.prepareKillAll()} onUpload={() => picker.current?.click()} />;
     const dialogs = <ServerDialogs dialog={actions.dialog} servers={servers} onCancel={() => actions.setDialog(null)} onConfirm={actions.confirm} />;
     const input = <input ref={picker} type="file" accept=".pbo" multiple className="ops-vh" tabIndex={-1} aria-label="Mission files"
         onChange={event => { const files = Array.from(event.target.files ?? []); event.target.value = ''; void actions.upload(files); }} />;

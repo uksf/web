@@ -78,7 +78,7 @@ function Accepted({ account }: { account: ApplicantAccount }) {
 }
 
 export function ResultStep({ account }: { account: ApplicantAccount }) {
-    if (!account.application) return <div className="fc"><StepHead kicker="Application" title="Application unavailable" /><section className="pn">No application record is available for this account.</section></div>;
+    if (!account.application) return <div className="fc"><StepHead kicker="Application" title="Application unavailable" /><section className="pn">No application record is available for this account</section></div>;
     const state = account.application.state;
     if (state === applicationStates.accepted) return <Accepted account={account} />;
     if (state === applicationStates.rejected) return <Rejected account={account} />;

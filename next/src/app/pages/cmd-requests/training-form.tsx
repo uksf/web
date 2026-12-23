@@ -74,9 +74,9 @@ export function TrainingForm({ memberIds, onDone, footer, phone }: { memberIds: 
             <ChipPicker label="Training" placeholder="Add training" options={trainingOptions} value={trainings} onChange={setTrainings} />
             <div className="seg3" role="radiogroup" aria-label="Action">{[false, true].map(value => <button type="button" role="radio" aria-checked={remove === value} key={String(value)} className={remove === value ? 'on' : undefined} onClick={() => setRemove(value)}>{value ? 'Remove' : 'Add'}</button>)}</div>
             <OptionsStatus checks={checks} />
-            {members.length > 200 ? <p role="alert">Select at most 200 members for a training update.</p> : null}
+            {members.length > 200 ? <p role="alert">Select at most 200 members for a training update</p> : null}
             {members.length > 0 && members.length <= 200 && heldQuery.isFetching ? <p role="status">Loading held training</p> : null}
-            {members.length > 0 && members.length <= 200 && (heldQuery.isError || (heldQuery.isSuccess && !complete)) ? <div role="alert">Held training did not load: {heldQuery.isError ? <span data-feedback-secret>{heldQuery.error.error || 'Request failed'}</span> : 'Response omitted selected members'}. <button type="button" className="gb" onClick={() => void heldQuery.refetch()}>Retry held training</button></div> : null}
+            {members.length > 0 && members.length <= 200 && (heldQuery.isError || (heldQuery.isSuccess && !complete)) ? <div role="alert">Held training did not load: {heldQuery.isError ? <span data-feedback-secret>{heldQuery.error.error || 'Request failed'}</span> : 'Response omitted selected members'} <button type="button" className="gb" onClick={() => void heldQuery.refetch()}>Retry held training</button></div> : null}
             {grid && ready ? <Grid members={members} trainings={trainings} labels={labels} fixed={fixed} chosen={chosen} onToggle={toggle} remove={remove} /> : null}
         </form>
         {footer({ formId, disabled: !ready || !cells.length || pending, pending, label: `${remove ? 'Remove' : 'Add'} ${cells.length} training record${cells.length === 1 ? '' : 's'}`, danger: false })}

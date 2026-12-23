@@ -61,5 +61,5 @@ export function restoreBlock(entry: BackupEntry, node: TreeNode): string | undef
     const kept = entry.includePatterns.join(', ');
     return kept
         ? `${node.path} cannot be restored. ${entry.path} only keeps ${kept}.`
-        : `${node.path} cannot be restored by changing ${entry.path}.`;
+        : `${node.path} cannot be restored by changing ${entry.path}`;
 }

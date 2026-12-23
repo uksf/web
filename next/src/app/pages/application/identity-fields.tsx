@@ -57,6 +57,6 @@ export function NationField({ value, onChange }: { value: string; onChange: (val
             <span className="f">{shown ? shown.content : catalogue.isPending ? 'Loading countries' : 'Select your nation'}</span>
             <i className="mi">expand_more</i>
         </Select>
-        {catalogue.isError ? <div role="alert">Countries could not be loaded. <button type="button" className="btn q sm" onClick={() => void catalogue.refetch()}>Retry countries</button></div> : null}
+        {catalogue.isError ? <div role="alert">Countries could not be loaded <button type="button" className="btn q sm" onClick={() => void catalogue.refetch()}>Retry countries</button></div> : null}
     </div>;
 }

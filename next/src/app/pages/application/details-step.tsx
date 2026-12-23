@@ -28,7 +28,7 @@ export function DetailsStep({ account }: { account: ApplicantAccount }) {
     return <div className="fc">
         <StepHead step="Step 5 of 5" next="Next: Submit" bar="90%" title="Details" />
         <DetailsForm ariaLabel="Details" initial={detailsFrom(account)} label="Submit" pending={phase !== 'editing'} onSubmit={submit} />
-        {phase === 'unsynced' ? <div role="alert">Your application was submitted, but your account could not be refreshed. <button type="button" className="btn q sm" onClick={sync}>Retry account refresh</button></div> : null}
+        {phase === 'unsynced' ? <div role="alert">Your application was submitted, but your account could not be refreshed <button type="button" className="btn q sm" onClick={sync}>Retry account refresh</button></div> : null}
         <Help note="You can edit the Details section after submitting" />
     </div>;
 }

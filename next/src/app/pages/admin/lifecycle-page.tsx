@@ -108,7 +108,7 @@ function Card({ row }: { row: LifecycleRow }) {
 function Updated({ at, cards }: { at: number; cards: boolean }) {
     const updated = at ? fullStamp(at) : '';
     if (cards) return <div className="lc-upd">{updated ? <span>Updated <span className="mono">{updated}</span></span> : <span className="lc-quiet">Waiting for the first report</span>}<span className="f" /><span>every 10 s</span></div>;
-    return <div className="lc-upd"><span>Live from server pushes, refreshed every 10 s.</span><span className="f" />{updated ? <span className="mono">{`Updated ${updated}`}</span> : <span className="lc-quiet">Waiting for the first report</span>}</div>;
+    return <div className="lc-upd"><span>Live from server pushes, refreshed every 10 s</span><span className="f" />{updated ? <span className="mono">{`Updated ${updated}`}</span> : <span className="lc-quiet">Waiting for the first report</span>}</div>;
 }
 
 export function LifecyclePage() {

@@ -12,6 +12,7 @@ export type GameServerStatus = {
     stopPhase: number;
     killAllowedAt: string | null;
     startedAt: string | null;
+    currentMissionSessionId?: string | null;
 };
 
 export type ServerMod = { name: string; path: string; isDuplicate?: boolean; pathRelativeToServerExecutable?: string };
@@ -45,6 +46,8 @@ export type GameServerUpdate = { server: GameServer; instanceCount: number };
 export type ValidationReport = { title: string; detail: string; error: boolean };
 export type MissionReport = { mission: string; reports: ValidationReport[] };
 export type MissionUploadResponse = { missions: Mission[]; missionReports: MissionReport[] };
+
+export type StopAllResult = { stopped: { id: string; name: string }[]; notStopped: { id: string; name: string; reason: string }[] };
 
 export type ServerState = 'Running' | 'Launching' | 'Waiting' | 'Offline' | 'Ending' | 'Saving' | 'Saving to API' | 'Stopping';
 
@@ -92,6 +95,22 @@ export function stopMessage(server: GameServer) {
     return { title: `Stop ${server.name}?`, lead: `${server.status.players.length} players are still on ${server.name}`, detail: 'Stopping the server disconnects them' };
 }
 
+export const serversToStop = (servers: GameServer[]) => servers.filter(server => server.status.running && !!server.status.currentMissionSessionId && !isStopping(server));
+
+export const joinNames = (names: string[]) => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+
+export function stopAllMessage(servers: GameServer[]) {
+    const single = servers.length === 1;
+    const title = single ? `Stop ${servers[0].name}?` : `Stop ${servers.length} servers?`;
+    const lead = `${joinNames(servers.map(server => server.name))} will save and shut down`;
+    const occupied = servers.filter(server => server.status.players.length > 0);
+    const players = (server: GameServer) => `${server.status.players.length} player${server.status.players.length === 1 ? '' : 's'}`;
+    const detail = occupied.length === 0 ? 'No players are connected'
+        : occupied.length === 1 ? `${players(occupied[0])} ${occupied[0].status.players.length === 1 ? 'is' : 'are'} still on ${occupied[0].name} and will be disconnected`
+            : `${joinNames(occupied.map(server => `${players(server)} on ${server.name}`))} will be disconnected`;
+    return { title, lead, detail, action: single ? 'Stop server' : `Stop ${servers.length} servers` };
+}
+
 export function killMessage(server: GameServer) {
     if (isSaving(server)) return { title: `Kill ${server.name}?`, lead: `${server.name} is still saving`, detail: 'Killing it now loses any persistence data that has not reached the API' };
     return { title: `Kill ${server.name}?`, lead: `Kills the ${server.name} server process`, detail: 'This could have unexpected effects on the server' };
@@ -100,6 +119,6 @@ export function killMessage(server: GameServer) {
 export function killAllMessage(servers: GameServer[], count: number): string {
     const saving = servers.filter(isSaving).map(server => server.name);
     if (!saving.length) return `There could be players still on. Killing all ${count} could have unexpected effects on the servers`;
-    const names = saving.length === 1 ? `${saving[0]} is` : `${saving.slice(0, -1).join(', ')} and ${saving[saving.length - 1]} are`;
+    const names = `${joinNames(saving)} ${saving.length === 1 ? 'is' : 'are'}`;
     return `${names} still saving. Killing all ${count} now loses any persistence data that has not reached the API`;
 }

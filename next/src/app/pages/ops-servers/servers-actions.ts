@@ -3,7 +3,7 @@ import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
 import { isApiError, useApiMutation } from '../../query';
 import type { LaunchResult } from './server-detail';
-import { isSaving, type GameServer, type GameServersUpdate, type Mission, type MissionReport, type MissionUploadResponse, type ServerProcess, type ValidationReport } from './servers-model';
+import { isSaving, joinNames, serversToStop, type GameServer, type GameServersUpdate, type Mission, type MissionReport, type MissionUploadResponse, type ServerProcess, type StopAllResult, type ValidationReport } from './servers-model';
 import { errorText, useTransfer } from './transfer';
 
 export type TrackedProcess = ServerProcess;
@@ -12,13 +12,15 @@ export type ServerDialog =
     | { kind: 'stop' | 'delete'; server: GameServer }
     | { kind: 'kill'; server: GameServer; seen: TrackedProcess | null }
     | { kind: 'killAll'; targets: TrackedProcess[] }
+    | { kind: 'stopAll'; targets: GameServer[] }
+    | { kind: 'notStopped'; refused: StopAllResult['notStopped']; also: string }
     | { kind: 'report'; report: MissionReport; rest: MissionReport[] }
     | { kind: 'mixed'; files: File[] };
 
 type Update = (change: (current: GameServersUpdate) => GameServersUpdate) => void;
 
 const isReport = (value: unknown): value is ValidationReport => typeof value === 'object' && value !== null && 'title' in value && 'detail' in value;
-const controlDialog = (open: ServerDialog | null) => !!open && (open.kind === 'stop' || open.kind === 'kill' || open.kind === 'killAll' || open.kind === 'mixed');
+const controlDialog = (open: ServerDialog | null) => !!open && (open.kind === 'stop' || open.kind === 'kill' || open.kind === 'killAll' || open.kind === 'stopAll' || open.kind === 'mixed');
 const lockedError: ApiError = { error: 'Server control has been disabled by an admin. Nothing was sent', statusCode: 423, detailCode: 0, validation: { reports: [] } };
 const staleKill = (error: unknown) => isApiError(error) && error.statusCode === 400 && error.error.includes('differ from the ones you confirmed');
 
@@ -78,6 +80,19 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
         setPending(current => [...current, id]);
         try { await work(); refetch(); } catch (error) { messages.show(errorText(error, 'An error occurred')); } finally { setPending(current => current.filter(item => item !== id)); }
     };
+    const prepareStopAll = () => {
+        const targets = serversToStop(servers);
+        if (targets.length) setDialog({ kind: 'stopAll', targets });
+    };
+    const postStopAll = async (targets: GameServer[]) => {
+        await unlocked();
+        const { stopped, notStopped } = await api.request<StopAllResult>('POST', '/gameservers/stopall', { confirm: true });
+        const unnamed = stopped.filter(({ id }) => !targets.some(server => server.id === id)).map(({ name }) => name);
+        const also = unnamed.length ? `${joinNames(unnamed)} ${unnamed.length === 1 ? 'was' : 'were'} also stopped` : '';
+        if (notStopped.length) setDialog({ kind: 'notStopped', refused: notStopped, also });
+        else if (also) messages.show(also);
+        else if (!stopped.length) messages.show('No server was stopped');
+    };
     const launch = async (server: GameServer, mission: Mission) => {
         setPending(current => [...current, server.id]);
         setResults(({ [server.id]: _, ...rest }) => rest);
@@ -104,6 +119,7 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
         if (open.kind === 'kill') void busy(open.server.id, () => send(`/gameservers/${encodeURIComponent(open.server.id)}/kill?confirmDataLoss=${isSaving(open.server)}`, open.seen));
         if (open.kind === 'delete') void busy(open.server.id, async () => { await api.request('DELETE', `/gameservers/${encodeURIComponent(open.server.id)}`); onDeleted(); });
         if (open.kind === 'killAll') void postKillAll(open.targets);
+        if (open.kind === 'stopAll') void busy('stopAll', () => postStopAll(open.targets));
         if (open.kind === 'mixed') void upload(open.files);
         if (open.kind === 'report' && open.rest.length) setDialog({ kind: 'report', report: open.rest[0], rest: open.rest.slice(1) });
     };
@@ -145,5 +161,5 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
         if (next?.kind === 'kill') setDialog({ kind: 'kill', server: next.server, seen: copyProcess(next.server) });
         else setDialog(next);
     };
-    return { pending, results, dialog, uploading, setDialog: openDialog, launch, stop, confirm, prepareKillAll, upload, dropFiles, move, toggleControl, dismiss: (id: string) => setResults(({ [id]: _, ...rest }) => rest) };
+    return { pending, results, dialog, uploading, setDialog: openDialog, launch, stop, confirm, prepareKillAll, prepareStopAll, upload, dropFiles, move, toggleControl, dismiss: (id: string) => setResults(({ [id]: _, ...rest }) => rest) };
 }

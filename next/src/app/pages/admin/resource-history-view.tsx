@@ -84,7 +84,7 @@ export function HistoryView({ range, runs, layout, onZoom }: { range: Range; run
     const pick = (index: number) => setPicked(data.times[index]);
     return <>
         {summary}
-        {data.downsampled ? <div className="mu sm">Long range: each point is the average of several samples.</div> : null}
+        {data.downsampled ? <div className="mu sm">Long range: each point is the average of several samples</div> : null}
         {phone ? <div className="mu sm">Dashed gold lines mark server and mission changes. Red and amber bands mark alerts</div> : <Lane range={range} events={events.data} runs={runs} now={now} onZoom={onZoom} />}
         {phone ? charts.map(chart => <Plot chart={chart} times={data.times} width={343} height={120} marks={marks} onPick={pick} key={chart.title} />)
             : <div className="ch3 odd">{charts.map(chart => <Plot chart={chart} times={data.times} width={618} height={120} marks={marks} point={hover} onPoint={setHover} onPick={pick} key={chart.title} />)}</div>}

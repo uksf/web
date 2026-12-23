@@ -78,7 +78,7 @@ export function Gallery() {
             <section className="ui-gallery-dialog">
                 <h2>Dialog</h2>
                 <Dialog title="Delete operation" actions={<><Button variant="quiet">Cancel</Button><Button variant="danger-fill">Delete operation</Button></>}>
-                    This removes the operation and its missions.
+                    This removes the operation and its missions
                 </Dialog>
             </section>
         </main>

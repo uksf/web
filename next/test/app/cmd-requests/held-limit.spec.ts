@@ -23,7 +23,7 @@ test('more than 200 selected members never produces an oversized training lookup
         await dialog.getByRole('combobox', { name: 'Members' }).fill(member.displayName);
         await page.getByRole('option', { name: member.displayName, exact: true }).click();
     }
-    await expect(dialog.getByText('Select at most 200 members for a training update.')).toBeVisible();
+    await expect(dialog.getByText('Select at most 200 members for a training update')).toBeVisible();
     await expect(dialog.locator('button[type=submit]')).toBeDisabled();
     expect(sizes.length).toBeGreaterThan(0);
     expect(Math.max(...sizes)).toBeLessThanOrEqual(200);

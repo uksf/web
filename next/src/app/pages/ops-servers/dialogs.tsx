@@ -46,14 +46,14 @@ export function KillAllDialog({ count, message, targets, onCancel, onKill }: { c
     </DialogLayer></>;
 }
 
-export function NoticeDialog({ icon, title, children, onClose }: { icon: string; title: string; children?: ReactNode; onClose: () => void }) {
+export function NoticeDialog({ icon, title, children, quiet = false, onClose }: { icon: string; title: string; children?: ReactNode; quiet?: boolean; onClose: () => void }) {
     const id = useId();
     useEscape(onClose);
     return <>
         <div className="ovl" data-testid="scrim" onClick={onClose} />
         <DialogLayer><div className="dlg3 cc" role="dialog" aria-modal="true" aria-labelledby={id}>
             <span className="cic"><i className="mi">{icon}</i></span><h3 id={id}>{title}</h3>{children ? <div className="dbd">{children}</div> : null}
-            <div className="cft"><button type="button" className="b1" onClick={onClose} autoFocus>OK</button></div>
+            <div className="cft"><button type="button" className={quiet ? 'b2' : 'b1'} onClick={onClose} autoFocus>{quiet ? 'Close' : 'OK'}</button></div>
         </div></DialogLayer>
     </>;
 }

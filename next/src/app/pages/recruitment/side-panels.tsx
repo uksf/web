@@ -31,7 +31,7 @@ export function TakingPanel({ accountId, settings }: { accountId: string; settin
     const { save, pending, error } = useSettingMutation();
     const taking = settings.sr1Enabled;
     const toggle = () => void save(accountId, !taking).catch(() => undefined);
-    return <div className="pn rcq"><div className="rctk"><div><b>{taking ? 'You are taking applications' : 'You are not taking applications'}</b><small>{taking ? 'New applicants can be given to you' : 'New applicants are not given to you'}</small></div><Switch label="Take applications" checked={taking} disabled={pending} onChange={toggle} /></div>{error ? <div role="alert">Could not update application availability.</div> : null}</div>;
+    return <div className="pn rcq"><div className="rctk"><div><b>{taking ? 'You are taking applications' : 'You are not taking applications'}</b><small>{taking ? 'New applicants can be given to you' : 'New applicants are not given to you'}</small></div><Switch label="Take applications" checked={taking} disabled={pending} onChange={toggle} /></div>{error ? <div role="alert">Could not update application availability</div> : null}</div>;
 }
 
 function Marker({ item, editable, onToggle, disabled }: { item: Activity; editable: boolean; onToggle: (change: Mutation) => void; disabled: boolean }) {
@@ -45,8 +45,8 @@ export const activityTotal = (item: Activity) => item.active + item.accepted + i
 export function ActivityPanel({ activity, lead, me, phone }: { activity: Activity[]; lead: boolean; me: string; phone?: boolean }) {
     const { save, pending, error } = useSettingMutation();
     const toggle = (change: Mutation) => void save(change.id, change.sr1Enabled).catch(() => undefined);
-    if (phone) return <div className="pn rcq"><h3>SR1 activity</h3>{error ? <div role="alert">Could not update application availability.</div> : null}<div>{activity.map(item => <div className="lrow s56 pav" key={item.account.id}><Marker item={item} editable={lead || item.account.id === me} disabled={pending} onToggle={toggle} /><div><b>{item.name}</b><small>{`${item.active} active · ${item.accepted} accepted · ${item.rejected} rejected · ${activityTotal(item)} total`}</small></div></div>)}</div></div>;
-    return <div className="pn rcq" data-testid="activity"><h3>SR1 activity</h3>{error ? <div role="alert">Could not update application availability.</div> : null}<div>
+    if (phone) return <div className="pn rcq"><h3>SR1 activity</h3>{error ? <div role="alert">Could not update application availability</div> : null}<div>{activity.map(item => <div className="lrow s56 pav" key={item.account.id}><Marker item={item} editable={lead || item.account.id === me} disabled={pending} onToggle={toggle} /><div><b>{item.name}</b><small>{`${item.active} active · ${item.accepted} accepted · ${item.rejected} rejected · ${activityTotal(item)} total`}</small></div></div>)}</div></div>;
+    return <div className="pn rcq" data-testid="activity"><h3>SR1 activity</h3>{error ? <div role="alert">Could not update application availability</div> : null}<div>
         <div className="rca h"><span /><span>SR1</span><span>Active</span><span>Accepted</span><span>Rejected</span><span>Total</span></div>
         {activity.map(item => <div className="rca" key={item.account.id}><Marker item={item} editable={lead || item.account.id === me} disabled={pending} onToggle={toggle} /><span>{item.name}</span><span>{item.active}</span><span>{item.accepted}</span><span>{item.rejected}</span><span>{activityTotal(item)}</span></div>)}
     </div></div>;
