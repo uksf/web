@@ -78,13 +78,13 @@ test('Logs level chips filter through the API and the empty filter state clears'
     await page.goto('/admin/logs');
     await expect(page.getByText('9,316 entries')).toBeVisible();
     expect(recorder.last('GET', '/logging/basic')?.query.levels).toBeUndefined();
-    await page.getByRole('button', { name: 'Error' }).click();
+    await page.getByRole('button', { name: 'Error', exact: true }).click();
     await expect.poll(() => recorder.last('GET', '/logging/basic')?.query.levels).toBe('ERROR');
     await expect(page.getByText('No entries match the filter')).toBeVisible();
     await expect(page).toHaveURL(/levels=ERROR/);
     await page.getByRole('button', { name: 'Clear filter' }).click();
     await expect(page.getByText('9,316 entries')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Error' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByRole('button', { name: 'Error', exact: true })).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('Discord event chips send the API event names', async ({ page }) => {
@@ -109,7 +109,7 @@ test('The filter box follows browser Back, and a chip during typing is kept', as
     await expect(page).toHaveURL(/filter=alpha/);
     await expect(box).toHaveValue('alpha');
     await box.fill('delta');
-    await page.getByRole('button', { name: 'Joined' }).click();
+    await page.getByRole('button', { name: 'Joined', exact: true }).click();
     await expect(page).toHaveURL(/events=Joined/);
     await expect(page).toHaveURL(/filter=delta/);
     await expect.poll(() => recorder.last('GET', '/logging/discord')?.query).toMatchObject({ filter: 'delta', eventTypes: 'Joined' });

@@ -24,6 +24,7 @@ export async function fakeWebAuthn(page: Page, fake: Fake) {
                 if (request.mediation !== 'conditional' && options.getError) return Promise.reject(new DOMException('cancelled', options.getError));
                 const credential = { id: 'cred-1', rawId: bytes('cred-1'), type: 'public-key', response: { clientDataJSON: bytes('c'), authenticatorData: bytes('a'), signature: bytes('s'), userHandle: null }, getClientExtensionResults: () => ({}) };
                 return new Promise((resolve, reject) => {
+                    if (request.signal?.aborted) { reject(new DOMException('aborted', 'AbortError')); return; }
                     request.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
                     if (request.mediation !== 'conditional' && options.holdModal) {
                         (window as unknown as { releasePasskey: () => void }).releasePasskey = () => resolve(credential);

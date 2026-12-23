@@ -23,7 +23,7 @@ const promptOptions = {
 } satisfies Record<PasskeyPrompt, CredentialRequestOptions & { uiMode?: 'immediate' }>;
 
 export async function getPasskeyAssertion(api: ApiClient, credentials: CredentialsContainer = navigator.credentials, prompt: PasskeyPrompt = 'modal', signal?: AbortSignal): Promise<PasskeyCredential> {
-    const { flowId, options } = await api.request<{ flowId: string; options: RequestOptions }>('POST', '/auth/passkey/options', {});
+    const { flowId, options } = await api.request<{ flowId: string; options: RequestOptions }>('POST', '/auth/passkey/options', {}, { signal, handleForbidden: false });
     const credential = await credentials.get({
         ...promptOptions[prompt], signal,
         publicKey: { ...options, challenge: decode(options.challenge), allowCredentials: options.allowCredentials?.map(item => ({ ...item, id: decode(item.id) })) }
@@ -63,6 +63,10 @@ export function rememberDevicePasskey(): void {
     window.localStorage.setItem(devicePasskeyKey, 'true');
 }
 
+export function forgetDevicePasskey(): void {
+    window.localStorage.removeItem(devicePasskeyKey);
+}
+
 export async function openingPrompt(): Promise<PasskeyPrompt> {
     const api = publicKeyCredential();
     if (!api) return 'conditional';
@@ -73,7 +77,6 @@ export async function openingPrompt(): Promise<PasskeyPrompt> {
 }
 
 export function signalUnknownCredential(credentialId: string): void {
-    window.localStorage.removeItem(devicePasskeyKey);
     void publicKeyCredential()?.signalUnknownCredential?.({ rpId: window.location.hostname, credentialId }).catch(() => undefined);
 }
 
@@ -84,7 +87,6 @@ export async function createPasskey(api: ApiClient, optionsPath: string, body: o
         publicKey: { ...options, challenge: decode(options.challenge), user: { ...options.user, id: decode(options.user.id) }, excludeCredentials: (options.excludeCredentials ?? []).map(item => ({ ...item, id: decode(item.id) })) }
     } as CredentialCreationOptions;
     const credential = await navigator.credentials.create(request) as PublicKeyCredential;
-    rememberDevicePasskey();
     const response = credential.response as AuthenticatorAttestationResponse;
     return {
         flowId,
@@ -103,6 +105,7 @@ export async function upgradeAfterPasswordSignIn(api: ApiClient): Promise<void> 
         const { passkeys } = await api.request<{ passkeys: unknown[] }>('GET', '/passkeys');
         if (passkeys.length > 0) return;
         await api.request('POST', '/passkeys', await createPasskey(api, '/passkeys/options/automatic', {}, 'conditional'));
+        rememberDevicePasskey();
     } catch {
         return;
     }

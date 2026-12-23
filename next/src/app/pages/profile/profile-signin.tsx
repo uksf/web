@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { createPasskey, isPasskeyCancelled, signalUnknownCredential } from '../../../core/passkey';
+import { createPasskey, forgetDevicePasskey, isPasskeyCancelled, rememberDevicePasskey, signalUnknownCredential } from '../../../core/passkey';
 import { useCore } from '../../core-context';
 import { isApiError, useApiQuery, useSetApiData } from '../../query';
 import { ConfirmProfileDialog } from './profile-dialog';
@@ -40,11 +40,14 @@ export function SignInCard({ onChangePassword }: { onChangePassword: () => void 
     const supported = passkeysSupported();
     const now = new Date();
     const passkeys = query.data?.passkeys ?? [];
+    const latest = useRef(passkeys);
+    latest.current = passkeys;
     const update = (change: (list: Passkey[]) => Passkey[]) => setData<Passkeys>(passkeysPath, current => ({ hasPassword: current?.hasPassword ?? true, passkeys: change(current?.passkeys ?? []) }));
     const add = async () => {
         setPending(true);
         try {
             const passkey = await api.request<Passkey>('POST', passkeysPath, await createPasskey(api, '/passkeys/options', {}));
+            rememberDevicePasskey();
             update(list => [...list, passkey]);
         } catch (error) {
             if (error instanceof DOMException && error.name === 'InvalidStateError') messages.show('This device or password manager already has a UKSF passkey');
@@ -57,6 +60,7 @@ export function SignInCard({ onChangePassword }: { onChangePassword: () => void 
         setRemoving(null);
         api.request('DELETE', `${passkeysPath}/${encodeURIComponent(passkey.id)}`).then(() => {
             update(list => list.filter(item => item.id !== passkey.id));
+            if (latest.current.every(item => item.id === passkey.id)) forgetDevicePasskey();
             signalUnknownCredential(passkey.credentialId);
         }, (error: unknown) => messages.show((isApiError(error) && error.error) || 'Failed to remove passkey'));
     };

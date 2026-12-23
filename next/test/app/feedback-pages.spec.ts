@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { adminHandlers } from './admin/admin-handlers';
 import { adminApi, route } from './admin/admin-mocks';
-import { paged } from './admin/log-fixtures';
+import { auditRows, basicRows, discordRows, errorRows, paged } from './admin/log-fixtures';
 import { variableItems } from './admin/page-fixtures';
 import { infoState, mockInfo } from './info/info-mock';
 import { now as modpackNow } from './modpack/fixtures';
@@ -119,4 +119,54 @@ test('Admin Servers shows the sand crest while it loads', async ({ page }) => {
     await adminApi(page, recorder => [route(recorder, 'get', '/servers/infrastructure/installed', () => new Promise(() => undefined)), ...adminHandlers(recorder)]);
     await page.goto('/admin/servers');
     await expect(page.locator('[data-state="loading"] canvas')).toBeVisible();
+});
+
+for (const [layout, width] of [['desktop', 1440], ['tablet', 800]] as const) {
+    test(`opening a log row from the keyboard keeps focus on it on ${layout}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await adminApi(page, recorder => [
+            route(recorder, 'get', '/logging/audit', paged(auditRows)), route(recorder, 'get', '/logging/error', paged(errorRows)),
+            route(recorder, 'get', '/logging/basic', paged(basicRows)), route(recorder, 'get', '/logging/discord', paged(discordRows))
+        ]);
+        for (const path of ['audit', 'errors', 'logs', 'discord']) {
+            await page.goto(`/admin/${path}`);
+            const row = page.locator('button.lr').nth(1);
+            await row.focus();
+            await page.keyboard.press('Enter');
+            await expect(row, path).toHaveAttribute('aria-expanded', 'true');
+            await expect(row, path).toBeFocused();
+            await page.keyboard.press('Tab');
+            await expect(page.getByRole('button', { name: 'Copy entry' }), path).toBeFocused();
+            await page.keyboard.press('Shift+Tab');
+            await page.keyboard.press('Enter');
+            await expect(row, path).toHaveAttribute('aria-expanded', 'false');
+            await expect(row, path).toBeFocused();
+        }
+    });
+}
+
+test('a tooltip goes when the pointer leaves the page', async ({ page }) => {
+    await mockInfo(page, 'member');
+    await page.goto('/information/docs');
+    await page.getByRole('link', { name: 'Back to Information' }).hover();
+    const tooltip = page.locator('.app-tooltip');
+    await expect(tooltip).toHaveText('Back to Information');
+    await page.locator('html').dispatchEvent('pointerleave');
+    await expect(tooltip).toHaveCount(0);
+});
+
+test('a tooltip shows over the full size image viewer', async ({ page }) => {
+    await page.clock.setFixedTime(modpackNow);
+    await mockModpack(page, 'member');
+    await page.goto('/modpack/guide');
+    await page.getByRole('button', { name: /open full size/ }).first().click();
+    const close = page.getByRole('dialog').getByRole('button', { name: 'Close' });
+    await close.hover();
+    const tooltip = page.locator('.app-tooltip');
+    await expect(tooltip).toHaveText('Close');
+    expect(await tooltip.evaluate(element => element.matches(':popover-open'))).toBe(true);
+    const at = await tooltip.boundingBox();
+    const shown = await page.screenshot({ clip: at! });
+    await tooltip.evaluate(element => { element.style.visibility = 'hidden'; });
+    expect(shown.equals(await page.screenshot({ clip: at! }))).toBe(false);
 });

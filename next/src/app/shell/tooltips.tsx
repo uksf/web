@@ -41,6 +41,7 @@ export function Tooltips() {
         };
         const key = (event: KeyboardEvent) => { if (event.key === 'Escape') hide(); };
         document.addEventListener('pointerover', over);
+        document.documentElement.addEventListener('pointerleave', hide);
         document.addEventListener('focusin', focus);
         document.addEventListener('focusout', hide);
         document.addEventListener('pointerdown', hide);
@@ -49,6 +50,7 @@ export function Tooltips() {
         return () => {
             hide();
             document.removeEventListener('pointerover', over);
+            document.documentElement.removeEventListener('pointerleave', hide);
             document.removeEventListener('focusin', focus);
             document.removeEventListener('focusout', hide);
             document.removeEventListener('pointerdown', hide);
@@ -60,6 +62,8 @@ export function Tooltips() {
     useLayoutEffect(() => {
         const node = box.current;
         if (!node || !tip) return;
+        if (node.matches(':popover-open')) node.hidePopover();
+        node.showPopover();
         const { width, height } = node.getBoundingClientRect();
         const below = tip.anchor.bottom + edge;
         const left = tip.anchor.left + tip.anchor.width / 2 - width / 2;
@@ -67,5 +71,5 @@ export function Tooltips() {
         node.style.top = `${below + height + edge > window.innerHeight ? tip.anchor.top - height - edge : below}px`;
     }, [tip]);
 
-    return tip ? <div className="app-tooltip" role="tooltip" ref={box}>{tip.text}</div> : null;
+    return tip ? <div className="app-tooltip" role="tooltip" popover="manual" ref={box}>{tip.text}</div> : null;
 }

@@ -53,10 +53,11 @@ export function Pickers({ place, missionLabel, operationLabel, children }: { pla
     const mission = useMission(campaignId, operationId, missionId);
     const operations = useOperations(campaignId).data;
     const missions = useMissions(campaignId, operationId).data;
-    const pickOperation = !!operationId || operations?.length !== 0;
-    const pickMission = !!operationId && (!!missionId || missions?.length !== 0);
+    const pickOperation = !!operationId || !!operations?.length;
+    const pickMission = !!operationId && (!!missionId || !!missions?.length);
     const [open, setOpen] = useState<Open>(null);
     const [left, setLeft] = useState(0);
+    if ((open === 'operation' && !pickOperation) || (open === 'mission' && !pickMission)) setOpen(null);
     const bar = useDismiss<HTMLDivElement>(open !== null, () => setOpen(null));
     const toggle = (which: Open) => (event?: { currentTarget: HTMLElement }) => {
         if (event) setLeft(event.currentTarget.offsetLeft);
@@ -75,8 +76,8 @@ export function Pickers({ place, missionLabel, operationLabel, children }: { pla
             <span><small>Mission</small><b>{missionLabel ?? mission.data?.mission.title ?? 'All missions'}</b></span>
             <Icon name="expand_more" /></button></> : null}
         {children}
-        {open === 'operation' ? <OperationMenu campaignId={campaignId} operationId={operationId} left={left} onPick={() => setOpen(null)} /> : null}
-        {open === 'mission' && operationId ? <MissionMenu campaignId={campaignId} operationId={operationId} missionId={missionId} left={left} onPick={() => setOpen(null)} /> : null}
+        {pickOperation && open === 'operation' ? <OperationMenu campaignId={campaignId} operationId={operationId} left={left} onPick={() => setOpen(null)} /> : null}
+        {pickMission && open === 'mission' ? <MissionMenu campaignId={campaignId} operationId={operationId} missionId={missionId} left={left} onPick={() => setOpen(null)} /> : null}
     </div>;
 }
 

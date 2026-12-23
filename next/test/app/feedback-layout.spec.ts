@@ -4,6 +4,7 @@ import { openRequests } from './cmd-requests/handlers';
 import { mockApi } from './mock-api';
 import { opsData, opsHandlers } from './ops-missions/handlers';
 import { now as opsNow } from './ops-missions/fixtures';
+import { roster } from './personnel/fixtures';
 import { personnelMocks } from './personnel/personnel-mocks';
 import { unitsApi } from './recruit-units/units-fixtures';
 
@@ -89,3 +90,33 @@ test('every ORBAT card has the same border and connector lines share one opaque 
     const lines = await page.locator('.u6oc li').evaluateAll(items => [...new Set(items.flatMap(item => ['::before', '::after'].map(part => getComputedStyle(item, part)).filter(style => style.content !== 'none' && style.borderTopWidth !== '0px').map(style => style.borderTopColor)))]);
     expect(lines).toEqual(['rgb(72, 68, 58)']);
 });
+
+test('an open operation menu closes with its picker when a refetch empties the list', async ({ page }) => {
+    await page.clock.setFixedTime(opsNow);
+    const state = opsData();
+    await mockApi(page, { role: 'admin', notifications: [], extra: opsHandlers(state, []) });
+    await page.goto('/operations/campaigns/c-kestrel');
+    const picker = page.locator('.nav button.pk');
+    await picker.click();
+    await expect(page.getByRole('menu', { name: 'Operations' })).toBeVisible();
+    state.operations = [];
+    await page.clock.setFixedTime(new Date(opsNow.getTime() + 60_000));
+    await page.evaluate(() => { window.dispatchEvent(new Event('offline')); window.dispatchEvent(new Event('online')); });
+    await expect(picker).toHaveCount(0);
+    await expect(page.getByRole('menu')).toHaveCount(0);
+});
+
+for (const nation of [null, undefined, '', 'gbr', 'ZZZ']) {
+    test(`a nation of ${JSON.stringify(nation)} keeps the roster and member lists on screen`, async ({ page }) => {
+        const label = { '': 'Nation not set', gbr: 'United Kingdom', ZZZ: 'ZZZ' }[nation ?? '']!;
+        await mockApi(page, { role: 'admin', extra: personnelMocks({ roster: roster.map((member, index) => index ? member : { ...member, nation }) }).handlers });
+        await page.goto('/personnel/roster');
+        await expect(page.locator('a.p1tr')).toHaveCount(20);
+        await expect(page.locator('a.p1tr').first().getByRole('img', { name: label, exact: true })).toBeVisible();
+        const state = initialState();
+        state.census = state.census.map(member => ({ ...member, nation: nation as string }));
+        await mockCommand(page, { state });
+        await page.goto('/command/members');
+        await expect(page.getByTestId('member-detail').getByRole('img', { name: label, exact: true })).toBeVisible();
+    });
+}

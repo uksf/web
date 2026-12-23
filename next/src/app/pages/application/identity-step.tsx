@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useAuth } from '../../../core/auth-context';
 import { isAbort } from '../../../core/auth';
-import { createPasskey, isPasskeyCancelled } from '../../../core/passkey';
+import { createPasskey, isPasskeyCancelled, rememberDevicePasskey } from '../../../core/passkey';
 import { useCore } from '../../core-context';
 import { failure, trackEvent } from './application-data';
 import { Help, Panel, StepHead, TextField } from './application-parts';
@@ -72,6 +72,7 @@ export function IdentityStep({ onPrevious }: { onPrevious: () => void }) {
                 }
                 if (signal.aborted) return;
                 await auth.signup({ ...body, passkey }, signal);
+                rememberDevicePasskey();
             } else {
                 await auth.signup({ ...body, password: values.password }, signal);
             }

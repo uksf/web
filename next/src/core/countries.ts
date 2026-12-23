@@ -251,5 +251,7 @@ const countries: Record<string, [flag: string, name: string]> = {
     ALA: ['ax', 'Åland Islands'],
 };
 
-export const countryName = (nation: string) => countries[nation.toUpperCase()]?.[1] ?? nation;
-export const countryFlag = (nation: string) => countries[nation.toUpperCase()]?.[0];
+type Nation = string | null | undefined;
+
+export const countryName = (nation: Nation) => countries[(nation ?? '').toUpperCase()]?.[1] ?? nation ?? '';
+export const countryFlag = (nation: Nation) => countries[(nation ?? '').toUpperCase()]?.[0];

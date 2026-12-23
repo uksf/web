@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../core/auth-context';
 import { isAbort, type PasskeyCredential } from '../../../core/auth';
-import { conditionalMediationAvailable, getPasskeyAssertion, isPasskeyCancelled, openingPrompt, rememberDevicePasskey, signalUnknownCredential, type PasskeyPrompt, upgradeAfterPasswordSignIn } from '../../../core/passkey';
+import { conditionalMediationAvailable, forgetDevicePasskey, getPasskeyAssertion, isPasskeyCancelled, openingPrompt, rememberDevicePasskey, signalUnknownCredential, type PasskeyPrompt, upgradeAfterPasswordSignIn } from '../../../core/passkey';
 import { takeRedirect } from '../../../core/routes';
 import { EmailField, PasswordField, StaySignedIn } from '../../../auth-fields';
 import { useCore } from '../../core-context';
@@ -40,7 +40,10 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
         finish();
     }, (failure: Failure) => {
         if (isAbort(failure) || lifetime.current?.signal.aborted) { idle(); return; }
-        if (failure?.statusCode === 404) signalUnknownCredential(passkey.credential['id'] as string);
+        if (failure?.statusCode === 404) {
+            forgetDevicePasskey();
+            signalUnknownCredential(passkey.credential['id'] as string);
+        }
         passkeyFailed(failure);
         void offerAutofill();
     }).finally(() => { if (lifetime.current?.signal.aborted) idle(); });
@@ -60,13 +63,10 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
         try {
             const passkey = await getPasskeyAssertion(api, navigator.credentials, prompt, request.signal);
             if (request.signal.aborted || busy.current) return;
-            busy.current = true;
-            setPending(true);
+            start();
             await completePasskey(passkey);
-        } catch (failure) {
-            if (request.signal.aborted) return;
-            if (prompt === 'conditional') passkeyFailed(failure);
-            else void offerAutofill();
+        } catch {
+            if (!request.signal.aborted && prompt !== 'conditional') void offerAutofill();
         }
     };
 
