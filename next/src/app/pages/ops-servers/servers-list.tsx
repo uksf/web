@@ -69,8 +69,12 @@ export function ServerPick({ servers, selected, admin }: { servers: GameServer[]
         {menu}</div>;
 }
 
-export function ServerToolbar({ admin, canKillAll, canStopAll, stopping, disabled, instanceCount, uploading, onToggle, onStopAll, onKillAll, onUpload, vertical = false }:
-    { admin: boolean; canKillAll: boolean; canStopAll: boolean; stopping: boolean; disabled: boolean; instanceCount: number; uploading: boolean; onToggle: () => void; onStopAll: () => void; onKillAll: () => void; onUpload: () => void; vertical?: boolean }) {
+type ToolbarProps = {
+    admin: boolean; canKillAll: boolean; canStopAll: boolean; stopping: boolean; disabled: boolean; instanceCount: number; uploading: boolean; vertical?: boolean;
+    onToggle: () => void; onStopAll: () => void; onKillAll: () => void; onUpload: () => void;
+};
+
+export function ServerToolbar({ admin, canKillAll, canStopAll, stopping, disabled, instanceCount, uploading, onToggle, onStopAll, onKillAll, onUpload, vertical = false }: ToolbarProps) {
     const locked = disabled && !admin;
     const upload = <button type="button" className={locked || uploading ? 'b2 off' : 'b2'} disabled={locked || uploading}
         onClick={onUpload}><i className={uploading ? 'mi spin' : 'mi'}>{uploading ? 'autorenew' : 'upload'}</i>
@@ -79,5 +83,5 @@ export function ServerToolbar({ admin, canKillAll, canStopAll, stopping, disable
     const kill = canKillAll && instanceCount > 0 ? <button type="button" className="b2 warn" onClick={onKillAll}><i className="mi">dangerous</i>{`Kill ${instanceCount} Arma instance${instanceCount === 1 ? '' : 's'}`}</button> : null;
     const control = admin ? <Switch on={!disabled} label="Server control" onToggle={onToggle}>Server control</Switch> : disabled ? <span className="ctl"><i className="mi">lock</i>Server control has been disabled by an admin</span> : null;
     if (vertical) return <><div className="mtb">{control}</div>{stop || kill || !locked ? <div className="ctl2">{stop}{kill}{upload}</div> : null}</>;
-    return <div className="mtb">{control}<span className="f" />{stop}{kill}{upload}</div>;
+    return <div className="mtb server-tools">{control}<span className="f" />{stop}{kill}{upload}</div>;
 }
