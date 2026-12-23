@@ -55,6 +55,9 @@ test('an admin installs a mod from a Workshop link', async ({ page }) => {
 test('an admin updates a mod and it shows as updating straight away', async ({ page }) => {
     const { sent } = await mockModpack(page, 'admin');
     await page.goto('/modpack/workshop');
+    const icon = row(page, 'EW Drone Jammer').getByRole('button', { name: /^Update / }).locator('.mi');
+    await expect(icon).toHaveText('keyboard_double_arrow_up');
+    await expect.poll(() => icon.evaluate(element => element.scrollWidth)).toBeLessThanOrEqual(24);
     await row(page, 'EW Drone Jammer').getByRole('button', { name: 'Update EW Drone Jammer' }).click();
     await expect(section(page, 'In progress')).toContainText('EW Drone Jammer');
     expect(sent).toEqual([{ method: 'POST', path: '/workshop/450814997/update', body: {} }]);

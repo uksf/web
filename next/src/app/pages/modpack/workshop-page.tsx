@@ -88,7 +88,7 @@ export function WorkshopPage() {
             ...(interventionRequired(mod)
                 ? [{ key: 'resolve', label: interventionLabel(mod), short: hasFilesToSelect(mod) ? 'Select files' : undefined, icon: 'checklist', tone: 'gold' as const, run: () => setResolving(mod) }]
                 : []),
-            ...(updateAvailable(mod) ? [{ key: 'update', label: 'Update', icon: 'update', tone: 'gold' as const, run: () => update(mod) }] : []),
+            ...(updateAvailable(mod) ? [{ key: 'update', label: 'Update', icon: 'keyboard_double_arrow_up', tone: 'gold' as const, run: () => update(mod) }] : []),
             ...(canUninstall(mod)
                 ? [
                       neverReleased(mod)

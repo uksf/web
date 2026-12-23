@@ -66,7 +66,7 @@ function infoLinks(mod: WorkshopMod): MenuItem[] {
                               Last updated with<b>{mod.modpackVersionLastUpdated}</b>
                           </>
                       ),
-                      icon: 'update',
+                      icon: 'keyboard_double_arrow_up',
                       href: `/modpack/releases?version=${encodeURIComponent(mod.modpackVersionLastUpdated)}`
                   }
               ]
