@@ -1,4 +1,5 @@
-.info{display:flex;flex-direction:column;gap:20px;flex:1 1 auto;min-width:0;min-height:0}
+.info{display:flex;flex-direction:column;gap:20px;flex:1 0 auto;min-width:0}
+.info-back{align-self:flex-start}
 .info button{font:inherit;cursor:pointer}
 .info button:disabled{cursor:default}
 .info .ib{border:0;appearance:none;background:transparent;color:var(--text);padding:0}
@@ -61,8 +62,11 @@
 .info .dlg2 .dg2{grid-template-columns:1fr}
 .info .hub{grid-template-columns:1fr}
 }
-.info-docs{flex-direction:row;gap:0;min-height:calc(100vh - 64px)}
-.info-docs .tr{align-self:stretch}
+.info-docs{flex-direction:row;gap:0;flex:1 1 0;min-height:0}
+.info-docs .tr{align-self:stretch;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,240,210,.22) transparent}
+.info-docs .rd{min-height:0;align-items:flex-start;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,240,210,.22) transparent}
+.info-docs .rd>.rc:has(.art2){margin-bottom:36px}
+.info-docs .rd .toc{position:sticky;left:auto;top:30px;flex:none;margin:30px -222px 0 -16px}
 .info .tf,.info .td{position:relative;padding-left:calc(8px + var(--d,0) * 18px)}
 .info .td{padding-left:calc(44px + var(--d,0) * 18px)}
 .info .tt,.info .td>a{appearance:none;border:0;background:transparent;color:inherit;display:flex;align-items:center;gap:8px;min-width:0;flex:1;height:100%;padding:0;text-align:start;font-size:14px}
@@ -72,8 +76,10 @@
 .info .td.on{background:rgba(254,196,0,.12);color:var(--text);font-weight:600}
 .info .td.on>a .mi{color:var(--gold)}
 .info .tf:hover,.info .td:not(.on):hover,.info .act{background:rgba(255,255,255,.05)}
-.info .ta{display:flex;align-items:center;gap:2px;opacity:0;position:absolute;right:0;background:var(--panel)}
-.info :is(.tf,.td):is(:hover,:focus-within,.act) .ta{opacity:1}
+.info .ta{display:flex;align-items:center;gap:2px;opacity:0;position:absolute;right:2px;pointer-events:none}
+.info :is(.tf,.td):is(:hover,:focus-within,.act) .ta{opacity:1;pointer-events:auto}
+.info .tf:is(:hover,:focus-within,.act):has(.ta)>.tt{padding-right:62px}
+.info .td:is(:hover,:focus-within,.act):has(.ta)>a{padding-right:32px}
 .info .mw{position:relative;display:inline-flex}
 .info .tr .mnu{top:30px}
 .info .toc button{appearance:none;border:0;background:transparent;text-align:start;padding:5px 10px;border-radius:6px;color:var(--dust);font-size:13px}

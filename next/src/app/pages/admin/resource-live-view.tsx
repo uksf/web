@@ -18,7 +18,7 @@ const sum = (values: (number | null)[]) => values.reduce<number>((total, value) 
 function Heat({ sample, phone }: { sample: ResourceSample; phone: boolean }) {
     const hot = sample.host.cores.filter(core => (core ?? 0) > 95).length;
     return <div className="pn" style={{ padding: '14px 16px' }}><div className="ah" style={{ padding: '0 0 10px' }}><b>CPU per thread</b><span className="mu sm">{phone ? 'Load %, then GHz' : 'Load % above each thread, clock GHz below'}</span><span className="f" /><span className="mu sm">{`${hot} ${hot === 1 ? 'thread' : 'threads'} above 95%`}</span></div>
-        <div className="hm2" style={phone ? undefined : { gridTemplateColumns: `repeat(${Math.max(1, sample.host.cores.length)}, minmax(0,1fr))` }}>{sample.host.cores.map((core, index) => <div key={index} title={`Thread ${index}: ${percent(core)} at ${ghz(sample.host.coreMhz?.[index])} GHz`}><span>{core ?? '–'}</span><i style={{ background: heatColour(core) }} /><small>{ghz(sample.host.coreMhz?.[index])}</small></div>)}</div></div>;
+        <div className="hm2" style={phone ? undefined : { gridTemplateColumns: `repeat(${Math.max(1, sample.host.cores.length)}, minmax(0,1fr))` }}>{sample.host.cores.map((core, index) => <div key={index} title={`Thread ${index}: ${percent(core)} at ${ghz(sample.host.coreMhz?.[index])} GHz`}><span>{core ?? '–'}</span><i><u style={{ height: `${Math.min(100, core ?? 0)}%`, background: heatColour(core) }} /></i><small>{ghz(sample.host.coreMhz?.[index])}</small></div>)}</div></div>;
 }
 
 function ServerRow({ arma, level, bar, tablet, fps, ai }: { arma: ArmaSample; level: string; bar: string; tablet: boolean; fps: number | null; ai: number | null }) {

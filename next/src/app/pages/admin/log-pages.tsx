@@ -100,9 +100,8 @@ export function LogsPage() {
         const time = <span><span className="mono">{tablet ? shortDate(row.timestamp) : fullStamp(row.timestamp)}</span></span>;
         const chip = <span><Level row={row} /></span>;
         const message = <span data-feedback-secret className={isOpen ? 'wr' : undefined} title={row.message}>{row.message}</span>;
-        return tablet
-            ? <button type="button" className={isOpen ? 'lrow s32 lr t8 op' : 'lrow s32 lr t8'} style={columns(template)} aria-expanded={isOpen} key={row.id} onClick={() => toggle(row.id)}>{time}{chip}{message}</button>
-            : <div className="lrow s32 lr" style={columns(template)} key={row.id}>{time}{chip}{message}</div>;
+        const line = <button type="button" className={['lrow s32 lr', tablet ? 't8' : '', isOpen ? 'op' : ''].filter(Boolean).join(' ')} style={columns(template)} aria-expanded={isOpen} key={row.id} onClick={() => toggle(row.id)}>{time}{chip}{message}</button>;
+        return isOpen ? [line, <CopyEntry key={`${row.id}-copy`} text={`${fullStamp(row.timestamp)}\t${levelNames[row.level] ?? 'INFO'}\t${row.message}`} />] : line;
     })}</LogBody>{logs.result.data?.data.length ? <Pager logs={logs} /> : null}</div></AdminPage>;
 }
 
@@ -126,8 +125,8 @@ export function DiscordPage() {
         const label = <span><Event row={row} /></span>;
         const isOpen = row.id === open;
         const message = <span data-feedback-secret className={isOpen ? 'wr' : undefined} title={row.message}>{row.message}</span>;
-        return tablet
-            ? <button type="button" className={isOpen ? 'lrow s32 lr t8 op' : 'lrow s32 lr t8'} style={columns(template)} aria-expanded={isOpen} key={row.id} onClick={() => toggle(row.id)}><span><span className="mono">{shortDate(row.timestamp)}</span></span>{label}<span>{row.instigatorName}</span>{message}</button>
-            : <div className="lrow s32 lr" style={columns(template)} key={row.id}><span><span className="mono">{fullStamp(row.timestamp)}</span></span>{label}<span>{row.instigatorName}</span><span><span className="mono">{row.instigatorId}</span></span>{message}</div>;
+        const time = <span><span className="mono">{tablet ? shortDate(row.timestamp) : fullStamp(row.timestamp)}</span></span>;
+        const line = <button type="button" className={['lrow s32 lr', tablet ? 't8' : '', isOpen ? 'op' : ''].filter(Boolean).join(' ')} style={columns(template)} aria-expanded={isOpen} key={row.id} onClick={() => toggle(row.id)}>{time}{label}<span>{row.instigatorName}</span>{tablet ? null : <span><span className="mono">{row.instigatorId}</span></span>}{message}</button>;
+        return isOpen ? [line, <CopyEntry key={`${row.id}-copy`} text={`${fullStamp(row.timestamp)}\t${row.instigatorName}\t${row.message}`} />] : line;
     })}</LogBody>{logs.result.data?.data.length ? <Pager logs={logs} /> : null}</div></AdminPage>;
 }

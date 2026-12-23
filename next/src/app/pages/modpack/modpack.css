@@ -31,7 +31,12 @@ body.mpk-open { overflow: hidden; }
 .mpk .mpk-list .prow { border-right: 0; border-bottom: 0; border-left: 0; background: transparent; width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 
 .mpk .lgg .lgb, .mpk .plog.mpk-log .lgb { overflow: auto; justify-content: flex-start; }
-.mpk .lgb .ln { width: 28px; padding: 0 8px 0 0; border: 0; background: transparent; color: #5d574c; font: inherit; text-align: right; cursor: pointer; }
+.mpk .lgb .ln { width: 100%; padding: 0; border: 0; background: transparent; color: #5d574c; font: inherit; text-align: right; cursor: pointer; }
+.mpk .lgb div { min-width: max-content; grid-template-columns: 5ch 1fr; column-gap: 16px; padding-right: 16px; line-height: 20px; }
+.mpk .lgb div > i { padding-right: 0; }
+.mpk .lgb div:hover { background: rgba(255,240,210,.04); }
+.mpk .lgb div:hover .ln, .mpk .lgb div.on .ln { color: var(--dust); }
+.mpk .mpk-log .lgb div { min-width: 0; column-gap: 10px; }
 .mpk .lgb div.on { background: rgba(254,196,0,.12); }
 .mpk .lgs button { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--menu-text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .mpk .lgs button .mi { font-size: 18px; color: var(--c); }
@@ -77,3 +82,12 @@ body.mpk-open { overflow: hidden; }
 .modpack .guide-step .shot img { position: static; inset: auto; width: 100%; height: 100%; max-width: 100%; object-fit: contain; object-position: center; }
 .guide-nav { display: flex; justify-content: space-between; gap: 12px; }
 .guide-nav button:disabled { opacity: 0.45; }
+
+.mpk .lgh { min-width: 0; flex-wrap: wrap; row-gap: 8px; }
+.mpk .lgh .lgm { margin: 0 0 0 12px; gap: 4px 20px; flex-wrap: wrap; min-width: 0; }
+.mpk .lgh .lgm > span { white-space: nowrap; }
+@media (min-width: 1024px) { .mpk .lgg { height: max(420px, calc(100dvh - 252px)); } }
+
+.mpk button.shot { border: 0; cursor: zoom-in; font: inherit; color: inherit; }
+.mpk button.shot:hover { box-shadow: inset 0 0 0 1px var(--brass); }
+.mpk button.shot > span { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px; background: rgba(12,11,9,.82); color: var(--dust); font-size: 12px; text-align: center; }

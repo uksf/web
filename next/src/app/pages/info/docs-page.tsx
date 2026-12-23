@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useCore } from '../../core-context';
 import { useApiQuery } from '../../query';
 import { usePhone } from '../../shell/use-phone';
@@ -91,7 +91,7 @@ export function DocsPage() {
     if (phone) {
         const showTree = !metadata.data || picking;
         return <div className="info info-docs-phone" data-testid="docs">
-            {showTree ? <><div className="ph"><h1>Docs</h1><span className="f" /><button type="button" className="ib" aria-label="Create new folder" onClick={createRoot}><i className="mi">create_new_folder</i></button></div>{tree}</>
+            {showTree ? <><div className="ph"><Link className="ib" to="/information" aria-label="Back to Information"><i className="mi">arrow_back</i></Link><h1>Docs</h1><span className="f" /><button type="button" className="ib" aria-label="Create new folder" onClick={createRoot}><i className="mi">create_new_folder</i></button></div>{tree}</>
                                 : <><button type="button" className="pn dpk" onClick={() => setPicking(true)}><i className="mi">menu_book</i><div><span className="k2">Docs</span>
                     <b>{metadata.data ? crumbOf(all, metadata.data) : ''}</b></div><i className="mi">unfold_more</i></button>{view}</>}
             {overlays}
@@ -99,7 +99,7 @@ export function DocsPage() {
     }
     return <div className="info info-docs" data-testid="docs">
         {treeHidden ? <button type="button" className="gb ob" onClick={() => setTreeHidden(false)}><i className="mi">menu_book</i>Docs</button>
-                        : <aside className="tr"><div className="trh"><span className="k2">Docs</span><span className="f" />
+                        : <aside className="tr"><div className="trh"><Link className="ib" to="/information" aria-label="Back to Information"><i className="mi">arrow_back</i></Link><span className="k2">Docs</span><span className="f" />
                 <button type="button" className="ib" aria-label="Create new folder" title="Create new folder" onClick={createRoot}><i className="mi">create_new_folder</i></button>
                 <button type="button" className="ib" aria-label="Hide docs" title="Hide docs" onClick={() => setTreeHidden(true)}><i className="mi">first_page</i></button></div>{tree}</aside>}
                 <div className="rd">{view ?? (metadata.isPending && folder && documentId ? <PageLoading label="Loading document" /> : <div className="rc"><div className="emp" data-state="empty">

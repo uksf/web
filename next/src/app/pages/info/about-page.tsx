@@ -38,7 +38,8 @@ function JoinUs() {
 function About() {
     const { permissions } = useAuthState();
     const phone = usePhone();
-    return <div className="abt"><div className="hero"><div className="art">
+    const member = !permissions.includes('UNLOGGED');
+    return <div className="abt">{member ? <Link className="gb info-back" to="/information"><i className="mi">arrow_back</i>Information</Link> : null}<div className="hero"><div className="art">
         <Sand name={phone ? 'about-phone' : 'about'} /><div className="scrim" /></div><div className="cap">
         <span className="ak">About UKSF</span><h1>British special forces, in Arma 3, since 2011</h1>
         <p className="lead">We are a milsim community that plays as a British special forces task force. This page tells you how we play, what we value,
@@ -47,7 +48,7 @@ function About() {
         <div className="grid2">{sections.map(([title, position, ...paragraphs], index) => <section className="pn side" key={title}>
         <div className={`ph ${index === 0 ? 'c1' : `img-about-a${index + 1}`}`} style={{ backgroundPosition: position }} />
         <div className="in"><h2 className="at">{title}</h2>{paragraphs.map(text => <p key={text}>{text}</p>)}</div>
-        </section>)}</div>{permissions.includes('UNLOGGED') ? <JoinUs /> : null}</div>;
+        </section>)}</div>{member ? null : <JoinUs />}</div>;
 }
 
 export function AboutPage() {

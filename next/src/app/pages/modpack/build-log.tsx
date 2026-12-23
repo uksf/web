@@ -110,7 +110,7 @@ export function BuildLog({
         <div className="lgb" ref={output} role="log" aria-label={step ? `${step.name} output` : 'Build output'}>
             {logs.length ? (
                 logs.map((item, lineIndex) => (
-                    <div key={lineIndex} data-line={lineIndex} className={lineIndex === line ? 'lrow s32 on' : 'lrow s32'} onClick={item.text ? () => selectLine(lineIndex) : undefined}>
+                    <div key={lineIndex} data-line={lineIndex} className={lineIndex === line ? 'on' : undefined} onClick={item.text ? () => selectLine(lineIndex) : undefined}>
                         {item.text ? (
                             <button
                                 type="button"
@@ -196,16 +196,16 @@ export function BuildLog({
                 </Link>
                 <div className="hd big">{title}</div>
                 <StatusPill build={summary} />
+                <div className="lgm">
+                    {meta.map(([label, value]) => (
+                        <span key={label}>
+                            {label}
+                            <b>{value}</b>
+                        </span>
+                    ))}
+                </div>
                 <span className="f" />
                 <AdminButtons build={summary} controls={controls} />
-            </div>
-            <div className="lgm">
-                {meta.map(([label, value]) => (
-                    <span key={label}>
-                        {label}
-                        <b>{value}</b>
-                    </span>
-                ))}
             </div>
             {build ? (
                 <div className="lgg">

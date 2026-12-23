@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import { Select } from '../../../ui/select';
 import { usePhone } from '../../shell/use-phone';
+import { ImageViewer } from '../../../ui/image-viewer';
 import { ModpackFrame } from './frame';
 import { arma3SyncUrl, autoconfigUrl, guideSteps, troubleshooting, type GuideStep } from './guide-data';
 
@@ -16,15 +17,19 @@ function Item({ text }: { text: string }) {
     );
 }
 
-function Shots({ step }: { step: GuideStep }) {
+function Shots({ step, captions }: { step: GuideStep; captions?: boolean }) {
+    const [open, setOpen] = useState<number>();
     if (!step.shots.length) return <span />;
+    const images = step.shots.map(([caption, file]) => ({ caption, src: `/modpack-guide/${file}.png` }));
     return (
         <div className="mgim">
-            {step.shots.map(([caption, file]) => (
-                <a className={step.shots.length > 1 ? 'shot s' : 'shot'} key={file} href={`/modpack-guide/${file}.png`} target="_blank" rel="noreferrer" title={`${caption}, open full size`}>
-                    <img src={`/modpack-guide/${file}.png`} alt={caption} loading="lazy" />
-                </a>
+            {images.map(({ caption, src }, index) => (
+                <button type="button" className={images.length > 1 ? 'shot s' : 'shot'} key={src} aria-label={`${caption}, open full size`} onClick={() => setOpen(index)}>
+                    <img src={src} alt={caption} loading="lazy" />
+                    {captions ? <span>{caption}</span> : null}
+                </button>
             ))}
+            {open === undefined ? null : <ImageViewer images={images} start={open} onClose={() => setOpen(undefined)} />}
         </div>
     );
 }
@@ -122,7 +127,7 @@ function DesktopGuide() {
                                 </a>
                             </div>
                         ) : null}
-                        <Shots step={step} />
+                        <Shots step={step} key={step.title} />
                     </section>
                 )}
                 <div className="guide-nav">
@@ -181,16 +186,7 @@ function PhoneGuide() {
                             </div>
                         ) : null}
                     </div>
-                    {step.shots.length ? (
-                        <div className="mgim">
-                            {step.shots.map(([caption, file]) => (
-                                <figure className="shot" key={file}>
-                                    <img src={`/modpack-guide/${file}.png`} alt={caption} loading="lazy" />
-                                    <figcaption>{caption}</figcaption>
-                                </figure>
-                            ))}
-                        </div>
-                    ) : null}
+                    {step.shots.length ? <Shots step={step} captions key={step.title} /> : null}
                 </section>
             )}
             <div className="pnav">

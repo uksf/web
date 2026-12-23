@@ -37,7 +37,7 @@
 .admin.phone .p2x .v{font-size:18px;font-weight:600;color:var(--text)}
 .admin.phone .p2x small{font-size:11.5px;color:var(--quiet)}
 .admin.phone .pr .hm2{grid-template-columns:repeat(8,1fr);gap:6px 4px}
-.admin.phone .pr .hm2 i{height:18px}
+.admin.phone .pr .hm2 i{height:40px}
 .admin.phone .pseg{display:grid;grid-template-columns:repeat(4,1fr);border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,240,210,.18);overflow:hidden}
 .admin.phone .pseg a{height:36px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--dust)}
 .admin.phone .pseg a.on{background:rgba(254,196,0,.14);color:var(--gold)}
