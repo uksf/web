@@ -7,7 +7,7 @@ import { defaultData, modpackHandlers } from './modpack/mock-modpack';
 
 const desktop = { width: 1440, height: 1100 };
 const tablet = { width: 1000, height: 1100 };
-const phone = { width: 390, height: 1500 };
+const phone = { width: 390, height: 1800 };
 const timestamp = '2026-12-07T10:00:00Z';
 const opaque = ['iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii1', 'WMWMWMWMWMWMWMWMWMWMWMWMWMWMWMWMWMWMWMWMWM2'];
 const jwts = ['eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.iiii', `eyJhbGciOiJIUzI1NiJ9.${'eyJzdWIiOiJXTVdN'.repeat(30)}.WMWM`];
