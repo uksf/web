@@ -159,3 +159,11 @@
     .app-command-layer .ovl { top: 64px; }
     .app-command-layer .dlg3.cc { top: 160px; left: calc(50% + 42px); max-height: calc(100vh - 192px); }
 }
+
+.app-command .m7u:last-child { border-bottom-color: transparent; }
+.app-command .mBt { transition: background .15s, box-shadow .15s; }
+.app-command .mBt:hover { background: var(--command-org-tile-active); box-shadow: inset 0 0 0 1px var(--gold-chip); }
+.app-command .mBt:hover .a { color: var(--gold); }
+.app-command .u7h .ttl { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; line-height: 1.25; }
+.app-command .u7f > div { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--quiet); }
+.app-command .u7f .gx { padding-left: 0; }

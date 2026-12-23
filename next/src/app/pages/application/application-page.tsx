@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
 import { useCore } from '../../core-context';
-import { applicant, derivedStep, trackEvent, type Step } from './application-data';
+import { useScrollToTop } from '../../shell/scroll-page';
+import { applicant, derivedStep, nextPlatform, trackEvent, type Step } from './application-data';
 import { ConfirmHost, type Confirmation } from './application-dialog';
 import { CommunicationsStep, useConnectReturn } from './communications-step';
 import { DetailsStep } from './details-step';
@@ -33,7 +34,7 @@ export function ApplicationPage() {
     const current = account ? applicant(account) : null;
     const step: Step = current ? derivedStep(current) : guestStep;
     useStepEvents(step);
-    useEffect(() => { window.scrollTo(0, 0); }, [step]);
+    useScrollToTop(current ? `${step} ${nextPlatform(current)}` : step);
     if (current && step === 'result' && permissions.includes('RECRUITER')) return <Navigate to={`/recruitment/${current.id}`} replace />;
     return <div className="apply app-apply" data-testid="application" data-step={step}>
         {step === 'information' ? <InformationStep onNext={() => setGuestStep('identity')} />

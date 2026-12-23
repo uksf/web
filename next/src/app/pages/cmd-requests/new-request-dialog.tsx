@@ -22,7 +22,7 @@ function DesktopDialog({ kind: initial, memberIds, onClose, onDone }: { kind: Re
     const ref = useDismiss<HTMLDivElement>(onClose);
     return <div className="cmdreq-modal">
         <div className="ovl" onClick={onClose} />
-        <div className={`dlg3${kind === 'training' ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label="New request" ref={ref} tabIndex={-1}>
+        <div className="dlg3" role="dialog" aria-modal="true" aria-label="New request" ref={ref} tabIndex={-1}>
             <div className="dh"><h2 className="ttl3">New request</h2><span className="f" /><button type="button" className="ib" aria-label="Close" onClick={onClose}><i className="mi" aria-hidden="true">close</i></button></div>
             <div className="nr2">
                 <div className="rail" role="tablist" aria-label="Request type" aria-orientation="vertical">{requestKinds.map(item => <button type="button" role="tab" aria-selected={item.kind === kind} className={item.kind === kind ? 'on' : ''} style={{ '--tc': item.colour } as CSSProperties} key={item.kind} onClick={() => setKind(item.kind)}><i className="mi" aria-hidden="true">{item.icon}</i>{item.label}</button>)}</div>

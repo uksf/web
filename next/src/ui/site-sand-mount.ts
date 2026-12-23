@@ -53,7 +53,7 @@ export function bindSandPointer(canvas: HTMLCanvasElement, getSim: () => SiteSan
 
 export function runSand(canvas: HTMLCanvasElement, sim: SiteSand, still: boolean) {
     const g = canvas.getContext('2d');
-    if (!g) return () => undefined;
+    if (!g) return { halt: () => undefined, redraw: () => undefined };
     const paint = () => sim.draw(g);
     if (still) {
         sim.calmOnly = true;
@@ -63,7 +63,7 @@ export function runSand(canvas: HTMLCanvasElement, sim: SiteSand, still: boolean
         sim.p.step = () => undefined;
         paint();
         canvas.dataset.ready = '1';
-        return () => undefined;
+        return { halt: () => undefined, redraw: paint };
     }
     let raf = 0;
     let last = 0;
@@ -79,7 +79,7 @@ export function runSand(canvas: HTMLCanvasElement, sim: SiteSand, still: boolean
     paint();
     canvas.dataset.ready = '1';
     raf = requestAnimationFrame(frame);
-    return () => { stopped = true; cancelAnimationFrame(raf); };
+    return { halt: () => { stopped = true; cancelAnimationFrame(raf); }, redraw: paint };
 }
 
 export function sandSeed() {

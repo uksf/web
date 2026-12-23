@@ -19,7 +19,7 @@ function useSignOut() {
     const client = useQueryClient();
     const navigate = useNavigate();
     return () => {
-        navigate('/login');
+        navigate('/login', { state: 'signed-out' });
         auth.logout();
         client.clear();
     };

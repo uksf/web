@@ -1,7 +1,7 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import { AdminPage, useLayout } from './admin-layout';
 import { fullStamp, shortDate } from './format';
-import { Chips, columns, CopyEntry, FilterField, Header, LogBody, Pager, Toolbar, tone, useLogs, type LogQuery } from './log-table';
+import { Chips, columns, CopyEntry, FilterField, Header, LogBody, LogPager, Toolbar, tone, useLogs, type LogQuery } from './log-table';
 
 type BasicLog = { id: string; timestamp: string; message: string; level: number };
 type AuditLog = BasicLog & { who: string };
@@ -25,7 +25,7 @@ function PhoneLog<T extends BasicLog>({ logs, chips, card }: { logs: LogQuery<T>
         const isOpen = row.id === open;
         const { title, lead, detail } = card(row);
         return <Fragment key={row.id}><button type="button" className={isOpen ? 'qr op' : 'qr'} aria-expanded={isOpen} onClick={() => toggle(row.id)}><span className="w"><b>{title}</b><span className="mono">{shortDate(row.timestamp)}</span></span><p>{lead}<span data-feedback-secret>{row.message}</span></p></button>{isOpen ? detail : null}</Fragment>;
-    })}</div>}</LogBody><Pager logs={logs} phone /></>;
+    })}</div>}</LogBody><LogPager logs={logs} phone /></>;
 }
 
 function PhoneAudit() {
@@ -43,7 +43,7 @@ function AuditList() {
         const time = tablet ? shortDate(row.timestamp) : fullStamp(row.timestamp);
         const line = <button type="button" className={['lrow s32', tablet ? 'lr t8' : 'lr', isOpen ? 'op' : ''].filter(Boolean).join(' ')} style={columns(template)} aria-expanded={isOpen} key={row.id} onClick={() => toggle(row.id)}><span><span className="mono">{time}</span></span><span>{row.who}</span><span data-feedback-secret className={isOpen ? 'wr' : undefined}>{row.message}</span></button>;
         return isOpen ? [line, <CopyEntry key={`${row.id}-copy`} text={`${fullStamp(row.timestamp)}\t${row.who}\t${row.message}`} />] : line;
-    })}</LogBody><Pager logs={logs} /></div></>;
+    })}</LogBody><LogPager logs={logs} /></div></>;
 }
 
 export function AuditPage() {
@@ -78,7 +78,7 @@ export function ErrorsPage() {
             ? <button type="button" className={isOpen ? 'lrow s32 lr t8 op' : 'lrow s32 lr t8'} style={columns(template)} aria-expanded={isOpen} key={row.id} onClick={() => toggle(row.id)}><span><span className="mono">{shortDate(row.timestamp)}</span></span>{status}<span>{user}</span><span data-feedback-secret className={isOpen ? 'wr' : undefined}>{row.message}</span></button>
             : <button type="button" className={isOpen ? 'lrow s32 lr op' : 'lrow s32 lr'} style={columns(template)} aria-expanded={isOpen} key={row.id} onClick={() => toggle(row.id)}><span><span className="mono">{fullStamp(row.timestamp)}</span></span>{status}<span><span className="mono">{row.method}</span></span><span>{row.endpointName || '—'}</span><span>{user}</span><span data-feedback-secret className={isOpen ? 'wr' : undefined}>{row.message}</span></button>;
         return isOpen ? [line, <ErrorDetail key={`${row.id}-detail`} row={row} />] : line;
-    })}</LogBody><Pager logs={logs} /></div></AdminPage>;
+    })}</LogBody><LogPager logs={logs} /></div></AdminPage>;
 }
 
 const levelChips = ['DEBUG', 'INFO', 'WARNING', 'ERROR'].map((level): [string, string, string] => [level, level[0] + level.slice(1).toLowerCase(), levelColour[level]]);
@@ -102,7 +102,7 @@ export function LogsPage() {
         const message = <span data-feedback-secret className={isOpen ? 'wr' : undefined} title={row.message}>{row.message}</span>;
         const line = <button type="button" className={['lrow s32 lr', tablet ? 't8' : '', isOpen ? 'op' : ''].filter(Boolean).join(' ')} style={columns(template)} aria-expanded={isOpen} key={row.id} onClick={() => toggle(row.id)}>{time}{chip}{message}</button>;
         return isOpen ? [line, <CopyEntry key={`${row.id}-copy`} text={`${fullStamp(row.timestamp)}\t${levelNames[row.level] ?? 'INFO'}\t${row.message}`} />] : line;
-    })}</LogBody>{logs.result.data?.data.length ? <Pager logs={logs} /> : null}</div></AdminPage>;
+    })}</LogBody>{logs.result.data?.data.length ? <LogPager logs={logs} /> : null}</div></AdminPage>;
 }
 
 const discordEvents: [api: string, label: string, colour: string][] = [['Joined', 'JOINED', '#8fc79a'], ['Left', 'LEFT', '#9e9e9e'], ['Banned', 'BANNED', '#e57373'], ['Unbanned', 'UNBANNED', '#8aa4c0'], ['Message_Deleted', 'MESSAGE DELETED', '#e0b43c']];
@@ -128,5 +128,5 @@ export function DiscordPage() {
         const time = <span><span className="mono">{tablet ? shortDate(row.timestamp) : fullStamp(row.timestamp)}</span></span>;
         const line = <button type="button" className={['lrow s32 lr', tablet ? 't8' : '', isOpen ? 'op' : ''].filter(Boolean).join(' ')} style={columns(template)} aria-expanded={isOpen} key={row.id} onClick={() => toggle(row.id)}>{time}{label}<span>{row.instigatorName}</span>{tablet ? null : <span><span className="mono">{row.instigatorId}</span></span>}{message}</button>;
         return isOpen ? [line, <CopyEntry key={`${row.id}-copy`} text={`${fullStamp(row.timestamp)}\t${row.instigatorName}\t${row.message}`} />] : line;
-    })}</LogBody>{logs.result.data?.data.length ? <Pager logs={logs} /> : null}</div></AdminPage>;
+    })}</LogBody>{logs.result.data?.data.length ? <LogPager logs={logs} /> : null}</div></AdminPage>;
 }

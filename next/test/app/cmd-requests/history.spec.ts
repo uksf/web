@@ -21,7 +21,7 @@ test('history pages, filters and expands archived requests', async ({ page }) =>
     await expect(page.getByText('Approval overridden by Maj.Ashworth.R')).toBeVisible();
     await page.getByRole('button', { name: /Transfer Pte.Abernethy.F/ }).click();
     await expect(page.getByText('Asked by Lt.Varley.M on 2 Dec 2026')).toBeVisible();
-    await page.getByRole('link', { name: '2', exact: true }).click();
+    await page.getByRole('button', { name: 'Next page' }).click();
     await expect(page).toHaveURL(/page=2/);
     await page.getByLabel('Filter by member or type').fill('Fenwick');
     await expect.poll(() => historyGets(sent)).toContain('/commandrequests/history?page=1&pageSize=50&query=Fenwick');

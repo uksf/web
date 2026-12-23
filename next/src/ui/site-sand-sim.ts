@@ -8,7 +8,7 @@ const light = ['#e6d3a6', '#d9c08a', '#efe0bb', '#cdb688', '#dcc79a'];
 
 export type SiteSand = {
     p: SandPointer; step: (dt: number) => void; draw: (g: CanvasRenderingContext2D) => void;
-    calmOnly: boolean; fade: number; w: number; h: number;
+    tint: (colour?: string) => void; calmOnly: boolean; fade: number; w: number; h: number;
 };
 
 export function siteSandSim(spec: SiteSpec, seed: number, w: number, h: number, hero: SandHero | null, field: SandField | null, home: SandField | null, manual: boolean): SiteSand {
@@ -22,7 +22,8 @@ export function siteSandSim(spec: SiteSpec, seed: number, w: number, h: number, 
     const bgN = field ? srcN * copies : Math.round(spec.density * w * h / 1e6);
     const cap = bgN + (spec.dustCap || 0);
     const grains = sandCloud(cap);
-    const palette = field ? field.c : light;
+    const natural = field ? field.c : light;
+    let palette = natural;
     if (field && src) {
         const sx = w / field.w;
         const sy = h / field.h;
@@ -49,7 +50,7 @@ export function siteSandSim(spec: SiteSpec, seed: number, w: number, h: number, 
     const mapped = mapGrains(spec, hero, home);
     const vortices: Vortex[] = [];
     const stats = { maxStep: 0, frames: 0 };
-    const sim: SiteSand = { p, step: () => undefined, draw: () => undefined, calmOnly: false, fade: 1, w, h };
+    const sim: SiteSand = { p, step: () => undefined, draw: () => undefined, tint: () => undefined, calmOnly: false, fade: 1, w, h };
     let side = rand() < 0.5 ? 1 : -1;
     let shedClock = rand();
     let wasFast = false;
@@ -140,6 +141,10 @@ export function siteSandSim(spec: SiteSpec, seed: number, w: number, h: number, 
         }
         if (mapped) for (let i = 0; i < mapped.n; i++) moveGrains(live, mapped, i, dt, false);
         stats.frames++;
+    };
+    sim.tint = colour => {
+        palette = colour ? natural.map(() => colour) : natural;
+        if (mapped && home) mapped.colours = colour ? home.c.map(() => colour) : home.c;
     };
     sim.draw = g => {
         g.clearRect(0, 0, w, h);

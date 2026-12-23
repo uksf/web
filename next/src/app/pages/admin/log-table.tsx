@@ -1,5 +1,6 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Pager } from '../../../ui/pager';
 import { Select } from '../../../ui/select';
 import { useHub } from '../../hubs';
 import { useApiQuery } from '../../query';
@@ -71,20 +72,10 @@ export function FilterField({ value, onChange, placeholder = 'Filter' }: { value
     return <div className="inp2"><i className="mi">search</i><input data-feedback-secret className={value ? 'val' : 'ph'} placeholder={placeholder} aria-label={placeholder} value={value} onChange={event => onChange(event.target.value)} />{value ? <><span className="f" /><button type="button" className="mi" aria-label="Clear filter" onClick={() => onChange('')}>close</button></> : null}</div>;
 }
 
-export function rangeText(page: number, size: number, total: number): string {
-    if (!total) return '0 of 0';
-    const first = page * size + 1;
-    const range = `${count(first)} – ${count(Math.min(total, first + size - 1))}`;
-    return total > size ? `${range} of ${count(total)}` : range;
-}
-
-export function Pager<T>({ logs, phone }: { logs: LogQuery<T>; phone?: boolean }) {
-    const total = logs.result.data?.totalCount ?? 0;
-    const size = Number(logs.size);
-    const last = Math.max(0, Math.ceil(total / size) - 1);
-    const arrows = <><button type="button" className="mi" aria-label="Previous page" disabled={logs.page === 0} onClick={() => logs.setPage(logs.page - 1)}>chevron_left</button><button type="button" className="mi" aria-label="Next page" disabled={logs.page >= last} onClick={() => logs.setPage(logs.page + 1)}>chevron_right</button></>;
-    if (phone) return <div className="pgr" style={{ justifyContent: 'space-between', border: 0, padding: 0 }}><span>{rangeText(logs.page, size, total)}</span><span>{arrows}</span></div>;
-    return <div className="pgr"><Select value={logs.size} options={pageSizes} onChange={logs.setSize} label="Rows per page">{`Rows per page ${logs.size} `}<i className="mi">arrow_drop_down</i></Select><span>{rangeText(logs.page, size, total)}</span>{arrows}</div>;
+export function LogPager<T>({ logs, phone }: { logs: LogQuery<T>; phone?: boolean }) {
+    const pager = <Pager page={logs.page} size={Number(logs.size)} total={logs.result.data?.totalCount ?? 0} onPage={logs.setPage} />;
+    if (phone) return <div className="pgr phone">{pager}</div>;
+    return <div className="pgr"><Select value={logs.size} options={pageSizes} onChange={logs.setSize} label="Rows per page">{`Rows per page ${logs.size} `}<i className="mi">arrow_drop_down</i></Select>{pager}</div>;
 }
 
 export const columns = (template: string) => ({ gridTemplateColumns: template }) as CSSProperties;

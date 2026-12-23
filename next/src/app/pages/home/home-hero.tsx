@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { NoAoHeroSand, Sand, toneColours, type SandTone } from '../../../ui/sand';
+import { Sand, toneColours, type SandTone } from '../../../ui/sand';
 import type { MissionAo } from './home-schedule';
 import { zonedTime } from '../../time';
 import { applicationStates, type Application } from './home-data';
@@ -35,31 +35,30 @@ function AoMarker({ marker, tone }: { marker: MissionAo; tone: SandTone }) {
     </svg>;
 }
 
-type HeroFrameProps = { phone: boolean; guest?: boolean; children: React.ReactNode; corner?: React.ReactNode; ao?: MissionAo | null; tone?: SandTone | null };
+export type HeroFrameProps = { phone: boolean; guest?: boolean; children: React.ReactNode; corner?: React.ReactNode; ao?: MissionAo | null; tone?: SandTone | null };
 
 export function HeroFrame({ phone, guest, children, corner, ao, tone = 'main' }: HeroFrameProps) {
     const marker = ao && ao.source !== 4 && tone ? ao : null;
-    const sand = guest || marker || !tone
-        ? <Sand name={phone ? (guest ? 'phone-guest' : 'phone') : 'home'} tone={guest || !tone ? undefined : tone} className="app-hero-sand" />
-        : <NoAoHeroSand phone={phone} tone={tone} className="app-hero-sand" />;
     return <section className={`hero pn${guest ? ' guest' : ''}`} data-testid="hero">
-        {sand}
+        <Sand name={phone ? (guest ? 'phone-guest' : 'phone') : 'home'} tone={guest || !tone ? undefined : tone} className="app-hero-sand" />
         {marker && tone ? <AoMarker marker={marker} tone={tone} /> : null}
         <div className="scrim" /><div className="tx">{children}</div>{corner}
     </section>;
 }
 
-export function MemberHero({ phone, noOp = false }: { phone: boolean; noOp?: boolean }) {
+function LocalTime({ noOp }: { noOp: boolean }) {
     const now = useNow();
-    return <HeroFrame phone={phone} tone={null}>
+    return <>
         <div className="k">{noOp ? 'No main op scheduled · Your local time' : 'Your local time'}</div>
         <h1><time dateTime={now.toISOString()}>{zonedTime(now, 'Local')}</time></h1>
         <div className="meta app-zones">{zones.map(([locale, zone]) => <span key={zone} title={zoneName(now, locale, zone, 'long')}>
             <b>{zoneName(now, locale, zone, 'short')}</b> · {zonedTime(now, zone, true)}
         </span>)}</div>
         {noOp ? <div className="cta"><Link className="btn q" to="/operations/campaigns">Past campaigns</Link></div> : null}
-    </HeroFrame>;
+    </>;
 }
+
+export const memberHero = (phone: boolean, noOp = false): HeroFrameProps => ({ phone, tone: null, children: <LocalTime noOp={noOp} /> });
 
 export function GuestHero({ phone }: { phone: boolean }) {
     return <HeroFrame phone={phone} guest>

@@ -21,7 +21,6 @@
 .pers .qname:hover b { text-decoration: underline; }
 .pers .p4r { width: 100%; box-sizing: border-box; color: var(--text); text-align: left; }
 .pers .p4r b { flex: none; }
-.pers .p4past .qcd { margin: 0 16px 12px 44px; }
 .pers .rf.spin .mi { animation: pers-spin 1s linear infinite; }
 @keyframes pers-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .pers .rf.spin .mi { animation: none; } }

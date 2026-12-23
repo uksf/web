@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { teamspeakUrl } from './home-data';
-import { HeroFrame, useNow } from './home-hero';
+import { useNow, type HeroFrameProps } from './home-hero';
 import { countdown, formatDay, formatTime, type ScheduledOp } from './home-schedule';
 
 function area({ map, ao }: ScheduledOp): string {
@@ -16,22 +16,29 @@ function Meta({ op, phone }: { op: ScheduledOp; phone: boolean }) {
     return <div className="meta"><span>{when}</span>{place ? <span>{place}</span> : null}{op.server ? <span className="app-server">{op.server}</span> : null}</div>;
 }
 
-export function OpHero({ op, phone }: { op: ScheduledOp; phone: boolean }) {
+function Corner({ op }: { op: ScheduledOp }) {
+    const now = useNow();
+    const { launchedAt } = op;
+    return <div className={launchedAt ? 'cd live' : 'cd'} data-testid="countdown">
+        {launchedAt ? <b><i />Live</b> : <b>{countdown(now, op.start)}</b>}
+        <span className="k">{launchedAt ? `${countdown(launchedAt, now)} in` : 'until start'}</span>
+    </div>;
+}
+
+function OpText({ op, phone }: { op: ScheduledOp; phone: boolean }) {
     const now = useNow();
     const { launchedAt } = op;
     const operation = op.operation ? ` · Operation ${op.operation}` : '';
     const kicker = launchedAt ? `Live now${operation}` : phone ? `Next main op · ${countdown(now, op.start)}` : `Next main op${operation}`;
-    const corner = phone ? null : <div className={launchedAt ? 'cd live' : 'cd'} data-testid="countdown">
-        {launchedAt ? <b><i />Live</b> : <b>{countdown(now, op.start)}</b>}
-        <span className="k">{launchedAt ? `${countdown(launchedAt, now)} in` : 'until start'}</span>
-    </div>;
-    return <HeroFrame phone={phone} corner={corner} ao={op.ao} tone="main">
+    return <>
         <div className="k">{kicker}</div>
         <h1>{op.title}</h1>
         <Meta op={op} phone={phone} />
         <div className="cta">{launchedAt ? <a className="btn" href={teamspeakUrl}>Join TeamSpeak</a> : op.hasWarno ? <Link className="btn" to={op.warnoPath}>Read the WARNO</Link> : null}</div>
-    </HeroFrame>;
+    </>;
 }
+
+export const opHero = (op: ScheduledOp, phone: boolean): HeroFrameProps => ({ phone, ao: op.ao, tone: 'main', corner: phone ? null : <Corner op={op} />, children: <OpText op={op} phone={phone} /> });
 
 export function LiveBanner({ title, launchedAt, online }: { title: string; launchedAt: Date; online: number | null }) {
     const started = `Started ${formatTime(launchedAt)}`;

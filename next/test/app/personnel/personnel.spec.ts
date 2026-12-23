@@ -50,7 +50,7 @@ test.describe('LOAs', () => {
             { page: '1', pageSize: '100', query: '', selectionMode: 'future', dateMode: 'all', viewMode: 'all' },
             { page: '1', pageSize: '15', query: '', selectionMode: 'past', dateMode: 'all', viewMode: 'all' }
         ]));
-        await expect(page.getByRole('region', { name: 'Past LOAs' })).toContainText('1 - 3 of 1284');
+        await expect(page.getByRole('region', { name: 'Past LOAs' })).toContainText('1 – 15 of 1,284');
     });
 
     test('filters after a debounce and turns and/or into the query operators', async ({ page }) => {
@@ -69,12 +69,12 @@ test.describe('LOAs', () => {
         const recorded = await open(page, '/personnel/loas');
         await page.getByRole('combobox', { name: 'Dates' }).click();
         await page.getByRole('option', { name: 'Next op' }).click();
-        await expect(page.getByText('Away for Saturday op on Sat 31 Oct')).toBeVisible();
+        await expect(page.getByText(/^Members · \d+ on leave for the next op$/)).toBeVisible();
         await expect.poll(() => recorded.some(call => call.query.selectionMode === 'past' && call.query.dateMode === 'nextOp')).toBe(true);
         await page.getByRole('combobox', { name: 'Dates' }).click();
         await page.getByRole('option', { name: 'Select date' }).click();
         await page.getByLabel('Select date').fill('2026-10-30');
-        await expect(page.getByText('Away for Fri 30 Oct')).toBeVisible();
+        await expect(page.getByText(/^Members · \d+ on leave on 30 Oct$/)).toBeVisible();
         await expect.poll(() => recorded.some(call => call.query.selectedDate === '2026-10-30T00:00:00.000Z')).toBe(true);
     });
 
@@ -156,13 +156,13 @@ test.describe('LOAs', () => {
 test.describe('discharges', () => {
     test('lists discharges, filters by name and keeps the filter and page in the URL', async ({ page }) => {
         const recorded = await open(page, '/personnel/discharges');
-        await expect(page.getByText('1 - 15 of 212')).toBeVisible();
+        await expect(page.getByText('1 – 15 of 212')).toBeVisible();
         await page.getByRole('button', { name: 'Next page' }).click();
         await expect(page).toHaveURL(/page=1/);
-        await expect(page.getByText('16 - 30 of 212')).toBeVisible();
+        await expect(page.getByText('16 – 30 of 212')).toBeVisible();
         await page.getByRole('searchbox', { name: 'Filter discharges' }).fill('RUBEN');
         await expect(page).toHaveURL(/filter=RUBEN/);
-        await expect(page.getByText('1 - 1 of 1')).toBeVisible();
+        await expect(page.getByText('1 – 1 of 1')).toBeVisible();
         await page.getByRole('button', { name: /Ruben\.P/ }).click();
         await expect(page.getByText('Left to focus on studies')).toBeVisible();
         expect(recorded.filter(call => call.path === '/discharges')).toHaveLength(1);

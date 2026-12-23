@@ -1,49 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { http, HttpResponse } from 'msw';
-import { accounts, apiUrl, mockApi, token } from './mock-api';
-
-type Fake = { conditional: boolean; getError?: string; createCapability: boolean; holdConditional?: boolean; holdModal?: boolean };
-
-async function fakeWebAuthn(page: Page, fake: Fake) {
-    await page.addInitScript((options: Fake) => {
-        const bytes = (text: string) => new TextEncoder().encode(text).buffer;
-        const log: Record<string, unknown>[] = [];
-        (window as unknown as { webauthn: typeof log }).webauthn = log;
-        class FakeCredential {}
-        Object.assign(FakeCredential, {
-            isConditionalMediationAvailable: () => options.holdConditional
-                ? new Promise(resolve => { (window as unknown as { releaseConditional: typeof resolve }).releaseConditional = resolve; })
-                : Promise.resolve(options.conditional),
-            getClientCapabilities: async () => ({ conditionalCreate: options.createCapability }),
-            signalUnknownCredential: async (value: unknown) => { log.push({ signal: value }); }
-        });
-        Object.defineProperty(window, 'PublicKeyCredential', { value: FakeCredential, configurable: true });
-        Object.defineProperty(navigator, 'credentials', { configurable: true, value: {
-            get: (request: CredentialRequestOptions) => {
-                log.push({ get: request.mediation ?? 'modal' });
-                if (request.mediation !== 'conditional' && options.getError) return Promise.reject(new DOMException('cancelled', options.getError));
-                const credential = { id: 'cred-1', rawId: bytes('cred-1'), type: 'public-key', response: { clientDataJSON: bytes('c'), authenticatorData: bytes('a'), signature: bytes('s'), userHandle: null }, getClientExtensionResults: () => ({}) };
-                return new Promise((resolve, reject) => {
-                    request.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
-                    if (request.mediation !== 'conditional' && options.holdModal) {
-                        (window as unknown as { releasePasskey: () => void }).releasePasskey = () => resolve(credential);
-                        return;
-                    }
-                    if (request.mediation === 'conditional' && !options.conditional) return;
-                    resolve(credential);
-                });
-            },
-            create: async (request: CredentialCreationOptions & { mediation?: string }) => {
-                log.push({ create: request.mediation });
-                return { id: 'new-1', rawId: bytes('new-1'), type: 'public-key', response: { clientDataJSON: bytes('c'), attestationObject: bytes('o'), getTransports: () => ['internal', 'carrier-pigeon'] }, getClientExtensionResults: () => ({}) };
-            }
-        } });
-    }, fake);
-}
-
-const signedIn = () => http.get(`${apiUrl}/accounts`, () => HttpResponse.json(accounts.member));
-const refreshed = () => http.get(`${apiUrl}/auth/refresh`, () => HttpResponse.json({ token: token('member') }));
-const options = () => http.post(`${apiUrl}/auth/passkey/options`, () => HttpResponse.json({ flowId: 'flow-1', options: { challenge: 'Y2hhbGxlbmdl', allowCredentials: [] } }));
+import { fakeWebAuthn, options, refreshed, signedIn } from './fake-webauthn';
+import { apiUrl, mockApi, token } from './mock-api';
 
 test('a passkey from autofill signs in without a click', async ({ page }) => {
     await fakeWebAuthn(page, { conditional: true, createCapability: false });

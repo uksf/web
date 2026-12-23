@@ -9,6 +9,7 @@ import { Sand } from '../../ui/sand';
 import { FeedbackTrigger } from './feedback-gate';
 import { Tooltips } from './tooltips';
 import { UpdateBanner } from './update-banner';
+import { useScrollToTop } from './scroll-page';
 import { usePhone } from './use-phone';
 import './shell.css';
 import '../../ui/scroll-own.css';
@@ -46,6 +47,7 @@ export function Shell() {
     const { account, permissions } = useAuthState();
     const items = navItems(permissions, account);
     const guest = permissions.includes('UNLOGGED');
+    useScrollToTop(useLocation().pathname);
     if (phone) {
         return <div className={guest ? 'vp app-shell guest' : 'vp app-shell'} data-testid="shell" data-px-host>
             <div className="fx"><Sand name={guest ? 'page-out' : 'page-phone'} className="app-sand" /></div>

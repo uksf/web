@@ -8,7 +8,8 @@ import { settleAccountWrite, useApiMutation, useApiQuery, useSetApiData } from '
 import { usePhone } from '../../shell/use-phone';
 import { QueryView } from '../../states';
 import { DischargeHistory, DischargeRow, type DischargeCollection } from './discharge-rows';
-import { Pager, PersonnelFrame, SearchField } from './personnel-frame';
+import { Pager } from '../../../ui/pager';
+import { PersonnelFrame, SearchField } from './personnel-frame';
 import { ReinstateDialog } from './reinstate-dialog';
 
 const sizes = [10, 15, 30];
@@ -86,7 +87,7 @@ function DischargeList({ people, initialFilter, refresh }: { people: DischargeCo
     const go = (target: number) => { setOpen(null); write({ page: target }); };
     const rows = filtered.slice(page * size, page * size + size);
     return <>
-        <div className="p1bar">{refresh}<SearchField label="Filter discharges" placeholder="Filter by name" value={filter} onChange={value => { setFilter(value); setOpen(null); write({ filter: value, page: 0 }); }} /><span className="f" /><Pager start={page * size + 1} end={Math.min(page * size + size, filtered.length)} total={filtered.length} onPrevious={() => go(page - 1)} onNext={() => go(page + 1)} /></div>
+        <div className="p1bar">{refresh}<SearchField label="Filter discharges" placeholder="Filter by name" value={filter} onChange={value => { setFilter(value); setOpen(null); write({ filter: value, page: 0 }); }} /><span className="f" /><Pager page={page} size={size} total={filtered.length} onPage={go} /></div>
         <div className="pn p1dl list-rows">
             {rows.length ? rows.map(person => <div key={person.id}>
                 <DischargeRow person={person} open={open === person.id} phone={phone} onToggle={() => setOpen(open === person.id ? null : person.id)} />

@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { Flag } from '../../../ui/flag';
-import { countryName } from './countries';
 import { type ActiveApplication, days, fullName, mediumDate, processingColour, useTeamspeak } from './recruitment-data';
 
 export const applicationHref = (id: string) => `/recruitment/${id}`;
@@ -11,7 +10,7 @@ export function ProcessingChip({ count, difference }: { count: number; differenc
 }
 
 export function NationFlag({ nation }: { nation?: string }) {
-    return nation ? <Flag country={countryName(nation)} /> : null;
+    return nation ? <Flag nation={nation} /> : null;
 }
 
 function Teamspeak({ id }: { id: string }) {

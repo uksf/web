@@ -13,7 +13,7 @@ for (const width of [1100, 1440]) {
         await expect(tiles).toHaveCount(3);
         await expect(tiles.nth(2)).toContainText('Training Flight');
         const gaps = await tiles.evaluateAll(cards => cards.map(card => Math.round(card.getBoundingClientRect().bottom - card.querySelector('.a')!.getBoundingClientRect().bottom)));
-        expect(gaps).toEqual([7, 7, 7]);
+        expect(gaps).toEqual([14, 14, 14]);
         const spacing = await page.locator('.mBg').evaluate(grid => {
             const style = getComputedStyle(grid);
             const cards = [...grid.querySelectorAll('.mBt')];
@@ -21,7 +21,7 @@ for (const width of [1100, 1440]) {
             const beside = cards.length > 1 ? Math.round(cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().right) : 0;
             return { column: style.columnGap, row: style.rowGap, gap, beside };
         });
-        expect(spacing.column, `column gap ${spacing.column}, beside ${spacing.beside}`).toBe('0px');
-        expect(spacing.row, `row gap ${spacing.row}, stacked ${spacing.gap}`).toBe('0px');
+        expect(spacing.column, `column gap ${spacing.column}, beside ${spacing.beside}`).toBe('10px');
+        expect(spacing.row, `row gap ${spacing.row}, stacked ${spacing.gap}`).toBe('10px');
     });
 }

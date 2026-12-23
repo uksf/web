@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../core/auth-context';
 import { isAbort, type PasskeyCredential } from '../../../core/auth';
-import { conditionalMediationAvailable, getPasskeyAssertion, isPasskeyCancelled, signalUnknownCredential, upgradeAfterPasswordSignIn } from '../../../core/passkey';
+import { conditionalMediationAvailable, getPasskeyAssertion, isPasskeyCancelled, openingPrompt, rememberDevicePasskey, signalUnknownCredential, type PasskeyPrompt, upgradeAfterPasswordSignIn } from '../../../core/passkey';
 import { takeRedirect } from '../../../core/routes';
 import { EmailField, PasswordField, StaySignedIn } from '../../../auth-fields';
 import { useCore } from '../../core-context';
@@ -19,6 +19,7 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
     const auth = useAuth();
     const { api } = useCore();
     const navigate = useNavigate();
+    const signedOut = useLocation().state === 'signed-out';
     const [values, setValues] = useState({ name: '', email: '', password: '', stay: true });
     const [pending, setPending] = useState(false);
     const [error, setError] = useState('');
@@ -35,6 +36,7 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
     const start = () => { autofill.current?.abort(); busy.current = true; setPending(true); setError(''); setPasswordRejected(false); };
 
     const completePasskey = (passkey: PasskeyCredential) => auth.loginWithPasskey(passkey, stay.current, lifetime.current?.signal).then(() => {
+        rememberDevicePasskey();
         finish();
     }, (failure: Failure) => {
         if (isAbort(failure) || lifetime.current?.signal.aborted) { idle(); return; }
@@ -47,28 +49,31 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
         setPending(false);
         if (!isPasskeyCancelled(failure)) setError(message(failure, 'Passkey sign-in failed'));
     };
-    const offerAutofill = async () => {
+    const offerAutofill = () => offer('conditional');
+    const offer = async (prompt: PasskeyPrompt): Promise<void> => {
         const life = lifetime.current;
         if (!life || life.signal.aborted) return;
-        if (!(await conditionalMediationAvailable()) || busy.current || life.signal.aborted) return;
+        if ((prompt === 'conditional' && !(await conditionalMediationAvailable())) || busy.current || life.signal.aborted) return;
         autofill.current?.abort();
         const request = new AbortController();
         autofill.current = request;
         try {
-            const passkey = await getPasskeyAssertion(api, navigator.credentials, 'conditional', request.signal);
+            const passkey = await getPasskeyAssertion(api, navigator.credentials, prompt, request.signal);
             if (request.signal.aborted || busy.current) return;
             busy.current = true;
             setPending(true);
             await completePasskey(passkey);
         } catch (failure) {
-            if (!request.signal.aborted) passkeyFailed(failure);
+            if (request.signal.aborted) return;
+            if (prompt === 'conditional') passkeyFailed(failure);
+            else void offerAutofill();
         }
     };
 
     useEffect(() => {
         const life = new AbortController();
         lifetime.current = life;
-        void offerAutofill();
+        void (signedOut ? offerAutofill() : openingPrompt().then(offer));
         return () => { life.abort(); autofill.current?.abort(); };
     }, []);
 
@@ -92,7 +97,7 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
         start();
         const life = lifetime.current;
         try {
-            const credential = await getPasskeyAssertion(api, navigator.credentials, undefined, life?.signal);
+            const credential = await getPasskeyAssertion(api, navigator.credentials, 'modal', life?.signal);
             if (life?.signal.aborted) { idle(); return; }
             await completePasskey(credential);
         } catch (failure) {

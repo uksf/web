@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { countryFlag, countryName } from '../core/countries';
 
 const shapes: Record<string, ReactNode> = {
     'United Kingdom': <><rect width="30" height="20" fill="#012169" /><path d="M0 0L30 20M30 0L0 20" stroke="#fff" strokeWidth="4" /><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" strokeWidth="1.6" /><path d="M15 0V20M0 10H30" stroke="#fff" strokeWidth="6" /><path d="M15 0V20M0 10H30" stroke="#c8102e" strokeWidth="3.4" /></>,
@@ -11,15 +12,17 @@ const shapes: Record<string, ReactNode> = {
     'Germany': <><rect width="30" height="7" fill="#000" /><rect y="7" width="30" height="6" fill="#dd0000" /><rect y="13" width="30" height="7" fill="#ffce00" /></>,
 };
 
-export function Flag({ country }: { country: string }) {
+export function Flag({ nation = '' }: { nation?: string }) {
     const clipId = useId();
-    const shape = shapes[country];
+    const country = countryName(nation) || 'Nation not set';
+    const file = countryFlag(nation);
+    const shape = shapes[country] ?? (file ? <image href={`/flags/${file}.svg`} width="30" height="20" preserveAspectRatio="xMidYMid slice" /> : null);
     if (shape) {
         return <svg className="fl" width="22" height="22" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" role="img" aria-label={country}><clipPath id={clipId}><circle cx="15" cy="10" r="10" /></clipPath><g clipPath={`url(#${clipId})`}>{shape}</g></svg>;
     }
-    return <svg className="fl" width="22" height="22" viewBox="0 0 22 22" role="img" aria-label={country}><circle cx="11" cy="11" r="10" fill="var(--avatar)" /><text x="11" y="14.5" textAnchor="middle" fontSize="8" fontWeight="700" fill="var(--quiet)">{country.slice(0, 2).toUpperCase()}</text></svg>;
+    return <svg className="fl" width="22" height="22" viewBox="0 0 22 22" role="img" aria-label={country}><circle cx="11" cy="11" r="10" fill="var(--avatar)" /><text x="11" y="14.5" textAnchor="middle" fontSize="8" fontWeight="700" fill="var(--quiet)">{nation.slice(0, 2).toUpperCase()}</text></svg>;
 }
 
 export function UkFlag() {
-    return <Flag country="United Kingdom" />;
+    return <Flag nation="GBR" />;
 }

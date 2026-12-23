@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { Flag } from './flag';
+import { Flag } from '../../../ui/flag';
 import { memberName, type Member, type TreeNode } from './types';
 
 const depth = (value: number) => ({ '--d': value }) as CSSProperties;

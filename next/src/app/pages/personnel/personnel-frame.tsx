@@ -21,11 +21,6 @@ export function PersonnelFrame({ tab, children }: { tab: PersonnelTab; children:
     </div>;
 }
 
-export function Pager({ start, end, total, onPrevious, onNext }: { start: number; end: number; total: number; onPrevious: () => void; onNext: () => void }) {
-    if (!total) return null;
-    return <span className="p1pg"><span className="k2">{`${start} - ${end} of ${total}`}</span><button type="button" className="ib gb" aria-label="Previous page" disabled={start <= 1} onClick={onPrevious}><i className="mi">chevron_left</i></button><button type="button" className="ib gb" aria-label="Next page" disabled={end >= total} onClick={onNext}><i className="mi">chevron_right</i></button></span>;
-}
-
 export function SearchField({ label, placeholder, value, onChange }: { label: string; placeholder: string; value: string; onChange: (value: string) => void }) {
     return <label className="inp2 p1f"><i className="mi" aria-hidden="true">search</i><input type="search" aria-label={label} placeholder={placeholder} value={value} onChange={event => onChange(event.target.value)} /></label>;
 }

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { NationFlag, ProcessingChip } from './applicant-cards';
-import { countryName } from './countries';
+import { countryName } from '../../../core/countries';
 import { ApplicationState, days, type DetailedApplication, mediumDate, type OnlineState, paths, useOnline } from './recruitment-data';
 
 const field = (label: string, value: ReactNode) => <div key={label}><small>{label}</small><span>{value}</span></div>;

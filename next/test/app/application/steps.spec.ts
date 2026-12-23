@@ -193,7 +193,7 @@ test('the communications step shows loading while a return is validated', async 
     const held = new Promise<void>(resolve => { release = resolve; });
     await openApplication(page, 'discord', [http.post(`${apiUrl}/discordcode/3111`, async () => { await held; return ok(); })], '/application?discordid=3111&validation=v2&added=true');
     await expect(page.getByRole('heading', { name: 'Communications' })).toBeVisible();
-    await expect(page.getByRole('status', { name: 'Checking your TeamSpeak, Discord and Steam links' })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Checking your TeamSpeak, Discord and Steam links' })).toBeVisible();
     await expect(page.locator('canvas[data-crest]')).toBeVisible();
     release();
     await expect(page.getByRole('dialog')).toContainText('Discord successfully connected');

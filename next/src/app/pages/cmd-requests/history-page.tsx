@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
+import { Pager } from '../../../ui/pager';
 import { useApiQuery } from '../../query';
 import { QueryView } from '../../states';
 import { Change, CommandHeader, TypeTag } from './request-bits';
@@ -9,21 +10,6 @@ import './cmd-requests.css';
 
 const pageSize = 50;
 const count = new Intl.NumberFormat('en-GB');
-
-function pages(current: number, last: number): (number | null)[] {
-    const shown = [...new Set([1, 2, 3, current - 1, current, current + 1, last])].filter(page => page >= 1 && page <= last).sort((a, b) => a - b);
-    return shown.flatMap((page, index) => index && page - shown[index - 1] > 1 ? [null, page] : [page]);
-}
-
-function Pager({ page, total, link }: { page: number; total: number; link: (page: number) => string }) {
-    const last = Math.max(1, Math.ceil(total / pageSize));
-    const first = total ? (page - 1) * pageSize + 1 : 0;
-    return <nav className="hpg" aria-label="History pages"><span className="lbl">{`${count.format(first)} – ${count.format(Math.min(page * pageSize, total))} of ${count.format(total)}`}</span>
-        {page > 1 ? <Link to={link(page - 1)} aria-label="Previous page"><i className="mi" aria-hidden="true">chevron_left</i></Link> : null}
-        {pages(page, last).map((item, index) => item === null ? <span key={`gap${index}`}>…</span> : <Link to={link(item)} key={item} className={item === page ? 'on' : undefined} aria-current={item === page ? 'page' : undefined}>{item}</Link>)}
-        {page < last ? <Link to={link(page + 1)} aria-label="Next page"><i className="mi" aria-hidden="true">chevron_right</i></Link> : null}
-    </nav>;
-}
 
 export function HistoryPage() {
     const { account } = useAuthState();
@@ -39,7 +25,7 @@ export function HistoryPage() {
         const timer = setTimeout(() => setParams(text ? { filter: text } : {}, { replace: true }), 300);
         return () => clearTimeout(timer);
     }, [text, filter, setParams]);
-    const link = (target: number) => `?${new URLSearchParams({ ...(filter ? { filter } : {}), page: String(target) })}`;
+    const go = (target: number) => { setOpen(null); setParams({ ...(filter ? { filter } : {}), page: String(target + 1) }); document.getElementById('main')?.scrollTo(0, 0); };
     return <div className="app-cmdreq history" data-testid="command-requests-history">
         <CommandHeader />
         <div className="cq">
@@ -54,7 +40,7 @@ export function HistoryPage() {
                         {expanded ? <div className="hsd"><div className="rsn">{item.displayReason}</div><div className="mt">{`Asked by ${item.data.displayRequester} on ${longDate(item.data.dateCreated)}`}</div></div> : null}
                     </Fragment>;
                 })}</div> : <div className="pn emp2">{filter ? 'No requests match this filter' : 'No decided requests yet'}</div>}
-                <Pager page={page} total={data.totalCount} link={link} />
+                <Pager page={page - 1} size={pageSize} total={data.totalCount} onPage={go} />
             </>}</QueryView>
         </div>
     </div>;

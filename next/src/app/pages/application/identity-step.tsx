@@ -4,7 +4,7 @@ import { isAbort } from '../../../core/auth';
 import { createPasskey, isPasskeyCancelled } from '../../../core/passkey';
 import { useCore } from '../../core-context';
 import { failure, trackEvent } from './application-data';
-import { Help, Panel, SignInHint, StepHead, TextField } from './application-parts';
+import { Help, Panel, StepHead, TextField } from './application-parts';
 import { DobField, NationField } from './identity-fields';
 import { displayName, dobError, emailError, nameOnly, passwordError } from './identity-rules';
 
@@ -105,13 +105,13 @@ export function IdentityStep({ onPrevious }: { onPrevious: () => void }) {
                 <TextField label="First name" required autoComplete="given-name" value={values.firstName} onChange={value => set('firstName')(nameOnly(value))} error={shown('firstName')} />
                 <TextField label="Last name" required autoComplete="family-name" value={values.lastName} onChange={value => set('lastName')(nameOnly(value))} error={shown('lastName')} />
             </div>
-            <div className="dn2">Your name will be displayed as: <b>{displayName(values.firstName, values.lastName)}</b></div>
+            <div className={values.firstName && values.lastName ? 'dn2' : 'dn2 blank'}>Your name will be displayed as: <b>{displayName(values.firstName, values.lastName)}</b></div>
         </Panel>
         <Panel title="About you">
             <DobField value={dob} onChange={value => { setDob(value); if (value.day && value.month && value.year) setTouched(current => ({ ...current, dob: true })); }} error={shown('dob')} />
             <NationField value={values.nation} onChange={set('nation')} />
         </Panel>
-        <div className="nav2"><button type="button" className="btn q" disabled={pending} onClick={onPrevious}>Previous</button><SignInHint /><span className="sp" /><button type="submit" className={ready ? 'btn' : 'btn off'} disabled={!ready}>Next</button></div>
+        <div className="nav2"><button type="button" className="btn q" disabled={pending} onClick={onPrevious}>Previous</button><span className="sp" /><button type="submit" className={ready ? 'btn' : 'btn off'} disabled={!ready}>Next</button></div>
         <Help />
     </form>;
 }

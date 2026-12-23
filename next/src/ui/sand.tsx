@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
-import { loadSandFields, loadSandFigure, paintField, windowField, type SandFigure } from './sand-field';
+import { loadPageField, loadSandFigure, windowField, type SandFigure } from './sand-field';
+import { sandTerrain } from './sand-terrain';
 import { bindSandPointer, runSand, sandSeed } from './site-sand-mount';
 import { siteSandSim, type SiteSand } from './site-sand-sim';
 import { siteApproved, type SandField, type SandHero } from './site-sand-spec';
@@ -16,16 +17,24 @@ const heroSize = { w: 880, h: 764 };
 
 type SandPlan = { w: number; h: number; hero: SandHero | null; field: SandField; home: SandField | null };
 
-function planSand(name: SandName, box: DOMRect, colour?: string): Promise<SandPlan> {
-    if (isFigure(name)) return loadSandFigure(name).then(figure => ({ w: figure.w, h: figure.h, hero: null, field: paintField(figure, colour), home: null }));
-    return loadSandFields().then(fields => heroNames.has(name)
-        ? { ...heroSize, hero: { x: 0, y: 0, ...heroSize }, field: paintField(windowField(fields.page, 280, 80, heroSize.w, heroSize.h), colour), home: paintField(fields.home, colour) }
-        : { w: Math.round(box.width), h: Math.round(box.height), hero: null, field: paintField(fields.page, colour), home: null });
+function planSand(name: SandName, box: DOMRect): Promise<SandPlan> {
+    if (isFigure(name)) return loadSandFigure(name).then(figure => ({ w: figure.w, h: figure.h, hero: null, field: figure, home: null }));
+    return loadPageField().then(page => heroNames.has(name)
+        ? { ...heroSize, hero: { x: 0, y: 0, ...heroSize }, field: windowField(page, 280, 80, heroSize.w, heroSize.h), home: sandTerrain(sandSeed()) }
+        : { w: Math.round(box.width), h: Math.round(box.height), hero: null, field: page, home: null });
 }
 
 export function Sand({ name, className, tone }: { name: SandName; className?: string; tone?: SandTone }) {
     const ref = useRef<HTMLCanvasElement>(null);
+    const shown = useRef<{ sim: SiteSand; redraw: () => void } | null>(null);
+    const colour = tone ? toneColours[tone] : undefined;
+    const latestColour = useRef(colour);
     const hero = heroNames.has(name);
+    useLayoutEffect(() => {
+        latestColour.current = colour;
+        shown.current?.sim.tint(colour);
+        shown.current?.redraw();
+    }, [colour]);
     useLayoutEffect(() => {
         const canvas = ref.current;
         if (!canvas) return;
@@ -38,24 +47,22 @@ export function Sand({ name, className, tone }: { name: SandName; className?: st
         const begin = () => {
             const box = canvas.getBoundingClientRect();
             if (box.width < 2 || box.height < 2) return false;
-            void planSand(name, box, tone ? toneColours[tone] : undefined).then(plan => {
+            void planSand(name, box).then(plan => {
                 if (dead) return;
                 canvas.width = plan.w;
                 canvas.height = plan.h;
                 sim = siteSandSim(siteApproved, sandSeed(), plan.w, plan.h, plan.hero, plan.field, plan.home, true);
+                sim.tint(latestColour.current);
                 const unbind = stop;
-                const halt = runSand(canvas, sim, still);
-                stop = () => { unbind(); halt(); };
+                const { halt, redraw } = runSand(canvas, sim, still);
+                shown.current = { sim, redraw };
+                stop = () => { unbind(); halt(); shown.current = null; };
             }, () => undefined);
             return true;
         };
         const retry = () => { if (!begin() && !dead && tries++ < 30) raf = requestAnimationFrame(retry); };
         retry();
         return () => { dead = true; cancelAnimationFrame(raf); stop(); };
-    }, [name, tone]);
+    }, [name]);
     return <canvas ref={ref} className={className} data-sand={name} data-tone={tone} width={hero ? heroSize.w : 1440} height={hero ? heroSize.h : 900} aria-hidden="true" />;
-}
-
-export function NoAoHeroSand({ tone, phone, className }: { tone: SandTone; phone: boolean; className?: string }) {
-    return <Sand name={phone ? 'phone' : 'home'} tone={tone} className={className} />;
 }

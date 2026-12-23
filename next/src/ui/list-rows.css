@@ -31,8 +31,6 @@
 
 :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.list-rows, .list-flush) { row-gap: 0 !important; }
 
-.app-shell .mBg { gap: 0 !important; }
-
 :is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32:not(.op):not(.on) {
     height: 32px !important;
     min-height: 32px !important;

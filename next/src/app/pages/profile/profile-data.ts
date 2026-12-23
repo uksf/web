@@ -28,8 +28,6 @@ export type Rank = { name: string; abbreviation: string };
 
 export const membership = { unconfirmed: 0, confirmed: 1, member: 2, discharged: 3 } as const;
 
-const nations: Record<string, string> = { GBR: 'United Kingdom', IRL: 'Ireland', NLD: 'Netherlands', USA: 'United States', SWE: 'Sweden', CAN: 'Canada', NOR: 'Norway', DEU: 'Germany' };
-export const nationName = (nation: string | undefined) => nations[nation ?? ''] ?? null;
 
 const london = 'Europe/London';
 const dayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: london });

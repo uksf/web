@@ -97,13 +97,6 @@
 .pers .p4bar em{font-style:normal;font-weight:600}
 .pers .qpn{display:flex;align-items:center;gap:8px;width:260px}
 .pers .qpn b{width:auto!important}
-.pers .qund{min-height:0;border-top:0;padding-bottom:10px}
-.pers .qund .p4gt{height:auto}
-.pers .qcard{display:block;width:460px;max-width:100%;position:relative;z-index:2}
-.pers .qcd{display:flex;flex-wrap:wrap;gap:10px 22px;padding:12px 14px;background:#24211b;border:1px solid rgba(255,240,210,.18);border-radius:6px;font-size:14px}
-.pers .qcd>div{display:flex;flex-direction:column;gap:2px}
-.pers .qcd .p4why{flex-basis:100%;order:3}
-.pers .qcd .p4del{margin-left:auto;height:32px}
 .pers .p4lab em{font-style:normal;font-weight:600}
 .pers .qhd{display:flex;align-items:center;gap:10px;font-size:16px}
 .pers .qct{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--panel);background:var(--gold);border-radius:9px;padding:1px 8px;font-weight:700}
@@ -135,7 +128,6 @@
 .pers .qstrip.qdim{opacity:.38}
 .pers .qlink{color:inherit;text-decoration:none}
 .pers .qlink:hover b{text-decoration:underline}
-.pers .qund2{display:block;padding:0 14px 12px;border-top:0}
 .pers .qstrip.on{background:var(--fill-soft)}
 .pers .qtyped{color:var(--text)}
 .pers .dh{display:flex;align-items:center;gap:10px}
@@ -206,6 +198,14 @@
 .pers .p4ax{padding:0}
 .pers .p4marks{left:14px;right:14px}
 .pers .p4lg{flex-wrap:wrap;gap:8px 16px}
-.pers .qcard{width:100%}
-.pers .qcd{flex-direction:column}
 }
+
+.pers .loa-detail { position: relative; z-index: 2; display: flex; align-items: flex-start; gap: 16px; padding: 10px 16px 14px 44px; background: #211f19; font-size: 14px; }
+.pers .loa-detail dl { flex: 1; min-width: 0; display: grid; grid-template-columns: 160px 240px minmax(0, 1fr); gap: 12px 20px; margin: 0; }
+.pers .loa-detail dt { font-size: 12px; font-weight: 600; color: var(--dust); }
+.pers .loa-detail dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.pers .loa-detail dd small { margin-left: 8px; font-size: 13px; color: var(--dust); }
+.pers .loa-detail .p4del { flex: none; align-self: center; height: 32px; }
+.pers .p4gantt .loa-detail { padding-left: 14px; }
+@media (max-width: 1023px) { .pers .loa-detail dl { grid-template-columns: 150px minmax(0, 1fr); } .pers .loa-detail dl > :last-child { grid-column: 1 / -1; } }
+@media (max-width: 639px) { .pers .loa-detail { flex-direction: column; padding: 8px 14px 14px; } .pers .loa-detail dl { width: 100%; grid-template-columns: minmax(0, 1fr); } .pers .loa-detail .p4del { align-self: flex-start; } }

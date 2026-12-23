@@ -174,3 +174,19 @@ test('a password signup whose account load fails stores nothing and shows the re
     await expect(page.getByRole('button', { name: 'Next' })).toBeEnabled();
     expect(await page.evaluate(() => [window.localStorage.getItem('access_token'), window.sessionStorage.getItem('access_token')])).toEqual([null, null]);
 });
+
+test('Next opens the following step at the top, without the empty name preview or the sign-in line', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await openApplication(page, null);
+    await expect(page.getByText('Already started an application?')).toBeVisible();
+    await expect(page.getByText('Application to join UKSF')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.getByRole('heading', { name: 'Identity' })).toBeInViewport();
+    expect(await page.locator('#main').evaluate(main => main.scrollTop)).toBe(0);
+    await expect(page.getByText('Already started an application?')).toHaveCount(0);
+    await expect(page.getByText(/Your name will be displayed as/)).toBeHidden();
+    await page.getByLabel('First name').fill('Tom');
+    await expect(page.getByText(/Your name will be displayed as/)).toBeHidden();
+    await page.getByLabel('Last name').fill('Mercer');
+    await expect(page.getByText('Cdt.Mercer.T')).toBeVisible();
+});

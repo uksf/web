@@ -5,8 +5,8 @@ import { usePhone } from '../../shell/use-phone';
 import { useActionCounts, useFunding } from './home-actions';
 import { discordUrl, onlineCount, teamspeakGroups, teamspeakUrl, useDiscordOnline, useInstagram, useTeamspeakOnline } from './home-data';
 import type { Application, OnlineAccounts } from './home-data';
-import { ApplicantHero, GuestHero, HeroFrame, MemberHero } from './home-hero';
-import { LiveBanner, OpHero } from './home-op-hero';
+import { ApplicantHero, GuestHero, HeroFrame, memberHero, type HeroFrameProps } from './home-hero';
+import { LiveBanner, opHero } from './home-op-hero';
 import { awaitsServerState, isLive, nextMainOp, useSchedule, type MissionAo, type RunningServers, type ScheduledOp } from './home-schedule';
 import { ActionNeeded, Funding, Week } from './home-side';
 import './home.css';
@@ -90,7 +90,7 @@ function chooseOp(scheduled: ScheduledOp | null, now: Date, running: RunningServ
     return standaloneOp(servers[0]) ?? (scheduled ? { ...scheduled, launchedAt: null } : null);
 }
 
-const heroLoading = (phone: boolean) => <HeroFrame phone={phone}><div className="k">Next main op</div><h1><span className="skl app-hero-skl" /></h1></HeroFrame>;
+const heroLoading = (phone: boolean): HeroFrameProps => ({ phone, children: <><div className="k">Next main op</div><h1><span className="skl app-hero-skl" /></h1></> });
 
 function MemberHome({ phone }: { phone: boolean }) {
     const { account, permissions } = useAuthState();
@@ -104,7 +104,8 @@ function MemberHome({ phone }: { phone: boolean }) {
     const missions = serverMissions(servers);
     const scheduled = schedule.data ? nextMainOp(schedule.data, now, running, missions) : null;
     const op = chooseOp(scheduled, now, running, servers);
-    const hero = schedule.isPending || (scheduled && awaitsServerState(scheduled, now, running)) ? heroLoading(phone) : op ? <OpHero op={op} phone={phone} /> : <MemberHero phone={phone} noOp={schedule.isSuccess} />;
+    const waiting = schedule.isPending || (scheduled && awaitsServerState(scheduled, now, running));
+    const hero = <HeroFrame {...(waiting ? heroLoading(phone) : op ? opHero(op, phone) : memberHero(phone, schedule.isSuccess))} />;
     const live = op?.launchedAt ? <LiveBanner title={op.title} launchedAt={op.launchedAt} online={online.data ? onlineCount(online.data) : null} /> : null;
     const action = reviewer ? <ActionNeeded counts={counts} /> : null;
     const week = schedule.data ? <Week ops={schedule.data} now={now} phone={phone} running={running} servers={missions} /> : null;
@@ -122,7 +123,7 @@ export function HomePage() {
     if (permissions.includes('MEMBER')) return <MemberHome phone={phone} />;
     const application = account?.application as Application | undefined;
     const guest = permissions.includes('UNLOGGED');
-    const hero = guest ? <GuestHero phone={phone} /> : application ? <ApplicantHero phone={phone} application={application} /> : <MemberHero phone={phone} />;
+    const hero = guest ? <GuestHero phone={phone} /> : application ? <ApplicantHero phone={phone} application={application} /> : <HeroFrame {...memberHero(phone)} />;
     const gallery = guest ? <Gallery /> : null;
     if (phone) return <div className="app-home phone" data-testid="home">{hero}{gallery}<Discord /><Teamspeak /></div>;
     return <div className="vh-m app-home" data-testid="home">

@@ -14,7 +14,7 @@ for (const width of widths) {
         await expect(page.getByRole('dialog', { name: 'New request' })).toBeVisible();
         expect(await horizontalOverflow(page)).toBe(0);
         await page.goto('/command/requests/history');
-        await expect(page.getByRole('navigation', { name: 'History pages' })).toBeVisible();
+        await expect(page.getByRole('navigation', { name: 'Pages' })).toBeVisible();
         expect(await horizontalOverflow(page)).toBe(0);
     });
 }

@@ -1,3 +1,4 @@
+import { Pager } from '../../../ui/pager';
 import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Icon } from '../../../ops-missions-bits';
@@ -8,7 +9,7 @@ import { PageFailed, PageLoading } from '../../states';
 import type { MissionFile, MissionReport } from './data';
 import { matches, pageSize, readView, sortFiles, useFileRequests, useFileUsage, useMissionFiles, useServersHub, writeView, type FilesView, type SortField } from './files-data';
 import { FilesSwitch, PhoneFiles } from './files-phone';
-import { FilesTable, GroupedFiles, Pages, type RowActions } from './files-table';
+import { FilesTable, GroupedFiles, type RowActions } from './files-table';
 import { weekday } from './format';
 import { OpsLayout } from './ops-layout';
 import { ConfirmDelete } from './parts';
@@ -193,7 +194,9 @@ export function MissionsFilesPage() {
                     : view.grouped
                         ? <GroupedFiles files={files} usage={usage} view={view} actions={actions} onSort={onSort} open={open} onToggle={toggleMap} />
                         : <FilesTable files={paged} usage={usage} view={view} actions={actions} onSort={onSort} />}
-                {view.archived && !view.grouped && !dragging ? <Pages page={page} total={files.length} size={pageSize} onPage={page => { setView({ page }); scrollContent(0); }} /> : null}
+                {view.archived && !view.grouped && !dragging ? <div className="files-pager">
+                    <Pager page={page - 1} total={files.length} size={pageSize} onPage={target => { setView({ page: target + 1 }); scrollContent(0); }} />
+                </div> : null}
             </div>{dialog}{confirmMixed}</div>
             {scrolled ? <button type="button" className="top3" onClick={() => scrollContent(0)}><Icon name="arrow_upward" />Back to top</button> : null}
         </div>

@@ -1,6 +1,7 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { keepPreviousData } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
+import { Pager } from '../../../ui/pager';
 import { Select } from '../../../ui/select';
 import { useApiQuery } from '../../query';
 import { PageFailed } from '../../states';
@@ -61,8 +62,6 @@ export function History({ recruiters }: { recruiters: Recruiter[] }) {
     const query = new URLSearchParams({ page: String(state.page + 1), pageSize: String(state.size), query: buildQuery(state.filter), sortMode: mode, sortDirection: dir, recruiterId: state.recruiter });
     const result = useApiQuery<Paged<CompletedApplication>>(`/recruitment/applications/completed?${query}`, { placeholderData: keepPreviousData });
     const total = result.data?.totalCount ?? 0;
-    const first = total ? state.page * state.size + 1 : 0;
-    const last = Math.min(total, (state.page + 1) * state.size);
     const filters = [{ value: '', label: 'All SR1' }, ...recruiters.map(item => ({ value: item.id, label: item.name }))];
     return <>
         <div className="rcbar">
@@ -70,7 +69,7 @@ export function History({ recruiters }: { recruiters: Recruiter[] }) {
             <Select className="gb" label="SR1" value={state.recruiter} options={filters} onChange={recruiter => update({ recruiter, page: 0 })}>{option => <><i className="mi">filter_list</i>{option.label}<i className="mi">arrow_drop_down</i></>}</Select>
             <Select className="gb" label="Sort" value={state.sort} options={sorts} onChange={sort => update({ sort, page: 0 })}>{option => <><i className="mi">sort</i>{option.label}<i className="mi">arrow_drop_down</i></>}</Select>
             <span className="f" />
-            <span className="pgn"><span data-testid="history-range">{`${first} – ${last} of ${total}`}</span><button type="button" className="mi" aria-label="Previous page" disabled={state.page === 0} onClick={() => update({ page: state.page - 1 })}>chevron_left</button><button type="button" className="mi" aria-label="Next page" disabled={last >= total} onClick={() => update({ page: state.page + 1 })}>chevron_right</button></span>
+            <Pager page={state.page} size={state.size} total={total} onPage={page => update({ page })} />
         </div>
         {result.isError ? <PageFailed title="Application history failed to load" onRetry={() => void result.refetch()} />
             : <div className="pn rct" data-testid="history" aria-busy={result.isPending}>

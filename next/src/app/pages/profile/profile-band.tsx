@@ -1,6 +1,6 @@
 import { Flag } from '../../../ui/flag';
 import { Sand } from '../../../ui/sand';
-import { longDate, membership, nationName, serviceEvents, type DischargeCollection, type ProfileAccount } from './profile-data';
+import { longDate, membership, serviceEvents, type DischargeCollection, type ProfileAccount } from './profile-data';
 
 function dischargeLine(account: ProfileAccount, discharges: DischargeCollection | undefined): string | null {
     const latest = discharges?.discharges.slice().sort((a, b) => b.timestamp.localeCompare(a.timestamp))[0];
@@ -12,7 +12,6 @@ function dischargeLine(account: ProfileAccount, discharges: DischargeCollection 
 export function ProfileBand({ account, phone, discharges }: { account: ProfileAccount; phone: boolean; discharges?: DischargeCollection }) {
     const state = account.membershipState;
     const name = [account.firstname, account.lastname].filter(Boolean).join(' ') || account.displayName || '';
-    const country = nationName(account.nation);
     const kicker = state === membership.member ? account.rank : state === membership.discharged ? 'Discharged' : 'Candidate';
     const sub = state === membership.member ? [account.unitAssignment, account.roleAssignment].filter(Boolean).join(' · ') : null;
     const discharged = state === membership.discharged ? dischargeLine(account, discharges) : null;
@@ -20,7 +19,7 @@ export function ProfileBand({ account, phone, discharges }: { account: ProfileAc
         <Sand name={phone ? "profile-phone" : "profile"} />
         <div className="scrim" />
         <div className="btx"><div className="id">
-            {country ? <span className="flw"><Flag country={country} /></span> : null}
+            {account.nation ? <span className="flw"><Flag nation={account.nation} /></span> : null}
             <div>
                 {kicker ? <div className={state === membership.discharged ? 'k dis' : 'k'}>{kicker}</div> : null}
                 <h1>{name}</h1>

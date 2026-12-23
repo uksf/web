@@ -43,9 +43,9 @@ test('a devLocal recruiter reviews, chats on and rejects then reactivates their 
     await expect(yours).toBeVisible({ timeout: 20_000 });
     await expect(page.locator('.rch').first()).toContainText('Yours');
     await expect(page.getByTestId('history').locator('a.rcr').first()).toBeVisible();
-    await expect(page.getByTestId('history-range')).toContainText(' of ');
+    await expect(page.getByTestId('pager-range')).toContainText(' of ');
     await page.getByRole('textbox', { name: 'Search history' }).fill('zzzz-no-such-applicant');
-    await expect(page.getByTestId('history-range')).toHaveText('0 – 0 of 0');
+    await expect(page.getByTestId('pager-range')).toHaveCount(0);
     await expect(page.getByText('You are not taking applications')).toBeVisible();
     await expect(page.getByTestId('statistics')).toContainText('Viewed the info page');
 

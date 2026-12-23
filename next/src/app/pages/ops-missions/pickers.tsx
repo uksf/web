@@ -8,7 +8,7 @@ import { missionSpan, missionStatus, nextMission, operationStatus, plural, when 
 type Open = 'operation' | 'mission' | null;
 
 function Crumb({ label, value, empty, to }: { label: string; value: string; empty?: boolean; to: string }) {
-    return <Link className={empty ? 'pk ph' : 'pk'} to={to}><span><small>{label}</small><b>{value}</b></span><Icon name="expand_more" /></Link>;
+    return <Link className={empty ? 'pk ph' : 'pk'} to={to}><span><small>{label}</small><b>{value}</b></span></Link>;
 }
 
 function OperationMenu({ campaignId, operationId, left, onPick }: { campaignId: string; operationId?: string; left: number; onPick: () => void }) {
@@ -51,6 +51,10 @@ export function Pickers({ place, missionLabel, operationLabel, children }: { pla
     const campaign = useCampaign(campaignId);
     const operation = useOperation(campaignId, operationId);
     const mission = useMission(campaignId, operationId, missionId);
+    const operations = useOperations(campaignId).data;
+    const missions = useMissions(campaignId, operationId).data;
+    const pickOperation = !!operationId || operations?.length !== 0;
+    const pickMission = !!operationId && (!!missionId || missions?.length !== 0);
     const [open, setOpen] = useState<Open>(null);
     const [left, setLeft] = useState(0);
     const bar = useDismiss<HTMLDivElement>(open !== null, () => setOpen(null));
@@ -60,12 +64,12 @@ export function Pickers({ place, missionLabel, operationLabel, children }: { pla
     };
     return <div className="nav" ref={bar}>
         <Crumb label="Campaign" value={campaign.data?.name ?? '…'} to={campaignsPath} />
-        <Icon name="chevron_right" className="sep" />
+        {pickOperation ? <><Icon name="chevron_right" className="sep" />
         <button type="button" className={['pk', operationId ? '' : 'ph', open === 'operation' ? 'open' : ''].filter(Boolean).join(' ')}
             aria-expanded={open === 'operation'} aria-haspopup="menu" onClick={event => toggle('operation')(event)}>
             <span><small>Operation</small><b>{operationLabel ?? operation.data?.title ?? 'All operations'}</b></span>
-            <Icon name="expand_more" /></button>
-        {operationId ? <><Icon name="chevron_right" className="sep" />
+            <Icon name="expand_more" /></button></> : null}
+        {pickMission ? <><Icon name="chevron_right" className="sep" />
             <button type="button" className={['pk', missionId ? '' : 'ph', open === 'mission' ? 'open' : ''].filter(Boolean).join(' ')}
             aria-expanded={open === 'mission'} aria-haspopup="menu" onClick={event => toggle('mission')(event)}>
             <span><small>Mission</small><b>{missionLabel ?? mission.data?.mission.title ?? 'All missions'}</b></span>
@@ -76,7 +80,7 @@ export function Pickers({ place, missionLabel, operationLabel, children }: { pla
     </div>;
 }
 
-export function AllCampaignsBar({ children }: { children?: ReactNode }) {
-    return <div className="nav"><Crumb label="Campaign" value="All campaigns" empty to={campaignsPath} />{children}</div>;
+export function AllCampaignsBar() {
+    return <div className="nav"><Crumb label="Campaign" value="All campaigns" empty to={campaignsPath} /></div>;
 }
 

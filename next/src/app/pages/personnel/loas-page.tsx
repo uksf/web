@@ -47,7 +47,7 @@ function Timeline({ loas, filters, today, phone, access, onDelete, onClear }: { 
     const target = targetDay(filters, today);
     const selection = { open, onToggle: (id: string) => setOpen(open === id ? null : id), onDelete, access };
     const away = onLeave(loas, target ?? today);
-    const head = target === null ? null : <div className="qhd"><b>{heading(filters, target)}</b><span className="qct">{away}</span></div>;
+    const head = target === null || !phone ? null : <div className="qhd"><b>{heading(filters, target)}</b><span className="qct">{away}</span></div>;
     if (!loas.length) return <>{head}{filters.filter ? <NoMatches text={`No current or future LOAs match ${filters.filter}`} onClear={onClear} /> : <div className="pn"><div className="est sm"><i className="mi">event_available</i><b>No current or future LOAs</b></div></div>}</>;
     return <>{head}{phone ? <LoaStrips strips={buildStrips(loas, today, target)} selection={selection} /> : <LoaGantt gantt={buildGantt(loas, today, target)} label={`Members · ${away} on leave ${leaveWhen(filters, target)}`} selection={selection} />}</>;
 }

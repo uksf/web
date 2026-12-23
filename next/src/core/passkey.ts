@@ -14,10 +14,18 @@ function encode(value: ArrayBuffer | null): string | null {
     return btoa(Array.from(new Uint8Array(value), byte => String.fromCharCode(byte)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-export async function getPasskeyAssertion(api: ApiClient, credentials: CredentialsContainer = navigator.credentials, mediation?: CredentialMediationRequirement, signal?: AbortSignal): Promise<PasskeyCredential> {
+export type PasskeyPrompt = 'modal' | 'immediate' | 'conditional';
+
+const promptOptions = {
+    modal: {},
+    immediate: { uiMode: 'immediate' },
+    conditional: { mediation: 'conditional' }
+} satisfies Record<PasskeyPrompt, CredentialRequestOptions & { uiMode?: 'immediate' }>;
+
+export async function getPasskeyAssertion(api: ApiClient, credentials: CredentialsContainer = navigator.credentials, prompt: PasskeyPrompt = 'modal', signal?: AbortSignal): Promise<PasskeyCredential> {
     const { flowId, options } = await api.request<{ flowId: string; options: RequestOptions }>('POST', '/auth/passkey/options', {});
     const credential = await credentials.get({
-        mediation, signal,
+        ...promptOptions[prompt], signal,
         publicKey: { ...options, challenge: decode(options.challenge), allowCredentials: options.allowCredentials?.map(item => ({ ...item, id: decode(item.id) })) }
     }) as PublicKeyCredential;
     const response = credential.response as AuthenticatorAssertionResponse;
@@ -49,7 +57,23 @@ export async function conditionalMediationAvailable(): Promise<boolean> {
     return !!api?.isConditionalMediationAvailable && await api.isConditionalMediationAvailable();
 }
 
+const devicePasskeyKey = 'device_has_passkey';
+
+export function rememberDevicePasskey(): void {
+    window.localStorage.setItem(devicePasskeyKey, 'true');
+}
+
+export async function openingPrompt(): Promise<PasskeyPrompt> {
+    const api = publicKeyCredential();
+    if (!api) return 'conditional';
+    if (window.localStorage.getItem(devicePasskeyKey)) return 'modal';
+    if (!navigator.userActivation?.isActive) return 'conditional';
+    const capabilities = await api.getClientCapabilities?.().catch(() => null);
+    return capabilities?.['immediateGet'] ? 'immediate' : 'conditional';
+}
+
 export function signalUnknownCredential(credentialId: string): void {
+    window.localStorage.removeItem(devicePasskeyKey);
     void publicKeyCredential()?.signalUnknownCredential?.({ rpId: window.location.hostname, credentialId }).catch(() => undefined);
 }
 
@@ -60,6 +84,7 @@ export async function createPasskey(api: ApiClient, optionsPath: string, body: o
         publicKey: { ...options, challenge: decode(options.challenge), user: { ...options.user, id: decode(options.user.id) }, excludeCredentials: (options.excludeCredentials ?? []).map(item => ({ ...item, id: decode(item.id) })) }
     } as CredentialCreationOptions;
     const credential = await navigator.credentials.create(request) as PublicKeyCredential;
+    rememberDevicePasskey();
     const response = credential.response as AuthenticatorAttestationResponse;
     return {
         flowId,

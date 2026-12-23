@@ -72,19 +72,3 @@ export function GroupedFiles({ files, usage, view, actions, onSort, open, onTogg
         return expanded ? <div className="gp3" key={map}>{head}<FilesTable files={rows} usage={usage} view={view} actions={actions} onSort={onSort} withMap={false} /></div> : head;
     })}</div>;
 }
-
-export function Pages({ page, total, size, onPage }: { page: number; total: number; size: number; onPage: (page: number) => void }) {
-    const count = Math.ceil(total / size);
-    if (count <= 1) return null;
-    const shown = [...new Set([1, page - 1, page, page + 1, count])].filter(item => item >= 1 && item <= count).sort((a, b) => a - b);
-    const items: (number | null)[] = [];
-    for (const item of shown) { if (items.length && item - (items[items.length - 1] ?? 0) > 1) items.push(null); items.push(item); }
-    return <div className="hpg">
-        <span className="lbl">{`${(page - 1) * size + 1} – ${Math.min(total, page * size)} of ${total}`}</span>
-        <button type="button" aria-label="Previous page" disabled={page === 1} onClick={() => onPage(page - 1)}><Icon name="chevron_left" /></button>
-        {items.map((item, index) => item === null ? <span key={`gap${index}`}>…</span>
-            : <button type="button" className={item === page ? 'on' : undefined} aria-current={item === page ? 'page' : undefined}
-            key={item} onClick={() => onPage(item)}>{item}</button>)}
-        <button type="button" aria-label="Next page" disabled={page === count} onClick={() => onPage(page + 1)}><Icon name="chevron_right" /></button>
-    </div>;
-}

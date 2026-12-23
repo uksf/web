@@ -1,6 +1,6 @@
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { NoAoHeroSand, Sand, type SandTone } from '../../src/ui/sand';
+import { Sand, type SandTone } from '../../src/ui/sand';
 
 function countListeners(host: HTMLElement) {
     const live = new Set<string>();
@@ -11,7 +11,7 @@ function countListeners(host: HTMLElement) {
     return live;
 }
 
-function mountSand(tone: SandTone | null, noAo: boolean) {
+function mountSand(tone: SandTone | null) {
     const host = document.createElement('div');
     host.setAttribute('data-px-host', '');
     host.style.cssText = 'position:fixed;left:0;top:0;width:880px;height:764px;z-index:1000;background:#100e0b';
@@ -21,7 +21,7 @@ function mountSand(tone: SandTone | null, noAo: boolean) {
     host.append(mount);
     const live = countListeners(host);
     const root = createRoot(mount);
-    flushSync(() => root.render(noAo && tone ? <NoAoHeroSand tone={tone} phone={false} className="harness-sand" /> : <Sand name="home" tone={tone ?? undefined} className="harness-sand" />));
+    flushSync(() => root.render(<Sand name="home" tone={tone ?? undefined} className="harness-sand" />));
     return {
         listeners: () => [...live].sort(),
         unmount: () => { flushSync(() => root.unmount()); host.remove(); }

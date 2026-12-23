@@ -86,3 +86,5 @@
     .app-apply .acts.end { flex-direction: column; align-items: stretch; }
     .app-apply .acts.end .fld { width: 100%; }
 }
+
+.app-apply .dn2.blank { visibility: hidden; }
