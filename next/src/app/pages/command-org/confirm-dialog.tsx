@@ -21,7 +21,7 @@ export function ConfirmDialog({ confirmation, pending, census, onConfirm, onClos
             <span className="cic"><i className="mi dlx">delete_outline</i></span>
             <h3 id="command-confirm-title">{title}</h3>
             <div className="dbd">
-                {census?.isPending ? <p>Loading member data</p> : census?.isError ? <div role="alert">Member data did not load <button type="button" onClick={() => void census.refetch()}>Try again</button></div> : incomplete ? <p role="alert">Member data is incomplete; deletion is unavailable.</p> : <>
+                {census?.isPending ? <p>Loading member data</p> : census?.isError ? <div role="alert">Member data did not load <button type="button" onClick={() => void census.refetch()}>Try again</button></div> : incomplete ? <p role="alert">Member data is incomplete; deletion is unavailable</p> : <>
                     <p className="cbd">{detail ? <><b>{summary}</b><br />{detail}</> : summary}</p>
                     {members.length ? <div className="who">{members.map(member => <span key={member}>{member}</span>)}</div> : null}
                     {secondarySummary ? <><p className="cbd"><b>{secondarySummary}</b></p><div className="who">{secondaryMembers.map(member => <span key={member}>{member}</span>)}</div></> : null}

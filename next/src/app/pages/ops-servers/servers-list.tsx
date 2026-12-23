@@ -75,7 +75,7 @@ export function ServerToolbar({ admin, canKillAll, canStopAll, stopping, disable
     const upload = <button type="button" className={locked || uploading ? 'b2 off' : 'b2'} disabled={locked || uploading}
         onClick={onUpload}><i className={uploading ? 'mi spin' : 'mi'}>{uploading ? 'autorenew' : 'upload'}</i>
         {uploading ? 'Uploading' : 'Upload missions'}</button>;
-    const stop = canStopAll ? <button type="button" className={locked || stopping ? 'b2 off' : 'b2'} disabled={locked || stopping} onClick={onStopAll}><i className="mi">stop_circle</i>Stop all</button> : null;
+    const stop = canStopAll ? <button type="button" className={locked || stopping ? 'b2 off' : 'b2'} disabled={locked || stopping} onClick={onStopAll}><i className="mi" aria-hidden="true">stop_circle</i>Stop all</button> : null;
     const kill = canKillAll && instanceCount > 0 ? <button type="button" className="b2 warn" onClick={onKillAll}><i className="mi">dangerous</i>{`Kill ${instanceCount} Arma instance${instanceCount === 1 ? '' : 's'}`}</button> : null;
     const control = admin ? <Switch on={!disabled} label="Server control" onToggle={onToggle}>Server control</Switch> : disabled ? <span className="ctl"><i className="mi">lock</i>Server control has been disabled by an admin</span> : null;
     if (vertical) return <><div className="mtb">{control}</div>{stop || kill || !locked ? <div className="ctl2">{stop}{kill}{upload}</div> : null}</>;

@@ -15,19 +15,43 @@ export function useEscape(onClose: () => void) {
     }, []);
 }
 
+function useModal(onClose: () => void) {
+    const ref = useRef<HTMLDivElement>(null);
+    useEscape(onClose);
+    useEffect(() => {
+        const previous = document.activeElement;
+        const dialog = ref.current;
+        const buttons = () => Array.from(dialog?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []);
+        buttons()[0]?.focus();
+        const contain = (event: KeyboardEvent) => {
+            if (event.key !== 'Tab') return;
+            const all = buttons();
+            const index = all.findIndex(button => button === document.activeElement);
+            event.preventDefault();
+            all[(index + (event.shiftKey ? all.length - 1 : 1) + (index < 0 && event.shiftKey ? 1 : 0)) % all.length]?.focus();
+        };
+        document.addEventListener('keydown', contain);
+        return () => {
+            document.removeEventListener('keydown', contain);
+            if (previous instanceof HTMLElement) previous.focus();
+        };
+    }, []);
+    return ref;
+}
+
 export type Confirm = { icon: string; title: string; lead: string; detail: string; action: string; actionIcon?: string };
 
 export function ConfirmDialog({ confirm, pending = false, onCancel, onConfirm }: { confirm: Confirm; pending?: boolean; onCancel: () => void; onConfirm: () => void }) {
     const title = useId();
-    useEscape(onCancel);
+    const ref = useModal(onCancel);
     const danger = confirm.icon === 'delete_outline';
     return <>
         <div className="ovl" data-testid="scrim" onClick={onCancel} />
-        <DialogLayer><div className="dlg3 cc" role="alertdialog" aria-modal="true" aria-labelledby={title}>
+        <DialogLayer><div className="dlg3 cc" role="alertdialog" aria-modal="true" aria-labelledby={title} aria-describedby={`${title}-text`} ref={ref}>
             <span className="cic"><i className={danger ? 'mi dlx' : 'mi'}>{confirm.icon}</i></span><h3 id={title}>{confirm.title}</h3>
-            <div className="dbd"><p className="cbd"><b>{confirm.lead}</b><br />{confirm.detail}</p></div>
+            <div className="dbd" id={`${title}-text`}><p className="cbd"><b>{confirm.lead}</b><br />{confirm.detail}</p></div>
             <div className="cft"><button type="button" className="b2" onClick={onCancel}>Cancel</button>
-                <button type="button" className="b1 red" disabled={pending} onClick={onConfirm} autoFocus>{confirm.actionIcon ? <i className="mi">{confirm.actionIcon}</i> : null}{confirm.action}</button>
+                <button type="button" className="b1 red" disabled={pending} onClick={onConfirm}>{confirm.actionIcon ? <i className="mi" aria-hidden="true">{confirm.actionIcon}</i> : null}{confirm.action}</button>
             </div>
         </div></DialogLayer>
     </>;
@@ -35,25 +59,25 @@ export function ConfirmDialog({ confirm, pending = false, onCancel, onConfirm }:
 
 export function KillAllDialog({ count, message, targets, onCancel, onKill }: { count: number; message: string; targets: { processId: number; startedAt: string }[]; onCancel: () => void; onKill: () => void }) {
     const title = useId();
-    useEscape(onCancel);
+    const ref = useModal(onCancel);
     return <><div className="ovl" data-testid="scrim" onClick={onCancel} /><DialogLayer>
-        <div className="ovl c154" onClick={event => { if (event.target === event.currentTarget) onCancel(); }}><div className="dlc" role="alertdialog" aria-modal="true" aria-labelledby={title}>
-            <span className="ic red"><i className="mi">dangerous</i></span><h3 id={title}>{`Kill all ${count} Arma instances?`}</h3><p>{message}</p>
+        <div className="ovl c154" onClick={event => { if (event.target === event.currentTarget) onCancel(); }}><div className="dlc" role="alertdialog" aria-modal="true" aria-labelledby={title} aria-describedby={`${title}-text`} ref={ref}>
+            <span className="ic red"><i className="mi">dangerous</i></span><h3 id={title}>{`Kill all ${count} Arma instances?`}</h3><p id={`${title}-text`}>{message}</p>
             <ul className="rpt">{targets.map(item => <li key={`${item.processId}:${item.startedAt}`}>{`Process ${item.processId}`}</li>)}</ul>
             <div className="dlf row"><button type="button" className="bt s" onClick={onCancel}>Cancel</button>
-                <button type="button" className="bt rf" onClick={onKill} autoFocus>{`Kill ${count} instances`}</button></div>
+                <button type="button" className="bt rf" onClick={onKill}>{`Kill ${count} instances`}</button></div>
         </div></div>
     </DialogLayer></>;
 }
 
 export function NoticeDialog({ icon, title, children, quiet = false, onClose }: { icon: string; title: string; children?: ReactNode; quiet?: boolean; onClose: () => void }) {
     const id = useId();
-    useEscape(onClose);
+    const ref = useModal(onClose);
     return <>
         <div className="ovl" data-testid="scrim" onClick={onClose} />
-        <DialogLayer><div className="dlg3 cc" role="dialog" aria-modal="true" aria-labelledby={id}>
-            <span className="cic"><i className="mi">{icon}</i></span><h3 id={id}>{title}</h3>{children ? <div className="dbd">{children}</div> : null}
-            <div className="cft"><button type="button" className={quiet ? 'b2' : 'b1'} onClick={onClose} autoFocus>{quiet ? 'Close' : 'OK'}</button></div>
+        <DialogLayer><div className="dlg3 cc" role="dialog" aria-modal="true" aria-labelledby={id} aria-describedby={children ? `${id}-text` : undefined} ref={ref}>
+            <span className="cic"><i className="mi">{icon}</i></span><h3 id={id}>{title}</h3>{children ? <div className="dbd" id={`${id}-text`}>{children}</div> : null}
+            <div className="cft"><button type="button" className={quiet ? 'b2' : 'b1'} onClick={onClose}>{quiet ? 'Close' : 'OK'}</button></div>
         </div></DialogLayer>
     </>;
 }

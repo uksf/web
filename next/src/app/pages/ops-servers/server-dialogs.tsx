@@ -1,15 +1,19 @@
 import { ConfirmDialog, KillAllDialog, NoticeDialog } from './dialogs';
-import type { ServerDialog } from './servers-actions';
+import type { NotStopped, ServerDialog } from './servers-actions';
 import { killAllMessage, killMessage, stopAllMessage, stopMessage, type GameServer } from './servers-model';
+
+export function NotStoppedDialog({ result, onClose }: { result: NotStopped; onClose: () => void }) {
+    const { refused, also } = result;
+    return <NoticeDialog icon="warning_amber" title={`${refused.length} server${refused.length === 1 ? ' was' : 's were'} not stopped`} quiet onClose={onClose}>
+        {refused.map(({ id, name, reason }) => <p className="cbd" key={id}><b>{name}</b><br /><span data-feedback-secret>{reason}</span></p>)}
+        {also ? <p className="cbd">{also}</p> : null}</NoticeDialog>;
+}
 
 export function ServerDialogs({ dialog, servers, onCancel, onConfirm }: { dialog: ServerDialog | null; servers: GameServer[]; onCancel: () => void; onConfirm: () => void }) {
     if (!dialog) return null;
     if (dialog.kind === 'killAll') return <KillAllDialog count={dialog.targets.length} targets={dialog.targets} message={killAllMessage(servers, dialog.targets.length)} onCancel={onCancel} onKill={onConfirm} />;
     if (dialog.kind === 'stop') return <ConfirmDialog confirm={{ icon: 'stop_circle', ...stopMessage(dialog.server), action: 'Stop server' }} onCancel={onCancel} onConfirm={onConfirm} />;
     if (dialog.kind === 'stopAll') return <ConfirmDialog confirm={{ icon: 'stop_circle', ...stopAllMessage(dialog.targets) }} onCancel={onCancel} onConfirm={onConfirm} />;
-    if (dialog.kind === 'notStopped') return <NoticeDialog icon="warning_amber" title={`${dialog.refused.length} server${dialog.refused.length === 1 ? ' was' : 's were'} not stopped`} quiet onClose={onCancel}>
-        {dialog.refused.map(({ id, name, reason }) => <p className="cbd" key={id}><b>{name}</b><br /><span data-feedback-secret>{reason}</span></p>)}
-        {dialog.also ? <p className="cbd">{dialog.also}</p> : null}</NoticeDialog>;
     if (dialog.kind === 'kill') return <ConfirmDialog confirm={{ icon: 'dangerous', ...killMessage(dialog.server), action: 'Kill server' }} onCancel={onCancel} onConfirm={onConfirm} />;
     if (dialog.kind === 'delete') return <ConfirmDialog confirm={{ icon: 'delete_outline', title: `Delete ${dialog.server.name}?`,
         lead: `Deletes the ${dialog.server.name} server and its settings`, detail: 'Mission files stay', action: 'Delete server', actionIcon: 'delete_outline' }}

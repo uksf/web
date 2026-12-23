@@ -13,7 +13,6 @@ export type ServerDialog =
     | { kind: 'kill'; server: GameServer; seen: TrackedProcess | null }
     | { kind: 'killAll'; targets: TrackedProcess[] }
     | { kind: 'stopAll'; targets: GameServer[] }
-    | { kind: 'notStopped'; refused: StopAllResult['notStopped']; also: string }
     | { kind: 'report'; report: MissionReport; rest: MissionReport[] }
     | { kind: 'mixed'; files: File[] };
 
@@ -43,7 +42,9 @@ export function launchResult(mission: Mission, reports: ValidationReport[], fail
     return { failed, title, summary: `Last launch · ${mission.path}${counts ? ` · ${counts}` : ''}`, problems: reports };
 }
 
-export function useServerActions(servers: GameServer[], update: Update, refetch: () => void, onDeleted: () => void, locked: boolean, isLocked: () => boolean) {
+export type NotStopped = { refused: StopAllResult['notStopped']; also: string };
+
+export function useServerActions(servers: GameServer[], update: Update, refetch: () => void, onDeleted: () => void, onNotStopped: (result: NotStopped) => void, locked: boolean, isLocked: () => boolean) {
     const { messages, api } = useCore();
     const transfer = useTransfer();
     const [pending, setPending] = useState<string[]>([]);
@@ -89,7 +90,7 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
         const { stopped, notStopped } = await api.request<StopAllResult>('POST', '/gameservers/stopall', { confirm: true });
         const unnamed = stopped.filter(({ id }) => !targets.some(server => server.id === id)).map(({ name }) => name);
         const also = unnamed.length ? `${joinNames(unnamed)} ${unnamed.length === 1 ? 'was' : 'were'} also stopped` : '';
-        if (notStopped.length) setDialog({ kind: 'notStopped', refused: notStopped, also });
+        if (notStopped.length) onNotStopped({ refused: notStopped, also });
         else if (also) messages.show(also);
         else if (!stopped.length) messages.show('No server was stopped');
     };
