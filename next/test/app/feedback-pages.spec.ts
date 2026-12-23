@@ -1,0 +1,122 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { adminHandlers } from './admin/admin-handlers';
+import { adminApi, route } from './admin/admin-mocks';
+import { paged } from './admin/log-fixtures';
+import { variableItems } from './admin/page-fixtures';
+import { infoState, mockInfo } from './info/info-mock';
+import { now as modpackNow } from './modpack/fixtures';
+import { mockModpack } from './modpack/mock-modpack';
+
+const height = (target: Locator) => target.evaluate(element => element.getBoundingClientRect().height);
+const right = (target: Locator) => target.evaluate(element => element.getBoundingClientRect().right);
+
+test.beforeEach(async ({ page }) => page.setViewportSize({ width: 1440, height: 900 }));
+
+async function openLongDoc(page: Page) {
+    const state = infoState();
+    const lines = Array.from({ length: 120 }, (_, index) => ({ insert: `Paragraph ${index + 1} of the long document.\n` }));
+    state.docs.content['d-sop'].text = JSON.stringify({ ops: lines });
+    await mockInfo(page, 'member', state);
+    await page.goto('/information/docs?folder=f-medical&document=d-sop');
+    await expect(page.getByTestId('document')).toContainText('Paragraph 120');
+}
+
+test('a long document scrolls to its end, with the page panel under all of the text', async ({ page }) => {
+    await openLongDoc(page);
+    const last = page.getByText('Paragraph 120 of the long document.');
+    await expect(last).not.toBeInViewport();
+    await page.getByText('Paragraph 5 of the long document.').hover();
+    await page.mouse.wheel(0, 20_000);
+    await expect(last).toBeInViewport();
+    const [text, panel] = await Promise.all([last, page.locator('.info-docs .rd > .rc')].map(item => item.evaluate(element => element.getBoundingClientRect().bottom)));
+    expect(panel! - text!).toBeGreaterThan(16);
+    expect(900 - panel!).toBeGreaterThanOrEqual(16);
+});
+
+test('the editor of a long document scrolls to its end', async ({ page }) => {
+    await openLongDoc(page);
+    await page.getByRole('button', { name: 'Edit' }).click();
+    const last = page.locator('.ql-editor[contenteditable="true"]').getByText('Paragraph 120 of the long document.');
+    await expect(last).not.toBeInViewport();
+    await page.locator('.ql-editor').hover({ position: { x: 60, y: 60 } });
+    await page.mouse.wheel(0, 20_000);
+    await expect(last).toBeInViewport();
+});
+
+test('About links back to Information and leaves space under its last section', async ({ page }) => {
+    await mockInfo(page, 'member');
+    await page.goto('/information/about');
+    const last = page.locator('.abt section').last();
+    await last.scrollIntoViewIfNeeded();
+    await page.locator('#main').evaluate(main => { main.scrollTop = main.scrollHeight; });
+    expect(900 - await last.evaluate(element => element.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(16);
+    await page.locator('#main').getByRole('link', { name: 'Information' }).click();
+    await expect(page).toHaveURL(/\/information$/);
+});
+
+test('a guide image opens on the page, and Escape returns to the guide', async ({ page }) => {
+    await mockModpack(page, 'member');
+    await page.goto('/modpack/guide');
+    const shot = page.getByRole('button', { name: 'Arma3Sync run as administrator, open full size' });
+    await shot.click();
+    const viewer = page.getByRole('dialog', { name: 'Arma3Sync run as administrator' });
+    await expect(viewer.getByRole('img')).toBeInViewport();
+    expect(await viewer.evaluate(element => [element.clientWidth, element.clientHeight])).toEqual([1440, 900]);
+    expect(page.context().pages()).toHaveLength(1);
+    await page.keyboard.press('Escape');
+    await expect(viewer).toHaveCount(0);
+    await expect(shot).toBeFocused();
+});
+
+test('editing a variable keeps its row height and stays inside the panel', async ({ page }) => {
+    await adminApi(page, recorder => [route(recorder, 'get', '/variables', variableItems)]);
+    await page.goto('/admin/variables');
+    const row = page.locator('.lt .vr').first();
+    await expect(row).toBeVisible();
+    const before = await height(row);
+    await row.getByRole('button', { name: /Edit/ }).click();
+    const input = row.getByRole('textbox');
+    await input.fill('x'.repeat(600));
+    await input.focus();
+    expect(await height(row)).toBe(before);
+    expect(await right(input)).toBeLessThanOrEqual(await right(row));
+    expect(await right(row)).toBeLessThanOrEqual(1440);
+});
+
+test('a desktop log row opens its whole message with its line breaks', async ({ page }) => {
+    const message = 'First line of the log\n    at Some.Method()\nLast line';
+    await adminApi(page, recorder => [route(recorder, 'get', '/logging/basic', paged([{ id: 'long', timestamp: '2026-10-26T21:08:17Z', level: 0, message }], 1))]);
+    await page.goto('/admin/logs');
+    const row = page.locator('.lr:not(.lh)');
+    const before = await height(row);
+    await row.click();
+    await expect(row).toHaveAttribute('aria-expanded', 'true');
+    expect(await height(row)).toBeGreaterThan(before + 30);
+    expect(await row.locator('.wr').evaluate(element => (element as HTMLElement).innerText)).toBe(message);
+    await expect(page.getByRole('button', { name: 'Copy entry' })).toBeVisible();
+});
+
+test('build log lines sit together without rules, and long line numbers fit', async ({ page }) => {
+    await page.clock.setFixedTime(modpackNow);
+    await mockModpack(page, 'member');
+    await page.goto('/modpack/builds-dev?build=build-964&log=true');
+    const lines = page.locator('.lgb [data-line]');
+    await expect(lines.first()).toBeVisible();
+    const looks = await lines.evaluateAll(items => items.map(item => ({ height: item.getBoundingClientRect().height, border: getComputedStyle(item).borderTopWidth, clipped: [...item.querySelectorAll('.ln')].some(number => number.scrollWidth > number.clientWidth) })));
+    expect(new Set(looks.map(look => JSON.stringify(look)))).toEqual(new Set([JSON.stringify({ height: 20, border: '0px', clipped: false })]));
+});
+
+test('an icon button shows its name on hover, and a text button does not', async ({ page }) => {
+    await mockInfo(page, 'member');
+    await page.goto('/information/docs');
+    await page.getByRole('link', { name: 'Back to Information' }).hover();
+    await expect(page.getByRole('tooltip')).toHaveText('Back to Information');
+    await page.getByRole('navigation', { name: 'Docs' }).getByRole('button', { name: 'Medical', exact: true }).hover();
+    await expect(page.getByRole('tooltip')).toHaveCount(0);
+});
+
+test('Admin Servers shows the sand crest while it loads', async ({ page }) => {
+    await adminApi(page, recorder => [route(recorder, 'get', '/servers/infrastructure/installed', () => new Promise(() => undefined)), ...adminHandlers(recorder)]);
+    await page.goto('/admin/servers');
+    await expect(page.locator('[data-state="loading"] canvas')).toBeVisible();
+});
