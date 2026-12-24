@@ -28,6 +28,7 @@ test('Editing content updates the preview and Save sends PUT with the channel', 
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect.poll(() => recorder.last('PUT', '/discord/channelContents/c2')?.body).toEqual({ channelId: '710495901340140212', name: 'Server times', content: '## Servers\n---\nMain on **Saturday**' });
     await expect(page.locator('.cla').nth(2)).toContainText('Server times');
+    await expect(page.getByRole('dialog', { name: 'Channel content saved' })).toBeVisible();
 });
 
 test('Save and publish saves first, then publishes, and shows the published date', async ({ page }) => {
@@ -41,6 +42,7 @@ test('Save and publish saves first, then publishes, and shows the published date
     await page.getByRole('button', { name: /Server info/ }).click();
     await page.getByRole('button', { name: 'Save and publish' }).click();
     await expect(page.locator('.cph .pill')).toHaveText('checkPublished 12 Dec 2026, 20:30');
+    await expect(page.getByRole('dialog', { name: 'Published to Discord' })).toBeVisible();
     expect(order).toEqual(['save', 'publish']);
     expect(recorder.last('POST', '/discord/channelContents/c2/publish')?.body).toEqual({});
 });

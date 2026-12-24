@@ -59,7 +59,7 @@ export function ProfileMenu() {
             navigate('/home');
         }, (error: { error?: string; name?: string }) => {
             if (isAbort(error) || signal.aborted) return;
-            messages.show(error?.error || 'Stopping the view failed');
+            messages.failed(error?.error || 'Stopping the view failed');
         });
     };
     return <div className="app-profile" ref={ref}>

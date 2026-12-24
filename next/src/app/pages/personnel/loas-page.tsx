@@ -77,12 +77,12 @@ export function LoasPage() {
     const loading = [current, future, past].some(query => query.isPending);
     const submit = (body: LoaBody) => create.mutate(body, {
         onSuccess: () => setCreating(false),
-        onError: error => messages.show(error.error)
+        onError: error => messages.failed(error.error)
     });
     const confirmDelete = () => {
         const loa = deleting;
         setDeleting(null);
-        if (loa) remove.mutate(loa, { onError: error => messages.show(error.error) });
+        if (loa) remove.mutate(loa, { onError: error => messages.failed(error.error) });
     };
     const body = failed ? <PageFailed title="LOAs did not load" detail={failed.error?.statusCode ? failed.error.error : undefined} onRetry={() => void refresh()} />
         : loading || !current.data || !future.data || !past.data ? <PageLoading />

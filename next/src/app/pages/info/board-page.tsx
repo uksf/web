@@ -23,7 +23,7 @@ function NewCard({ boardId }: { boardId: string }) {
     const ready = !!title.trim() && !create.isPending;
     const add = () => {
         if (!ready) return;
-        create.mutate({ title: title.trim() }, { onSuccess: () => setTitle(''), onError: error => messages.show(error.error) });
+        create.mutate({ title: title.trim() }, { onSuccess: () => setTitle(''), onError: error => messages.failed(error.error) });
     };
     return <>
         <input size={1} className="inp2 nc" placeholder="New card title" aria-label="New card title" value={title} onChange={event => setTitle(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') add(); }} />

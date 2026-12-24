@@ -16,7 +16,7 @@ test('the email code confirms the account and moves to TeamSpeak', async ({ page
     await expect(page.getByRole('heading', { name: 'Email Confirmation' })).toBeVisible();
     await expect(page.getByText('tom.mercer@example.com')).toBeVisible();
     await page.getByRole('button', { name: 'Resend Code' }).click();
-    await expect(page.getByRole('dialog')).toContainText('Resent email confirmation code');
+    await expect(page.getByRole('dialog')).toContainText('Code sent again');
     await page.getByRole('button', { name: 'Close' }).click();
     await expect(page.getByRole('button', { name: 'Resend Code' })).toBeDisabled();
     expect(called(calls, 'POST', '/accounts/resend-email-code')).toHaveLength(1);
@@ -39,7 +39,7 @@ test('email resend reports failures and becomes available after its cooldown', a
     await page.getByRole('button', { name: 'Close' }).click();
     await expect(resend).toBeEnabled();
     await resend.click();
-    await expect(page.getByRole('dialog')).toContainText('Resent email confirmation code');
+    await expect(page.getByRole('dialog')).toContainText('Code sent again');
     await page.getByRole('button', { name: 'Close' }).click();
     await expect(resend).toBeDisabled();
     await page.clock.fastForward('01:00');
@@ -133,7 +133,7 @@ test('Connect Steam asks first, then sends the browser to the API with this orig
         });
     });
     await page.route(`${apiUrl}/steamconnection/challenge/token-1`, route => route.fulfill({ status: 200, contentType: 'text/html', body: 'steam' }));
-    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: /^Continue to (Steam|Discord)$/ }).click();
     await expect.poll(() => startBody).toEqual({ returnOrigin: origin, application: true });
     await expectSteamStartAcceptsBindingCookie(page, apiUrl);
     await expect(page).toHaveURL(`${apiUrl}/steamconnection/challenge/token-1`);
@@ -149,7 +149,7 @@ test('a failed Steam start stays on the application and shows why', async ({ pag
         headers: { 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true' },
         body: JSON.stringify({ error: 'Return origin is not allowed', statusCode: 400, detailCode: 0, validation: { reports: [] } })
     }));
-    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: /^Continue to (Steam|Discord)$/ }).click();
     await expect(page.getByRole('dialog')).toContainText('Return origin is not allowed');
     await expect(page).toHaveURL(/\/application$/);
 });
@@ -159,7 +159,7 @@ test('Connect Discord still leaves for the application discord URL', async ({ pa
     await page.getByRole('button', { name: 'Connect Discord' }).click();
     const origin = new URL(page.url()).origin;
     await page.route(`${apiUrl}/discordconnection/**`, route => route.fulfill({ status: 200, contentType: 'text/html', body: 'discord' }));
-    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: /^Continue to (Steam|Discord)$/ }).click();
     await expect(page).toHaveURL(`${apiUrl}/discordconnection/application?returnOrigin=${encodeURIComponent(origin)}`);
 });
 
@@ -167,7 +167,7 @@ test('returning from Steam validates the code and shows the result', async ({ pa
     const box: { state?: { account: ReturnType<typeof account> | null } } = {};
     const { state, calls } = await openApplication(page, 'steam', [http.post(`${apiUrl}/steamcode/7656`, () => { if (box.state) box.state.account = account('discord'); return ok(); })], '/application?validation=val-1&steamid=7656');
     box.state = state;
-    await expect(page.getByRole('dialog')).toContainText('Steam successfully connected');
+    await expect(page.getByRole('dialog')).toContainText('Steam connected');
     await expect(page).toHaveURL(/\/application$/);
     expect(called(calls, 'POST', '/steamcode/7656')[0].body).toEqual({ code: 'val-1' });
     await page.getByRole('button', { name: 'Close' }).click();
@@ -176,12 +176,12 @@ test('returning from Steam validates the code and shows the result', async ({ pa
 
 test('a Steam failure and a Discord join prompt come from the return parameters', async ({ page }) => {
     await openApplication(page, 'steam', [], '/application?steamid=fail');
-    await expect(page.getByRole('dialog')).toContainText('Steam failed to connect');
+    await expect(page.getByRole('dialog')).toContainText('Steam did not connect');
     await page.unrouteAll({ behavior: 'ignoreErrors' });
     const box: { state?: { account: ReturnType<typeof account> | null } } = {};
     const { state, calls } = await openApplication(page, 'discord', [http.post(`${apiUrl}/discordcode/3111`, () => { if (box.state) box.state.account = account('details'); return ok(); })], '/application?discordid=3111&validation=v2&added=false');
     box.state = state;
-    await expect(page.getByRole('dialog')).toContainText('unable to add you to our Discord server');
+    await expect(page.getByRole('dialog')).toContainText('Discord is connected, but we could not add you to our server');
     await expect(page.getByRole('button', { name: 'Join Discord' })).toBeVisible();
     expect(called(calls, 'POST', '/discordcode/3111')[0].body).toEqual({ code: 'v2' });
     await page.getByRole('button', { name: 'Cancel' }).click();
@@ -196,7 +196,7 @@ test('the communications step shows loading while a return is validated', async 
     await expect(page.getByRole('status').filter({ hasText: 'Checking your TeamSpeak, Discord and Steam links' })).toBeVisible();
     await expect(page.locator('canvas[data-crest]')).toBeVisible();
     release();
-    await expect(page.getByRole('dialog')).toContainText('Discord successfully connected');
+    await expect(page.getByRole('dialog')).toContainText('Discord connected');
 });
 
 test('details submit the application with the Angular body', async ({ page }) => {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../core/auth-context';
 import { useCore } from '../../core-context';
+import { askAdmin } from '../../messages';
 import { useApiQuery } from '../../query';
 import { applicationStates, candidateName, formatDate, teamspeakUrl, type ApplicantAccount } from './application-data';
 import { ApplicationChat } from './application-chat';
@@ -21,9 +22,9 @@ function EditApplication({ account }: { account: ApplicantAccount }) {
     const update = (details: Details) => {
         setPending(true);
         api.request('PUT', `/accounts/${account.id}/application`, details).then(() => {
-            messages.show('Your application was successfully updated');
+            messages.done('Application updated', { body: 'Your changes are saved' });
             return auth.refresh();
-        }, () => { messages.show('Failed to update application'); }).finally(() => setPending(false));
+        }, () => { messages.failed('The application was not updated', { body: askAdmin }); }).finally(() => setPending(false));
     };
     if (!open) return <section className="pn"><div className="arow"><div><h3>Edit Application</h3><p className="muted sub">Change your experience, background, role preferences and where you heard about UKSF</p></div><span className="sp" /><button type="button" className="btn q sm" onClick={() => setOpen(true)}>Edit</button></div></section>;
     return <section className="edit stack" aria-label="Edit Application"><h3 className="eh">Edit Application</h3><DetailsForm key={JSON.stringify(detailsFrom(account))} ariaLabel="Edit Application" initial={detailsFrom(account)} label="Update" pending={pending} requireChange onSubmit={update} actions={<button type="button" className="btn q" onClick={() => setOpen(false)}>Close</button>} /></section>;

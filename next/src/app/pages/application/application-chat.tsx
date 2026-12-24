@@ -24,11 +24,11 @@ export function ApplicationChat({ threadId, accountId, closed = false, placehold
         setPosting(true);
         api.request('PUT', commentThreadPath(threadId), { content: text }).then(() => { setText(''); setPosting(false); void thread.refetch(); }, error => {
             setPosting(false);
-            messages.show(failure(error, 'Your message was not sent'));
+            messages.failed(failure(error, 'Your message was not sent'));
         });
     };
     const keyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); post(); } };
-    const remove = (comment: Comment) => removeComment(comment.id).catch(() => messages.show('Failed to delete comment'));
+    const remove = (comment: Comment) => removeComment(comment.id).catch(() => messages.failed('Failed to delete comment'));
 
     return <>
         <div className="cmt" aria-live="polite">

@@ -64,7 +64,7 @@ function Row({ variable, onSaved, onDelete }: { variable: VariableItem; onSaved:
     const save = () => {
         if (editing === undefined) return;
         let item: unknown;
-        try { item = savedItem(variable.item, editing); } catch { messages.show('Item is not valid JSON'); return; }
+        try { item = savedItem(variable.item, editing); } catch { messages.failed('Item is not valid JSON'); return; }
         edit.mutate({ key: variable.key, item }, { onSuccess: list => { setEditing(undefined); onSaved(list); } });
     };
     if (editing !== undefined) {
@@ -85,7 +85,7 @@ function Variables({ variables, refetch }: { variables: VariableItem[]; refetch:
     const needle = find.trim().toLowerCase();
     const rows = needle ? variables.filter(variable => `${variable.key} ${display(variable.item)}`.toLowerCase().includes(needle)) : variables.filter(variable => groupOf(variable.key) === group);
     const saved = (list: VariableItem[]) => setData<VariableItem[]>('/variables', () => list);
-    const askDelete = (variable: VariableItem) => setConfirm({ title: `Delete ${variable.key}`, body: `Are you sure you want to delete '${variable.key}'? This action could break functionality`, action: 'Delete', icon: 'delete', onConfirm: () => remove.mutate(variable.key, { onSuccess: saved }) });
+    const askDelete = (variable: VariableItem) => setConfirm({ title: `Delete the variable ${variable.key}?`, body: 'Anything that reads this variable stops working until you add it again', action: 'Delete variable', icon: 'delete_outline', onConfirm: () => remove.mutate(variable.key, { onSuccess: saved }) });
     return <>
         <div className="vfind"><div className="inp2"><i className="mi">search</i><input data-feedback-secret className={find ? 'val' : 'ph'} placeholder="Find a key or value" aria-label="Find a key or value" value={find} onChange={event => setFind(event.target.value)} /></div></div>
         <AddForm />

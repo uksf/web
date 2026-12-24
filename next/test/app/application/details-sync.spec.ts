@@ -58,7 +58,7 @@ test('the edit form stays locked while the update saves and the account refreshe
     await expect(form.getByRole('checkbox', { name: 'Officer' })).toBeDisabled();
     await expect(form.getByRole('combobox', { name: 'Where did you hear about UKSF?' })).toBeDisabled();
     releasePut();
-    await expect(page.getByRole('dialog')).toContainText('Your application was successfully updated');
+    await expect(page.getByRole('dialog')).toContainText('Application updated');
     await expect(field).toBeDisabled();
     releaseAccount();
     await expect(field).toBeEnabled();

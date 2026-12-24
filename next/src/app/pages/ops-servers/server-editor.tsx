@@ -11,7 +11,6 @@ import { errorText } from './transfer';
 type TextKey = 'name' | 'hostName' | 'port' | 'apiPort' | 'profileName';
 export type EditorProps = { server?: GameServer; admin: boolean; canEditMods: boolean; phone: boolean; onDone: (id?: string) => void; onDelete: () => void };
 
-export const environmentResetMessage = 'Server environment was changed. Selected mods for the server have been reset';
 
 export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDelete }: EditorProps) {
     const { api, messages } = useCore();
@@ -68,7 +67,7 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
             }
             const updated = { ...server, ...typed };
             const reset = canSettings && settingsChanged(typed, baseline, server) ? await edit.mutateAsync(updated) : false;
-            if (reset) messages.show(environmentResetMessage);
+            if (reset) messages.attention('Mods reset', { body: 'The server environment changed, so its selected mods were reset. Choose them again' });
             else if (canEditMods && modsChanged && available.data) await setMods.mutateAsync(modsBody(updated, available.data, loads));
             onDone(server.id);
         } catch (error) {

@@ -42,7 +42,7 @@ export function useDownload() {
         try {
             saveBlob(await api.requestBlob('GET', `/modpack/gamedata/${encodeURIComponent(version)}/${file}`), fileNames[file](version));
         } catch {
-            messages.show('The file could not be downloaded');
+            messages.failed('The file could not be downloaded');
         }
     };
 }

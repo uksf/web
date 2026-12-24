@@ -80,7 +80,7 @@ export function FeedbackCapture({ onClose }: { onClose: () => void }) {
         return () => {
             life.abort();
             release();
-            if (pageChanged.current) messages.show('The page changed, so the feedback capture was closed');
+            if (pageChanged.current) messages.attention('The page changed, so the feedback capture was closed');
         };
     }, [messages]);
 

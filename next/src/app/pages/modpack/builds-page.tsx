@@ -93,7 +93,7 @@ function BuildsPage({ kind }: { kind: BuildsKind }) {
     const logLink = (step?: number, line?: number) => link({ log: 'true', step: step ? String(step) : null, line: line ? String(line) : null });
     const closeLog = link({ log: null, step: null, line: null });
     const backToList = kind === 'dev' ? '/modpack/builds-dev' : '/modpack/builds-rc';
-    const showError = (error: { error?: string }) => messages.show(error.error || 'The request failed');
+    const showError = (error: { error?: string }) => messages.failed(error.error || 'The request failed');
     const controls: BuildControls = {
         admin,
         cancelling,

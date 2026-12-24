@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Icon } from '../../../ops-missions-bits';
 import { ConfirmDialog } from '../../../ui/confirm-dialog';
 import { useCore } from '../../core-context';
+import { mixedUploadMessage } from '../ops-servers/servers-model';
 import { usePhone } from '../../shell/use-phone';
 import { PageFailed, PageLoading } from '../../states';
 import type { MissionFile, MissionReport } from './data';
@@ -113,12 +114,12 @@ export function MissionsFilesPage() {
     const [dragging, setDragging] = useState(false);
     const [deleting, setDeleting] = useState<MissionFile | null>(null);
     const [busy, setBusy] = useState(false);
-    const [mixed, setMixed] = useState<File[] | null>(null);
+    const [mixed, setMixed] = useState<{ files: File[]; skipped: number } | null>(null);
     const [open, setOpen] = useState<string[]>([]);
     const phone = usePhone();
     const input = useRef<HTMLInputElement>(null);
     const scrolled = useScrolled();
-    const fail = (error: unknown) => messages.show(error instanceof Error ? error.message : 'The request failed');
+    const fail = (error: unknown) => messages.failed(error instanceof Error ? error.message : 'The request failed');
     const send = (pbos: File[]) => {
         setUploading(pbos.length === 1 ? pbos[0].name.replace(/\.pbo$/i, '') : `${pbos.length} missions`);
         const uploaded = (response: { missionReports: MissionReport[] }) => {
@@ -130,8 +131,8 @@ export function MissionsFilesPage() {
     };
     const upload = (files: File[]) => {
         const pbos = files.filter(file => file.name.toLowerCase().endsWith('.pbo'));
-        if (!pbos.length) { if (files.length) messages.show('None of those files are PBO files'); return; }
-        if (pbos.length < files.length) setMixed(pbos); else send(pbos);
+        if (!pbos.length) { if (files.length) messages.attention('None of those files are PBO files', { icon: 'block', body: 'Drop .pbo mission files only' }); return; }
+        if (pbos.length < files.length) setMixed({ files: pbos, skipped: files.length - pbos.length }); else send(pbos);
     };
     const actions: RowActions = {
         onDownload: file => void requests.download(file.path).catch(fail),
@@ -165,9 +166,9 @@ export function MissionsFilesPage() {
         ? <ConfirmDelete title={`Delete ${deleting.path}?`} summary={summary} detail={detail} action="Delete mission file" pending={busy} onCancel={() => setDeleting(null)} onConfirm={confirmDelete} />
         : null;
     const drop = (event: DragEvent) => { event.preventDefault(); setDragging(false); upload([...event.dataTransfer.files]); };
-    const mixedBody = mixed ? `Some of those files are not PBOs. Would you like to continue uploading the following files: ${mixed.map(file => file.name).join(', ')}` : '';
-    const confirmMixed = mixed
-        ? <ConfirmDialog title="Upload the PBO files?" body={mixedBody} confirmLabel="Upload" scrim interactive onCancel={() => setMixed(null)} onConfirm={() => { send(mixed); setMixed(null); }} />
+    const mixedText = mixed && mixedUploadMessage(mixed.files, mixed.skipped);
+    const confirmMixed = mixed && mixedText
+        ? <ConfirmDialog title={mixedText.title} icon="upload_file" body={`${mixedText.lead}. ${mixedText.detail}`} confirmLabel={mixedText.action} scrim interactive onCancel={() => setMixed(null)} onConfirm={() => { send(mixed.files); setMixed(null); }} />
         : null;
     const counts: [number, number] = [active.data.length, archived.data.length];
     const pick = () => input.current?.click();

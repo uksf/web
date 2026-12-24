@@ -112,7 +112,7 @@ export function ReleaseDetail({ release, admin, exportData }: { release: Release
                     setEditing(false);
                     setPreview(false);
                 },
-                onError: (error) => messages.show(error.error)
+                onError: (error) => messages.failed(error.error)
             }
         );
     };
@@ -121,7 +121,7 @@ export function ReleaseDetail({ release, admin, exportData }: { release: Release
             { method: 'PUT', path: `${path}/changelog`, body: {} },
             {
                 onSuccess: patch,
-                onError: (error) => messages.show(error.error)
+                onError: (error) => messages.failed(error.error)
             }
         );
     const publish = () =>
@@ -129,7 +129,7 @@ export function ReleaseDetail({ release, admin, exportData }: { release: Release
             { method: 'PUT', path, body: {} },
             {
                 onSuccess: () => navigate(`/modpack/builds-rc?version=${encodeURIComponent(release.version)}&log=true`),
-                onError: (error) => messages.show(error.error)
+                onError: (error) => messages.failed(error.error)
             }
         );
     const shown = editing && preview ? fromEditable(text) : release.changelog;

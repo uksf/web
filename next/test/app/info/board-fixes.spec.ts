@@ -65,7 +65,7 @@ test('editing and deleting an older Done card refreshes its loaded page', async 
     await expect(page.locator('[data-card="c21"]')).toContainText('Updated older card');
     await page.locator('[data-card="c21"]').click();
     await page.getByRole('dialog', { name: 'Card details' }).getByRole('button', { name: 'Delete' }).click();
-    await page.getByRole('dialog', { name: 'Delete card' }).getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('dialog', { name: /^Delete the card / }).getByRole('button', { name: 'Delete card' }).click();
     await expect(page.locator('[data-card="c21"]')).toHaveCount(0);
 });
 

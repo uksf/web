@@ -27,7 +27,7 @@ export function EmailStep({ account }: { account: ApplicantAccount }) {
         api.request('POST', '/accounts/code', { email: account.email, code: trimmed }).then(
             () => auth.refresh().finally(() => setPending(false)),
             error => {
-                messages.show(failure(error, 'The confirmation code was invalid'));
+                messages.failed(failure(error, 'The confirmation code was invalid'));
                 setCode('');
                 setPending(false);
             }
@@ -37,12 +37,12 @@ export function EmailStep({ account }: { account: ApplicantAccount }) {
         if (pending || resending || cooldown) return;
         setResending(true);
         api.request('POST', '/accounts/resend-email-code', {}).then(() => {
-            messages.show('Resent email confirmation code');
+            messages.done('Code sent again', { icon: 'mark_email_unread', body: 'Check your email for the new confirmation code' });
             setResent(true);
             setCooldown(true);
             setResending(false);
         }, error => {
-            messages.show(failure(error, 'Could not resend the confirmation code'));
+            messages.failed(failure(error, 'Could not resend the confirmation code'));
             setResending(false);
         });
     };

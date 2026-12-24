@@ -21,8 +21,8 @@ export function LaunchButton({ dto, campaignId, small = false, label = 'Launch' 
     const start = () => {
         setConfirming(false);
         send<ValidationReport[] | undefined>('POST', path, {}).then(
-            reports => { if (reports?.length) messages.show(`Mission patched with warnings: ${reports.map(report => report.detail || report.title).join('; ')}`); },
-            error => messages.show(errorText(error, 'Launch failed'))
+            reports => { if (reports?.length) messages.attention('Mission patched with warnings', { body: reports.map(report => report.detail || report.title).join('; ') }); },
+            error => messages.failed(errorText(error, 'Launch failed'))
         );
     };
     const launch = () => {

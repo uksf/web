@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPasskey, forgetDevicePasskey, isPasskeyCancelled, rememberDevicePasskey, signalUnknownCredential } from '../../../core/passkey';
 import { useCore } from '../../core-context';
+import { askAdmin, serverSaid } from '../../messages';
 import { isApiError, useApiQuery, useSetApiData } from '../../query';
 import { ConfirmProfileDialog } from './profile-dialog';
 import { longDate, type Passkey, type Passkeys } from './profile-data';
@@ -57,8 +58,8 @@ export function SignInCard({ onChangePassword }: { onChangePassword: () => void 
             rememberDevicePasskey();
             update(list => [...list, passkey]);
         } catch (error) {
-            if (error instanceof DOMException && error.name === 'InvalidStateError') messages.show('This device or password manager already has a UKSF passkey');
-            else if (!isPasskeyCancelled(error)) messages.show((isApiError(error) && error.error) || 'Passkey creation failed');
+            if (error instanceof DOMException && error.name === 'InvalidStateError') messages.attention('This device or password manager already has a UKSF passkey');
+            else if (!isPasskeyCancelled(error)) messages.failed('The passkey was not created', { body: serverSaid(isApiError(error) ? error.error : undefined, askAdmin) });
         } finally {
             setPending(false);
         }
@@ -69,7 +70,7 @@ export function SignInCard({ onChangePassword }: { onChangePassword: () => void 
             const left = update(list => list.filter(item => item.id !== passkey.id));
             if (!left?.passkeys.length) forgetDevicePasskey();
             signalUnknownCredential(passkey.credentialId);
-        }, (error: unknown) => messages.show((isApiError(error) && error.error) || 'Failed to remove passkey'));
+        }, (error: unknown) => messages.failed('The passkey was not removed', { body: serverSaid(isApiError(error) ? error.error : undefined, askAdmin), recovery: { label: 'Try again', run: () => remove(passkey) } }));
     };
     return <section className="pn" aria-labelledby="sign-in-title">
         <h2 id="sign-in-title">Sign-in</h2>

@@ -67,7 +67,7 @@ export function IdentityStep({ onPrevious }: { onPrevious: () => void }) {
                 try {
                     passkey = await createPasskey(api, '/accounts/create/passkey/options', { email: body.email, firstName: body.firstName, lastName: body.lastName });
                 } catch (error) {
-                    if (!isPasskeyCancelled(error)) messages.show(failure(error, 'Passkey creation failed'));
+                    if (!isPasskeyCancelled(error)) messages.failed(failure(error, 'Passkey creation failed'));
                     return;
                 }
                 if (signal.aborted) return;
@@ -78,7 +78,7 @@ export function IdentityStep({ onPrevious }: { onPrevious: () => void }) {
             }
             trackEvent(api, 'account_created');
         } catch (error) {
-            if (!isAbort(error) && !signal.aborted) messages.show(failure(error, 'Account creation failed'));
+            if (!isAbort(error) && !signal.aborted) messages.failed(failure(error, 'Account creation failed'));
         } finally {
             busy.current = false;
             setPending(false);

@@ -94,7 +94,7 @@ export function ServerLog({ server, line, phone, stop }: { server: GameServer; l
     };
     const download = () => transfer.blob(`/gameservers/${encodeURIComponent(server.id)}/log/download?source=${encodeURIComponent(source)}`)
         .then(blob => saveBlob(blob, `${server.name}_${source}.rpt`))
-        .catch(error => messages.show(errorText(error, 'No log file found')));
+        .catch(error => messages.failed(errorText(error, 'No log file found')));
     const copyLink = (n: number) => {
         const link = `${window.location.origin}/operations/servers?log=${encodeURIComponent(server.id)}&source=${encodeURIComponent(source)}&line=${n}`;
         void navigator.clipboard?.writeText(link);

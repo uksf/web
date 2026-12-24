@@ -112,8 +112,18 @@ export function stopAllMessage(servers: GameServer[]) {
 }
 
 export function killMessage(server: GameServer) {
-    if (isSaving(server)) return { title: `Kill ${server.name}?`, lead: `${server.name} is still saving`, detail: 'Killing it now loses any persistence data that has not reached the API' };
-    return { title: `Kill ${server.name}?`, lead: `Kills the ${server.name} server process`, detail: 'This could have unexpected effects on the server' };
+    if (isSaving(server)) return { title: `Kill ${server.name} while it saves?`, lead: 'Persistence data that has not reached the API is lost', detail: 'The process ends at once', action: 'Kill server anyway' };
+    return { title: `Kill ${server.name}?`, lead: 'The process ends at once', detail: 'This can leave the server in a bad state', action: 'Kill server' };
+}
+
+export function mixedUploadMessage(files: File[], skipped: number) {
+    const uploads = files.length === 1 ? 'This 1 uploads' : `These ${files.length} upload`;
+    return {
+        title: 'Upload only the PBO files?',
+        lead: `${skipped} of the files you dropped ${skipped === 1 ? 'is not a PBO' : 'are not PBOs'}`,
+        detail: `${uploads}: ${files.map(file => file.name).join(', ')}`,
+        action: files.length === 1 ? 'Upload 1 file' : `Upload ${files.length} files`
+    };
 }
 
 export function killAllMessage(servers: GameServer[], count: number): string {

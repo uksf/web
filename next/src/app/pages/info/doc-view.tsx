@@ -53,11 +53,11 @@ export function DocView({ metadata, crumb, toc }: { metadata: DocumentMetadata; 
                 setEditing(false);
                 setData<DocumentContent>(path, () => saved);
             })
-            .catch((error: { error?: string }) => messages.show(error.error ?? 'The document was not saved'))
+            .catch((error: { error?: string }) => messages.failed(error.error ?? 'The document was not saved'))
             .finally(() => setSaving(false));
     };
     const failure = content.isError && content.error?.statusCode ? content.error.error : null;
-    useEffect(() => { if (failure) messages.show(failure); }, [failure, messages]);
+    useEffect(() => { if (failure) messages.failed(failure); }, [failure, messages]);
     const updated = content.data?.lastUpdated ?? metadata.lastUpdated;
     return <>
         <div className="rc"><article className="art2" data-testid="document">

@@ -24,11 +24,11 @@ export function CommentThread({ id, hint, placeholder }: { id: string; hint: str
     const { thread, canPost, remove: removeComment } = useCommentThread(id);
     const [text, setText] = useState('');
     const post = useApiMutation<{ content: string }>('PUT', commentThreadPath(id));
-    const remove = (commentId: string) => removeComment(commentId).catch((error: { error?: string }) => messages.show(error?.error || 'The message was not deleted'));
+    const remove = (commentId: string) => removeComment(commentId).catch((error: { error?: string }) => messages.failed(error?.error || 'The message was not deleted'));
     const send = (event?: FormEvent) => {
         event?.preventDefault();
         if (!text.trim() || post.isPending) return;
-        post.mutate({ content: text }, { onSuccess: () => setText(''), onError: error => messages.show(error.error || 'Your message was not sent') });
+        post.mutate({ content: text }, { onSuccess: () => setText(''), onError: error => messages.failed(error.error || 'Your message was not sent') });
     };
     const enter = (event: KeyboardEvent<HTMLTextAreaElement>) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); } };
     const comments = [...(thread.data?.comments ?? [])].sort((a, b) => a.timestamp.localeCompare(b.timestamp));

@@ -31,7 +31,7 @@ export function BoardsPage() {
     const remove = useApiMutation<string>('DELETE', id => `/boards/${id}`);
     const confirmDelete = (board: BoardListItem) => {
         setDeleting(null);
-        remove.mutate(board.id, { onError: error => messages.show(error.error) });
+        remove.mutate(board.id, { onError: error => messages.failed(error.error) });
     };
     return <div className="info info-boards" data-testid="boards">
                 <div className="ph"><div><h1>Boards</h1><div className="sub">Task boards you can see. Open one to add or move cards</div></div>
@@ -40,6 +40,6 @@ export function BoardsPage() {
             ? <div className="pn emp" data-state="empty"><i className="mi">view_kanban</i><b>No boards available</b></div>
             : <div className="bgr">{boards.map(board => <BoardTile key={board.id} board={board} admin={admin} onSettings={() => setDialog({ mode: 'edit', id: board.id })} onDelete={() => setDeleting(board)} />)}</div>}</QueryView>
         {dialog ? <BoardDialog boardId={dialog.mode === 'edit' ? dialog.id : null} onClose={() => setDialog(null)} onSaved={() => setDialog(null)} /> : null}
-        {deleting ? <Confirm title="Delete board" body={`Are you sure you want to delete "${deleting.name}"?`} confirm="Delete" onCancel={() => setDeleting(null)} onConfirm={() => confirmDelete(deleting)} /> : null}
+        {deleting ? <Confirm title={`Delete the board ${deleting.name}?`} body="The board and its cards are removed for everyone" confirm="Delete board" onCancel={() => setDeleting(null)} onConfirm={() => confirmDelete(deleting)} /> : null}
     </div>;
 }

@@ -26,7 +26,7 @@ function useDecide() {
             if (writeRefreshesAuth('PATCH', path, accountId, request.data.recipient)) await auth.refresh();
         },
         onError: (error: unknown) => {
-            messages.show(isApiError(error) && error.error ? error.error : 'The review failed');
+            messages.failed(isApiError(error) && error.error ? error.error : 'The review failed');
             void client.invalidateQueries({ queryKey: apiKey('/commandrequests') });
         }
     });

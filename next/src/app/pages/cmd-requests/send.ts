@@ -25,7 +25,7 @@ export function useSend(onDone: () => void) {
             return failed;
         }
         const errors = [...new Set(results.flatMap(result => result.status === 'rejected' ? [failureText(result.reason)] : []))];
-        messages.show(errors.join('. '));
+        messages.failed(errors.join('. '));
         return failed;
     };
     return { pending, send };

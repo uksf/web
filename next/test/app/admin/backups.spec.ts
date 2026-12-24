@@ -48,7 +48,7 @@ test('Stopping a selection asks first, then sends DELETE', async ({ page }) => {
     await page.goto('/admin/backups');
     await selection(page).getByRole('button', { name: 'Stop backing up C:\\Server\\Arma\\configs' }).click();
     const dialog = page.getByRole('dialog', { name: 'Stop backing up' });
-    await expect(dialog).toContainText("Stop backing up 'C:\\Server\\Arma\\configs'?");
+    await expect(dialog).toContainText('Stop backing up C:\\Server\\Arma\\configs?');
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     expect(recorder.find('DELETE', '/backups/entries/b0')).toHaveLength(0);
     await selection(page).getByRole('button', { name: 'Stop backing up C:\\Server\\Arma\\configs' }).click();
@@ -92,7 +92,7 @@ test('Run backup now asks first, posts, and polls the runs while one is running'
     await page.clock.install();
     await page.goto('/admin/backups');
     await page.getByRole('button', { name: 'Run backup now' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Run backup now' });
+    const dialog = page.getByRole('dialog', { name: 'Run a backup now?' });
     await expect(dialog).toContainText('This dumps mongo, builds the archive and uploads it.');
     await dialog.getByRole('button', { name: 'Run backup' }).click();
     await expect.poll(() => recorder.last('POST', '/backups/run')?.body).toEqual({});

@@ -82,8 +82,8 @@ test('uploading pbos shows each validation report and rejects other files', asyn
     await expect(page.getByRole('dialog')).toHaveCount(0);
     const mixed = await page.evaluateHandle(() => { const data = new DataTransfer(); data.items.add(new File(['x'], 'notes.txt')); data.items.add(new File(['y'], 'kr_mixed_1.Altis.pbo')); return data; });
     await page.locator('.mission-files-page').dispatchEvent('drop', { dataTransfer: mixed });
-    await expect(page.getByRole('dialog', { name: 'Upload the PBO files?' })).toContainText('kr_mixed_1.Altis.pbo');
-    await page.getByRole('dialog', { name: 'Upload the PBO files?' }).getByRole('button', { name: 'Upload', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Upload only the PBO files?' })).toContainText('1 of the files you dropped is not a PBO. This 1 uploads: kr_mixed_1.Altis.pbo');
+    await page.getByRole('dialog', { name: 'Upload only the PBO files?' }).getByRole('button', { name: 'Upload 1 file' }).click();
     await expect.poll(() => sent.filter(item => item.path === '/missions/upload').at(-1)?.body).toEqual(['kr_mixed_1.Altis.pbo']);
 });
 

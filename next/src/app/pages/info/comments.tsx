@@ -30,12 +30,12 @@ export function Comments({ threadId, comments, failed, onRetry }: { threadId: st
         setBusy(true);
         api.request('PUT', commentThreadPath(threadId), { content: text })
             .then(() => { setText(''); void comments.thread.refetch(); })
-            .catch((error: { error?: string }) => messages.show(error.error ?? 'Comment was not posted'))
+            .catch((error: { error?: string }) => messages.failed(error.error ?? 'Comment was not posted'))
             .finally(() => setBusy(false));
     };
     const remove = (comment: Comment) => {
         comments.remove(comment.id)
-            .catch((error: { error?: string }) => messages.show(error.error ?? 'Comment was not deleted'));
+            .catch((error: { error?: string }) => messages.failed(error.error ?? 'Comment was not deleted'));
     };
     return <>
                 <div className="cms">{!list ? <span className="emp3">Loading comments</span> : list.length === 0 ? <span className="emp3">No comments yet</span> : list.map(comment => <div className="cm" key={comment.id}>

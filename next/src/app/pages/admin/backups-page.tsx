@@ -37,8 +37,11 @@ function Backups({ entries, refetch }: { entries: BackupEntry[]; refetch: () => 
     const runs = runsQuery.data ?? [];
     const runsKnown = runsQuery.isSuccess;
     const active = starting || runs.some(run => run.state === running);
-    const save = (request: Promise<unknown>) => request.then(refetch, (error: ApiError) => messages.show(error?.error || 'That change was rejected'));
-    const remove = (targets: BackupEntry[], message: string) => setConfirm({ title: 'Stop backing up', body: message, action: 'Stop backing up', icon: 'delete', onConfirm: () => void Promise.all(targets.map(async entry => {
+    const save = (request: Promise<unknown>) => request.then(refetch, (error: ApiError) => messages.failed(error?.error || 'That change was rejected'));
+    const remove = (targets: BackupEntry[], under: string) => setConfirm({
+        title: targets.length === 1 ? `Stop backing up ${targets[0].path}?` : `Stop backing up ${targets.length} selections under ${under}?`,
+        body: targets.length === 1 ? 'Later backups leave this path out. Earlier backups keep it' : 'Later backups leave these paths out. Earlier backups keep them',
+        action: 'Stop backing up', icon: 'remove_circle_outline', onConfirm: () => void Promise.all(targets.map(async entry => {
         try { await api.request('DELETE', `/backups/entries/${entry.id}`); return ''; }
         catch (error) { return `${entry.path}: ${(error as ApiError)?.error || 'could not be removed'}`; }
     })).then(results => {
@@ -56,9 +59,9 @@ function Backups({ entries, refetch }: { entries: BackupEntry[]; refetch: () => 
                 return;
             }
             const blocked = restoreBlock(owner, node);
-            if (blocked) { messages.show(blocked); return; }
+            if (blocked) { messages.attention(blocked); return; }
             const removed = owner.excludes.filter(rule => excludesPath(owner, rule, node.path));
-            if (!removed.length && owner.enabled) { messages.show(`The selection for ${owner.path} already owns this path`); return; }
+            if (!removed.length && owner.enabled) { messages.attention(`The selection for ${owner.path} already owns this path`); return; }
             const restore = () => update({ ...owner, enabled: true, excludes: owner.excludes.filter(rule => !removed.includes(rule)) });
             if (!owner.enabled || removed.some(rule => !samePath(rule, node.path))) {
                 setConfirm({
@@ -73,21 +76,21 @@ function Backups({ entries, refetch }: { entries: BackupEntry[]; refetch: () => 
         },
         deselect: (node: TreeNode) => {
             const affected = entries.filter(entry => samePath(entry.path, node.path) || childOf(node.path, entry.path));
-            if (affected.length) remove(affected, affected.length === 1 ? `Stop backing up '${affected[0].path}'?` : `Stop backing up ${affected.length} selections under '${node.path}'?`);
+            if (affected.length) remove(affected, node.path);
         }
     };
-    const runNow = () => setConfirm({ title: 'Run backup now', body: 'Run a backup now? This dumps mongo, builds the archive and uploads it.', action: 'Run backup', icon: 'backup', onConfirm: () => {
+    const runNow = () => setConfirm({ title: 'Run a backup now?', body: 'This dumps Mongo, builds the archive and uploads it', action: 'Run backup', icon: 'backup', onConfirm: () => {
         setStarting(true);
         api.request('POST', '/backups/run', {}).then(
             () => { void runsQuery.refetch().then(() => setStarting(false)); },
-            (error: ApiError) => { setStarting(false); messages.show(error?.error || 'Backup could not be started - check the logs'); void runsQuery.refetch(); }
+            (error: ApiError) => { setStarting(false); messages.failed(error?.error || 'Backup could not be started - check the logs'); void runsQuery.refetch(); }
         );
     } });
     return <>
         <div className="bh">{active ? <><button type="button" className="gd" disabled>Running</button><RunningDots label="Backup running" /></> : <button type="button" className="gd" disabled={!runsKnown} onClick={runNow}>Run backup now</button>}<button type="button" className="ib" aria-label="Refresh" onClick={() => { refetch(); void runsQuery.refetch(); }}><i className="mi">refresh</i></button></div>
         <div className="ar">Recent runs</div>{runsQuery.isPending ? <div className="pn lt rt"><div className="est"><span className="spin2" role="status" aria-label="Loading runs" /></div></div> : runsQuery.isError ? <PageFailed title="Backup runs did not load" detail={runsQuery.error?.error} onRetry={() => void runsQuery.refetch()} /> : <Runs runs={runs} />}
         <div className="ar">What is backed up</div>
-        <div className="bc"><BackupTree actions={actions} /><BackupEntries entries={entries} onUpdate={update} onDelete={entry => remove([entry], `Stop backing up '${entry.path}'?`)} /></div>
+        <div className="bc"><BackupTree actions={actions} /><BackupEntries entries={entries} onUpdate={update} onDelete={entry => remove([entry], entry.path)} /></div>
         {confirm ? <AdminDialog confirm={confirm} onClose={() => setConfirm(undefined)} /> : null}
     </>;
 }

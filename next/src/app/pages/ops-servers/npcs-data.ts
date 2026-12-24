@@ -67,7 +67,7 @@ export function useSamplePlayer(listed: NpcVoice[]) {
             audio.current = { element, url };
             element.onended = () => { if (current()) stop(); };
             element.play().catch(() => { if (current()) stop(); });
-        }).catch(() => { if (!current()) return; stop(); messages.show('The sample could not be loaded'); });
+        }).catch(() => { if (!current()) return; stop(); messages.failed('The sample could not be loaded'); });
     };
     return { playing, toggle };
 }
@@ -95,7 +95,7 @@ export function useVoiceActions(refetch: () => void) {
         form.append('sample', file, file.name);
         form.append('moodOf', group.voiceId);
         form.append('moodLabel', mood);
-        try { await transfer.upload<NpcVoice>('/npcvoices', form); refetch(); } catch (error) { messages.show(errorText(error, 'Upload failed')); }
+        try { await transfer.upload<NpcVoice>('/npcvoices', form); refetch(); } catch (error) { messages.failed(errorText(error, 'Upload failed')); }
     });
     const remove = async (voice: NpcVoice): Promise<boolean> => {
         let removed = false;
@@ -104,7 +104,7 @@ export function useVoiceActions(refetch: () => void) {
                 await api.request('DELETE', `/npcvoices/${encodeURIComponent(voice.id)}`);
                 removed = true;
             } catch (error) {
-                messages.show(errorText(error, 'The voice could not be deleted'));
+                messages.failed(errorText(error, 'The voice could not be deleted'));
             }
             refetch();
         });

@@ -82,8 +82,8 @@ test('Deleting asks first, then sends DELETE and shows the returned list', async
     await page.goto('/admin/variables');
     await page.getByRole('button', { name: 'DISCORD', exact: true }).click();
     await page.getByRole('button', { name: 'Delete DISCORD_FILTER_WEEKLY_EVENTS' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Delete DISCORD_FILTER_WEEKLY_EVENTS' });
-    await expect(dialog).toContainText('This action could break functionality');
+    const dialog = page.getByRole('dialog', { name: 'Delete the variable DISCORD_FILTER_WEEKLY_EVENTS?' });
+    await expect(dialog).toContainText('Anything that reads this variable stops working until you add it again');
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     expect(recorder.find('DELETE', '/variables/DISCORD_FILTER_WEEKLY_EVENTS')).toHaveLength(0);

@@ -67,7 +67,7 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
                 } catch (error) {
                     setBusy(false);
                     setForm(null);
-                    messages.show(`${draft.name} was created, but its list or order could not be updated: ${isApiError(error) && error.error ? error.error : error instanceof Error ? error.message : 'Request failed'}. Refresh before retrying.`);
+                    messages.failed(`${draft.name} was created, but its list or order could not be updated: ${isApiError(error) && error.error ? error.error : error instanceof Error ? error.message : 'Request failed'}. Refresh before retrying.`);
                 }
             },
             onError: fail

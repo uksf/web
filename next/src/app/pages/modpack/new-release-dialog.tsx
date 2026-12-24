@@ -15,12 +15,12 @@ export function NewReleaseDialog({ previous, onClose, onCreated }: { previous: s
             {
                 onSuccess: () => {
                     onClose();
-                    messages.show(`Version ${selected} created`);
+                    messages.done(`Version ${selected} created`);
                     onCreated(selected);
                 },
                 onError: (error) => {
                     onClose();
-                    messages.show(error.error);
+                    messages.failed(error.error);
                 }
             }
         );

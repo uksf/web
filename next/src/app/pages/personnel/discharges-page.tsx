@@ -4,6 +4,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
 import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
+import { askAdmin, serverSaid } from '../../messages';
 import { settleAccountWrite, useApiMutation, useApiQuery, useSetApiData } from '../../query';
 import { usePhone } from '../../shell/use-phone';
 import { QueryView } from '../../states';
@@ -43,14 +44,13 @@ function useDischargeActions() {
         pending, requesting, busy: create.isPending,
         startRequest: (person: DischargeCollection) => { hold(person.id, true); setRequesting(person); },
         cancelRequest: () => { if (requesting) hold(requesting.id, false); setRequesting(null); },
-        reinstate: (person: DischargeCollection) => {
+        reinstate: function restore(person: DischargeCollection) {
             hold(person.id, true);
             void reinstate.mutateAsync(person)
-                .catch((error: ApiError) => messages.show(`Failed to reinstate ${person.name} as a member: ${error.error || 'The request failed'}`))
+                .catch((error: ApiError) => messages.failed(`${person.name} was not reinstated`, { body: serverSaid(error.error, askAdmin), recovery: { label: 'Try again', run: () => restore(person) } }))
                 .finally(() => hold(person.id, false));
         },
-        submitRequest: (reason: string) => {
-            const person = requesting;
+        submitRequest: function submit(reason: string, person = requesting) {
             if (!person) return;
             create.mutate({ recipient: person.accountId, reason }, {
                 onSuccess: () => {
@@ -58,7 +58,7 @@ function useDischargeActions() {
                     setRequesting(null);
                     setData<DischargeCollection[]>('/discharges', current => (current ?? []).map(item => item.id === person.id ? { ...item, requestExists: true } : item));
                 },
-                onError: () => { hold(person.id, false); setRequesting(null); messages.show(`Failed to create request to reinstate ${person.name} as a member`); }
+                onError: (error: ApiError) => { hold(person.id, false); setRequesting(null); messages.failed('The reinstate request was not created', { body: serverSaid(error.error, askAdmin), recovery: { label: 'Try again', run: () => { hold(person.id, true); submit(reason, person); } } }); }
             });
         }
     };

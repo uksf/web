@@ -103,7 +103,7 @@ test('deleting a card asks for confirmation first', async ({ page }) => {
     await page.locator('[data-card="c3"]').click();
     const dialog = page.getByRole('dialog', { name: 'Card details' });
     await dialog.getByRole('button', { name: 'Delete' }).click();
-    await expect(page.getByText('Are you sure you want to delete "Replace old boat models"?')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Delete the card Replace old boat models?' })).toBeVisible();
     await page.getByRole('button', { name: 'Cancel' }).click();
     await expect(dialog).toBeVisible();
     expect(sent.some(call => call.method === 'DELETE')).toBe(false);

@@ -4,8 +4,8 @@ import { DialogActions, DialogFrame } from './dialog-frame';
 
 export type MessageDialogProps = {
     title: ReactNode;
-    body?: string;
-    detail?: string;
+    body?: ReactNode;
+    detail?: ReactNode;
     icon?: string;
     tone?: DialogTone;
     closeLabel?: string;

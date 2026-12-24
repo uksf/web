@@ -25,7 +25,7 @@ test('An outdated build with every server stopped updates and reports the new ve
     ]);
     await page.goto('/admin/servers');
     await page.getByRole('button', { name: 'Update' }).click();
-    await expect(page.getByRole('dialog')).toContainText('Version updated from 2.22 to 2.24');
+    await expect(page.getByRole('dialog')).toContainText('Arma server updatedFrom 2.22 to 2.24');
     await expect(page.getByRole('dialog')).toContainText('Success! App 233780 fully installed.');
     expect(recorder.find('GET', '/servers/infrastructure/update')).toHaveLength(1);
     await expect(page.locator('.cmp')).toContainText('Arma version2.24');

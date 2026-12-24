@@ -11,7 +11,7 @@ import { documentPath, foldersPath, rootFolder, useFolders, useRefetch, type Doc
 import { Confirm } from './overlay';
 import './section.css';
 
-type Deleting = { title: string; body: string; path: string } | null;
+type Deleting = { title: string; body: string; action: string; path: string } | null;
 
 function selectionDeleted(path: string, folder: string | null, documentId: string | null, folders: FolderMetadata[]) {
     if (!folder || !documentId) return false;
@@ -46,7 +46,7 @@ export function DocsPage() {
 
     useEffect(() => {
         if (!metadata.isError) return;
-        messages.show(metadata.error?.error ?? 'The document did not load');
+        messages.failed(metadata.error?.error ?? 'The document did not load');
         setParams({}, { replace: true });
     }, [metadata.isError, metadata.error, messages, setParams]);
     const selectedFolder = metadata.data?.folder ?? null;
@@ -61,10 +61,10 @@ export function DocsPage() {
         addDocument: target => setDialog({ kind: 'document', folder: target.id, folderName: target.name, inherited: target.effectivePermissions }),
         addFolder: target => setDialog({ kind: 'folder', parent: target.id, inherited: target.parent === rootFolder ? target.permissions : target.inheritedPermissions }),
         editFolder: target => setDialog({ kind: 'folder', parent: target.parent, id: target.id, name: target.name, owner: target.owner, permissions: target.permissions, inherited: target.inheritedPermissions }),
-        deleteFolder: target => setDeleting({ title: 'Delete folder', body: `Are you sure you want to delete '${target.name}' and all its folders and documents?`, path: `${foldersPath}/${target.id}` }),
+        deleteFolder: target => setDeleting({ title: `Delete the folder ${target.name}?`, body: 'Its folders and documents are deleted too. This cannot be undone', action: 'Delete folder', path: `${foldersPath}/${target.id}` }),
                 editDocument: (target, parent) => setDialog({ kind: 'document', folder: parent.id, folderName: parent.name, id: target.id, name: target.name, owner: target.owner, permissions: target.permissions,
             inherited: target.inheritedPermissions }),
-        deleteDocument: (target, parent) => setDeleting({ title: 'Delete document', body: `Are you sure you want to delete '${target.name}'`, path: documentPath(parent.id, target.id) })
+        deleteDocument: (target, parent) => setDeleting({ title: `Delete the document ${target.name}?`, body: 'This cannot be undone', action: 'Delete document', path: documentPath(parent.id, target.id) })
     };
     const saved = () => {
         const edited = dialog;
@@ -75,7 +75,7 @@ export function DocsPage() {
         setDeleting(null);
         api.request('DELETE', target.path)
             .then(() => { if (selectionDeleted(target.path, folder, documentId, all)) setParams({}); })
-            .catch((error: { error?: string }) => messages.show(error.error ?? 'The delete did not complete'))
+            .catch((error: { error?: string }) => messages.failed(error.error ?? 'The delete did not complete'))
             .finally(reload);
     };
     const toggle = (id: string) => setExpanded(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
@@ -85,7 +85,7 @@ export function DocsPage() {
     const view = metadata.data ? <DocView key={metadata.data.id} metadata={metadata.data} crumb={crumbOf(all, metadata.data)} toc={treeHidden && !phone} /> : null;
     const overlays = <>
         {dialog ? <DocDialog target={dialog} onClose={() => setDialog(null)} onSaved={saved} /> : null}
-        {deleting ? <Confirm title={deleting.title} body={deleting.body} confirm="Delete" onCancel={() => setDeleting(null)} onConfirm={() => remove(deleting)} /> : null}
+        {deleting ? <Confirm title={deleting.title} body={deleting.body} confirm={deleting.action} onCancel={() => setDeleting(null)} onConfirm={() => remove(deleting)} /> : null}
     </>;
 
     if (phone) {

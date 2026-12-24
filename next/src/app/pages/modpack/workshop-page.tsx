@@ -25,7 +25,7 @@ export function WorkshopPage() {
     const [installing, setInstalling] = useState(false);
     const [resolving, setResolving] = useState<WorkshopMod | null>(null);
     const [confirm, setConfirm] = useState<Confirm | null>(null);
-    const fail = (error: { error: string }) => messages.show(error.error);
+    const fail = (error: { error: string }) => messages.failed(error.error);
     const post = (mod: WorkshopMod, action: string) => call.mutate({ method: 'POST', path: `${workshopPath}/${mod.steamId}/${action}`, body: {} }, { onError: fail });
     const setFilter = (value: string) =>
         setParams(
@@ -78,7 +78,7 @@ export function WorkshopPage() {
     const actionsFor = (mod: WorkshopMod): Action[] => {
         const errorActions: Action[] = hasError(mod)
             ? [
-                  { key: 'error', label: 'View error', icon: 'error_outline', text: true, run: () => messages.show(mod.errorMessage || 'Unknown error') },
+                  { key: 'error', label: 'View error', icon: 'error_outline', text: true, run: () => messages.failed(mod.errorMessage || 'Unknown error') },
                   ...(admin ? [{ key: 'retry', label: 'Retry', icon: 'refresh', text: true, run: () => post(mod, 'retry') }] : [])
               ]
             : [];

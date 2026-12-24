@@ -22,7 +22,7 @@ export function DetailsStep({ account }: { account: ApplicantAccount }) {
         setPhase('saving');
         api.request('POST', `/accounts/${account.id}/application`, details).then(
             () => { trackEvent(api, 'application_submitted'); sync(); },
-            error => { setPhase('editing'); messages.show(failure(error, 'Failed to submit application')); }
+            error => { setPhase('editing'); messages.failed(failure(error, 'Failed to submit application')); }
         );
     };
     return <div className="fc">

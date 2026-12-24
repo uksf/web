@@ -62,8 +62,8 @@ test('admin edits board settings and deletes a board from the menu', async ({ pa
     await expect(page.getByRole('menu')).toHaveCount(0);
     await page.getByRole('button', { name: 'Options for Training calendar' }).click();
     await page.getByRole('menuitem', { name: 'Delete' }).click();
-    await expect(page.getByText('Are you sure you want to delete "Training calendar"?')).toBeVisible();
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByRole('dialog', { name: 'Delete the board Training calendar?' })).toBeVisible();
+    await page.getByRole('button', { name: 'Delete board' }).click();
     await expect(page.getByTestId('board-tile')).toHaveCount(7);
     expect(sent.some(call => call.method === 'DELETE' && call.path === '/boards/board-6')).toBe(true);
 });

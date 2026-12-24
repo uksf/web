@@ -43,7 +43,7 @@ export function BoardDialog({ boardId, onClose, onSaved }: { boardId: string | n
     const save = () => {
         if (!ready || busy) return;
         const body = { name: values.name, color: values.color, permissions: { units: values.units, members: values.members, expandToSubUnits: values.expandToSubUnits } };
-        const handlers = { onSuccess: onSaved, onError: (error: { error: string }) => messages.show(error.error) };
+        const handlers = { onSuccess: onSaved, onError: (error: { error: string }) => messages.failed(error.error) };
         if (boardId) update.mutate({ ...body, labels: board.data?.labels ?? [] }, handlers);
         else create.mutate(body, handlers);
     };

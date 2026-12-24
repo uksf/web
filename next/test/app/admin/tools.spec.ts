@@ -52,7 +52,7 @@ test('Trigger Data Export posts an empty body and shows the run; a failure shows
     const { recorder } = await adminApi(page, recorder => [route(recorder, 'post', '/modpack/gamedata/export', () => fail ? apiError('An export is already running', 409) : { runId: 'run-41', version: '5.23.1' }), ...adminHandlers(recorder)]);
     await page.goto('/admin/tools');
     await page.getByRole('button', { name: 'Run Trigger Data Export' }).click();
-    await expect(page.getByRole('dialog')).toContainText('Data export triggered for 5.23.1 (runId: run-41)');
+    await expect(page.getByRole('dialog')).toContainText('Data export startedVersion 5.23.1, run run-41');
     expect(recorder.last('POST', '/modpack/gamedata/export')?.body).toEqual({});
     await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
     fail = true;
@@ -97,8 +97,8 @@ test('Emergency cleanup failure shows the tool name and the API reason', async (
     await page.getByRole('button', { name: 'Run Emergency Cleanup Stuck Builds' }).click();
     await page.getByRole('dialog', { name: 'Run Emergency Cleanup Stuck Builds' }).getByRole('button', { name: 'Run cleanup' }).click();
     const dialog = page.getByRole('dialog');
-    await expect(dialog).toContainText('Emergency Cleanup Stuck Builds');
-    await expect(dialog).toContainText('A build is still writing');
+    await expect(dialog).toContainText('Emergency cleanup did not finish');
+    await expect(dialog).toContainText('The server said: A build is still writing');
 });
 
 test('A super admin impersonates an account and is sent home', async ({ page }) => {

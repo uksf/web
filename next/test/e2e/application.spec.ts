@@ -49,7 +49,7 @@ async function expectUnverifiedSteamReturnRejected(page: Page) {
     });
     const challenge = page.waitForRequest(`${apiUrl}/steamconnection/challenge/**`);
     await page.getByRole('button', { name: 'Connect Steam' }).click();
-    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: 'Continue to Steam' }).click();
     const start = await started;
     const request = await challenge;
     const token = new URL(request.url()).pathname.split('/').pop();
@@ -63,7 +63,7 @@ async function expectUnverifiedSteamReturnRejected(page: Page) {
     await page.goto(`${apiUrl}/steamconnection/success/application/${transaction}?id=${steamId}`);
     await expect(page).toHaveURL(/^http:\/\/localhost:\d+\/application$/);
     expect(new URL(page.url()).origin).toBe(new URL(test.info().project.use.baseURL!).origin);
-    await expect(page.getByRole('dialog')).toContainText('Steam failed to connect');
+    await expect(page.getByRole('dialog')).toContainText('Steam did not connect');
     await page.getByRole('button', { name: 'Close' }).click();
 }
 
@@ -144,7 +144,7 @@ test('an applicant signs up, confirms the email, applies, chats, edits and reset
     await expect(form.getByLabel('How much experience do you have playing Arma?')).toHaveValue('E2E: about 500 hours of co-op.');
     await form.getByRole('checkbox', { name: 'Officer' }).click();
     await form.getByRole('button', { name: 'Update' }).click();
-    await expect(page.getByRole('dialog')).toContainText('Your application was successfully updated');
+    await expect(page.getByRole('dialog')).toContainText('Application updated');
     await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
     await page.reload();
     await page.getByRole('button', { name: 'Edit' }).click();

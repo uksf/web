@@ -114,7 +114,7 @@ test('rename a document and delete a folder with confirmation', async ({ page })
 
     await tree(page).getByRole('button', { name: 'Options for Medical' }).click();
     await page.getByRole('menuitem', { name: 'Delete folder' }).click();
-    await expect(page.getByText("Are you sure you want to delete 'Medical' and all its folders and documents?")).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Delete the folder Medical?' })).toBeVisible();
     await page.locator('.info-confirm').getByRole('button', { name: 'Delete' }).click();
     await expect(tree(page).getByRole('button', { name: 'Medical', exact: true })).toHaveCount(0);
     await expect(page).toHaveURL(/\/information\/docs$/);

@@ -34,7 +34,7 @@ export function useIsAdmin(): boolean {
 
 export function useShowError() {
     const { messages } = useCore();
-    return (error: unknown) => messages.show(isApiError(error) && error.error ? error.error : 'The change was not saved');
+    return (error: unknown) => messages.failed(isApiError(error) && error.error ? error.error : 'The change was not saved');
 }
 
 export function barWidth(count: number, most: number): number {

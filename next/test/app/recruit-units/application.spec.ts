@@ -68,7 +68,7 @@ test('an accepted member can be reset to candidate after confirming', async ({ p
     await expect(page.getByTestId('application-dates')).toContainText('Accepted27 Nov 2026');
     await expect(page.getByTestId('application-dates')).toContainText('Took3 days');
     await page.getByRole('button', { name: 'Reset to candidate' }).click();
-    await page.getByRole('dialog', { name: 'Reset Zach Quarry to a candidate?' }).getByRole('button', { name: 'Reset to candidate' }).click();
+    await page.getByRole('dialog', { name: 'Reset Zach Quarry to a Candidate?' }).getByRole('button', { name: 'Reset to Candidate' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Zach QuarryWaiting');
     expect(api.sent.at(-1)).toEqual({ method: 'POST', path: '/recruitment/applications/zach', body: { updatedState: 2 } });
 });

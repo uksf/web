@@ -59,7 +59,7 @@ export function useTrainingWrites() {
                     else {
                         done();
                         const reason = isApiError(error) && error.error ? error.error : error instanceof Error ? error.message : 'Request failed';
-                        messages.show(`${draft.name} was created, but its list or category could not be updated: ${reason}. Refresh before retrying.`);
+                        messages.failed(`${draft.name} was created, but its list or category could not be updated: ${reason}. Refresh before retrying.`);
                     }
                 } finally { setPending(false); }
             })();

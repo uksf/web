@@ -62,7 +62,7 @@ export function ServersPage() {
         if (!enabled) return;
         const before = installed.data?.installedVersion;
         setPending(true);
-        api.request<Update>('GET', '/servers/infrastructure/update').then(result => { setPending(false); messages.show(`Version updated from ${before} to ${result.newVersion}\nUpdate output:\n\n${result.updateOutput}`); reload(); }, (error: ApiError) => { setPending(false); messages.show(error.error); reload(); });
+        api.request<Update>('GET', '/servers/infrastructure/update').then(result => { setPending(false); messages.done('Arma server updated', { body: `From ${before} to ${result.newVersion}`, detail: result.updateOutput }); reload(); }, (error: ApiError) => { setPending(false); messages.failed(error.error); reload(); });
     };
     const button = <button type="button" className={blocked ? 'gd off' : 'gd'} disabled={!enabled} onClick={update}>{busy ? 'Updating…' : forced && !required ? 'Force update' : 'Update'}</button>;
     return <AdminPage tab="Arma server"><div className="pn st">

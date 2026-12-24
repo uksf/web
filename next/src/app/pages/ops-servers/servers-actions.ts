@@ -14,7 +14,7 @@ export type ServerDialog =
     | { kind: 'killAll'; targets: TrackedProcess[] }
     | { kind: 'stopAll'; targets: GameServer[] }
     | { kind: 'report'; report: MissionReport; rest: MissionReport[] }
-    | { kind: 'mixed'; files: File[] };
+    | { kind: 'mixed'; files: File[]; skipped: number };
 
 type Update = (change: (current: GameServersUpdate) => GameServersUpdate) => void;
 
@@ -64,7 +64,7 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
     };
     const prepareKillAll = async () => {
         try { setDialog({ kind: 'killAll', targets: await listTargets() }); }
-        catch (error) { messages.show(errorText(error, 'The running instances could not be listed')); }
+        catch (error) { messages.failed(errorText(error, 'The running instances could not be listed')); }
     };
     const postKillAll = async (targets: TrackedProcess[]) => {
         setPending(current => [...current, 'all']);
@@ -72,14 +72,14 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
             await send(`/gameservers/killall?confirmDataLoss=${servers.some(isSaving)}`, targets);
             refetch();
         } catch (error) {
-            if (!staleKill(error)) { messages.show(errorText(error, 'The instances were not killed')); return; }
+            if (!staleKill(error)) { messages.failed(errorText(error, 'The instances were not killed')); return; }
             try { setDialog({ kind: 'killAll', targets: await listTargets() }); }
-            catch (next) { messages.show(errorText(next, 'The running instances could not be listed')); }
+            catch (next) { messages.failed(errorText(next, 'The running instances could not be listed')); }
         } finally { setPending(current => current.filter(item => item !== 'all')); }
     };
     const busy = async (id: string, work: () => Promise<unknown>) => {
         setPending(current => [...current, id]);
-        try { await work(); refetch(); } catch (error) { messages.show(errorText(error, 'An error occurred')); } finally { setPending(current => current.filter(item => item !== id)); }
+        try { await work(); refetch(); } catch (error) { messages.failed(errorText(error, 'An error occurred')); } finally { setPending(current => current.filter(item => item !== id)); }
     };
     const prepareStopAll = () => {
         const targets = serversToStop(servers);
@@ -91,8 +91,8 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
         const unnamed = stopped.filter(({ id }) => !targets.some(server => server.id === id)).map(({ name }) => name);
         const also = unnamed.length ? `${joinNames(unnamed)} ${unnamed.length === 1 ? 'was' : 'were'} also stopped` : '';
         if (notStopped.length) onNotStopped({ refused: notStopped, also });
-        else if (also) messages.show(also);
-        else if (!stopped.length) messages.show('No server was stopped');
+        else if (also) messages.failed(also);
+        else if (!stopped.length) messages.attention('No server was stopped');
     };
     const launch = async (server: GameServer, mission: Mission) => {
         setPending(current => [...current, server.id]);
@@ -106,7 +106,7 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
             const reports = isApiError(error) && error.statusCode === 400 && error.detailCode === 1 && error.validation ? error.validation.reports.filter(isReport) : null;
             const result = reports ? launchResult(mission, reports, true) : undefined;
             if (result) setResults(current => ({ ...current, [server.id]: result }));
-            else messages.show(errorText(error, 'The server did not launch'));
+            else messages.failed(errorText(error, 'The server did not launch'));
         } finally {
             setPending(current => current.filter(item => item !== server.id));
         }
@@ -136,7 +136,7 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
             const [first, ...rest] = response.missionReports;
             if (first) setDialog({ kind: 'report', report: first, rest });
         } catch (error) {
-            messages.show(errorText(error, 'Max size for all selected files is 50MB'));
+            messages.failed(errorText(error, 'Max size for all selected files is 50MB'));
         } finally {
             setUploading(false);
         }
@@ -144,8 +144,8 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
     const dropFiles = (files: File[]) => {
         const pbos = files.filter(file => /\.pbo$/i.test(file.name));
         if (!files.length) return;
-        if (!pbos.length) messages.show('None of those files are PBO files');
-        else if (pbos.length < files.length) setDialog({ kind: 'mixed', files: pbos });
+        if (!pbos.length) messages.attention('None of those files are PBO files', { icon: 'block', body: 'Drop .pbo mission files only' });
+        else if (pbos.length < files.length) setDialog({ kind: 'mixed', files: pbos, skipped: files.length - pbos.length });
         else void upload(pbos);
     };
     const move = (from: number, to: number) => {
@@ -155,9 +155,9 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
             list.splice(to, 0, moved);
             return { ...current, servers: list };
         });
-        order.mutateAsync({ previousIndex: from, newIndex: to }).catch(error => { messages.show(errorText(error, 'The order could not be saved')); refetch(); });
+        order.mutateAsync({ previousIndex: from, newIndex: to }).catch(error => { messages.failed(errorText(error, 'The order could not be saved')); refetch(); });
     };
-    const toggleControl = (disabled: boolean) => send('/gameservers/disabled', { state: !disabled }).then(refetch).catch(error => messages.show(errorText(error, 'An error occurred')));
+    const toggleControl = (disabled: boolean) => send('/gameservers/disabled', { state: !disabled }).then(refetch).catch(error => messages.failed(errorText(error, 'An error occurred')));
     const openDialog = (next: Exclude<ServerDialog, { kind: 'kill' }> | { kind: 'kill'; server: GameServer } | null) => {
         if (next?.kind === 'kill') setDialog({ kind: 'kill', server: next.server, seen: copyProcess(next.server) });
         else setDialog(next);

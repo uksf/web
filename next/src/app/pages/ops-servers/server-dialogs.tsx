@@ -1,6 +1,6 @@
 import { ConfirmDialog, KillAllDialog, NoticeDialog } from './dialogs';
 import type { NotStopped, ServerDialog } from './servers-actions';
-import { killAllMessage, killMessage, stopAllMessage, stopMessage, type GameServer } from './servers-model';
+import { killAllMessage, killMessage, mixedUploadMessage, stopAllMessage, stopMessage, type GameServer } from './servers-model';
 
 export function NotStoppedDialog({ result, onClose }: { result: NotStopped; onClose: () => void }) {
     const { refused, also } = result;
@@ -14,12 +14,11 @@ export function ServerDialogs({ dialog, servers, onCancel, onConfirm }: { dialog
     if (dialog.kind === 'killAll') return <KillAllDialog count={dialog.targets.length} targets={dialog.targets} message={killAllMessage(servers, dialog.targets.length)} onCancel={onCancel} onKill={onConfirm} />;
     if (dialog.kind === 'stop') return <ConfirmDialog confirm={{ icon: 'stop_circle', ...stopMessage(dialog.server), action: 'Stop server' }} onCancel={onCancel} onConfirm={onConfirm} />;
     if (dialog.kind === 'stopAll') return <ConfirmDialog confirm={{ icon: 'stop_circle', ...stopAllMessage(dialog.targets) }} onCancel={onCancel} onConfirm={onConfirm} />;
-    if (dialog.kind === 'kill') return <ConfirmDialog confirm={{ icon: 'dangerous', ...killMessage(dialog.server), action: 'Kill server' }} onCancel={onCancel} onConfirm={onConfirm} />;
+    if (dialog.kind === 'kill') return <ConfirmDialog confirm={{ icon: 'dangerous', ...killMessage(dialog.server) }} onCancel={onCancel} onConfirm={onConfirm} />;
     if (dialog.kind === 'delete') return <ConfirmDialog confirm={{ icon: 'delete_outline', title: `Delete ${dialog.server.name}?`,
         lead: `Deletes the ${dialog.server.name} server and its settings`, detail: 'Mission files stay', action: 'Delete server', actionIcon: 'delete_outline' }}
         onCancel={onCancel} onConfirm={onConfirm} />;
-    if (dialog.kind === 'mixed') return <ConfirmDialog confirm={{ icon: 'upload_file', title: 'Some of those files are not PBOs',
-        lead: 'Upload only these files?', detail: dialog.files.map(file => file.name).join(', '), action: 'Upload' }}
+    if (dialog.kind === 'mixed') return <ConfirmDialog confirm={{ icon: 'upload_file', ...mixedUploadMessage(dialog.files, dialog.skipped) }}
         onCancel={onCancel} onConfirm={onConfirm} />;
     if (dialog.kind !== 'report') return null;
     const { report } = dialog;

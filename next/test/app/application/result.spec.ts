@@ -74,7 +74,7 @@ test('an applicant edits the submitted application', async ({ page }) => {
     await expect(update).toBeDisabled();
     await form.getByRole('checkbox', { name: 'Officer' }).click();
     await update.click();
-    await expect(page.getByRole('dialog')).toContainText('Your application was successfully updated');
+    await expect(page.getByRole('dialog')).toContainText('Application updated');
     expect(called(calls, 'PUT', '/accounts/applicant-1/application')[0].body).toEqual({ name: '', armaExperience: 'Around 2,000 hours, mostly co-op and some public milsim servers.', unitsExperience: 'No', background: 'Software tester from Leeds. I play most evenings and I like slow, planned operations.', militaryExperience: false, reference: 'Reddit', rolePreferences: ['NCO', 'Officer', 'Medic'] });
 });
 

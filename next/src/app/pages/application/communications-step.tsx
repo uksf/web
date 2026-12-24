@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import type { ApiClient } from '../../../core/api';
 import { useAuth } from '../../../core/auth-context';
 import { PageLoading } from '../../states';
 import { useCore } from '../../core-context';
+import { isApiError } from '../../query';
+import { connectionDone, connectionFailed } from '../../messages';
 import { startSteamConnection } from '../../steam-connection';
-import { discordInviteUrl, failure, nextPlatform, type ApplicantAccount, type Platform } from './application-data';
+import { discordInviteUrl, nextPlatform, type ApplicantAccount, type Platform } from './application-data';
 import type { Confirmation } from './application-dialog';
 import { Help, StepHead } from './application-parts';
 import { TeamspeakConnect } from './teamspeak-connect';
@@ -16,10 +19,9 @@ const heads: Record<Platform, { step: string; next: string; bar: string; title: 
     discord: { step: 'Step 4 of 5 · Discord, 3 of 3', next: 'Next: Details', bar: '77%', title: 'Connect Discord' }
 };
 
-const connectText = {
-    steam: 'You will go to steamcommunity.com to sign in. We can only see your Steam User ID. We can read no more information about your account than this',
-    discord: 'You will go to discord.com to sign in. We can only see your Discord User ID. We can read no more information about your account than this. We will automatically add you to our Discord server'
-};
+const connectSites = { steam: ['Steam', 'steamcommunity.com'], discord: ['Discord', 'discord.com'] } as const;
+
+const startDiscordConnection = (api: ApiClient) => window.location.assign(`${api.apiUrl}/discordconnection/application?returnOrigin=${encodeURIComponent(window.location.origin)}`);
 
 export function useConnectReturn(setConfirmation: (value: Confirmation) => void): boolean {
     const { api, messages } = useCore();
@@ -36,12 +38,13 @@ export function useConnectReturn(setConfirmation: (value: Confirmation) => void)
         const platform = steamId ? 'Steam' : 'Discord';
         const id = steamId ?? discordId ?? '';
         const finish = (after: () => void) => auth.refresh().finally(() => { navigate('/application', { replace: true }); setPending(false); after(); });
-        if (id === 'fail') { void finish(() => messages.show(`${platform} failed to connect`)); return; }
+        const failed = (reason?: string) => finish(() => connectionFailed(messages, platform, reason, () => steamId ? startSteamConnection(api, true, messages) : startDiscordConnection(api)));
+        if (id === 'fail') { void failed(); return; }
         const added = params.get('added') === 'true';
         api.request('POST', steamId ? `/steamcode/${id}` : `/discordcode/${id}`, { code: params.get('validation') }).then(() => finish(() => {
-            if (steamId || added) messages.show(`${platform} successfully connected`);
-            else setConfirmation({ title: 'Discord successfully connected', body: "We were unable to add you to our Discord server. Please join by pressing 'Join Discord'", confirmLabel: 'Join Discord', icon: 'forum', onConfirm: () => window.open(discordInviteUrl, '_blank') });
-        }), error => finish(() => messages.show(failure(error, `${platform} failed to connect`))));
+            if (steamId || added) connectionDone(messages, platform);
+            else setConfirmation({ title: 'Join our Discord server', body: 'Discord is connected, but we could not add you to our server', confirmLabel: 'Join Discord', icon: 'forum', onConfirm: () => window.open(discordInviteUrl, '_blank') });
+        }), error => failed(isApiError(error) ? error.error : undefined));
     }, []);
     return pending;
 }
@@ -58,16 +61,13 @@ export function CommunicationsStep({ account, pending, setConfirmation }: { acco
     const { api, messages } = useCore();
     const auth = useAuth();
     const platform = nextPlatform(account);
-    const connect = (target: 'steam' | 'discord') => setConfirmation({
-        title: `Connect ${target === 'steam' ? 'Steam' : 'Discord'}`, body: connectText[target], confirmLabel: 'Continue', icon: target === 'steam' ? 'sports_esports' : 'forum',
-        onConfirm: () => {
-            if (target === 'discord') {
-                window.location.assign(`${api.apiUrl}/discordconnection/application?returnOrigin=${encodeURIComponent(window.location.origin)}`);
-                return;
-            }
-            startSteamConnection(api, true, message => messages.show(message));
-        }
-    });
+    const connect = (target: 'steam' | 'discord') => {
+        const [service, site] = connectSites[target];
+        setConfirmation({
+            title: `Continue to ${service}?`, body: `You sign in on ${site}, then come back here`, confirmLabel: `Continue to ${service}`, icon: 'open_in_new',
+            onConfirm: () => target === 'steam' ? startSteamConnection(api, true, messages) : startDiscordConnection(api)
+        });
+    };
     const head = pending || !platform ? { step: 'Step 4 of 5', next: 'Next: Steam', bar: '70%', title: 'Communications' } : heads[platform];
     return <div className="fc">
         <StepHead {...head} lead={lead} />

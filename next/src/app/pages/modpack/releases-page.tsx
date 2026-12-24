@@ -113,7 +113,7 @@ export function ReleasesPage() {
             );
     }, [query.data, phone, selected?.version, param]);
     const openNew = () => {
-        if (!query.data?.length) messages.show("Can't create a new release, no previous releases were found");
+        if (!query.data?.length) messages.attention('No previous release', { body: 'You can only create a new release after the first one exists' });
         else setCreating(true);
     };
     const created = (version: string) => void query.refetch().then(() => select(version));

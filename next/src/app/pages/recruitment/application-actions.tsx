@@ -54,7 +54,7 @@ export function RecruiterSelect({ application, busy, phone, onAssign }: { applic
 
 const confirmText = {
     reject: (name: string) => ({ title: `Reject ${name}?`, body: `${name.split(' ')[0]} sees Rejected on the application. They can still reply in the chat`, icon: 'person_off', label: 'Reject application' }),
-    reset: (name: string) => ({ title: `Reset ${name} to a candidate?`, body: 'This removes any rank, unit and role assignments', icon: 'restart_alt', label: 'Reset to candidate' })
+    reset: (name: string) => ({ title: `Reset ${name} to a Candidate?`, body: 'This removes their rank, unit and role assignments', icon: 'restart_alt', label: 'Reset to Candidate' })
 };
 
 export function ConfirmDialog({ confirm, onCancel, onConfirm }: { confirm: Confirm; onCancel: () => void; onConfirm: () => void }) {

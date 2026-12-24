@@ -32,9 +32,9 @@ const hint = <p className="hint3"><code>---</code> on its own line starts a new 
 function useSend() {
     const { api, messages: dialog } = useCore();
     const [pending, setPending] = useState(false);
-    const send = async (steps: () => Promise<void>) => {
+    const send = async (steps: () => Promise<void>, done?: string) => {
         setPending(true);
-        try { await steps(); } catch (error) { dialog.show((error as ApiError).error || 'The request failed'); } finally { setPending(false); }
+        try { await steps(); if (done) dialog.done(done); } catch (error) { dialog.failed((error as ApiError).error || 'The request failed'); } finally { setPending(false); }
     };
     return { api, pending, send };
 }
@@ -44,8 +44,8 @@ function Editor({ channel, onSaved }: { channel: ChannelContent; onSaved: (saved
     const [content, setContent] = useState(channel.content);
     const { api, pending, send } = useSend();
     const body = { channelId: channel.channelId, name, content };
-    const save = () => send(async () => onSaved(await api.request<ChannelContent>('PUT', `${path}/${channel.id}`, body)));
-    const publish = () => send(async () => { onSaved(await api.request<ChannelContent>('PUT', `${path}/${channel.id}`, body)); onSaved(await api.request<ChannelContent>('POST', `${path}/${channel.id}/publish`, {})); });
+    const save = () => send(async () => onSaved(await api.request<ChannelContent>('PUT', `${path}/${channel.id}`, body)), 'Channel content saved');
+    const publish = () => send(async () => { onSaved(await api.request<ChannelContent>('PUT', `${path}/${channel.id}`, body)); onSaved(await api.request<ChannelContent>('POST', `${path}/${channel.id}/publish`, {})); }, 'Published to Discord');
     return <div className="pn cp">
         <div className="cph"><b>{channel.name}</b><span className="f" />{channel.publishedAt ? <span className="pill pub"><i className="mi">check</i>{`Published ${longDate(channel.publishedAt)}`}</span> : <span className="pill not"><i className="mi">schedule</i>Not published</span>}</div>
         <div className="kv2"><span>Channel</span><span className="mono">{channel.channelId}</span><span>Messages</span><span>{channel.messageIds.length}</span></div>

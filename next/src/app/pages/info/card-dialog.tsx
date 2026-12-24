@@ -81,8 +81,8 @@ export function CardDialog({ board, card, column, phone, onClose, onChanged }: {
     const ready = !!values.title.trim() && changed(values, card) && !busy;
     const fail = (error: { error?: string; statusCode?: number }) => {
         setBusy(false);
-        if (error.statusCode === 404) { messages.show('This card was deleted'); onChanged(); return; }
-        messages.show(error.error ?? 'The change was not saved');
+        if (error.statusCode === 404) { messages.failed('This card was deleted'); onChanged(); return; }
+        messages.failed(error.error ?? 'The change was not saved');
     };
     const save = () => {
         if (!ready) return;
@@ -128,6 +128,6 @@ export function CardDialog({ board, card, column, phone, onClose, onChanged }: {
                         <div className="dft"><button className="dl" type="button" disabled={busy} onClick={() => setConfirming(true)}><i className="mi" aria-hidden="true">delete</i>Delete</button><span className="f" />
                 <button className={`gd${ready ? '' : ' off2'}`} type="button" disabled={!ready} onClick={save}>Save</button></div>
         </Modal>
-        {confirming ? <Confirm title="Delete card" body={`Are you sure you want to delete "${card.title}"?`} confirm="Delete" onCancel={() => setConfirming(false)} onConfirm={remove} /> : null}
+        {confirming ? <Confirm title={`Delete the card ${card.title}?`} body="This cannot be undone" confirm="Delete card" onCancel={() => setConfirming(false)} onConfirm={remove} /> : null}
     </>;
 }

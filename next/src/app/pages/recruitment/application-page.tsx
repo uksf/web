@@ -26,7 +26,7 @@ function useActions(id: string) {
     useHub('all', { ReceiveAccountUpdate: refresh }, refresh);
     const state = useApiMutation<{ updatedState: ApplicationStateValue }>('POST', paths.application(id));
     const assign = useApiMutation<{ newRecruiter: string }>('POST', `${paths.application(id)}/recruiter`);
-    const failed = (error: { error?: string }) => messages.show(error.error || 'The change was not saved');
+    const failed = (error: { error?: string }) => messages.failed(error.error || 'The change was not saved');
     return {
         busy: state.isPending || assign.isPending,
         onState: (updatedState: ApplicationStateValue) => state.mutate({ updatedState }, { onError: failed }),

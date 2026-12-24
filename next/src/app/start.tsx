@@ -29,7 +29,7 @@ export function startApp(root: Root) {
         onStorage: listener => { window.addEventListener('storage', listener); },
         navigate: path => void router.navigate(path),
         forbidden: () => {
-            void router.navigate(parentPath(window.location.pathname)).then(() => messages.show(forbiddenMessage));
+            void router.navigate(parentPath(window.location.pathname)).then(() => messages.attention(forbiddenMessage, { icon: 'block' }));
         }
     }).then(core => {
         const app: AppCore = { ...core, hubs: new HubRegistry(core.connectHub), messages };
