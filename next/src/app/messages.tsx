@@ -10,7 +10,7 @@ export type Message = MessageOptions & { title: string; tone: DialogTone };
 
 export const askAdmin = 'If it fails again, ask an admin';
 export function serverSaid(error: unknown, fallback: string): string {
-    if (!isApiError(error) || !error.error) return fallback;
+    if (!isApiError(error) || !error.error || error.noReason) return fallback;
     return error.statusCode === 0 ? error.error : `The server said: ${error.error}`;
 }
 

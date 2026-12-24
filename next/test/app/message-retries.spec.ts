@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { adminHandlers } from './admin/admin-handlers';
 import { adminApi, apiError, route } from './admin/admin-mocks';
 import { openApplication } from './application/fixtures';
-import { apiUrl, mockApi } from './mock-api';
+import { accounts, apiUrl, mockApi } from './mock-api';
 import { personnelMocks } from './personnel/personnel-mocks';
 import { mockProfile } from './profile/profile-mock';
 
@@ -147,4 +147,47 @@ test('a lost connection is not reported as something the server said', async ({ 
     const dialog = page.getByRole('dialog', { name: 'Discord roles did not load' });
     await expect(dialog).toContainText('Network error - unable to reach the server');
     await expect(dialog).not.toContainText('The server said');
+});
+
+for (const [given, reply] of [
+    ['no body', () => new HttpResponse(null, { status: 500, statusText: 'Internal Server Error' })],
+    ['a proxy page', () => new HttpResponse('<h1>Bad gateway</h1>', { status: 502, headers: { 'Content-Type': 'text/html' } })]
+] as const) {
+    test(`a failure with ${given} shows the tool's own advice, not made-up server text`, async ({ page }) => {
+        await adminApi(page, recorder => [http.get(`${apiUrl}/discord/roles`, reply), ...adminHandlers(recorder)]);
+        await page.goto('/admin/tools');
+        await page.getByRole('button', { name: 'Run Get Discord Roles' }).click();
+        const dialog = page.getByRole('dialog', { name: 'Discord roles did not load' });
+        await expect(dialog).toContainText('If it fails again, ask an admin');
+        await expect(dialog).not.toContainText('The server said');
+    });
+}
+
+async function toolsWithAccountSwitch(page: Page, reply: () => Promise<Response>) {
+    let account = accounts.admin;
+    const { hubs } = await adminApi(page, recorder => [http.get(`${apiUrl}/accounts`, () => HttpResponse.json(account)), http.get(`${apiUrl}/discord/roles`, reply), ...adminHandlers(recorder)]);
+    await page.goto('/admin/tools');
+    await page.getByRole('button', { name: 'Run Get Discord Roles' }).click();
+    return async () => {
+        await expect.poll(() => hubs.connected('account')).toBe(true);
+        account = { ...accounts.admin, id: 'admin-2', displayName: 'Cpl.Whitlock.S', firstname: 'Sam', lastname: 'Whitlock' };
+        hubs.send('account', 'ReceiveAccountUpdate');
+        await expect(page.locator('.app-profile .av')).toHaveText('SW');
+        await expect(page).toHaveURL(/\/admin\/tools$/);
+    };
+}
+
+test('a tool that fails after the account changes offers no retry', async ({ page }) => {
+    const { gate, release } = held();
+    const switchAccount = await toolsWithAccountSwitch(page, async () => { await gate; return failure('Late'); });
+    await switchAccount();
+    release();
+    await expect(page.getByRole('dialog', { name: 'Discord roles did not load' }).getByRole('button')).toHaveText(['Close']);
+});
+
+test('an open failure closes when the account changes', async ({ page }) => {
+    const switchAccount = await toolsWithAccountSwitch(page, async () => failure('Down'));
+    await expect(again(page)).toBeVisible();
+    await switchAccount();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
 });
