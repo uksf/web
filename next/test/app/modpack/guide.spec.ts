@@ -49,7 +49,7 @@ test('the phone guide steps through one step at a time', async ({ page }) => {
     await expect(guide).toContainText('Step 7 of 9');
 });
 
-for (const height of [600, 560]) test(`guide screenshots stay readable at 1024x${height}`, async ({ page }) => {
+for (const height of [560, 600, 640, 680]) test(`guide screenshots stay readable at 1024x${height}`, async ({ page }) => {
     await page.setViewportSize({ width: 1024, height });
     await mockModpack(page, 'member');
     await page.goto('/modpack/guide');
@@ -57,6 +57,12 @@ for (const height of [600, 560]) test(`guide screenshots stay readable at 1024x$
     for (let step = 1; step <= 9; step++) {
         await expect(guide).toContainText(`Step ${step} of 9`);
         for (const image of await guide.getByRole('img').all()) expect((await image.boundingBox())!.height, `step ${step}`).toBeGreaterThan(100);
-        if (step < 9) await guide.getByRole('button', { name: 'Next' }).click();
+        const next = guide.getByRole('button', { name: 'Next' });
+        const panel = await page.getByTestId('modpack').boundingBox();
+        const button = await next.boundingBox();
+        expect(button!.y + button!.height, `Next on step ${step}`).toBeLessThanOrEqual(Math.min(height, panel!.y + panel!.height));
+        expect(await guide.getByRole('region').evaluate(body => body.scrollTop), `step ${step} starts at the top`).toBe(0);
+        await guide.getByRole('region').evaluate(body => { body.scrollTop = body.scrollHeight; });
+        if (step < 9) await next.click();
     }
 });

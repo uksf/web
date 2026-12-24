@@ -70,7 +70,7 @@ body.mpk-open { overflow: hidden; }
 .modpack:has(.guide-step) { flex: 1 0 100%; overflow: auto; }
 .modpack:has(.guide-step) .mgx { flex: 1; min-height: 0; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
 .modpack:has(.guide-step) .mgidx { max-height: 100%; overflow: auto; }
-.guide-step { flex: 1; min-height: 29rem; display: flex; flex-direction: column; gap: 12px; }
+.guide-step { flex: 1; min-height: 16rem; display: flex; flex-direction: column; gap: 12px; }
 .guide-step-top { display: flex; align-items: center; gap: 14px; }
 .guide-step-top .hd { margin: 0; }
 .guide-step-top small { color: var(--dust); font-size: 13px; }
@@ -92,3 +92,4 @@ body.mpk-open { overflow: hidden; }
 .mpk button.shot:hover { box-shadow: inset 0 0 0 1px var(--brass); }
 .mpk button.shot > span { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px; background: rgba(12,11,9,.82); color: var(--dust); font-size: 12px; text-align: center; }
 .modpack .guide-step > .mgi { flex: none; }
+@media (max-height: 700px) { .modpack .guide-step > .mgi { padding: 8px 20px; } }

@@ -160,15 +160,18 @@ test('editable info fields show a focus indicator on desktop and phone', async (
     expect(phoned.outline === 'none' && phoned.shadow === 'none').toBe(false);
 });
 
-test('a touch screen shows the document row buttons beside the folder name', async ({ browser }) => {
-    const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+for (const [name, options] of [['phone', { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true }], ['touch laptop', { viewport: { width: 1024, height: 768 }, hasTouch: true }]] as const)
+test(`a ${name} shows the document row buttons beside the folder and document names`, async ({ browser }) => {
+    const context = await browser.newContext(options);
     const page = await context.newPage();
     await mockInfo(page, 'admin');
     await page.goto('/information/docs');
-    const row = page.locator('.tf:has(.ta)').first();
-    await expect(row.locator('.ta')).toHaveCSS('opacity', '1');
-    const name = await row.locator('.tt span').boundingBox();
-    const actions = await row.locator('.ta').boundingBox();
-    expect(name!.x + name!.width).toBeLessThanOrEqual(actions!.x);
+    const folder = page.locator('.tf:has(.ta):has(.tt[aria-expanded])').first();
+    if (await folder.locator('.tt').getAttribute('aria-expanded') === 'false') await folder.locator('.tt').tap();
+    for (const [row, label] of [[folder, '.tt'], [page.locator('.td:has(.ta)').first(), 'a']] as const) {
+        await expect(row.locator('.ta')).toHaveCSS('opacity', '1');
+        const text = await row.locator(label).evaluate(element => element.getBoundingClientRect().right - parseFloat(getComputedStyle(element).paddingRight));
+        expect(text).toBeLessThanOrEqual((await row.locator('.ta').boundingBox())!.x);
+    }
     await context.close();
 });

@@ -121,7 +121,7 @@ function DesktopGuide() {
                 {help ? (
                     <Troubleshooting />
                 ) : (
-                    <section className="guide-step-body" aria-labelledby="guide-step-title">
+                    <section className="guide-step-body" aria-labelledby="guide-step-title" key={step.title}>
                         <ul>
                             {step.items.map((item) => (
                                 <Item text={item} key={item} />
@@ -134,7 +134,7 @@ function DesktopGuide() {
                                 </a>
                             </div>
                         ) : null}
-                        <Shots step={step} key={step.title} />
+                        <Shots step={step} />
                     </section>
                 )}
                 <div className="guide-nav">
