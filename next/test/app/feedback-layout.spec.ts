@@ -65,9 +65,31 @@ test('opening a discharge or an LOA keeps the title row in place and shows the d
         await expect(title).toHaveAttribute('aria-expanded', 'true');
         expect(await box(label), path).toEqual(before);
     }
-    const detail = page.getByTestId('loa-detail');
-    await expect(detail.locator('dt')).toHaveText(['Requested', 'Away', 'Reason']);
-    await expect(detail).toContainText('24 days');
+});
+
+for (const width of [1470, 800]) test(`an open LOA on the chart shows its card, and an open past LOA lines its details up with its row at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.clock.setFixedTime(new Date('2026-10-26T12:00:00Z'));
+    await mockApi(page, { role: 'admin', extra: personnelMocks().handlers });
+    await page.goto('/personnel/loas');
+    const [card, detail] = [page.getByTestId('loa-card'), page.getByTestId('loa-detail')];
+    await page.getByTestId('loa-gantt').getByRole('button', { name: /Cpl\.Whitlock\.S/ }).click();
+    await expect(card).toContainText('Requested');
+    await expect(card.getByRole('button', { name: 'Delete' })).toBeVisible();
+    expect((await box(card)).width).toBe(460);
+    await expect(detail).toHaveCount(0);
+    const past = page.getByRole('region', { name: 'Past LOAs' });
+    const row = past.getByRole('button', { expanded: false }).and(past.locator('.lrow')).first();
+    const title = past.locator('.lrow').first().locator('b');
+    await row.scrollIntoViewIfNeeded();
+    const before = await box(title);
+    await row.click();
+    expect(await box(title)).toEqual(before);
+    await expect(detail.locator('dt')).toHaveText(['Requested', 'Reason']);
+    const [dates, name] = [await box(past.locator('.p4d').first()), before];
+    expect((await box(detail.locator('dt').first())).x).toBe(dates.x);
+    expect((await box(detail.locator('dt').last())).x).toBe(name.x);
+    expect((await box(detail)).width).toBe((await box(past.locator('.lrow').first())).width);
 });
 
 test('the campaigns list has no campaign picker, and a campaign with no operations has no operation picker', async ({ page }) => {

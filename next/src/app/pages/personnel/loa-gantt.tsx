@@ -1,5 +1,5 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
-import { dayOf, range, requested } from './loa-dates';
+import { requested } from './loa-dates';
 import type { Gantt, GanttBar, Loa, Strips, Tag } from './loa-timeline';
 
 export type RowAccess = { canView: (loa: Loa) => boolean; canDelete: (loa: Loa) => boolean };
@@ -23,22 +23,8 @@ function Name({ loa, selection }: { loa: Loa; selection: Selection }) {
     return <button type="button" className="qname" aria-expanded={selection.open === loa.id} onClick={() => selection.onToggle(loa.id)}><b>{loa.name}</b></button>;
 }
 
-const days = (count: number) => `${count} day${count === 1 ? '' : 's'}`;
-
-export function LoaDetail({ loa, onDelete }: { loa: Loa; onDelete?: () => void }) {
-    const [start, end] = [dayOf(loa.start), dayOf(loa.end)];
-    return <div className="loa-detail" data-testid="loa-detail">
-        <dl>
-            <div><dt>Requested</dt><dd>{requested(loa.submitted)}</dd></div>
-            <div><dt>Away</dt><dd>{range(start, end)}<small>{days(end - start + 1)}</small></dd></div>
-            <div><dt>Reason</dt><dd>{loa.reason}</dd></div>
-        </dl>
-        {onDelete ? <button type="button" className="gb p4del" onClick={onDelete}><i className="mi" aria-hidden="true">delete_outline</i>Delete</button> : null}
-    </div>;
-}
-
-function Detail({ loa, selection }: { loa: Loa; selection: Selection }) {
-    return <LoaDetail loa={loa} onDelete={selection.access.canDelete(loa) ? () => selection.onDelete(loa) : undefined} />;
+function LoaCard({ loa, selection }: { loa: Loa; selection: Selection }) {
+    return <span className="qcard" data-testid="loa-card"><div className="qcd"><div><span className="k2">Requested</span><span>{requested(loa.submitted)}</span></div><div className="p4why"><span className="k2">Reason</span><span>{loa.reason}</span></div>{selection.access.canDelete(loa) ? <button type="button" className="gb p4del" onClick={() => selection.onDelete(loa)}><i className="mi" aria-hidden="true">delete_outline</i>Delete</button> : null}</div></span>;
 }
 
 function Bar({ bar }: { bar: GanttBar }) {
@@ -51,7 +37,7 @@ export function LoaGantt({ gantt, label, selection }: { gantt: Gantt; label: str
     for (const row of gantt.rows) {
         const open = selection.open === row.loa.id;
         rows.push(<div className={['lrow s42 p0 p4gr', open ? 'on' : '', row.dim ? 'qdim' : ''].filter(Boolean).join(' ')} key={row.loa.id}><span className="p4gn"><Name loa={row.loa} selection={selection} /></span><span className="p4gt">{row.bar ? <Bar bar={row.bar} /> : null}{row.label ? <span className="p4lab" style={{ left: `calc(${percent(row.label.left)} + 8px)` }}>{row.label.text}<Tags tags={row.label.tags} /></span> : null}</span></div>);
-        if (open) rows.push(<Detail loa={row.loa} selection={selection} key={`${row.loa.id}-detail`} />);
+        if (open) rows.push(<div className="p4gr qund" key={`${row.loa.id}-detail`}><span /><span className="p4gt"><LoaCard loa={row.loa} selection={selection} /></span></div>);
     }
     return <div className="pn p4gantt" data-testid="loa-gantt">
         <div className="p4gr p4ax qax"><span>{label}</span><span className="p4gt">{gantt.axis.map(tick => <span style={{ left: percent(tick.left) }} key={tick.text}>{tick.text}</span>)}{gantt.selected ? <b className="qselh" style={{ left: percent(gantt.selected.left) }}>{gantt.selected.text}</b> : null}</span></div>
@@ -65,7 +51,7 @@ export function LoaStrips({ strips, selection }: { strips: Strips; selection: Se
     for (const row of strips.rows) {
         const open = selection.open === row.loa.id;
         rows.push(<div className={open ? 'qstrip on' : 'qstrip'} style={{ '--sc': paint(row.colour) } as CSSProperties} key={row.loa.id}><span className="qnm2"><Name loa={row.loa} selection={selection} />{row.tags.length ? <small>{row.tags.map((tag, index) => <Fragment key={tag.text}>{index ? ' · ' : null}<span style={{ color: paint(tag.colour) }}>{tag.text}</span></Fragment>)}</small> : null}</span><span className="qcells">{row.cells.map((cell, index) => <i className={cell} key={index} />)}</span></div>);
-        if (open) rows.push(<Detail loa={row.loa} selection={selection} key={`${row.loa.id}-detail`} />);
+        if (open) rows.push(<div className="qstrip qund2" key={`${row.loa.id}-detail`}><LoaCard loa={row.loa} selection={selection} /></div>);
     }
     return <div className="pn qstrips" data-testid="loa-strips"><div className="qwk">{strips.weeks.map(week => <span key={week}>{week}</span>)}</div><div className="qstrip qsh"><span /><span className="qcells">{strips.head.map((day, index) => <i className={day.cls} key={index}>{day.letter}</i>)}</span></div>{rows}</div>;
 }

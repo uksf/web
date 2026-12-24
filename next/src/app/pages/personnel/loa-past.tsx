@@ -1,11 +1,15 @@
 import { useState, type ReactNode } from 'react';
-import { dayOf, shortDate } from './loa-dates';
-import { LoaDetail, Status, type RowAccess } from './loa-gantt';
+import { dayOf, requested, shortDate } from './loa-dates';
+import { Status, type RowAccess } from './loa-gantt';
 import type { Loa, PagedLoas } from './loa-timeline';
 import { Pager } from '../../../ui/pager';
 
 function Dates({ loa }: { loa: Loa }) {
     return <span className="p4d">{shortDate(dayOf(loa.start))}<span className="mi" aria-hidden="true">east</span>{shortDate(dayOf(loa.end))}</span>;
+}
+
+function Detail({ loa }: { loa: Loa }) {
+    return <dl className="loa-detail" data-testid="loa-detail"><div><dt>Requested</dt><dd>{requested(loa.submitted)}</dd></div><div><dt>Reason</dt><dd>{loa.reason}</dd></div></dl>;
 }
 
 export function PastLoas({ result, page, pageSize, phone, access, empty, onPage }: { result: PagedLoas; page: number; pageSize: number; phone: boolean; access: RowAccess; empty: ReactNode; onPage: (page: number) => void }) {
@@ -19,7 +23,7 @@ export function PastLoas({ result, page, pageSize, phone, access, empty, onPage 
         const row = 'lrow s42 m56 col nest p4r';
         return <div key={loa.id} className={isOpen ? 'p4past on' : 'p4past'}>
             {viewable ? <button type="button" className={isOpen ? `${row} on` : row} aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : loa.id)}>{content}</button> : <div className={row}>{content}</div>}
-            {isOpen ? <LoaDetail loa={loa} /> : null}
+            {isOpen ? <Detail loa={loa} /> : null}
         </div>;
     });
     return <section className="p4sec" aria-label="Past LOAs">
