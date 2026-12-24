@@ -93,3 +93,8 @@ body.mpk-open { overflow: hidden; }
 .mpk button.shot > span { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px; background: rgba(12,11,9,.82); color: var(--dust); font-size: 12px; text-align: center; }
 .modpack .guide-step > .mgi { flex: none; }
 @media (max-height: 700px) { .modpack .guide-step > .mgi { padding: 8px 20px; } }
+@media (max-height: 559px), (max-width: 900px) and (max-height: 700px) {
+    .modpack:has(.guide-step) .mgx { flex: none; align-items: start; grid-template-rows: auto; }
+    .modpack:has(.guide-step) .mgidx { max-height: none; }
+    .modpack .guide-step-body { flex: none; overflow: visible; }
+}

@@ -66,3 +66,20 @@ for (const height of [560, 600, 640, 680]) test(`guide screenshots stay readable
         if (step < 9) await next.click();
     }
 });
+
+for (const [width, height] of [[640, 360], [844, 390], [1024, 540], [640, 560], [768, 640]]) test(`guide instructions can be read at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await mockModpack(page, 'member');
+    await page.goto('/modpack/guide');
+    const guide = page.getByTestId('guide-step');
+    for (let step = 1; step <= 9; step++) {
+        await expect(guide).toContainText(`Step ${step} of 9`);
+        expect(await page.getByTestId('modpack').evaluate(panel => panel.scrollTop), `step ${step} starts at the top`).toBe(0);
+        const hidden = await guide.getByRole('region').evaluate(body => body.clientHeight < 100 ? body.scrollHeight - body.clientHeight : 0);
+        expect(hidden, `clipped instructions on step ${step}`).toBeLessThanOrEqual(1);
+        const last = guide.getByRole('listitem').last();
+        await last.scrollIntoViewIfNeeded();
+        await expect(last).toBeInViewport({ ratio: 1 });
+        if (step < 9) await guide.getByRole('button', { name: 'Next' }).click();
+    }
+});

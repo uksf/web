@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { Select } from '../../../ui/select';
 import { usePhone } from '../../shell/use-phone';
 import { ImageViewer } from '../../../ui/image-viewer';
@@ -95,8 +95,10 @@ function DesktopGuide() {
     const [current, setCurrent] = useState(0);
     const help = current === guideSteps.length;
     const step = guideSteps[Math.min(current, guideSteps.length - 1)];
+    const layout = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => layout.current?.closest('.modpack')?.scrollTo(0, 0), [current]);
     return (
-        <div className="mgx">
+        <div className="mgx" ref={layout}>
             <GuideIndex current={current} onSelect={setCurrent} />
             <div className="guide-step" data-testid="guide-step">
                 <div className="pn mgi">
