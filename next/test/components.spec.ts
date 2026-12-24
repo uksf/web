@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { cacheDirFor, portOf } from '../scripts/board.mjs';
 import { renderPage } from './render';
 
 test('button heights follow pick 8B', async ({ browser }) => {
@@ -63,11 +64,10 @@ test('rich text editor applies bold to typed text in its Delta', async ({ browse
     await page.keyboard.type(' testword');
     await page.keyboard.press('Control+Shift+ArrowLeft');
     await page.getByRole('button', { name: 'format_bold' }).click();
-    const ops = await page.evaluate(async () => {
-        const path = '/node_modules/.vite/deps/quill.js';
+    const ops = await page.evaluate(async path => {
         const { default: Quill } = await import(path);
         return Quill.find(document.querySelector('.rich-text-editor')).getContents().ops;
-    });
+    }, `/${cacheDirFor(portOf(page.url()))}/deps/quill.js`);
     expect(ops).toContainEqual({ insert: 'testword', attributes: { bold: true } });
     await context.close();
 });

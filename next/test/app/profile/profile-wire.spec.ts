@@ -119,7 +119,7 @@ for (const [label, role, path, privateRecord] of shots) {
                 await expect(page.getByRole('region', { name: 'Current posting' })).toContainText('Air Troop');
                 await expect(page.getByRole('region', { name: 'Deployments' })).toHaveCount(0);
             }
-            await page.screenshot({ path: `test-results/profile-wire-${label}-${size}.png`, fullPage: true, animations: 'disabled' });
+            await page.screenshot({ path: test.info().outputPath(`profile-wire-${label}-${size}.png`), fullPage: true, animations: 'disabled' });
         });
     }
 }

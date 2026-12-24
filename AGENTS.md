@@ -388,6 +388,8 @@ The Next.js app in `next/` has its own Playwright configs, dependencies, and tes
 cd next && bun install --frozen-lockfile && bunx playwright test test/app/<area>/<name>.spec.ts
 ```
 
+Playwright picks a free port for its board server, so runs can overlap. Use `bun run board` to keep a shared server, and `BOARD_URL=<url>` to run against a named one. See "Board server" in `next/test/README.md`. Do not use `--bypass-lock` or a scratch config.
+
 The root config refuses a `next/` spec path and names `next/` in its error (`scripts/playwright-root-guard.ts`).
 
 ### Test Safety

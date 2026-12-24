@@ -2,11 +2,12 @@ import type { Page, Request, Response } from '@playwright/test';
 
 type PageDocument<T> = { findings: T[]; outdated: boolean; repeated: boolean; reloaded: boolean };
 
+const dependencyFolder = /^\/node_modules\/\.vite\/(port-\d+\/)?deps\//;
 const withoutHash = (url: string) => url.split('#')[0];
 
 function outdatedDependency(response: Response): string | null {
     const { pathname } = new URL(response.url());
-    return response.status() === 504 && pathname.startsWith('/node_modules/.vite/deps/') ? pathname : null;
+    return response.status() === 504 && dependencyFolder.test(pathname) ? pathname : null;
 }
 
 export function watchDocuments<T>(page: Page) {

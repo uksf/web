@@ -52,7 +52,7 @@ test('arrow keys move from Patch to Major', async ({ page }) => {
     await page.keyboard.press('ArrowDown');
     await expect(dialog.getByRole('radio', { name: /6\.0\.0 Major/ })).toBeChecked();
     await dialog.getByRole('button', { name: 'Create' }).click();
-    expect(sent).toEqual([{ method: 'POST', path: '/modpack/releases/6.0.0', body: {} }]);
+    await expect.poll(() => sent).toEqual([{ method: 'POST', path: '/modpack/releases/6.0.0', body: {} }]);
 });
 
 test('an admin creates a new release with the patch version by default', async ({ page }) => {

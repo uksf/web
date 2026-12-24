@@ -53,7 +53,7 @@ test('a build from No branch needs a full 40 character commit ID', async ({ page
     await dialog.getByRole('combobox', { name: 'Configuration' }).click();
     await page.getByRole('option', { name: 'Release' }).click();
     await run.click();
-    expect(sent).toEqual([{ method: 'POST', path: '/modpack/newbuild', body: { reference: 'a'.repeat(40), ace: false, acre: false, air: false, configuration: 'release' } }]);
+    await expect.poll(() => sent).toEqual([{ method: 'POST', path: '/modpack/newbuild', body: { reference: 'a'.repeat(40), ace: false, acre: false, air: false, configuration: 'release' } }]);
 });
 
 test('the new build dialog closes with Escape and Cancel', async ({ page }) => {

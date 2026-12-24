@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { openPage } from './render';
+import { cacheDirFor } from '../scripts/board.mjs';
 import { origin } from './origin';
 import { runtimePath, useDesignRuntime, type DesignRuntime } from './design-runtime';
 
@@ -86,7 +87,7 @@ test('board logic that does not evaluate fails the render', async ({ page }) => 
     await expect(openPage(page, runtime, board, true)).rejects.toThrow(/design runtime reported an error: \[dc-runtime\] logic class eval FAILED for .*logic probe exploded/);
 });
 
-const depPath = '/node_modules/.vite/deps/react-dom_client.js';
+const depPath = `/${cacheDirFor(4319)}/deps/react-dom_client.js`;
 
 function depProbe(query = '') {
     return `<!doctype html><div id="root"></div><script type="module">try { await import('${depPath}${query}'); document.querySelector('#root').textContent = 'ready'; } catch { location.reload(); }</script>`;

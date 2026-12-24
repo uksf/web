@@ -1,8 +1,9 @@
 import type { Page } from '@playwright/test';
 import { getResponse, http, HttpResponse, type RequestHandler } from 'msw';
+import { boardApiUrl } from '../../scripts/board.mjs';
 import { MockHubs } from './mock-hubs';
 
-export const apiUrl = 'http://localhost:5500';
+export const apiUrl = boardApiUrl;
 export type Role = 'guest' | 'applicant' | 'member' | 'admin';
 
 const roleClaim = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role';

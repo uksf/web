@@ -27,6 +27,7 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
+    "board": "node scripts/board-server.mjs",
     "build": "tsc --noEmit && vite build",
     "test": "playwright test --workers=2",
     "test:e2e": "playwright test --config playwright.e2e.config.ts"

@@ -71,13 +71,11 @@ test('a dependency that answers 504 once and then loads is not a finding', async
 });
 
 test('a dependency that answers 404 every time is still a finding', async ({ page }) => {
-    let hits = 0;
-    await page.route(`${depUrl}*`, route => { hits += 1; return route.fulfill({ status: 404, contentType: 'text/plain', body: 'missing' }); });
+    await page.route(`${depUrl}*`, route => route.fulfill({ status: 404, contentType: 'text/plain', body: 'missing' }));
     await page.route(`${site}/`, route => route.fulfill({ contentType: 'text/html', body: `<script type="module">import('${depPath}').catch(() => {});</script>` }));
     const found = watchPage(page, []);
     await page.goto(`${site}/`);
-    await expect.poll(() => hits).toBeGreaterThan(0);
-    expect(found().map(item => item.detail)).toContain(`GET ${depUrl} failed: HTTP 404`);
+    await expect.poll(() => found().map(item => item.detail)).toContain(`GET ${depUrl} failed: HTTP 404`);
 });
 
 test('a dependency that answers 504 again after the reload is a finding', async ({ page }) => {
