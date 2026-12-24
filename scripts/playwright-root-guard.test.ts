@@ -24,7 +24,7 @@ describe('playwright root guard', () => {
   it('rejects a next/ spec path given from the repository root with a message that names next/', () => {
     const argv = [...cli, 'test/app/servers.spec.ts', '--workers=1'];
     expect(() => assertNotNextSuiteRun(root, argv)).toThrow(
-      'Playwright was started from the repository root, which runs the Angular e2e suite in e2e/, but these specs belong to the Next.js app: test/app/servers.spec.ts. The Next.js app in next/ has its own Playwright config, dependencies, and tests under next/test. Run it from next/: cd next && bun install --frozen-lockfile && bunx playwright test <spec>.',
+      'Playwright was started from the repository root, which runs the Angular e2e suite in e2e/, but these specs belong to the Next.js app: test/app/servers.spec.ts. The Next.js app in next/ has its own Playwright config, dependencies, and tests under next/test. Run it from next/: cd next && bun install --frozen-lockfile && bun x playwright test <spec>.',
     );
   });
 
@@ -46,7 +46,7 @@ describe('playwright root guard', () => {
   it('names the env file and the next/ suite when root credentials are missing', () => {
     const message = missingCredentialsMessage('/repo/.env.test');
     expect(message).toBe(
-      'TEST_EMAIL and TEST_PASSWORD must be set in /repo/.env.test for the Angular e2e suite in e2e/ (root playwright.config.ts). The Next.js app in next/ has its own Playwright config, dependencies, and tests under next/test. Run it from next/: cd next && bun install --frozen-lockfile && bunx playwright test <spec>.',
+      'TEST_EMAIL and TEST_PASSWORD must be set in /repo/.env.test for the Angular e2e suite in e2e/ (root playwright.config.ts). The Next.js app in next/ has its own Playwright config, dependencies, and tests under next/test. Run it from next/: cd next && bun install --frozen-lockfile && bun x playwright test <spec>.',
     );
   });
 });
