@@ -48,3 +48,15 @@ test('the phone guide steps through one step at a time', async ({ page }) => {
     await page.getByRole('option', { name: 'Create the modset' }).click();
     await expect(guide).toContainText('Step 7 of 9');
 });
+
+for (const height of [600, 560]) test(`guide screenshots stay readable at 1024x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height });
+    await mockModpack(page, 'member');
+    await page.goto('/modpack/guide');
+    const guide = page.getByTestId('guide-step');
+    for (let step = 1; step <= 9; step++) {
+        await expect(guide).toContainText(`Step ${step} of 9`);
+        for (const image of await guide.getByRole('img').all()) expect((await image.boundingBox())!.height, `step ${step}`).toBeGreaterThan(100);
+        if (step < 9) await guide.getByRole('button', { name: 'Next' }).click();
+    }
+});

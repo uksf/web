@@ -159,3 +159,16 @@ test('editable info fields show a focus indicator on desktop and phone', async (
     const phoned = await indicator(phoneTitle);
     expect(phoned.outline === 'none' && phoned.shadow === 'none').toBe(false);
 });
+
+test('a touch screen shows the document row buttons beside the folder name', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    await mockInfo(page, 'admin');
+    await page.goto('/information/docs');
+    const row = page.locator('.tf:has(.ta)').first();
+    await expect(row.locator('.ta')).toHaveCSS('opacity', '1');
+    const name = await row.locator('.tt span').boundingBox();
+    const actions = await row.locator('.ta').boundingBox();
+    expect(name!.x + name!.width).toBeLessThanOrEqual(actions!.x);
+    await context.close();
+});

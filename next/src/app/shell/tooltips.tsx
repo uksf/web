@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import './tooltips.css';
 
 const controls = 'button, a[href], [role="button"], [role="switch"], label[aria-label]';
@@ -18,7 +19,7 @@ export function tooltipText(control: Element): string {
 }
 
 export function Tooltips() {
-    const [tip, setTip] = useState<{ text: string; anchor: DOMRect } | null>(null);
+    const [tip, setTip] = useState<{ text: string; anchor: DOMRect; dialog: Element | null } | null>(null);
     const box = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -30,7 +31,7 @@ export function Tooltips() {
             current = control;
             const text = tooltipText(control);
             if (!text) { setTip(null); return; }
-            timer = window.setTimeout(() => { if (control.isConnected) setTip({ text, anchor: control.getBoundingClientRect() }); }, delay);
+            timer = window.setTimeout(() => { if (control.isConnected) setTip({ text, anchor: control.getBoundingClientRect(), dialog: control.closest('dialog[open]') }); }, delay);
         };
         const over = (event: PointerEvent) => {
             if (event.pointerType === 'touch') return;
@@ -75,5 +76,8 @@ export function Tooltips() {
         node.style.top = `${below + height + edge > window.innerHeight ? tip.anchor.top - height - edge : below}px`;
     }, [tip]);
 
-    return tip ? <div className="app-tooltip" role="tooltip" popover={popoverSupported() ? 'manual' : undefined} ref={box}>{tip.text}</div> : null;
+    if (!tip) return null;
+    if (popoverSupported()) return <div className="app-tooltip" role="tooltip" popover="manual" ref={box}>{tip.text}</div>;
+    const plain = <div className="app-tooltip" role="tooltip" ref={box}>{tip.text}</div>;
+    return tip.dialog ? createPortal(plain, tip.dialog) : plain;
 }

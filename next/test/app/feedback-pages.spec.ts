@@ -171,7 +171,7 @@ test('a tooltip shows over the full size image viewer', async ({ page }) => {
     expect(shown.equals(await page.screenshot({ clip: at! }))).toBe(false);
 });
 
-test('a tooltip still shows and closes in a browser without popovers', async ({ page }) => {
+async function withoutPopovers(page: Page) {
     await page.addInitScript(() => {
         const matches = Element.prototype.matches;
         Element.prototype.matches = function (selector: string) {
@@ -181,6 +181,24 @@ test('a tooltip still shows and closes in a browser without popovers', async ({ 
         delete (HTMLElement.prototype as Partial<HTMLElement>).showPopover;
         delete (HTMLElement.prototype as Partial<HTMLElement>).hidePopover;
     });
+}
+
+test('a tooltip shows above the image viewer in a browser without popovers', async ({ page }) => {
+    await withoutPopovers(page);
+    await mockModpack(page, 'member');
+    await page.goto('/modpack/guide');
+    await page.getByTestId('guide-step').getByRole('button', { name: /full size/ }).first().click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).hover();
+    const tooltip = page.locator('.app-tooltip');
+    await expect(tooltip).toHaveText('Close');
+    const at = await tooltip.boundingBox();
+    const shown = await page.screenshot({ clip: at! });
+    await tooltip.evaluate(element => { element.style.visibility = 'hidden'; });
+    expect(shown.equals(await page.screenshot({ clip: at! }))).toBe(false);
+});
+
+test('a tooltip still shows and closes in a browser without popovers', async ({ page }) => {
+    await withoutPopovers(page);
     await mockInfo(page, 'member');
     await page.goto('/information/docs');
     const back = page.getByRole('link', { name: 'Back to Information' });

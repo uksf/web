@@ -62,6 +62,8 @@
     #ops-root.opc.ops-app .trd > :is(.sec2, .wd, .ilist) { width: 100%; max-width: 100%; }
     #ops-root.opc.ops-app .wd { min-width: 0; overflow-x: auto; }
 }
+#ops-root.ops-app .brief-view { position: relative; }
 #ops-root.ops-app .brief-view:focus { outline: none; }
+#ops-root.ops-app .brief-measure { position: absolute; left: 0; right: 0; visibility: hidden; }
 #ops-root.ops-app .brief-preview { margin: 0; font-size: 14px; line-height: 1.55; color: var(--menu-text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 #ops-root.ops-app .brief-view .lk2 { margin-top: 8px; padding: 0; border: 0; background-color: transparent; cursor: pointer; }

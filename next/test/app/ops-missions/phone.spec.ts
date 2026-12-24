@@ -110,3 +110,25 @@ test('a short brief on a phone needs no button', async ({ page }) => {
     await expect(page.locator('.brief-view .ql-editor')).toContainText('Support the Takistani government');
     await expect(page.getByRole('button', { name: 'Read the whole brief' })).toHaveCount(0);
 });
+
+test('a brief follows the phone width and stays open once the reader opens it', async ({ page }) => {
+    const data = opsData();
+    const summary = JSON.stringify({ ops: [{ insert: `${'Hold the ridge line and the road below it. '.repeat(6)}\n` }] });
+    data.campaigns = data.campaigns.map(item => item.id === 'c-kestrel' ? { ...item, summary } : item);
+    await page.clock.setFixedTime(now);
+    await page.setViewportSize({ width: 600, height: 812 });
+    await mockApi(page, { role: 'admin', notifications: [], extra: opsHandlers(data, []) });
+    await page.goto(campaign);
+    const more = page.getByRole('button', { name: 'Read the whole brief' });
+    await expect(page.locator('.brief-view .ql-editor')).toBeVisible();
+    await expect(more).toHaveCount(0);
+    await page.setViewportSize({ width: 320, height: 812 });
+    await expect(more).toBeVisible();
+    await page.setViewportSize({ width: 600, height: 812 });
+    await expect(more).toHaveCount(0);
+    await page.setViewportSize({ width: 320, height: 812 });
+    await more.click();
+    await page.setViewportSize({ width: 360, height: 812 });
+    await expect(page.locator('.brief-view .ql-editor')).toBeVisible();
+    await expect(more).toHaveCount(0);
+});
