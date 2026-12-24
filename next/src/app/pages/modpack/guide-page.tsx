@@ -96,7 +96,7 @@ function DesktopGuide() {
     const help = current === guideSteps.length;
     const step = guideSteps[Math.min(current, guideSteps.length - 1)];
     const layout = useRef<HTMLDivElement>(null);
-    useLayoutEffect(() => layout.current?.closest('.modpack')?.scrollTo(0, 0), [current]);
+    useLayoutEffect(() => { layout.current?.closest('.modpack')?.scrollTo(0, 0); }, [current]);
     return (
         <div className="mgx" ref={layout}>
             <GuideIndex current={current} onSelect={setCurrent} />

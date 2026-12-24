@@ -83,3 +83,23 @@ for (const [width, height] of [[640, 360], [844, 390], [1024, 540], [640, 560], 
         if (step < 9) await guide.getByRole('button', { name: 'Next' }).click();
     }
 });
+
+test('the guide changes step in a browser whose scrollTo returns a promise', async ({ page }) => {
+    await page.addInitScript(() => {
+        const scrollTo = Element.prototype.scrollTo;
+        Element.prototype.scrollTo = function (...args: unknown[]) {
+            Reflect.apply(scrollTo, this, args);
+            return Promise.resolve() as unknown as void;
+        };
+    });
+    await mockModpack(page, 'member');
+    await page.goto('/modpack/guide');
+    const guide = page.getByTestId('guide-step');
+    await guide.getByRole('button', { name: 'Next' }).click();
+    await expect(guide).toContainText('Step 2 of 9');
+    await guide.getByRole('button', { name: 'Next' }).click();
+    await expect(guide).toContainText('Step 3 of 9');
+    await page.getByRole('link', { name: 'Releases' }).first().click();
+    await expect(page).toHaveURL(/releases/);
+    await expect(page.getByText('This page failed to load')).toHaveCount(0);
+});
