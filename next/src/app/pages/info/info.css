@@ -29,7 +29,7 @@
 .info .rr em{font-style:normal}
 .info .dot{width:10px;height:10px;border-radius:5px;flex:none;margin:0 5px}
 .info a{text-decoration:none}
-.info a{color:inherit}
+:where(.info) a{color:inherit}
 .info a.lk{color:var(--gold)}
 .info-about .abt{width:100%;max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
 .info-about .ak{font-family:Archivo,sans-serif;letter-spacing:.04em;font-size:12px;text-transform:uppercase;color:var(--brass);font-weight:600}

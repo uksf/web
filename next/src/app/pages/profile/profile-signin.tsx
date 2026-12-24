@@ -31,6 +31,15 @@ function PasskeyMenu({ passkey, onRemove }: { passkey: Passkey; onRemove: () => 
     </div>;
 }
 
+const passkeyIcons: Record<string, string> = {
+    'iCloud Keychain': 'laptop_mac',
+    'Windows Hello': 'laptop_windows',
+    'Google Password Manager': 'shield',
+    Bitwarden: 'shield',
+    '1Password': 'shield'
+};
+const passkeyIcon = (name: string) => passkeyIcons[name] ?? 'key';
+
 export function SignInCard({ onChangePassword }: { onChangePassword: () => void }) {
     const { api, messages } = useCore();
     const query = useApiQuery<Passkeys>(passkeysPath);
@@ -68,7 +77,7 @@ export function SignInCard({ onChangePassword }: { onChangePassword: () => void 
         <div className="sbh">Passkeys</div>
         {query.isError ? <div className="ke eic"><i className="mi" aria-hidden="true">cloud_off</i>Passkeys did not load</div> : null}
         {query.data && !passkeys.length ? <div className="ke eic"><i className="mi" aria-hidden="true">key</i>No passkeys yet</div> : null}
-        {passkeys.map(passkey => <div className="kr" key={passkey.id}><span className="ki"><i className="mi" aria-hidden="true">key</i></span><div className="tx"><b>{passkey.name}</b><span>{`Added ${longDate(passkey.created)}`}</span></div>{usedLabel(passkey.lastUsed, now) ? <em className="ku">{usedLabel(passkey.lastUsed, now)}</em> : null}<PasskeyMenu passkey={passkey} onRemove={() => setRemoving(passkey)} /></div>)}
+        {passkeys.map(passkey => <div className="kr" key={passkey.id}><span className="ki"><i className="mi" aria-hidden="true">{passkeyIcon(passkey.name)}</i></span><div className="tx"><b>{passkey.name}</b><span>{`Added ${longDate(passkey.created)}`}</span></div>{usedLabel(passkey.lastUsed, now) ? <em className="ku">{usedLabel(passkey.lastUsed, now)}</em> : null}<PasskeyMenu passkey={passkey} onRemove={() => setRemoving(passkey)} /></div>)}
         {supported ? <button type="button" className="btn q sm wide" disabled={pending} onClick={() => void add()}><i className="mi" aria-hidden="true">add</i>Add a passkey</button> : <div className="ke eic"><i className="mi" aria-hidden="true">block</i>This browser does not support passkeys</div>}
         {removing ? <ConfirmProfileDialog destructive icon="delete_outline" title={`Remove the passkey '${removing.name}'?`} body="It will no longer sign you in. If it still shows in your device or password manager, delete it there too" confirmLabel="Remove passkey" onConfirm={() => remove(removing)} onClose={() => setRemoving(null)} /> : null}
     </section>;

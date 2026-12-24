@@ -99,6 +99,14 @@ test('a failed TeamSpeak code shows the failure state', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'TeamSpeak did not connect' })).toBeVisible();
 });
 
+test('a password manager passkey shows a shield, and a passkey with its own name shows a key', async ({ page }) => {
+    await mockProfile(page);
+    await page.goto('/profile');
+    const icon = (name: string) => page.locator('.kr').filter({ hasText: name }).locator('.ki .mi');
+    await expect(icon('Bitwarden')).toHaveText('shield');
+    await expect(icon('MacBook Pro')).toHaveText('key');
+});
+
 test('removing a passkey deletes it and drops it from the list', async ({ page }) => {
     const { calls } = await mockProfile(page);
     await page.goto('/profile');

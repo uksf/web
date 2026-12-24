@@ -1,12 +1,15 @@
 import { useApiQuery } from '../../query';
 import { QueryView } from '../../states';
-import { coreCount, dash, mib, percent, runLabel, type ResourceRun } from './resource-model';
+import { dash, percent, runLabel, type ResourceRun } from './resource-model';
 
-export type RunSummary = { runId: string; runEnd: string | null; samples: number; peakPlayers: number | null; avgHostCpuPercent: number | null; avgHostMemoryMiB: number | null; avgArmaCpuCentiCores: number | null; avgArmaMemoryMiB: number | null; partial: boolean; pending: boolean; mission?: string | null };
+export type RunSummary = { runId: string; runEnd: string | null; samples: number; peakPlayers: number | null; avgHostCpuPercent: number | null; busyHostCpuSeconds?: number | null; redAlerts?: number | null; amberAlerts?: number | null; partial: boolean; pending: boolean; mission?: string | null };
 
 const compared = 5;
 const day = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short' });
-const heads: [string, string][] = [['Length', '13%'], ['Peak players', '13%'], ['Average load', '13%'], ['Arma CPU', '14%'], ['Arma memory', '14%'], ['', '12%']];
+const heads: [string, string][] = [['Length', '13%'], ['Peak players', '13%'], ['Average load', '13%'], ['Above 90%', '12%'], ['Alerts', '18%'], ['', '10%']];
+
+const busyMinutes = (summary: RunSummary) => typeof summary.busyHostCpuSeconds === 'number' ? Math.round(summary.busyHostCpuSeconds / 60) : null;
+const minutesText = (minutes: number | null) => minutes === null ? dash : `${minutes} min`;
 
 function length(run: ResourceRun | undefined, end: string | null): string {
     if (!run || !end) return dash;
@@ -24,11 +27,19 @@ function comparison(summaries: RunSummary[]): [string, string, string, boolean][
     const players = average(before.flatMap(summary => summary.peakPlayers ?? []));
     const load = average(before.flatMap(summary => summary.avgHostCpuPercent ?? []));
     const gap = latest.avgHostCpuPercent !== null && load !== null ? latest.avgHostCpuPercent - load : null;
+    const busy = busyMinutes(latest);
+    const busyBefore = average(before.flatMap(summary => busyMinutes(summary) ?? []));
     const last = before.length === 1 ? 'last run' : `last ${before.length} runs`;
     return [
         ['Peak players', latest.peakPlayers === null ? dash : String(latest.peakPlayers), players === null ? 'No earlier runs' : `L${last.slice(1)}: ${players} on average`, false],
-        ['Host load, average', percent(latest.avgHostCpuPercent), gap === null ? 'No earlier runs' : `${Math.abs(gap)} ${Math.abs(gap) === 1 ? 'point' : 'points'} ${gap >= 0 ? 'above' : 'below'} the ${last}`, (gap ?? 0) > 0]
+        ['Host load, average', percent(latest.avgHostCpuPercent), gap === null ? 'No earlier runs' : `${Math.abs(gap)} ${Math.abs(gap) === 1 ? 'point' : 'points'} ${gap >= 0 ? 'above' : 'below'} the ${last}`, (gap ?? 0) > 0],
+        ['Time above 90% load', minutesText(busy), busyBefore === null ? 'No earlier runs' : `${busyBefore} min on average before`, busy !== null && busyBefore !== null && busy > busyBefore]
     ];
+}
+
+function Alerts({ red, amber }: { red?: number | null; amber?: number | null }) {
+    if (typeof red !== 'number' || typeof amber !== 'number') return <>{dash}</>;
+    return <><span className={`pl ${red ? 'red' : 'grey'}`}>{`${red} red`}</span> <span className={`pl ${amber ? 'amber' : 'grey'}`}>{`${amber} amber`}</span></>;
 }
 
 export function OpsView({ runs, onOpen }: { runs: ResourceRun[]; onOpen: (id: string) => void }) {
@@ -45,8 +56,8 @@ export function OpsView({ runs, onOpen }: { runs: ResourceRun[]; onOpen: (id: st
                             <td>{length(run, summary.runEnd)}{summary.partial ? <small>Partial</small> : null}</td>
                             <td>{summary.peakPlayers ?? dash}</td>
                             <td>{percent(summary.avgHostCpuPercent)}</td>
-                            <td>{coreCount(summary.avgArmaCpuCentiCores)}</td>
-                            <td>{mib(summary.avgArmaMemoryMiB)}</td>
+                            <td>{minutesText(busyMinutes(summary))}</td>
+                            <td><Alerts red={summary.redAlerts} amber={summary.amberAlerts} /></td>
                         </>}
                         <td>{run ? <button type="button" className="lk" onClick={() => onOpen(run.id)}><i className="mi">arrow_forward</i>Open</button> : null}</td></tr>;
                 })}

@@ -60,7 +60,7 @@ export const resourceRuns = [
 ];
 export const runSummaries = [
     { runId: 'run-12', runEnd: opEnd, samples: 0, peakPlayers: null, avgHostCpuPercent: null, avgHostMemoryMiB: null, avgArmaCpuCentiCores: null, avgArmaMemoryMiB: null, partial: false, pending: true, mission: 'Iron Wake 2' },
-    { runId: 'run-05', runEnd: '2026-12-05T22:40:00Z', samples: 1332, peakPlayers: 31, avgHostCpuPercent: 61, avgHostMemoryMiB: 52000, avgArmaCpuCentiCores: 342, avgArmaMemoryMiB: 9114, partial: false, pending: false, mission: 'Iron Wake 1' },
+    { runId: 'run-05', runEnd: '2026-12-05T22:40:00Z', samples: 1332, peakPlayers: 31, avgHostCpuPercent: 61, avgHostMemoryMiB: 52000, avgArmaCpuCentiCores: 342, avgArmaMemoryMiB: 9114, busyHostCpuSeconds: 540, redAlerts: 2, amberAlerts: 0, partial: false, pending: false, mission: 'Iron Wake 1' },
     { runId: 'run-tr', runEnd: '2026-11-28T21:00:00Z', samples: 810, peakPlayers: 12, avgHostCpuPercent: 48, avgHostMemoryMiB: 40000, avgArmaCpuCentiCores: 120, avgArmaMemoryMiB: 4300, partial: true, pending: false }
 ];
 

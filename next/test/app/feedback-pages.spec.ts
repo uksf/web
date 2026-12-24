@@ -54,6 +54,14 @@ test('About links back to Information and leaves space under its last section', 
     await expect(page).toHaveURL(/\/information$/);
 });
 
+test('the Apply to join button on About has dark text on gold', async ({ page }) => {
+    await mockInfo(page, 'guest');
+    await page.goto('/information/about');
+    const apply = page.getByRole('link', { name: 'Apply to join' });
+    await expect(apply).toHaveCSS('background-color', 'rgb(254, 196, 0)');
+    await expect(apply).toHaveCSS('color', 'rgb(22, 18, 10)');
+});
+
 test('a guide image opens on the page, and Escape returns to the guide', async ({ page }) => {
     await mockModpack(page, 'member');
     await page.goto('/modpack/guide');

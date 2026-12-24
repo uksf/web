@@ -193,7 +193,7 @@
 .admin :is(.p1body,.pr) .lane .ll{position:absolute;top:-1px;font-size:11px;color:#e0c27a;white-space:nowrap;padding-left:6px}
 .admin :is(.p1body,.pr) .lane .ll.r{padding:0 6px 0 0;transform:translateX(-100%)}
 .admin :is(.p1body,.pr) .lane .row.lc{margin-bottom:4px}
-.admin :is(.p1body,.pr) .cmp4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.admin :is(.p1body,.pr) .cmp4{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px}
 .admin :is(.p1body,.pr) .cmp4 div{padding:12px 14px;border-radius:6px;background:rgba(255,240,210,.04);display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dust)}
 .admin :is(.p1body,.pr) .cmp4 b{font-size:20px;color:var(--text);font-variant-numeric:tabular-nums}
 .admin :is(.p1body,.pr) .cmp4 .up{color:#f3b1ab}
