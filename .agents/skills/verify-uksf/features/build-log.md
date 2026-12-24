@@ -1,11 +1,11 @@
 # Modpack build log
 
-A finished development build shows its steps in order. An older live update is not driven, because verify mode starts no build. The component tests assert the older-update rule.
+A finished development build shows its steps in order. An older live update is not driven, because the drive starts no build. The component tests assert the older-update rule.
 
 ## Sub-features
 
 - The dev builds page loads `GET /modpack/builds` and the selected build from `GET /modpack/builds/{id}`. The seeded build is finished, not running, and its steps are `verify-step-1` then `verify-step-2`.
-- Incoming `ReceiveBuildStep` updates are applied by step index. Once a positive revision is known, an unrevisioned update or a lower revision is ignored. No user action publishes a step, and verify mode does not start a queued build, so the drive cannot produce an older update.
+- Incoming `ReceiveBuildStep` updates are applied by step index. Once a positive revision is known, an unrevisioned update or a lower revision is ignored. The drive clicks no build control, so no step is published and it cannot produce an older update. Verify mode skips only the build queue that starts with the API (`StartServices.cs`). A build that a user queues with New build or Rebuild still runs (`BuildQueueService.cs`), so never click them in a verify run.
 - `modpack-builds-steps.component.spec.ts` `keeps 2/10 when an older same-length inline update arrives` and `keeps revision 7 when the reconnect snapshot is an older step` assert that rule.
 
 ## Entry points

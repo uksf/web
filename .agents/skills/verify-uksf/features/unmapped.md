@@ -54,8 +54,6 @@
 - `api:GET /commandrequests`
 - `api:GET /commandrequests/history`
 - `api:GET /data/invalidate`
-- `api:GET /dev-run/{runId}`
-- `api:GET /dev-run/{runId}/status`
 - `api:GET /discharges/reinstate/{id}`
 - `api:GET /discord/channelContents`
 - `api:GET /discord/online`
@@ -71,10 +69,6 @@
 - `api:GET /docs/folders/{folderId}`
 - `api:GET /docs/folders/{folderId}/documents/{documentId}`
 - `api:GET /docs/folders/{folderId}/documents/{documentId}/content`
-- `api:GET /feedback-captures`
-- `api:GET /feedback-captures/allowed`
-- `api:GET /feedback-captures/{id}`
-- `api:GET /feedback-captures/{id}/screenshot`
 - `api:GET /funding`
 - `api:GET /gameservers/disabled`
 - `api:GET /gameservers/killall`
@@ -181,14 +175,11 @@
 - `api:POST /commandrequests/Create/unitremoval`
 - `api:POST /commandrequests/exists`
 - `api:POST /commentthread/{id}/{commentId}`
-- `api:POST /dev-run`
 - `api:POST /discord/channelContents`
 - `api:POST /discord/channelContents/{id}/publish`
 - `api:POST /discordcode/{discordId}`
 - `api:POST /docs/folders`
 - `api:POST /docs/folders/{folderId}/documents`
-- `api:POST /feedback-captures`
-- `api:POST /feedback-captures/{id}/resolve`
 - `api:POST /funding/ipn`
 - `api:POST /gameservers/disabled`
 - `api:POST /gameservers/killall`
@@ -263,7 +254,6 @@
 - `api:PUT /telemetry/runs/{runId}/producers/{producerId:int}/segments/{segNo:int}`
 - `api:PUT /trainings/{trainingId}/category`
 - `api:PUT /variables`
-- `game:mission_stats`
 - `game:npc_ack`
 - `game:npc_register`
 - `game:npc_turn`
@@ -450,4 +440,3 @@
 ## Not user-facing
 
 - `api:POST /version/update`: an admin call that increments the shared FRONTEND_VERSION variable. A verify run does not call it.
-- `api:POST /dev-run/internal/*`: callbacks from a dev-test game server to the API that started it.
