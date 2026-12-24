@@ -96,8 +96,10 @@ test('a Steam start that finishes after you leave the profile does not redirect'
     const origin = new URL(page.url()).origin;
     await page.route(`${apiUrl}/steamconnection/start`, async route => {
         await gate;
-        await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true' }, body: JSON.stringify({ url: `${origin}/steam-challenge` }) });
+        await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true' }, body: JSON.stringify({ url: `${apiUrl}/steamconnection/challenge/late` }) });
     });
+    let visits = 0;
+    await page.route(`${apiUrl}/steamconnection/challenge/late`, route => { visits++; return route.fulfill({ status: 200, contentType: 'text/html', body: 'steam' }); });
     await page.getByRole('button', { name: 'Reconnect Steam' }).click();
     await page.getByRole('button', { name: 'Continue to Steam' }).click();
     await page.getByTestId('side-nav').getByRole('link', { name: 'Home' }).click();
@@ -105,7 +107,8 @@ test('a Steam start that finishes after you leave the profile does not redirect'
     const answered = page.waitForResponse(`${apiUrl}/steamconnection/start`);
     release();
     await (await answered).finished();
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(500);
+    expect(visits).toBe(0);
     await expect(page).toHaveURL(/\/home$/);
 });
 
