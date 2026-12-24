@@ -23,7 +23,10 @@ try {
   await page.goto(`${WEB}/recruitment`);
   await dismissTeamspeak(page);
   await page.getByText("SR1 State").waitFor();
-  await page.getByRole("button", { name: /Enable|Disable/ }).waitFor();
+  const card = page.locator(".stats-item").filter({ has: page.getByRole("heading", { name: "SR1 State", exact: true }) });
+  const control = card.getByRole("button", { name: /^(Enable|Disable)$/ });
+  await control.waitFor();
+  await control.scrollIntoViewIfNeeded();
   if (watched.some((call) => call.url.includes("/sr1-enabled"))) throw new Error("the page wrote recruiter availability before it was clicked");
   const shot = join(evidence, "01-switch-visible.png");
   await page.screenshot({ path: shot, fullPage: true });

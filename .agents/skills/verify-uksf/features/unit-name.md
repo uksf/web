@@ -4,7 +4,7 @@ Two run-owned units share a name. The editor refuses a taken name, and it accept
 
 ## Sub-features
 
-- Changing the name to one another unit already has shows "That name is already in use" and sends no `PUT /units/{id}`.
+- Changing the name to one another unit already has shows "That name is already in use" and disables Submit. The drive sees no `PUT /units/{id}`.
 - Opening the shared-name unit does not show that message. The exists check skips a field the user has not changed. Submit is disabled while the validators run, about 200 ms after the dialog opens, and then the form is valid.
 - Submit then becomes enabled on an untouched unit that has a parent. The editor records its starting values before the unit list loads and sets the parent, so it counts the parent as a change (`add-unit-modal.component.ts`). The drive records this state and does not click Submit. A save that keeps the shared name is not driven.
 - `PUT /units/{id}` needs the Command or Admin permission (`UnitsController.cs`).

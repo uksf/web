@@ -1,10 +1,10 @@
 # Discharge reinstatement
 
-Personnel can open a discharge and see Reinstate. The live submit is blocked: it writes shared state. The write is `POST /discharges/reinstate/{id}`. A GET on that path answers 405.
+Personnel can open a discharge and see Reinstate. The live submit is blocked: it writes shared state. The write is `POST /discharges/reinstate/{id}`. A GET on that path from an account with the personnel permission answers 405.
 
 ## Sub-features
 
-- The discharges page lists the run's discharge and shows a button that depends on the account's permission and the number of discharges in the collection (`personnel-discharges.component.html`). An account with the personnel permission sees Reinstate for fewer than 3 discharges. That button is disabled when the member is already reinstated or a reinstatement request exists. For 3 or more discharges the same account sees Request Reinstate when no reinstatement request exists, and neither button when one exists. An account without the personnel permission sees Request Reinstate, or no button when a request exists. Request Reinstate is disabled when the member is already reinstated. The drive covers only the first case, with one discharge and no request.
+- The discharges page lists the run's discharge and shows a button that depends on the account's permission and the number of discharges in the collection (`personnel-discharges.component.html`). An account with the personnel permission sees Reinstate for fewer than 3 discharges. That button is disabled when the member is already reinstated or a reinstatement request exists. For 3 or more discharges the same account sees Request Reinstate when no reinstatement request exists, and neither button when one exists. An account without the personnel permission sees Request Reinstate, or no button when a request exists. Request Reinstate is disabled when the member is already reinstated. Both buttons are also disabled while an action on that collection is pending. The drive covers only the first case, with one seeded discharge. It checks that Reinstate is visible, not that it is enabled.
 - `POST /discharges/reinstate/{id}` updates the discharge collection and the account, assigns the member to the shared Basic Training unit, and writes notifications for other personnel. The drive does not click Reinstate.
 - `discharges.service.spec.ts` `reinstateDischarge calls correct endpoint` asserts the request the button would send.
 

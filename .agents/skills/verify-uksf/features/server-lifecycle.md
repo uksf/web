@@ -11,6 +11,14 @@ An admin watches each game server's process, phase, save, session, and telemetry
 - The same server with telemetry uploads shows "Producers not reported by this modpack. Uploads, not reported present:", the upload rows, and "Run and phase history: not reported" in a closed row. An open row shows "not reported" under Producers and lists the uploads under "Uploads, not reported present". A card shows only the upload rows.
 - [game-server-mission-events.md](game-server-mission-events.md) lists what each layout shows for the session.
 - A lifecycle report reaches the page through `ReceiveLifecycleChanged` on the servers hub. The page refetches about 1 second after a push, or later when a fetch is already running. It also polls every 10 seconds.
+- The API derives the stop from the run's whole stored report, on each report that changes it (`GameServerEventHandler.Lifecycle.cs`). It derives nothing until the report's goal is `shutdown` or a stored phase has the goal `shutdown`. Then the first match wins:
+  1. A stored phase `close`: `stopping`.
+  2. A participant `persistence` in phase `shutdown` with result `done` or `failed`, or with result `working` and detail `submitted`: `delivering`.
+  3. A stored phase `shutdown`: `saving`.
+  4. Otherwise: `ending`.
+- The API applies the derived stop only to a configured server with a tracked process or a launch in progress. It ignores a report sent before that process started, and a stop never moves back or restarts its current phase (`AdvanceStopPhaseAsync`).
+- During a stop, the page shows whichever moved last: the game's reported phase or the API's stop phase. The reported phase wins a tie (`latestMove` in `lifecycle-model.ts`). The API's `delivering` reads "delivering save".
+- In a shutdown, a `persistence` participant in phase `shutdown` with result `done` or `failed` also writes the last save of a configured server. The outcome is its `detail`, or `none` when the detail is empty. The API skips the write while the server's last save already names that run. The page shows no participant list.
 - A stop with a request time shows "Stop requested <time>" in both layouts. A stop whose phase has not moved for 3 minutes is marked "Stuck" in both layouts. Only the table adds "phase has not moved for <age>", and only next to "Stop requested". The 3 minutes is a rule of the page (`stuckAfterMs` in `lifecycle-model.ts`), not of the API.
 
 ## Entry points
@@ -20,6 +28,7 @@ An admin watches each game server's process, phase, save, session, and telemetry
 - `game:lifecycle_goal`
 - `game:lifecycle_phase`
 - `game:lifecycle_producer`
+- `game:lifecycle_participant`
 
 ## How to get to it
 
@@ -29,16 +38,17 @@ An admin watches each game server's process, phase, save, session, and telemetry
 
 `drive-lifecycle.mjs <run> <run-id> <scripts>`
 
-Install the React app's packages first: `cd next && bun install --frozen-lockfile`. The driver starts its own React dev server on port 4300, which the API's development CORS list allows, and stops it at the end.
+Install the React app's packages first: `cd next && bun install --frozen-lockfile`. The driver builds the React app in development mode, so that it calls the run's API, and the browser context answers `http://localhost:4300`, an origin that the API's development CORS list allows, from that build. Nothing listens on port 4300.
 
 1. Apply the fixtures, give the seeded server a process, and sign in to the React app with the run account.
 2. Compare the listed names with the API reply.
 3. Post `lifecycle_goal`, `lifecycle_phase`, and `lifecycle_producer`, as one batch straight after a lifecycle reply. The page must show the phase and the producer within 5 seconds of that reply, and that time includes the posts. Each reply restarts the page's 10-second poll timer, so a poll cannot show the change that early.
-4. Post the shutdown goal, the ending phase, and `shutdown_ending` as a second batch with the same limit for the ending phase and "Stop requested". Open the row, and check the run and phase history.
-5. Wait for "Stuck", which takes 3 minutes, and check that it was not shown earlier.
+4. Post the shutdown goal and the ending phase as a second batch with the same limit for the ending phase and "Stop requested". Open the row, and check the run and phase history.
+5. Check that "Stuck" is not shown straight after the stop. Then wait for it, and refuse one that shows less than 175 seconds after the stop. Capture the phone card.
+6. Post a `lifecycle_participant` for `persistence` with result `done` and detail `delivered`, with the same 5-second limit. The row must show "delivering save" and the last save `delivered`, and "Stuck" must go. This comes last because the new phase restarts the 3 minutes, so "Stuck" could not be seen first.
 
 ## Data
 
 - `verify-seed.cs ... running` sets process id 2147483647, a start time, and `status.running` on the seeded server only. macOS and Linux never issue that process id. It refuses when a lifecycle report already exists for the server's api port, or when the seeded server is not at that port. Nothing in the drive calls launch, stop, or kill.
 - The reports upsert one `gameServerLifecycleReports` record under the seeded api port, with run `lifecycle-<run-id>`. Cleanup deletes and recounts by that run, so it never removes another run's report.
-- Not driven: telemetry uploads, saves, sessions, headless clients, and a departed producer. `next/test/app/admin/lifecycle.spec.ts` covers how the page shows them.
+- Not driven: telemetry uploads, a failed save, the `saving` and `stopping` phases, sessions, headless clients, and a departed producer. `next/test/app/admin/lifecycle.spec.ts` covers how the page shows them.
