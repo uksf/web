@@ -52,13 +52,13 @@ export function SignInCard({ onChangePassword }: { onChangePassword: () => void 
     const now = new Date();
     const passkeys = query.data?.passkeys ?? [];
     const asked = passkeys.find(item => item.id === asking);
-    const update = (change: (list: Passkey[]) => Passkey[]) => setData<Passkeys>(passkeysPath, current => ({ hasPassword: current?.hasPassword ?? true, passkeys: change(current?.passkeys ?? []) }));
+    const update = (change: (list: Passkey[]) => Passkey[]) => setData<Passkeys>(passkeysPath, current => current && { ...current, passkeys: change(current.passkeys) });
     const add = async () => {
         setPending(true);
         try {
             const passkey = await api.request<Passkey>('POST', passkeysPath, await createPasskey(api, '/passkeys/options', {}));
             rememberDevicePasskey();
-            update(list => [...list, passkey]);
+            if (!update(list => [...list, passkey])) void query.refetch();
         } catch (error) {
             if (error instanceof DOMException && error.name === 'InvalidStateError') messages.attention('This device or password manager already has a UKSF passkey');
             else if (!isPasskeyCancelled(error)) messages.failed('The passkey was not created', { body: serverSaid(error, askAdmin) });
@@ -72,15 +72,15 @@ export function SignInCard({ onChangePassword }: { onChangePassword: () => void 
         setRemoving(current => [...current, passkey.id]);
         api.request('DELETE', `${passkeysPath}/${encodeURIComponent(passkey.id)}`).then(() => {
             const left = update(list => list.filter(item => item.id !== passkey.id));
-            if (!left?.passkeys.length) forgetDevicePasskey();
+            if (left && !left.passkeys.length) forgetDevicePasskey();
             signalUnknownCredential(passkey.credentialId);
         }, (error: unknown) => messages.failed('The passkey was not removed', { body: serverSaid(error, askAdmin), recovery: again })).finally(() => setRemoving(current => current.filter(id => id !== passkey.id)));
     };
     return <section className="pn" aria-labelledby="sign-in-title">
         <h2 id="sign-in-title">Sign-in</h2>
-        <div className="kr"><span className="ki"><i className="mi" aria-hidden="true">password</i></span><div className="tx"><b>Password</b><span>{query.data ? query.data.hasPassword ? 'Set' : 'Not set' : ' '}</span></div><button type="button" className="btn q sm" onClick={onChangePassword}>Change</button></div>
+        <div className="kr"><span className="ki"><i className="mi" aria-hidden="true">password</i></span><div className="tx"><b>Password</b><span>{query.data ? query.data.hasPassword ? 'Set' : 'Not set' : ' '}</span></div><button type="button" className="btn q sm" disabled={!query.data} onClick={onChangePassword}>Change</button></div>
         <div className="sbh">Passkeys</div>
-        {query.isError ? <div className="ke eic"><i className="mi" aria-hidden="true">cloud_off</i>Passkeys did not load</div> : null}
+        {query.isError && !query.data ? <><div className="ke eic"><i className="mi" aria-hidden="true">cloud_off</i>Your sign-in details did not load</div><button type="button" className="btn q sm wide" disabled={query.isFetching} onClick={() => void query.refetch()}><i className="mi" aria-hidden="true">refresh</i>Try again</button></> : null}
         {query.data && !passkeys.length ? <div className="ke eic"><i className="mi" aria-hidden="true">key</i>No passkeys yet</div> : null}
         {passkeys.map(passkey => <div className="kr" key={passkey.id}><span className="ki"><i className="mi" aria-hidden="true">{passkeyIcon(passkey.name)}</i></span><div className="tx"><b>{passkey.name}</b><span>{`Added ${longDate(passkey.created)}`}</span></div>{usedLabel(passkey.lastUsed, now) ? <em className="ku">{usedLabel(passkey.lastUsed, now)}</em> : null}<PasskeyMenu passkey={passkey} disabled={removing.includes(passkey.id)} onRemove={() => setAsking(passkey.id)} /></div>)}
         {supported ? <button type="button" className="btn q sm wide" disabled={pending} onClick={() => void add()}><i className="mi" aria-hidden="true">add</i>Add a passkey</button> : <div className="ke eic"><i className="mi" aria-hidden="true">block</i>This browser does not support passkeys</div>}

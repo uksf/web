@@ -3,50 +3,29 @@
     outline-offset: 2px;
 }
 
-:where(button, a[href], [role='button'], [role='option'], [role='menuitem'], [role='tab'], summary, label:has(> input[type='checkbox'], > input[type='radio'])):hover:not(:disabled, [aria-disabled='true'], .lrow, .on, .qname) {
-    background-image: linear-gradient(rgba(255, 240, 210, 0.05), rgba(255, 240, 210, 0.05));
+@media (hover: hover) {
+    :is(button, a[href], [role='button'], [role='option'], [role='menuitem'], [role='tab'], [role='switch'], [role='combobox'], summary, label:has(> input[type='checkbox'], > input[type='radio'])):hover:not(:disabled, [aria-disabled='true'], [aria-current]:not([aria-current='false']), [aria-selected='true'], .qname, .list-rows .lrow) {
+        background-image: linear-gradient(rgba(255, 240, 210, 0.05), rgba(255, 240, 210, 0.05)) !important;
+    }
+
+    :is(.gd, .b1, .btn:not(.q), .app-bt.p, .ui-btn.primary):is(button, a[href]):hover:not(:disabled, [aria-disabled='true'], [aria-current]:not([aria-current='false']), [aria-selected='true'], .q, .qname, .list-rows .lrow) {
+        background-image: linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.18)) !important;
+    }
+
+    :is(p, li, small) > a[href]:hover:not(:disabled, [aria-disabled='true'], [aria-current]:not([aria-current='false']), [aria-selected='true'], .qname, .list-rows .lrow, #none) {
+        background-image: none !important;
+        text-decoration: underline;
+    }
+
+    .app-shell :is(.gb, .ib, .btn.q, .ui-btn.quiet, .ui-btn.danger, .lk, .lnk, a.pn):hover,
+    .app-shell :is(.p1tabs, .u6stabs, .ui-tabs) :is(a, button):not(.on):hover,
+    .app-shell .vh-n a:not(.on):hover,
+    [role='listbox'] [role='option']:hover {
+        color: #fff;
+    }
 }
 
-:where(.gd, .b1, .btn:not(.q), .app-bt.p, .ui-btn.primary):hover:not(:disabled, [aria-disabled='true'], .q) {
-    background-image: linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.18));
-}
-
-:where(p, li, small) > a[href]:hover:hover:hover {
-    background-image: none;
-    text-decoration: underline;
-}
-
-.app-shell :is(.gb, .ib, .btn.q, .ui-btn.quiet, .ui-btn.danger):hover {
-    background: rgba(255, 240, 210, 0.05);
-    color: #fff;
-}
-
-.app-shell :is(.p1tabs, .u6stabs, .ui-tabs) :is(a, button):not(.on):hover {
-    background: rgba(255, 240, 210, 0.05);
-    color: #fff;
-}
-
-.app-shell :is(.ui-chip, .lk, .lnk, a.pn):hover {
-    background: rgba(255, 240, 210, 0.05);
-    color: #fff;
-}
-
-.app-shell .ui-card:hover {
-    background: rgba(255, 240, 210, 0.05);
-    color: #fff;
-}
-
-.app-shell .vh-n a:not(.on):hover {
-    background: rgba(255, 240, 210, 0.05);
-    color: #fff;
-}
-
-.app-shell [role='switch']:hover {
-    background: rgba(255, 240, 210, 0.05);
-}
-
-.ui-select-list [role='option']:hover,
-[role='listbox'] [role='option']:hover {
+.app-shell :is(.ui-chip, .ui-card):hover {
     background: rgba(255, 240, 210, 0.05);
     color: #fff;
 }

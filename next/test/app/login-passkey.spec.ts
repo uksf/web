@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { http, HttpResponse } from 'msw';
-import { fakeWebAuthn, options, refreshed, signedIn } from './fake-webauthn';
+import { creationOptions, fakeWebAuthn, options, refreshed, signedIn } from './fake-webauthn';
 import { apiUrl, mockApi, token } from './mock-api';
 import { mockProfile, passkeys } from './profile/profile-mock';
 
@@ -136,7 +136,6 @@ test('removing one of several passkeys keeps this device marked, and removing th
     }
 });
 
-const creationOptions = (path: string) => http.post(`${apiUrl}${path}`, () => HttpResponse.json({ flowId: 'flow-9', options: { challenge: 'Y2hhbGxlbmdl', user: { id: 'dXNlcg', name: 'james', displayName: 'James Hartley' }, rp: { name: 'UKSF' }, pubKeyCredParams: [] } }));
 
 for (const added of [false, true]) {
     test(added ? 'adding a passkey as the old one is removed keeps this device marked' : 'removing the last two passkeys together clears the device mark', async ({ page }) => {

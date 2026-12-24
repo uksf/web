@@ -43,6 +43,18 @@ test('the editor of a long document scrolls to its end', async ({ page }) => {
     await expect(last).toBeInViewport();
 });
 
+test('the row buttons in the document list have no square of their own', async ({ page }) => {
+    await mockInfo(page, 'admin');
+    await page.goto('/information/docs');
+    const row = page.locator('.info .td:has(.ta), .info .tf:has(.ta)').first();
+    await row.hover({ position: { x: 20, y: 10 } });
+    await expect(row.locator('.ta')).toHaveCSS('opacity', '1');
+    for (const button of await row.locator('.ta, .ta button').all()) {
+        await expect(button).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+        await expect(button).toHaveCSS('background-image', 'none');
+    }
+});
+
 test('About links back to Information and leaves space under its last section', async ({ page }) => {
     await mockInfo(page, 'member');
     await page.goto('/information/about');

@@ -69,7 +69,7 @@ export function useApiMutation<TBody, TResult = unknown>(method: string, path: s
 
 export function useSetApiData() {
     const client = useQueryClient();
-    return <T>(path: string, update: (current: T | undefined) => T) => client.setQueryData<T>(apiKey(path), update);
+    return <T>(path: string, update: (current: T | undefined) => T | undefined) => client.setQueryData<T>(apiKey(path), update);
 }
 
 type Cached = { queryKey: readonly unknown[] };

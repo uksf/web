@@ -1,10 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { http, HttpResponse } from 'msw';
+import { creationOptions, fakeWebAuthn } from '../fake-webauthn';
 import { apiUrl } from '../mock-api';
 import { called, mockProfile, type ProfileMock } from './profile-mock';
 
-async function openPasswordDialog(page: Page, options: ProfileMock = {}) {
-    const { calls } = await mockProfile(page, options);
+async function openPasswordDialog(page: Page, mock: ProfileMock = {}) {
+    const { calls } = await mockProfile(page, mock);
     await page.goto('/profile');
     await expect(page.getByRole('region', { name: 'Sign-in' }).or(page.getByText('Passkeys', { exact: true })).first()).toBeVisible();
     await page.getByRole('button', { name: 'Change', exact: true }).click();
@@ -36,6 +37,27 @@ test('a wrong current password keeps the dialog open and says why', async ({ pag
     await expect(dialog.getByRole('alert')).toHaveText('That is not your current password');
     await expect(page).toHaveURL(/\/profile$/);
 });
+
+for (const recovery of ['Try again', 'Add a passkey']) {
+    test(`an account with only passkeys is never asked for a password after a failed load and ${recovery}`, async ({ page }) => {
+        await fakeWebAuthn(page, { conditional: false, createCapability: false });
+        let down = true;
+        const added = { id: 'pk2', credentialId: 'cred-2', name: 'Bitwarden', created: '2026-10-01T10:00:00Z', lastUsed: null };
+        await mockProfile(page, { extra: [
+            http.get(`${apiUrl}/passkeys`, () => down ? HttpResponse.json({ error: 'down', statusCode: 500 }, { status: 500 }) : HttpResponse.json({ hasPassword: false, passkeys: [added] })),
+            creationOptions('/passkeys/options'),
+            http.post(`${apiUrl}/passkeys`, () => { down = false; return HttpResponse.json(added); })
+        ] });
+        await page.goto('/profile');
+        await expect(page.getByText('Your sign-in details did not load')).toBeVisible({ timeout: 15_000 });
+        const change = page.getByRole('button', { name: 'Change', exact: true });
+        await expect(change).toBeDisabled();
+        if (recovery === 'Try again') down = false;
+        await page.getByRole('button', { name: recovery }).click();
+        await change.click();
+        await expect(page.getByRole('dialog', { name: 'Change password' }).locator('label')).toHaveText(['New password', 'Confirm new password']);
+    });
+}
 
 test('an account with only passkeys sets a password without a current one', async ({ page }) => {
     const { calls, dialog, fill, submit } = await openPasswordDialog(page, { passkeys: { hasPassword: false, passkeys: [{ id: 'pk1', credentialId: 'cred-1', name: 'MacBook Pro', created: '2026-09-30T10:00:00Z' }] } });

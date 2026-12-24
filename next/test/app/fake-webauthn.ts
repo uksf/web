@@ -45,3 +45,4 @@ export async function fakeWebAuthn(page: Page, fake: Fake) {
 export const signedIn = () => http.get(`${apiUrl}/accounts`, () => HttpResponse.json(accounts.member));
 export const refreshed = () => http.get(`${apiUrl}/auth/refresh`, () => HttpResponse.json({ token: token('member') }));
 export const options = () => http.post(`${apiUrl}/auth/passkey/options`, () => HttpResponse.json({ flowId: 'flow-1', options: { challenge: 'Y2hhbGxlbmdl', allowCredentials: [] } }));
+export const creationOptions = (path: string) => http.post(`${apiUrl}${path}`, () => HttpResponse.json({ flowId: 'flow-9', options: { challenge: 'Y2hhbGxlbmdl', user: { id: 'dXNlcg', name: 'james', displayName: 'James Hartley' }, rp: { name: 'UKSF' }, pubKeyCredParams: [] } }));
