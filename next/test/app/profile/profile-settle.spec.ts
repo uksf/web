@@ -63,6 +63,7 @@ test('a password change still logs out after the dialog closes', async ({ page }
     await page.goto('/profile');
     await page.getByRole('button', { name: 'Change', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Change password' });
+    await dialog.getByRole('textbox', { name: 'Current password', exact: true }).fill('old-horse');
     await dialog.getByRole('textbox', { name: 'New password', exact: true }).fill('correct-horse');
     await dialog.getByRole('textbox', { name: 'Confirm new password', exact: true }).fill('correct-horse');
     const started = page.waitForRequest(request => request.method() === 'PUT' && request.url().includes('/accounts/password'));

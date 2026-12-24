@@ -4,9 +4,8 @@ import { useCore } from '../../core-context';
 import { askAdmin, serverSaid, useRetry } from '../../messages';
 import { useApiQuery, useSetApiData } from '../../query';
 import { ConfirmProfileDialog } from './profile-dialog';
-import { longDate, type Passkey, type Passkeys } from './profile-data';
+import { longDate, type Passkey, type Passkeys, passkeysPath } from './profile-data';
 
-const passkeysPath = '/passkeys';
 
 export const passkeysSupported = () => typeof window !== 'undefined' && !!window.PublicKeyCredential && !!navigator.credentials;
 

@@ -19,6 +19,7 @@ export type ProfileAccount = {
     application?: unknown;
 };
 export type Passkey = { id: string; credentialId: string; name: string; created: string; lastUsed: string | null };
+export const passkeysPath = '/passkeys';
 export type Passkeys = { hasPassword: boolean; passkeys: Passkey[] };
 export type Loa = { id: string; start: string; end: string; reason: string; name: string; inChainOfCommand: boolean };
 export type PagedLoas = { totalCount: number; data: Loa[] };

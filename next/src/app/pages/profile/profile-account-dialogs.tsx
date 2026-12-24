@@ -6,7 +6,7 @@ import { useAuth } from '../../../core/auth-context';
 import { useCore } from '../../core-context';
 import { settleAccountWrite, useApiMutation, useApiQuery } from '../../query';
 import { CancelButton, DialogButtons, ProfileDialog } from './profile-dialog';
-import { characterBlock, newDisplayName, type ProfileAccount, type Rank } from './profile-data';
+import { characterBlock, newDisplayName, passkeysPath, type Passkeys, type ProfileAccount, type Rank } from './profile-data';
 
 export function NameDialog({ account, onClose }: { account: ProfileAccount; onClose: () => void }) {
     const ranks = useApiQuery<Rank[]>('/ranks');
@@ -37,35 +37,39 @@ export function NameDialog({ account, onClose }: { account: ProfileAccount; onCl
     </ProfileDialog>;
 }
 
-type PasswordKey = 'password' | 'confirmation';
-const passwordFields: [PasswordKey, string][] = [['password', 'New password'], ['confirmation', 'Confirm new password']];
+type PasswordKey = 'currentPassword' | 'password' | 'confirmation';
+const currentField: [PasswordKey, string] = ['currentPassword', 'Current password'];
+const newFields: [PasswordKey, string][] = [['password', 'New password'], ['confirmation', 'Confirm new password']];
 
 export function PasswordDialog({ onClose }: { onClose: () => void }) {
     const auth = useAuth();
     const { api } = useCore();
     const client = useQueryClient();
     const navigate = useNavigate();
-    const change = useMutation<unknown, ApiError, string>({
-        mutationFn: async (password: string) => {
-            await api.request('PUT', '/accounts/password', { password });
+    const change = useMutation<unknown, ApiError, { currentPassword?: string; password: string }>({
+        mutationFn: async body => {
+            await api.request('PUT', '/accounts/password', body);
             auth.logout();
             await settleAccountWrite(client, 'PUT', '/accounts/password');
         }
     });
-    const [values, setValues] = useState({ password: '', confirmation: '' });
+    const [values, setValues] = useState({ currentPassword: '', password: '', confirmation: '' });
     const [visible, setVisible] = useState<PasswordKey[]>([]);
+    const hasPassword = useApiQuery<Passkeys>(passkeysPath).data?.hasPassword ?? true;
+    const fields = hasPassword ? [currentField, ...newFields] : newFields;
     const matches = !!values.password && values.password === values.confirmation;
+    const ready = matches && (!hasPassword || !!values.currentPassword);
     const submit = () => {
-        if (!matches || change.isPending) return;
-        change.mutate(values.password, { onSuccess: () => { onClose(); navigate('/login'); } });
+        if (!ready || change.isPending) return;
+        change.mutate({ password: values.password, ...(hasPassword ? { currentPassword: values.currentPassword } : {}) }, { onSuccess: () => { onClose(); navigate('/login'); } });
     };
     return <ProfileDialog icon="lock" title="Change password" onClose={onClose} onSubmit={submit}>
-        {passwordFields.map(([key, label]) => <div className="fld" key={key}>
+        {fields.map(([key, label]) => <div className="fld" key={key}>
             <label htmlFor={key}>{label}</label>
-            <div className="inp pwi"><input id={key} data-feedback-secret type={visible.includes(key) ? 'text' : 'password'} autoComplete="new-password" value={values[key]} onChange={event => setValues(current => ({ ...current, [key]: event.target.value }))} /><button type="button" className="mi pw" aria-label={`${visible.includes(key) ? 'Hide' : 'Show'} ${label.toLowerCase()}`} aria-pressed={visible.includes(key)} onClick={() => setVisible(current => current.includes(key) ? current.filter(item => item !== key) : [...current, key])}>{visible.includes(key) ? 'visibility_off' : 'visibility'}</button></div>
+            <div className="inp pwi"><input id={key} data-feedback-secret type={visible.includes(key) ? 'text' : 'password'} autoComplete={key === 'currentPassword' ? 'current-password' : 'new-password'} value={values[key]} onChange={event => setValues(current => ({ ...current, [key]: event.target.value }))} /><button type="button" className="mi pw" aria-label={`${visible.includes(key) ? 'Hide' : 'Show'} ${label.toLowerCase()}`} aria-pressed={visible.includes(key)} onClick={() => setVisible(current => current.includes(key) ? current.filter(item => item !== key) : [...current, key])}>{visible.includes(key) ? 'visibility_off' : 'visibility'}</button></div>
             {key === 'confirmation' && values.confirmation ? matches ? <small className="okm"><i className="mi" aria-hidden="true">check</i>The passwords match</small> : <small className="erm">The passwords do not match</small> : null}
         </div>)}
         {change.error ? <p data-feedback-secret className="err" role="alert">{change.error.error}</p> : null}
-        <DialogButtons><CancelButton onClick={onClose} /><button className="btn sm" type="submit" disabled={!matches || change.isPending}>Change password</button></DialogButtons>
+        <DialogButtons><CancelButton onClick={onClose} /><button className="btn sm" type="submit" disabled={!ready || change.isPending}>Change password</button></DialogButtons>
     </ProfileDialog>;
 }
