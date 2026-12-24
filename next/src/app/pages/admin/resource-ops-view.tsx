@@ -29,11 +29,12 @@ function comparison(summaries: RunSummary[]): [string, string, string, boolean][
     const gap = latest.avgHostCpuPercent !== null && load !== null ? latest.avgHostCpuPercent - load : null;
     const busy = busyMinutes(latest);
     const busyBefore = average(before.flatMap(summary => busyMinutes(summary) ?? []));
+    const none = before.length ? 'No earlier figure to compare' : 'No earlier runs';
     const last = before.length === 1 ? 'last run' : `last ${before.length} runs`;
     return [
-        ['Peak players', latest.peakPlayers === null ? dash : String(latest.peakPlayers), players === null ? 'No earlier runs' : `L${last.slice(1)}: ${players} on average`, false],
-        ['Host load, average', percent(latest.avgHostCpuPercent), gap === null ? 'No earlier runs' : `${Math.abs(gap)} ${Math.abs(gap) === 1 ? 'point' : 'points'} ${gap >= 0 ? 'above' : 'below'} the ${last}`, (gap ?? 0) > 0],
-        ['Time above 90% load', minutesText(busy), busyBefore === null ? 'No earlier runs' : `${busyBefore} min on average before`, busy !== null && busyBefore !== null && busy > busyBefore]
+        ['Peak players', latest.peakPlayers === null ? dash : String(latest.peakPlayers), players === null ? none : `L${last.slice(1)}: ${players} on average`, false],
+        ['Host load, average', percent(latest.avgHostCpuPercent), gap === null ? none : `${Math.abs(gap)} ${Math.abs(gap) === 1 ? 'point' : 'points'} ${gap >= 0 ? 'above' : 'below'} the ${last}`, (gap ?? 0) > 0],
+        ['Time above 90% load', minutesText(busy), busyBefore === null ? none : `${busyBefore} min on average before`, busy !== null && busyBefore !== null && busy > busyBefore]
     ];
 }
 

@@ -28,9 +28,23 @@ test('the op summary lists each run with peak players and average load, and a pe
         ['5 DecIron Wake 1', '3 h 42 min', '31', '61%', '9 min', '2 red 0 amber', 'arrow_forwardOpen'],
         ['28 Novtraining', '2 h 15 minPartial', '12', '48%', '–', '–', 'arrow_forwardOpen']
     ]);
-    await expect(page.locator('.cmp4 > div')).toHaveText(['Peak players31Last run: 12 on average', 'Host load, average61%13 points above the last run', 'Time above 90% load9 minNo earlier runs']);
+    await expect(page.locator('.cmp4 > div')).toHaveText(['Peak players31Last run: 12 on average', 'Host load, average61%13 points above the last run', 'Time above 90% load9 minNo earlier figure to compare']);
     expect(recorder.find('GET', '/resources/runs/summary')).toHaveLength(1);
 });
+
+const settled = (runId: string, busyHostCpuSeconds: number) => ({ ...runSummaries[1], runId, busyHostCpuSeconds });
+for (const [name, summaries, note, highlighted] of [
+    ['a rise', [settled('run-05', 540), settled('run-04', 120)], '2 min on average before', true],
+    ['a fall', [settled('run-05', 120), settled('run-04', 540)], '9 min on average before', false],
+    ['a first run', [settled('run-05', 540)], 'No earlier runs', false]
+] as const) {
+    test(`time above 90% load compares ${name} with earlier runs`, async ({ page }) => {
+        await open(page, [...summaries]);
+        const text = page.locator('.cmp4 > div').nth(2).locator('span');
+        await expect(text).toHaveText(note);
+        await expect(text).toHaveClass(highlighted ? 'up' : '');
+    });
+}
 
 test('opening a run from the op summary loads that run', async ({ page }) => {
     const { recorder } = await open(page);
