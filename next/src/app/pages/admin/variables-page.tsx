@@ -64,7 +64,7 @@ function Row({ variable, onSaved, onDelete }: { variable: VariableItem; onSaved:
     const save = () => {
         if (editing === undefined) return;
         let item: unknown;
-        try { item = savedItem(variable.item, editing); } catch { messages.failed('Item is not valid JSON'); return; }
+        try { item = savedItem(variable.item, editing); } catch { messages.attention('Item is not valid JSON'); return; }
         edit.mutate({ key: variable.key, item }, { onSuccess: list => { setEditing(undefined); onSaved(list); } });
     };
     if (editing !== undefined) {

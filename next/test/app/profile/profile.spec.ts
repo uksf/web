@@ -136,7 +136,7 @@ test('Connect Steam posts this origin and follows the returned challenge URL', a
         });
     });
     await page.route(`${apiUrl}/steamconnection/challenge/token-1`, route => route.fulfill({ status: 200, contentType: 'text/html', body: 'steam' }));
-    await page.getByRole('button', { name: /^Continue to (Steam|Discord)$/ }).click();
+    await page.getByRole('button', { name: 'Continue to Steam' }).click();
     await expect.poll(() => startBody).toEqual({ returnOrigin: origin, application: false });
     await expectSteamStartAcceptsBindingCookie(page, apiUrl);
     await expect(page).toHaveURL(`${apiUrl}/steamconnection/challenge/token-1`);
@@ -153,7 +153,7 @@ test('a failed Steam start stays on the profile and shows why', async ({ page })
         headers: { 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true' },
         body: JSON.stringify({ error: 'Return origin is not allowed', statusCode: 400, detailCode: 0, validation: { reports: [] } })
     }));
-    await page.getByRole('button', { name: /^Continue to (Steam|Discord)$/ }).click();
+    await page.getByRole('button', { name: 'Continue to Steam' }).click();
     await expect(page.getByRole('dialog')).toContainText('Return origin is not allowed');
     await expect(page).toHaveURL(/\/profile$/);
 });
@@ -163,7 +163,7 @@ test('Connect Discord still leaves for the discord connection URL', async ({ pag
     await page.goto('/profile');
     await page.getByRole('button', { name: 'Reconnect Discord' }).click();
     await page.route(`${apiUrl}/discordconnection**`, route => route.fulfill({ status: 200, contentType: 'text/html', body: 'discord' }));
-    await page.getByRole('button', { name: /^Continue to (Steam|Discord)$/ }).click();
+    await page.getByRole('button', { name: 'Continue to Discord' }).click();
     await expect(page).toHaveURL(`${apiUrl}/discordconnection`);
 });
 

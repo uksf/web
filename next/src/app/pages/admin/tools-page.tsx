@@ -7,7 +7,7 @@ import { useAuth, useAuthState } from '../../../core/auth-context';
 import { isAbort } from '../../../core/auth';
 import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
-import { askAdmin, serverSaid } from '../../messages';
+import { askAdmin, serverSaid, useRetry } from '../../messages';
 import { useApiQuery } from '../../query';
 import { AdminDialog, type Confirm } from './admin-dialog';
 import { AdminPage } from './admin-layout';
@@ -15,6 +15,7 @@ import '../../../ui/admin-tools.css';
 
 type Tool = { name: string; detail: string; method: string; path: string; message?: (response: unknown) => { title: string; body: string }; failed?: { title: string; body?: string }; confirm?: Omit<Confirm, 'onConfirm'> };
 
+const refused = (error: ApiError) => error.statusCode >= 400 && error.statusCode < 500;
 const text = (response: unknown) => (typeof response === 'string' ? response : JSON.stringify(response)).split('\n').join(', ');
 
 const groups: [icon: string, title: string, tools: Tool[], disabled?: boolean][] = [
@@ -28,7 +29,7 @@ const groups: [icon: string, title: string, tools: Tool[], disabled?: boolean][]
         { name: 'Delete Discord Github Issue Command', detail: 'Removes the issue slash command', method: 'DELETE', path: '/discord/commands/newGithubIssue' }
     ]],
     ['headset_mic', 'TeamSpeak', [{ name: 'Reload TeamSpeak', detail: 'Reloads the TeamSpeak connection', method: 'GET', path: '/teamspeak/reload' }]],
-    ['build', 'Builds', [{ name: 'Emergency Cleanup Stuck Builds', detail: 'Ends builds that stopped responding', method: 'POST', path: '/modpack/builds/emergency-cleanup', message: response => ({ title: 'Emergency cleanup finished', body: (response as { message: string }).message.replace('Emergency cleanup completed. ', '') }), failed: { title: 'Emergency cleanup did not finish', body: 'If it fails again, check the server logs' }, confirm: { title: 'Run Emergency Cleanup Stuck Builds', body: 'Ends every build that stopped responding. A build that is still slow is ended too', action: 'Run cleanup' } }]],
+    ['build', 'Builds', [{ name: 'Emergency Cleanup Stuck Builds', detail: 'Ends builds that stopped responding', method: 'POST', path: '/modpack/builds/emergency-cleanup', message: response => ({ title: 'Emergency cleanup finished', body: (response as { message: string }).message.replace(/^Emergency cleanup completed\. /, '') }), failed: { title: 'Emergency cleanup did not finish', body: 'If it fails again, check the server logs' }, confirm: { title: 'Run Emergency Cleanup Stuck Builds', body: 'Ends every build that stopped responding. A build that is still slow is ended too', action: 'Run cleanup' } }]],
     ['bug_report', 'Debug', [{ name: 'Test Notification', detail: 'Development builds only', method: 'GET', path: '/debug/notifications-test' }], true]
 ];
 
@@ -55,7 +56,7 @@ function Impersonate() {
             navigate('/home');
         }, (error: ApiError) => {
             if (isAbort(error) || signal.aborted) return;
-            messages.failed('Impersonation did not start', { body: serverSaid(error?.error, askAdmin) });
+            messages.failed('Impersonation did not start', { body: serverSaid(error, askAdmin) });
         }).finally(() => setPending(false));
     };
     return <div className="pn imp"><div className="ar">Super admin only</div><b style={{ fontSize: 15 }}>Impersonate an account</b>{options.length
@@ -69,13 +70,15 @@ export function ToolsPage() {
     const { account, permissions } = useAuthState();
     const [running, setRunning] = useState<string[]>([]);
     const [confirm, setConfirm] = useState<Confirm>();
+    const retry = useRetry();
     const run = (tool: Tool) => {
         if (running.includes(tool.name)) return;
+        const again = retry(() => start(tool));
         setRunning(current => [...current, tool.name]);
         const done = () => setRunning(current => current.filter(name => name !== tool.name));
         api.request<unknown>(tool.method, tool.path, tool.method === 'POST' ? {} : undefined).then(
             response => { done(); if (!tool.message) return; const { title, body } = tool.message(response); messages.done(title, { body }); },
-            (error: ApiError) => { done(); messages.failed(tool.failed?.title ?? `${tool.name} did not finish`, { body: serverSaid(error?.error, tool.failed?.body ?? askAdmin), recovery: { label: 'Try again', run: () => run(tool) } }); }
+            (error: ApiError) => { done(); messages.failed(tool.failed?.title ?? `${tool.name} did not finish`, { body: serverSaid(error, tool.failed?.body ?? askAdmin), recovery: refused(error) ? undefined : again }); }
         );
     };
     const start = (tool: Tool) => tool.confirm ? setConfirm({ ...tool.confirm, onConfirm: () => run(tool) }) : run(tool);

@@ -91,7 +91,8 @@ export class ApiClient {
             if (response.status === 401 && sameEpoch && sent !== '' && this.token() === sent) this.onUnauthorized();
             if (response.status === 403 && sameEpoch && this.visit() === stampedVisit && options.handleForbidden !== false) this.onForbidden();
             if (data && typeof data === 'object' && 'statusCode' in data) throw data;
-            throw this.error(response.statusText || 'Unknown error', response.status);
+            const reason = data && typeof data === 'object' && 'error' in data && typeof data.error === 'string' ? data.error : '';
+            throw this.error(reason || response.statusText || 'Unknown error', response.status);
         }
         return response;
     }

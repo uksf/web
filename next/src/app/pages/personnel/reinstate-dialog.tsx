@@ -11,10 +11,10 @@ export function reinstateLead(person: DischargeCollection): string {
     return `${person.name} has ${count} discharge${count === 1 ? '' : 's'} and ${can}. Command reviews the request`;
 }
 
-export function ReinstateDialog({ person, busy, onClose, onSubmit }: { person: DischargeCollection; busy: boolean; onClose: () => void; onSubmit: (reason: string) => void }) {
-    const [reason, setReason] = useState('');
+export function ReinstateDialog({ person, draft, busy, onClose, onSubmit }: { person: DischargeCollection; draft: string; busy: boolean; onClose: () => void; onSubmit: (reason: string) => void }) {
+    const [reason, setReason] = useState(draft);
     const ready = !!reason.trim() && !busy;
-    const footer = <div className="dft2"><button type="button" className="gb" onClick={onClose}>Cancel</button><span className="f" /><button type="submit" className="gd" disabled={!ready}>Submit</button></div>;
+    const footer = <div className="dft2"><button type="button" className="gb" disabled={busy} onClick={onClose}>Cancel</button><span className="f" /><button type="submit" className="gd" disabled={!ready}>Submit</button></div>;
     return <PersDialog title="Reinstate Request" onClose={onClose} onSubmit={() => { if (ready) onSubmit(reason.trim()); }} footer={footer}>
         <p className="lead">{reinstateLead(person)}</p>
         <div className="dbd">

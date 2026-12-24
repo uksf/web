@@ -133,7 +133,7 @@ test('Connect Steam asks first, then sends the browser to the API with this orig
         });
     });
     await page.route(`${apiUrl}/steamconnection/challenge/token-1`, route => route.fulfill({ status: 200, contentType: 'text/html', body: 'steam' }));
-    await page.getByRole('button', { name: /^Continue to (Steam|Discord)$/ }).click();
+    await page.getByRole('button', { name: 'Continue to Steam' }).click();
     await expect.poll(() => startBody).toEqual({ returnOrigin: origin, application: true });
     await expectSteamStartAcceptsBindingCookie(page, apiUrl);
     await expect(page).toHaveURL(`${apiUrl}/steamconnection/challenge/token-1`);
@@ -149,7 +149,7 @@ test('a failed Steam start stays on the application and shows why', async ({ pag
         headers: { 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true' },
         body: JSON.stringify({ error: 'Return origin is not allowed', statusCode: 400, detailCode: 0, validation: { reports: [] } })
     }));
-    await page.getByRole('button', { name: /^Continue to (Steam|Discord)$/ }).click();
+    await page.getByRole('button', { name: 'Continue to Steam' }).click();
     await expect(page.getByRole('dialog')).toContainText('Return origin is not allowed');
     await expect(page).toHaveURL(/\/application$/);
 });
@@ -159,7 +159,7 @@ test('Connect Discord still leaves for the application discord URL', async ({ pa
     await page.getByRole('button', { name: 'Connect Discord' }).click();
     const origin = new URL(page.url()).origin;
     await page.route(`${apiUrl}/discordconnection/**`, route => route.fulfill({ status: 200, contentType: 'text/html', body: 'discord' }));
-    await page.getByRole('button', { name: /^Continue to (Steam|Discord)$/ }).click();
+    await page.getByRole('button', { name: 'Continue to Discord' }).click();
     await expect(page).toHaveURL(`${apiUrl}/discordconnection/application?returnOrigin=${encodeURIComponent(origin)}`);
 });
 
@@ -184,7 +184,7 @@ test('a Steam failure and a Discord join prompt come from the return parameters'
     await expect(page.getByRole('dialog')).toContainText('Discord is connected, but we could not add you to our server');
     await expect(page.getByRole('button', { name: 'Join Discord' })).toBeVisible();
     expect(called(calls, 'POST', '/discordcode/3111')[0].body).toEqual({ code: 'v2' });
-    await page.getByRole('button', { name: 'Cancel' }).click();
+    await page.getByRole('button', { name: 'Close' }).click();
     await expect(page.getByRole('heading', { name: 'Details' })).toBeVisible();
 });
 

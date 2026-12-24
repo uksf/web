@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { HttpResponse } from 'msw';
 import { token } from '../mock-api';
 import { adminApi, apiError, route } from './admin-mocks';
 import { activeAccounts } from './page-fixtures';
@@ -49,7 +50,7 @@ test('Get Discord Roles shows the roles in a message', async ({ page }) => {
 
 test('Trigger Data Export posts an empty body and shows the run; a failure shows the API error', async ({ page }) => {
     let fail = false;
-    const { recorder } = await adminApi(page, recorder => [route(recorder, 'post', '/modpack/gamedata/export', () => fail ? apiError('An export is already running', 409) : { runId: 'run-41', version: '5.23.1' }), ...adminHandlers(recorder)]);
+    const { recorder } = await adminApi(page, recorder => [route(recorder, 'post', '/modpack/gamedata/export', () => fail ? HttpResponse.json({ error: 'GameDataExport already running', runId: 'run-41' }, { status: 409 }) : { runId: 'run-41', version: '5.23.1' }), ...adminHandlers(recorder)]);
     await page.goto('/admin/tools');
     await page.getByRole('button', { name: 'Run Trigger Data Export' }).click();
     await expect(page.getByRole('dialog')).toContainText('Data export startedVersion 5.23.1, run run-41');
@@ -57,7 +58,8 @@ test('Trigger Data Export posts an empty body and shows the run; a failure shows
     await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
     fail = true;
     await page.getByRole('button', { name: 'Run Trigger Data Export' }).click();
-    await expect(page.getByRole('dialog')).toContainText('An export is already running');
+    await expect(page.getByRole('dialog')).toContainText('The server said: GameDataExport already running');
+    await expect(page.getByRole('dialog').getByRole('button')).toHaveText(['Close']);
 });
 
 test('Emergency cleanup asks first and posts once confirmed', async ({ page }) => {

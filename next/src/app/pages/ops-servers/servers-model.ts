@@ -117,7 +117,7 @@ export function killMessage(server: GameServer) {
 }
 
 export function mixedUploadMessage(files: File[], skipped: number) {
-    const uploads = files.length === 1 ? 'This 1 uploads' : `These ${files.length} upload`;
+    const uploads = files.length === 1 ? 'This file uploads' : `These ${files.length} upload`;
     return {
         title: 'Upload only the PBO files?',
         lead: `${skipped} of the files you dropped ${skipped === 1 ? 'is not a PBO' : 'are not PBOs'}`,

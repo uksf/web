@@ -6,6 +6,7 @@ import { usePhone } from '../../shell/use-phone';
 import { QueryView } from '../../states';
 import { NameDialog, PasswordDialog } from './profile-account-dialogs';
 import { ProfileBand } from './profile-band';
+import { useRetry } from '../../messages';
 import { ConnectRedirectDialog, useConnectionCallback } from './profile-connect';
 import { membership, type DischargeCollection, type ProfileAccount } from './profile-data';
 import { CurrentPosting, RankCard, ServiceHistory } from './profile-service';
@@ -24,6 +25,7 @@ function Profile({ account, viewer, refresh }: { account: ProfileAccount; viewer
     const phone = usePhone();
     const [dialog, setDialog] = useState<Dialog>(null);
     const close = () => setDialog(null);
+    const retry = useRetry();
     const now = new Date();
     const state = account.membershipState;
     const member = state === membership.member;
@@ -45,7 +47,7 @@ function Profile({ account, viewer, refresh }: { account: ProfileAccount; viewer
         {phone ? <div className="col">{side}{main}</div> : <div className="cols"><div className="col">{main}</div><div className="col">{side}</div></div>}
         {dialog === 'name' ? <NameDialog account={account} onClose={close} /> : null}
         {dialog === 'password' ? <PasswordDialog onClose={close} /> : null}
-        {dialog === 'Steam' || dialog === 'Discord' ? <ConnectRedirectDialog service={dialog} onClose={close} /> : null}
+        {dialog === 'Steam' || dialog === 'Discord' ? <ConnectRedirectDialog service={dialog} retry={retry(() => setDialog(dialog))} onClose={close} /> : null}
         {dialog === 'TeamSpeak' ? <TeamspeakDialog accountId={account.id} identities={account.teamspeakIdentities ?? []} onClose={close} /> : null}
     </div>;
 }

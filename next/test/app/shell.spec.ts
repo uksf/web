@@ -83,11 +83,12 @@ test('stop viewing as calls the API and ends impersonation', async ({ page }) =>
     await expect(page.getByTestId('side-nav')).toContainText('Admin');
 });
 
-test('a 401 signs out to the login page and a 403 shows the permission message', async ({ page }) => {
+test('a 401 signs out to the login page and a 403 goes back without a message', async ({ page }) => {
     await mockApi(page, { role: 'member', extra: [http.get(`${apiUrl}/discord/online`, () => new HttpResponse(null, { status: 403 }))] });
     await page.goto('/home');
-    await expect(page.getByRole('dialog')).toContainText('You do not have the permissions needed to view this page');
-    await page.getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByTestId('side-nav')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await expect(page).toHaveURL(/\/home$/);
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.unrouteAll({ behavior: 'ignoreErrors' });
     await mockApi(page, { role: 'member', extra: [http.get(`${apiUrl}/teamspeak/onlineAccounts`, () => new HttpResponse(null, { status: 401 }))] });

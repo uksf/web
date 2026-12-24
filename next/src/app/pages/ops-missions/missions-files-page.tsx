@@ -168,7 +168,8 @@ export function MissionsFilesPage() {
     const drop = (event: DragEvent) => { event.preventDefault(); setDragging(false); upload([...event.dataTransfer.files]); };
     const mixedText = mixed && mixedUploadMessage(mixed.files, mixed.skipped);
     const confirmMixed = mixed && mixedText
-        ? <ConfirmDialog title={mixedText.title} icon="upload_file" body={`${mixedText.lead}. ${mixedText.detail}`} confirmLabel={mixedText.action} scrim interactive onCancel={() => setMixed(null)} onConfirm={() => { send(mixed.files); setMixed(null); }} />
+        ? <ConfirmDialog title={mixedText.title} icon="upload_file" body={`${mixedText.lead}. ${mixedText.detail}`} confirmLabel={mixedText.action} scrim interactive
+            onCancel={() => setMixed(null)} onConfirm={() => { send(mixed.files); setMixed(null); }} />
         : null;
     const counts: [number, number] = [active.data.length, archived.data.length];
     const pick = () => input.current?.click();

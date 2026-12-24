@@ -40,9 +40,9 @@ export function CancelButton({ label = 'Cancel', onClick }: { label?: string; on
     return <button type="button" className="btn q sm" onClick={onClick}>{label}</button>;
 }
 
-export function ConfirmProfileDialog({ icon, title, body, confirmLabel, destructive = false, onConfirm, onClose }: { icon: string; title: string; body: ReactNode; confirmLabel: string; destructive?: boolean; onConfirm: () => void; onClose: () => void }) {
+export function ConfirmProfileDialog({ icon, title, body, confirmLabel, cancelLabel, destructive = false, onConfirm, onClose }: { icon: string; title: string; body: ReactNode; confirmLabel: string; cancelLabel?: string; destructive?: boolean; onConfirm: () => void; onClose: () => void }) {
     return <ProfileDialog icon={icon} title={title} confirm={destructive} onClose={onClose} onSubmit={onConfirm}>
         <p className={destructive ? 'cbd' : undefined}>{body}</p>
-        <DialogButtons><CancelButton onClick={onClose} /><button className="btn sm" type="submit">{confirmLabel}</button></DialogButtons>
+        <DialogButtons><CancelButton label={cancelLabel} onClick={onClose} /><button className="btn sm" type="submit">{confirmLabel}</button></DialogButtons>
     </ProfileDialog>;
 }

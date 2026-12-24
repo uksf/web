@@ -30,10 +30,9 @@ test('a failed tool shows a red message with the server reason, and Try again ru
     expect(recorder.find('GET', '/discord/roles')).toHaveLength(2);
 });
 
-test('a page you cannot open shows an amber message', async ({ page }) => {
+test('a page the server refuses goes back without a message', async ({ page }) => {
     await adminApi(page, recorder => [route(recorder, 'get', '/variables', () => apiError('Forbidden', 403)), ...adminHandlers(recorder)]);
     await page.goto('/admin/variables');
-    const dialog = page.getByRole('dialog', { name: 'You do not have the permissions needed to view this page' });
-    await expect(icon(dialog)).toHaveClass('qic amber');
-    await expect(icon(dialog)).toHaveText('block');
+    await expect(page).not.toHaveURL(/variables/);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
 });

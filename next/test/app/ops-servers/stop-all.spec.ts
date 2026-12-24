@@ -70,7 +70,7 @@ test('a server that the confirmation did not name is reported when it was stoppe
     await openServers(page, 'admin', { servers: loaded(), extra: [stopAllReply(() => HttpResponse.json({ stopped, notStopped: [] }), [])] });
     await stopAll(page).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Stop 2 servers' }).click();
-    await expect(page.getByText('RC was also stopped')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'RC was also stopped' }).locator('.qic')).toHaveClass('qic amber');
 });
 
 test('a failed request shows the error from the API and Stop all can be used again', async ({ page }) => {

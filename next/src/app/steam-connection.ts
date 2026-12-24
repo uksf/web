@@ -1,14 +1,19 @@
 import type { ApiClient } from '../core/api';
-import { connectionFailed, type MessageStore } from './messages';
-import { isApiError } from './query';
+import { connectionFailed, type MessageStore, type Recovery } from './messages';
 
-export function startSteamConnection(api: ApiClient, application: boolean, messages: MessageStore): void {
-    const failed = (reason?: string) => connectionFailed(messages, 'Steam', reason, () => startSteamConnection(api, application, messages));
+let starting: AbortController | undefined;
+
+export function startSteamConnection(api: ApiClient, application: boolean, messages: MessageStore, retry: Recovery): void {
+    starting?.abort();
+    const { signal } = starting = new AbortController();
     void api.request<{ url?: string }>('POST', '/steamconnection/start', {
         returnOrigin: window.location.origin,
         application
-    }, { credentials: 'include' }).then(body => {
+    }, { credentials: 'include', signal }).then(body => {
+        if (!retry.live()) return;
         if (body?.url) window.location.assign(body.url);
-        else failed();
-    }, error => failed(isApiError(error) ? error.error : undefined));
+        else connectionFailed(messages, 'Steam', undefined, retry);
+    }, (error: unknown) => {
+        if (!signal.aborted) connectionFailed(messages, 'Steam', error, retry);
+    });
 }

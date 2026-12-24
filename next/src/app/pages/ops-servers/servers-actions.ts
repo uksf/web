@@ -91,7 +91,7 @@ export function useServerActions(servers: GameServer[], update: Update, refetch:
         const unnamed = stopped.filter(({ id }) => !targets.some(server => server.id === id)).map(({ name }) => name);
         const also = unnamed.length ? `${joinNames(unnamed)} ${unnamed.length === 1 ? 'was' : 'were'} also stopped` : '';
         if (notStopped.length) onNotStopped({ refused: notStopped, also });
-        else if (also) messages.failed(also);
+        else if (also) messages.attention(also);
         else if (!stopped.length) messages.attention('No server was stopped');
     };
     const launch = async (server: GameServer, mission: Mission) => {

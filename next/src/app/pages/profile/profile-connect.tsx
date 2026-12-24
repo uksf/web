@@ -3,9 +3,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import type { ApiClient } from '../../../core/api';
 import { useCore } from '../../core-context';
-import { connectionDone, connectionFailed } from '../../messages';
+import { connectionDone, connectionFailed, useRetry, type Recovery } from '../../messages';
 import { startSteamConnection } from '../../steam-connection';
-import { isApiError, settleAccountWrite, writeRefreshesAuth } from '../../query';
+import { settleAccountWrite, writeRefreshesAuth } from '../../query';
 import { ConfirmProfileDialog } from './profile-dialog';
 
 export const discordInvite = 'https://discord.uk-sf.co.uk';
@@ -19,13 +19,13 @@ const startDiscordConnection = (api: ApiClient) => window.location.assign(`${api
 
 export type RedirectService = keyof typeof redirects;
 
-export function ConnectRedirectDialog({ service, onClose }: { service: RedirectService; onClose: () => void }) {
+export function ConnectRedirectDialog({ service, retry, onClose }: { service: RedirectService; retry: Recovery; onClose: () => void }) {
     const { api, messages } = useCore();
     const target = redirects[service];
     const confirm = () => {
         if (service === 'Steam') {
             onClose();
-            startSteamConnection(api, false, messages);
+            startSteamConnection(api, false, messages, retry);
             return;
         }
         startDiscordConnection(api);
@@ -40,6 +40,8 @@ export function useConnectionCallback(onDone: () => void) {
     const [params] = useSearchParams();
     const navigate = useNavigate();
     const [joinPrompt, setJoinPrompt] = useState(false);
+    const [reconnecting, setReconnecting] = useState<RedirectService | null>(null);
+    const retry = useRetry();
     const handled = useRef(false);
     const steamId = params.get('steamid');
     const discordId = params.get('discordid');
@@ -54,7 +56,8 @@ export function useConnectionCallback(onDone: () => void) {
             onDone();
             after();
         };
-        const failed = (error?: unknown) => finish(() => connectionFailed(messages, service, isApiError(error) ? error.error : undefined, () => steamId ? startSteamConnection(api, false, messages) : startDiscordConnection(api)));
+        const again = retry(() => setReconnecting(service));
+        const failed = (error?: unknown) => finish(() => connectionFailed(messages, service, error, again));
         const id = steamId ?? discordId ?? '';
         if (id === 'fail') return failed();
         const path = steamId ? `/steamcode/${encodeURIComponent(id)}` : `/discordcode/${encodeURIComponent(id)}`;
@@ -64,7 +67,8 @@ export function useConnectionCallback(onDone: () => void) {
             if (writeRefreshesAuth('POST', path, accountId)) await auth.refresh();
             finish(() => steamId || added ? connectionDone(messages, service) : setJoinPrompt(true));
         }, failed);
-    }, [steamId, discordId, code, added, api, auth, client, messages, navigate, onDone]);
+    }, [steamId, discordId, code, added, api, auth, client, messages, navigate, onDone, retry]);
+    if (reconnecting) return <ConnectRedirectDialog service={reconnecting} retry={retry(() => setReconnecting(reconnecting))} onClose={() => setReconnecting(null)} />;
     if (!joinPrompt) return null;
-    return <ConfirmProfileDialog icon="forum" title="Join our Discord server" body="Discord is connected, but we could not add you to our server" confirmLabel="Join Discord" onClose={() => setJoinPrompt(false)} onConfirm={() => { setJoinPrompt(false); window.open(discordInvite, '_blank', 'noopener'); }} />;
+    return <ConfirmProfileDialog icon="forum" title="Join our Discord server" body="Discord is connected, but we could not add you to our server" confirmLabel="Join Discord" cancelLabel="Close" onClose={() => setJoinPrompt(false)} onConfirm={() => { setJoinPrompt(false); window.open(discordInvite, '_blank', 'noopener'); }} />;
 }

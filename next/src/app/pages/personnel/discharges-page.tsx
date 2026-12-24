@@ -4,7 +4,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
 import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
-import { askAdmin, serverSaid } from '../../messages';
+import { askAdmin, serverSaid, useRetry } from '../../messages';
 import { settleAccountWrite, useApiMutation, useApiQuery, useSetApiData } from '../../query';
 import { usePhone } from '../../shell/use-phone';
 import { QueryView } from '../../states';
@@ -29,7 +29,8 @@ function useDischargeActions() {
     const client = useQueryClient();
     const setData = useSetApiData();
     const [pending, setPending] = useState<string[]>([]);
-    const [requesting, setRequesting] = useState<DischargeCollection | null>(null);
+    const [requesting, setRequesting] = useState<{ person: DischargeCollection; reason: string } | null>(null);
+    const retry = useRetry();
     const hold = (id: string, on: boolean) => setPending(current => on ? [...current, id] : current.filter(item => item !== id));
     const reinstate = useMutation<DischargeCollection[], ApiError, DischargeCollection>({
         mutationFn: async person => {
@@ -40,25 +41,28 @@ function useDischargeActions() {
         }
     });
     const create = useApiMutation<{ recipient: string; reason: string }>('POST', '/commandrequests/create/reinstate');
+    const startRequest = (person: DischargeCollection, reason = '') => setRequesting({ person, reason });
     return {
         pending, requesting, busy: create.isPending,
-        startRequest: (person: DischargeCollection) => { hold(person.id, true); setRequesting(person); },
-        cancelRequest: () => { if (requesting) hold(requesting.id, false); setRequesting(null); },
+        startRequest,
+        cancelRequest: () => { if (!create.isPending) setRequesting(null); },
         reinstate: function restore(person: DischargeCollection) {
+            const again = retry(() => restore(person));
             hold(person.id, true);
             void reinstate.mutateAsync(person)
-                .catch((error: ApiError) => messages.failed(`${person.name} was not reinstated`, { body: serverSaid(error.error, askAdmin), recovery: { label: 'Try again', run: () => restore(person) } }))
+                .catch((error: unknown) => messages.failed(`${person.name} was not reinstated`, { body: serverSaid(error, askAdmin), recovery: again }))
                 .finally(() => hold(person.id, false));
         },
-        submitRequest: function submit(reason: string, person = requesting) {
-            if (!person) return;
+        submitRequest: (reason: string) => {
+            if (!requesting) return;
+            const { person } = requesting;
+            const again = retry(() => startRequest(person, reason));
             create.mutate({ recipient: person.accountId, reason }, {
                 onSuccess: () => {
-                    hold(person.id, false);
                     setRequesting(null);
                     setData<DischargeCollection[]>('/discharges', current => (current ?? []).map(item => item.id === person.id ? { ...item, requestExists: true } : item));
                 },
-                onError: (error: ApiError) => { hold(person.id, false); setRequesting(null); messages.failed('The reinstate request was not created', { body: serverSaid(error.error, askAdmin), recovery: { label: 'Try again', run: () => { hold(person.id, true); submit(reason, person); } } }); }
+                onError: error => { setRequesting(null); messages.failed('The reinstate request was not created', { body: serverSaid(error, askAdmin), recovery: again }); }
             });
         }
     };
@@ -94,7 +98,7 @@ function DischargeList({ people, initialFilter, refresh }: { people: DischargeCo
                 {open === person.id ? <DischargeHistory person={person} phone={phone} actions={{ personnel: permissions.includes('PERSONNEL'), pending: actions.pending.includes(person.id), onReinstate: () => actions.reinstate(person), onRequest: () => actions.startRequest(person) }} /> : null}
             </div>) : <div className="est sm"><i className="mi">filter_alt_off</i><b>{needle ? `No discharges match ${filter.trim()}` : 'No discharges'}</b>{needle ? <button type="button" className="b2c" onClick={() => { setFilter(''); write({ filter: '', page: 0 }); }}>Clear filter</button> : null}</div>}
         </div>
-        {actions.requesting ? <ReinstateDialog person={actions.requesting} busy={actions.busy} onClose={actions.cancelRequest} onSubmit={actions.submitRequest} /> : null}
+        {actions.requesting ? <ReinstateDialog person={actions.requesting.person} draft={actions.requesting.reason} busy={actions.busy} onClose={actions.cancelRequest} onSubmit={actions.submitRequest} /> : null}
     </>;
 }
 

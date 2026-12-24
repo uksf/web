@@ -93,7 +93,7 @@ test('Run backup now asks first, posts, and polls the runs while one is running'
     await page.goto('/admin/backups');
     await page.getByRole('button', { name: 'Run backup now' }).click();
     const dialog = page.getByRole('dialog', { name: 'Run a backup now?' });
-    await expect(dialog).toContainText('This dumps mongo, builds the archive and uploads it.');
+    await expect(dialog).toContainText('This dumps Mongo, builds the archive and uploads it');
     await dialog.getByRole('button', { name: 'Run backup' }).click();
     await expect.poll(() => recorder.last('POST', '/backups/run')?.body).toEqual({});
     const head = page.locator('.bh');

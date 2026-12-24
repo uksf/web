@@ -5,7 +5,7 @@ import { AuthProvider } from '../core/auth-context';
 import { createCore } from '../core/core';
 import { CoreProvider, type AppCore } from './core-context';
 import { HubRegistry } from './hubs';
-import { forbiddenMessage, MessageStore, parentPath } from './messages';
+import { MessageStore, parentPath } from './messages';
 import { createQueryClient, evictOnIdentityChange } from './query';
 import { appRoutes } from './route-table';
 import { PageFailed } from './states';
@@ -28,12 +28,10 @@ export function startApp(root: Root) {
         onPopState: bump => { window.addEventListener('popstate', bump); },
         onStorage: listener => { window.addEventListener('storage', listener); },
         navigate: path => void router.navigate(path),
-        forbidden: () => {
-            void router.navigate(parentPath(window.location.pathname)).then(() => messages.attention(forbiddenMessage, { icon: 'block' }));
-        }
+        forbidden: () => void router.navigate(parentPath(window.location.pathname))
     }).then(core => {
         const app: AppCore = { ...core, hubs: new HubRegistry(core.connectHub), messages };
-        evictOnIdentityChange(core.auth, queryClient, () => app.hubs.reset());
+        evictOnIdentityChange(core.auth, queryClient, () => { app.hubs.reset(); messages.close(); });
         root.render(
             <CoreProvider core={app}>
                 <AuthProvider auth={core.auth}>
