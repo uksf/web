@@ -158,7 +158,7 @@ for (const [given, reply] of [
         await page.goto('/admin/tools');
         await page.getByRole('button', { name: 'Run Get Discord Roles' }).click();
         const dialog = page.getByRole('dialog', { name: 'Discord roles did not load' });
-        await expect(dialog).toContainText('If it fails again, ask an admin');
+        await expect(dialog).toContainText('If it fails again, check the bot');
         await expect(dialog).not.toContainText('The server said');
     });
 }
