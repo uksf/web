@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { writeFile } from 'node:fs/promises';
+import { rename, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { PNG } from 'pngjs';
 import { sections } from './manifest';
@@ -109,7 +109,9 @@ test(`${section.id} design fidelity and report`, async ({ browser }) => {
         if ((livePixels !== 0 && !liveFade) || styleDiffs.length || (board.original !== null && (residual !== 0 || designDiffs.length) && !accepted)) failures.push(`${summary}\n${[...styleDiffs, ...designDiffs].slice(0, 30).join('\n')}`);
         rows.push(`<section><h2>${escape(summary)}</h2><p>Pick corrections: ${escape(JSON.stringify(pickCounts))}; original pixels: ${originalPixels < 0 ? 'n/a' : originalPixels}</p><div>${images}</div><pre>${escape([renderError, ...styleDiffs, ...designDiffs].filter(Boolean).join('\n'))}</pre></section>`);
     }
-    await writeFile(`design/reports/${section.id}.html`, `<!doctype html><html lang="en"><meta charset="utf-8"><title>${escape(section.id)} fidelity</title><style>body{font:14px sans-serif;background:#111;color:#eee}section{border-top:1px solid #555}section>div{display:flex;gap:8px}figure{margin:0;flex:1;min-width:0}img{width:100%}pre{white-space:pre-wrap}</style><h1>${escape(section.id)} fidelity</h1><p>Expected renders apply only the named picks. Each residual is reported with its accepted class when applicable.</p>${rows.join('')}<script>const images=${JSON.stringify(Object.fromEntries(imagesByHash))};document.querySelectorAll('[data-image]').forEach(img=>img.src='data:image/png;base64,'+images[img.dataset.image]);</script></html>`);
+    const unfinishedReport = `design/reports/${section.id}-unfinished-${process.pid}.html`;
+    await writeFile(unfinishedReport, `<!doctype html><html lang="en"><meta charset="utf-8"><title>${escape(section.id)} fidelity</title><style>body{font:14px sans-serif;background:#111;color:#eee}section{border-top:1px solid #555}section>div{display:flex;gap:8px}figure{margin:0;flex:1;min-width:0}img{width:100%}pre{white-space:pre-wrap}</style><h1>${escape(section.id)} fidelity</h1><p>Expected renders apply only the named picks. Each residual is reported with its accepted class when applicable.</p>${rows.join('')}<script>const images=${JSON.stringify(Object.fromEntries(imagesByHash))};document.querySelectorAll('[data-image]').forEach(img=>img.src='data:image/png;base64,'+images[img.dataset.image]);</script></html>`);
+    await rename(unfinishedReport, `design/reports/${section.id}.html`);
     expect(failures, 'fidelity failures').toEqual([]);
 });
 }

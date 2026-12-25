@@ -16,9 +16,9 @@ test('selected request board matches its corrected original and generated output
     const image = async (page: typeof live.page) => PNG.sync.read(await page.screenshot({ animations: 'disabled' }));
     const [liveImage, generatedImage, originalImage] = await Promise.all([image(live.page), image(generated.page), image(original.page)]);
     const differences = compareElements(await elements(original.page, false, board.correspondences.map(item => item.original), board.root), await elements(generated.page, false, board.correspondences.map(item => item.live), board.root), true, board.correspondences, board.ignoredRootClasses);
-    writeFileSync('test-results/command-requests-original.png', PNG.sync.write(originalImage));
-    writeFileSync('test-results/command-requests-live.png', PNG.sync.write(liveImage));
-    writeFileSync('test-results/command-requests-generated.png', PNG.sync.write(generatedImage));
+    writeFileSync(test.info().outputPath('command-requests-original.png'), PNG.sync.write(originalImage));
+    writeFileSync(test.info().outputPath('command-requests-live.png'), PNG.sync.write(liveImage));
+    writeFileSync(test.info().outputPath('command-requests-generated.png'), PNG.sync.write(generatedImage));
     const coordinates: string[] = [];
     for (let y = 0; y < liveImage.height; y++) for (let x = 0; x < liveImage.width; x++) if (liveImage.data.readUInt32LE((y * liveImage.width + x) * 4) !== generatedImage.data.readUInt32LE((y * liveImage.width + x) * 4)) coordinates.push(`${x},${y}`);
     console.log(`generator pixels ${coordinates.length}, bounds ${coordinates.slice(0, 5)} ... ${coordinates.slice(-5)}, design pixels ${pixelCount(originalImage, generatedImage)}, differences ${differences.length}, unmatched ${differences.filter(item => item.includes('unmatched element')).length}`);
