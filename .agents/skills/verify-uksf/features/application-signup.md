@@ -36,8 +36,8 @@ A visitor applies to join UKSF. The first three steps create an account and conf
 
 1. Open `/application` and wait for the text "Application to join UKSF".
 2. Click the last `app-button` with text "Next" inside `app-application-info`.
-3. Click "Use a password instead". Fill `input[type=email]`, both `input[autocomplete="new-password"]`, `given-name`, `family-name`, `bday-day`, `bday-month`, and `bday-year`.
-4. Click the visible input of `app-dropdown` in `app-application-identity`, type "United Kingdom", and click the matching `mat-option`.
+3. Click "Use a password instead". This link is present only when the browser supports passkeys. Without that support the step already shows the password fields, so skip the click. Fill `input[type=email]`, both `input[autocomplete="new-password"]`, `given-name`, `family-name`, `bday-day`, `bday-month`, and `bday-year`.
+4. Click the visible input of `app-dropdown` in `app-application-identity`, fill "United Kingdom", and click the matching `mat-option`.
 5. Click "Next" in `app-application-identity`. Wait for the field labelled "Enter confirmation code".
 6. Read the code from the newest `.eml` in `<run>/email` whose `To:` header is the run's email. The body is base64-encoded HTML. The code is the only 24-character hex string.
 7. Fill the code. The field submits itself at 24 characters. Wait for `app-application-communications`.
@@ -47,7 +47,7 @@ Evidence: a screenshot after steps 1, 4, 5, and 7, the `.eml` path, and `verify-
 ## Gotchas
 
 - The driver's first page load can time out, cause not known. In one run on the Linux host, the driver's `page.goto` of `/application` hit Playwright's 30-second `load` timeout and the screenshot showed only "Loading", although `up` had seen HTTP 200 and the doctor was healthy. The driver then fails before it creates the account. Run `down`, then `up`, doctor, and the drive again. The next run passed.
-- The identity step opens in passkey mode. Headless Chrome has no authenticator, so use the password path.
+- The identity step opens in passkey mode when the browser has `window.PublicKeyCredential` and `navigator.credentials` (`supported` in `passkey.service.ts`), else in password mode with no "Use a password instead" link. The Chromium that the driver starts has both. Use the password path, because the driver sets up no authenticator. The driver always clicks the link, so it needs a browser with that support.
 - Mongo stores `membershipState` as a number. `verify-data account` prints the enum name.
 - The Identity step's **Next** stays disabled until the form is valid, which includes the async email check `GET /accounts/exists` (`application-identity.component.html:132`, `application-identity.component.ts:152`). The driver clicks the inner `button` of `app-button`, which Playwright waits to enable. Clicking the `app-button` wrapper does nothing while the button is disabled, and the drive then times out waiting for `POST /accounts/create`.
 - The Angular app's async email check puts the address into `?check=` with no encoding (`checkEmailExists` in `src/app/features/application/services/application.service.ts`). The React app in `next/` encodes it (`next/src/app/pages/application/identity-step.tsx`), and this skill does not drive that app. After the sign-up drive confirmed the account, one run called `GET /accounts/exists?check=` with the run email as the web sends it and got `false`, then with the `+` encoded as `%2B` and got `true` (the URLs and answers are in `<run>/evidence/probes/exists.tsv`, the account lookup in `account-at-exists.txt`). So the email check does not report a used address that contains `+`, such as the run email. This is a product defect, not the contract.

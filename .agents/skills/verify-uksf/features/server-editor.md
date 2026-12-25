@@ -6,6 +6,7 @@ An admin edits a stopped server that the run owns. An unchanged password stays t
 
 - The editor loads the stored password and admin password from `GET /gameservers/{id}` before save. Changing another field and submitting sends those loaded values back through `PATCH /gameservers`. Both calls need the Admin permission.
 - The seeded server is not running, has no process id, and uses a port no other `gameServers` record uses. The drive changes "Headless clients required" from 0 to 1 and does not click launch.
+- A changed server name or api port that another server has shows "That name is already in use" or "That api port is already in use", and Submit is disabled. The editor checks both fields through `GET /gameservers/available?name=<value>&id=<server id>`. When that check fails, the field shows the API's error or a fallback text (`validateServer` in `add-server-modal.component.ts`). The driver does not change these fields. One probe set each field to another server's value and saw both refusals. It did not submit.
 - `add-server-modal.fields.spec.ts` asserts an untouched password is hydrated and saved with the edited field.
 
 ## Entry points
