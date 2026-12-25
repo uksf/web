@@ -385,8 +385,10 @@ The root `playwright.config.ts` runs only the Angular suite in `e2e/`. It reads 
 The Next.js app in `next/` has its own Playwright configs, dependencies, and tests under `next/test`. Run them from `next/`:
 
 ```bash
-cd next && bun install --frozen-lockfile && bunx playwright test test/app/<area>/<name>.spec.ts
+cd next && bun install --frozen-lockfile && bun x playwright test test/app/<area>/<name>.spec.ts
 ```
+
+Use `bun x`, not `bunx`. A host can have `bun` with no `bunx` on `PATH`, as the factory host does.
 
 The root config refuses a `next/` spec path and names `next/` in its error (`scripts/playwright-root-guard.ts`).
 

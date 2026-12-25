@@ -23,7 +23,7 @@ export default defineConfig({
         }
     ],
     webServer: {
-        command: 'bunx http-server storybook-static --port 6007 --silent',
+        command: 'bun x http-server storybook-static --port 6007 --silent',
         url: 'http://localhost:6007',
         reuseExistingServer: !process.env.CI,
         timeout: 30000

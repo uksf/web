@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 export const nextSuiteHint =
-  'The Next.js app in next/ has its own Playwright config, dependencies, and tests under next/test. Run it from next/: cd next && bun install --frozen-lockfile && bunx playwright test <spec>.';
+  'The Next.js app in next/ has its own Playwright config, dependencies, and tests under next/test. Run it from next/: cd next && bun install --frozen-lockfile && bun x playwright test <spec>.';
 
 const specFilePattern = /[\\/]|\.[cm]?[jt]sx?$/;
 
