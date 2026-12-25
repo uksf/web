@@ -7,12 +7,15 @@ Two run-owned units share a name. The editor refuses a taken name, and it accept
 - Changing the name to one another unit already has shows "That name is already in use" and disables Submit. The drive sees no `PUT /units/{id}`.
 - Opening the shared-name unit does not show that message. The exists check skips a field the user has not changed. Submit is disabled while the validators run, about 200 ms after the dialog opens, and then the form is valid.
 - Submit then becomes enabled on an untouched unit that has a parent. The editor records its starting values before the unit list loads and sets the parent, so it counts the parent as a change (`add-unit-modal.component.ts`). The drive records this state and does not click Submit. A save that keeps the shared name is not driven.
+- The editor makes the same check on a changed Short Name, TeamSpeak Group ID, Discord Role ID, and Callsign. The messages are "That name is already in use", "That TeamSpeak ID is already in use", "That Discord ID is already in use", and "That callsign is already in use". `GET /units/exists/{check}` compares the value with all five fields of every other unit, so a name that is another unit's short name is also refused. One probe saw each refusal with Submit disabled. The driver changes only the name.
+- `PUT /units/{id}` checks only the name, and only against other units' names (`UpdateUnitCommandHandler.cs`). The refusals of the other four fields exist only in the editor. One probe sent a run-owned unit a short name that another run-owned unit has and got 200, then a taken name and got 400.
 - `PUT /units/{id}` needs the Command or Admin permission (`UnitsController.cs`).
 - The API accepts an unchanged name that another unit already has, and refuses a changed name that another unit has. `UpdateUnitCommandHandlerTests.Should_only_accept_a_name_another_unit_has_when_it_is_unchanged` asserts that. `NameUniquenessHttpTests.A_name_already_used_in_another_case_is_refused_and_nothing_is_written` asserts the refusal.
 
 ## Entry points
 
 - `web:/command/units`
+- `api:GET /units`
 - `api:GET /units/tree`
 - `api:GET /units/{id}`
 - `api:GET /units/exists/{check}`

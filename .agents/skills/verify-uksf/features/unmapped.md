@@ -128,7 +128,6 @@
 - `api:GET /training-categories`
 - `api:GET /trainings`
 - `api:GET /trainings/check-unique`
-- `api:GET /units`
 - `api:GET /units/chart/{type}`
 - `api:GET /variables`
 - `api:GET /variables/{key}`
@@ -216,7 +215,6 @@
 - `api:POST /recruitment/applications/{accountId}/recruiter`
 - `api:POST /roles/{check}`
 - `api:POST /scheduled-actions/{name}/run`
-- `api:POST /steamcode/{steamId}`
 - `api:POST /telemetry/runs/{runId}/producers`
 - `api:POST /training-categories`
 - `api:POST /trainings`

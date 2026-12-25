@@ -5,8 +5,13 @@ The recruitment page has an SR1 State card with an Enable or Disable button. Ena
 ## Sub-features
 
 - The button sends `PUT /recruitment/recruiters/{accountId}/sr1-enabled` with only `{ sr1Enabled }`. It is not the profile "Taking applications" checkbox, which submits the whole settings form.
-- The route guard accepts the recruiter permission. An admin Member has that permission without being in the recruiter unit. The API checks unit membership separately and rejects the write otherwise.
+- The route guard accepts the recruiter permission. An admin Member has that permission without being in the recruiter unit. The API accepts the write from an account with `RECRUITER_LEAD` for any recruiter, and from another recruiter only for their own account. It answers 403 to any other signed-in caller, and 400 when the target account is missing or not in the recruiter unit, the id is malformed, or `sr1Enabled` is missing (`SetSr1Enabled` in `RecruitmentController.cs`). The run account is an admin and so has `RECRUITER_LEAD`, but it is not in that unit, so a write for itself gets the 400. One probe saw 403 for the run account before its promotion and the 400 after it.
 - The SR1 Activity table shows an On or Off checkbox for each recruiter to an account with `RECRUITER_LEAD`, which an admin has (`recruitment-page.component.html`). Each checkbox sends the same `PUT` for that real recruiter, and the API accepts it. Never click one in a verify run.
+- The React page `next:/recruitment` sends the same `PUT` from two panels (`next/src/app/pages/recruitment/side-panels.tsx`). The controls depend on two conditions: whether the SR1 activity panel has a row for the signed-in account, and whether the account has `RECRUITER_LEAD` (`recruitment-page.tsx` in the same folder).
+  - The personal switch "Take applications" shows only when the account has its own activity row, for a lead too.
+  - In the activity panel, a lead gets an editable switch, labelled `<name> takes applications`, on every row. Another recruiter gets that switch only on their own row, and a read-only status on every other row.
+  - A recruiter with no activity row and no `RECRUITER_LEAD` gets no switch at all, only read-only statuses.
+  - The run account has `RECRUITER_LEAD` and no activity row. In run `v20261225212119-b2886aa63c38a331` a probe saw no personal switch and one editable switch for each of the 5 existing rows. Those rows are real recruiters. Never click one in a verify run. The driver does not open this page, and [unmapped.md](unmapped.md) claims its route.
 - Adding the run account to the recruiter unit would change a shared record. The drive does not click Enable or Disable.
 - `recruiter-availability.spec.ts` asserts the client sends only the availability field. `RecruitmentSr1AvailabilityTests` asserts the API rejects a caller who is not a recruiter and does not change another recruiter's settings.
 
