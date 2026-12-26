@@ -101,8 +101,7 @@ mkdir -p "$home_dir" || bail "--home $home_dir cannot be created"
 home_dir="$(canon "$home_dir")" || bail "--home cannot be resolved"
 [[ -n "$side" ]] || side="${home_dir##*/}"
 export UKSF_WEB_DIR="$web_dir" UKSF_API_DIR="$api_dir" UKSF_VERIFY_HOME="$home_dir"
-export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}"
-export PATH="$DOTNET_ROOT:$HOME/.bun/bin:$PATH"
+export PATH="${DOTNET_ROOT:-$HOME/.dotnet}:$HOME/.bun/bin:$PATH"
 verify="$scripts_dir/uksf-verify.sh"
 lock="${TMPDIR:-/tmp}/uksf-verify.lock"
 ports=(5500 4200 47999)
@@ -112,6 +111,7 @@ up_ok=0
 if "$verify" up; then
   up_ok=1
   up_result="pass"
+  if dotnet_settings="$("$verify" dotnet-env 2>/dev/null)"; then eval "$dotnet_settings"; else export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}"; fi
   if run_dir="$("$verify" dir)" && run_id="$("$verify" run-id)"; then
     evidence="$run_dir/evidence"
     if "$verify" doctor; then

@@ -17,13 +17,14 @@ fi
 LOCK="${TMPDIR:-/tmp}/uksf-verify.lock"
 API_PORT=5500
 WEB_PORT=4200
-export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}"
-export PATH="$DOTNET_ROOT:$HOME/.bun/bin:$PATH"
 
 source "$SCRIPTS/uksf-verify-lib.sh"
+source "$SCRIPTS/uksf-verify-dotnet.sh"
+prepend_path "$HOME/.bun/bin"
+dotnet_env "${1:-}"
 
 up() {
-  local api_dir run dir
+  local api_dir run dir sdk_major
   api_dir="$(cd "${UKSF_API_DIR:-$HOME/Workspace/uksf/api}" && pwd -P)"
   run="v$(date -u +%Y%m%d%H%M%S)-$(openssl rand -hex 8)"
   dir="$(run_dir "$run")"
@@ -58,7 +59,8 @@ up() {
   source_id "$WEB_DIR" > "$dir/web-source"
 
   echo "building the API at $(git -C "$api_dir" rev-parse --short HEAD) (source tree $(cut -c1-12 "$dir/api-source"))"
-  pin_api_sdk "$api_dir/UKSF.Api/UKSF.Api.csproj" "$dir"
+  sdk_major="$(pin_api_sdk "$api_dir/UKSF.Api/UKSF.Api.csproj" "$dir")"
+  select_dotnet "$sdk_major" "$dir"
   (cd "$dir" && dotnet build "$api_dir/UKSF.Api/UKSF.Api.csproj" -c Debug -o "$dir/api-bin" --disable-build-servers -v quiet -nologo > "$dir/api-build.log" 2>&1)
 
   (
@@ -248,6 +250,7 @@ case "${1:-}" in
   down) down ;;
   owned) owned "${2:-}" ;;
   run-id) current_run ;;
+  dotnet-env) print_dotnet_env ;;
   dir) run="$(current_run)" && run_dir "$run" ;;
-  *) echo "usage: $0 up|doctor|down|owned [run-id]|run-id|dir" >&2; exit 2 ;;
+  *) echo "usage: $0 up|doctor|down|owned [run-id]|run-id|dir|dotnet-env" >&2; exit 2 ;;
 esac
