@@ -76,8 +76,3 @@ test('the inherit checkbox sits inside its permission panel', async ({ page }) =
     await page.getByRole('button', { name: 'Viewers' }).click();
     await expect(page.locator('.pp .cbx', { hasText: 'Inherit from parent' })).toHaveCSS('padding-left', '16px');
 });
-    for (const head of await panel.locator('.ph2[aria-expanded="false"]').all()) await head.click();
-    const box = page.locator('.ppx > .cbx').first();
-    if (await box.count()) await expect(box).toHaveCSS('padding-left', '16px');
-    else throw new Error('no inherit checkbox in the new folder dialog');
-});
