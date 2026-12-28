@@ -44,6 +44,7 @@
 .admin.admin-app .impa { display: flex; align-items: center; gap: 14px; }
 .admin.admin-app .abd { display: flex; flex-direction: column; gap: 12px; }
 .admin.admin-app .lgx { position: relative; }
+.admin.admin-app.phone .lgx .qr.op .w { padding-right: 36px; }
 .admin.admin-app .lgx .lcopy { position: absolute; z-index: 1; top: 2px; right: 10px; color: var(--dust); }
 .admin.admin-app .lgx .lrow.op { padding-right: 52px; }
 .admin.admin-app .lgx .lx { background: none; }

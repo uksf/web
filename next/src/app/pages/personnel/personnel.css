@@ -71,7 +71,6 @@
 .pers .p4st .mi{color:inherit;font-size:18px}
 .pers .p4l1,.pers .p4l2{display:flex;align-items:center;gap:8px}
 .pers .p4l2{margin-top:4px;flex-wrap:wrap}
-.pers .p4why{flex:1}
 .pers .p4del{color:var(--rejected)}
 .pers .p4gantt{padding:0;overflow:hidden}
 .pers .p4gr{display:grid;grid-template-columns:300px 1fr;align-items:center;min-height:40px;border-top:1px solid var(--hairline)}

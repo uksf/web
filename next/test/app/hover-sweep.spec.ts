@@ -16,9 +16,9 @@ for (const route of sweepRoutes()) test(`every kind of control on ${route.path} 
     await page.goto(route.path);
     expect(await routeMarkerShown(page, route.text), `"${route.text}" is not shown`).toBe(true);
     const targets = await page.evaluate(() => {
-        const skipped = ':disabled, [aria-disabled="true"], [aria-current]:not([aria-current="false"]), [aria-selected="true"], .on';
+        const skipped = ':disabled, [aria-disabled="true"], [aria-current]:not([aria-current="false"]), [aria-selected="true"], .lrow.on';
         const kinds = new Set<string>();
-        const found: { kind: string; unnamed: boolean; iconOnly: boolean; boxed: boolean; oddSize: string; inRow: boolean }[] = [];
+        const found: { kind: string; unnamed: boolean; iconOnly: boolean; boxed: boolean; chosen: boolean; oddSize: string; inRow: boolean }[] = [];
         document.querySelectorAll('button, a[href], [role="button"], [role="switch"], [role="tab"], [role="combobox"]').forEach(element => {
             const box = element.getBoundingClientRect();
             if (!box.width || !box.height || getComputedStyle(element).visibility === 'hidden' || element.closest('[inert]') || element.matches(skipped)) return;
@@ -29,12 +29,12 @@ for (const route of sweepRoutes()) test(`every kind of control on ${route.path} 
             if (kinds.has(kind) && !unnamed) return;
             kinds.add(kind);
             element.setAttribute('data-hover', String(found.length));
-            const own = element.matches('.hd, .hdl, .tg, .ins, .pl, .shot, .ic, .av, .ck, .cb, .mi:not(.icb)') || !!element.closest('.rl, .chp, .inp, .inp2, .tb, .end, .pager, .arr');
+            const own = element.matches('.hd, .hdl, .tg, .ins, .pl, .shot, .ic, .av, .ck, .cb') || !!element.closest('.rl, .chp, .inp, .inp2, .tb, .end, .pager, .arr');
             const size = `${Math.round(box.width)}x${Math.round(box.height)}`;
             const boxed = element.matches('.icb, .gb, .gd, .b1, .b2, .b3, .btn, .ui-btn, .rwa, .pl, .ins, .cb, .sw, .m6sw, .add10 > *, .pager > *') || !!element.closest('.pager');
             const row = element.parentElement?.closest('.lrow, .kr');
             const oddSize = iconOnly && !own && !['28x28', '36x36'].includes(size) ? size : '';
-            found.push({ kind, unnamed, iconOnly, boxed, oddSize, inRow: !!row });
+            found.push({ kind, unnamed, iconOnly, boxed, chosen: element.matches('.on'), oddSize, inRow: !!row });
         });
         return found;
     });
@@ -52,7 +52,7 @@ for (const route of sweepRoutes()) test(`every kind of control on ${route.path} 
     }, index);
     const problems = targets.filter(target => target.unnamed).map(target => `no name: ${target.kind}`);
     problems.push(...targets.filter(target => target.oddSize).map(target => `icon button is ${target.oddSize}: ${target.kind}`));
-    for (const [index, { kind, iconOnly, boxed, inRow }] of targets.entries()) {
+    for (const [index, { kind, iconOnly, boxed, chosen, inRow }] of targets.entries()) {
         const control = page.locator(`[data-hover="${index}"]`);
         await page.mouse.move(0, 0);
         const before = await look(index);
@@ -63,7 +63,7 @@ for (const route of sweepRoutes()) test(`every kind of control on ${route.path} 
             problems.push(`not reached: ${kind}: ${failure}`);
             continue;
         }
-        const changed = await expect.poll(() => look(index), { timeout: 1000 }).not.toBe(before).then(() => true, () => false);
+        const changed = chosen || await expect.poll(() => look(index), { timeout: 1000 }).not.toBe(before).then(() => true, () => false);
         if (!changed) problems.push(`no hover state: ${kind}`);
         if (inRow && !boxed && await paint(index) !== plain) problems.push(`a second highlight inside a row: ${kind}`);
         if (iconOnly && !await page.getByRole('tooltip').waitFor({ timeout: 1500 }).then(() => true, () => false)) problems.push(`no tooltip: ${kind}`);

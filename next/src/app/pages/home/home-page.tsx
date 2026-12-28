@@ -64,12 +64,14 @@ type LiveServer = { id: string; name: string; status: { running: boolean; starte
 
 const serverViewers: Permission[] = ['NCO', 'SERVERS', 'COMMAND'];
 
+const firstLoad = (query: { isFetched: boolean; fetchStatus: string }) => !query.isFetched && query.fetchStatus !== 'paused';
+
 function useRunningServers(permissions: Permission[]): { running: RunningServers; servers: LiveServer[] } {
     const path = permissions.some(permission => serverViewers.includes(permission)) ? '/gameservers' : null;
     const query = useApiQuery<{ servers: LiveServer[] }>(path, { refetchInterval: 60_000 });
     const servers = (query.data?.servers ?? []).filter(server => server.status.running && server.status.startedAt && server.status.mission);
     if (query.isSuccess) return { running: 'known', servers };
-    return { running: path && !query.isFetched ? 'loading' : 'unreadable', servers };
+    return { running: path && firstLoad(query) ? 'loading' : 'unreadable', servers };
 }
 
 function standaloneOp(server: LiveServer | undefined): ScheduledOp | null {
@@ -107,7 +109,7 @@ function MemberHome({ phone }: { phone: boolean }) {
     const missions = serverMissions(servers);
     const scheduled = schedule.data ? nextMainOp(schedule.data, now, running, missions) : null;
     const op = chooseOp(scheduled, now, running, servers);
-    const waiting = schedule.isPending || (scheduled && awaitsServerState(scheduled, now, running));
+    const waiting = firstLoad(schedule) || (scheduled && awaitsServerState(scheduled, now, running));
     const hero = waiting ? <HeroLoading /> : <HeroFrame {...(op ? opHero(op, phone) : memberHero(phone, schedule.isSuccess))} />;
     const live = op?.launchedAt ? <LiveBanner title={op.title} launchedAt={op.launchedAt} online={online.data ? onlineCount(online.data) : null} /> : null;
     const action = reviewer ? <ActionNeeded counts={counts} /> : null;

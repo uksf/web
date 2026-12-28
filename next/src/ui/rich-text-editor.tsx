@@ -21,7 +21,7 @@ const toolbarGroups = [
 export function ToolbarButtons() {
     return <>{toolbarGroups.map((group, index) => <span key={index}>{group.map(([format, icon, label]) => {
         const [name, setting] = format.split(':');
-        return <button key={format} type="button" className={`ql-${name}`} value={setting} aria-label={label}>{name === 'strike' ? <s className="mi" aria-hidden="true">S</s> : <i className="mi" aria-hidden="true">{icon}</i>}</button>;
+        return <button key={format} type="button" className={`ql-${name}`} value={setting} aria-label={label}><i className="mi" aria-hidden="true">{icon}</i></button>;
     })}</span>)}</>;
 }
 

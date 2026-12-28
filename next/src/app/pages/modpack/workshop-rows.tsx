@@ -117,7 +117,7 @@ export function Row({ mod, section, actions, datesFailed }: { mod: WorkshopMod; 
                 )}
             </span>
             <SteamLink mod={mod} />
-            <Expand open={info} className="mpk-info">
+            <Expand open={info} className="mpk-more"><div className="mpk-info">
                     {infoLinks(mod).map((link) => (
                         <a key={link.key} href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'nofollow noreferrer' : undefined}>
                             <i className="mi" aria-hidden="true">
@@ -126,7 +126,7 @@ export function Row({ mod, section, actions, datesFailed }: { mod: WorkshopMod; 
                             {link.label}
                         </a>
                     ))}
-            </Expand>
+            </div></Expand>
         </div>
     );
 }

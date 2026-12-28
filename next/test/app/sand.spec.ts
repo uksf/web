@@ -181,7 +181,7 @@ test('unmount removes the sand listeners', async ({ page }) => {
     expect(errors).toEqual([]);
 });
 
-test('the hero waits for the op data, then starts its sand once in the op colour', async ({ page }) => {
+test('the hero waits for the op data, then starts its sand in the op colour, with new terrain on each load', async ({ page }) => {
     let release = () => undefined as void;
     const held = new Promise<void>(resolve => { release = resolve; });
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -195,4 +195,14 @@ test('the hero waits for the op data, then starts its sand once in the op colour
     await expect(page.getByTestId('countdown')).toBeVisible();
     await expect(page.locator(hero)).toHaveAttribute('data-ready', '1');
     await expect(page.locator(hero)).toHaveAttribute('data-tone', 'main');
+    const alphas = () => page.locator(hero).evaluate((canvas: HTMLCanvasElement) => {
+        const data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
+        let hash = 0;
+        for (let i = 3; i < data.length; i += 4) hash = Math.imul(hash ^ data[i]!, 16777619);
+        return hash;
+    });
+    const before = await alphas();
+    await page.reload();
+    await expect(page.locator(hero)).toHaveAttribute('data-ready', '1');
+    expect(await alphas()).not.toBe(before);
 });

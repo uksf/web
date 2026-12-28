@@ -29,9 +29,13 @@
     border-bottom-color: transparent !important;
 }
 
-.app-shell .lgx:not(:last-child) > .lrow:not(.nest):not(.tile):last-child,
-.app-shell .lgx:not(:last-child) > .lrow:not(.nest):not(.tile):last-child:hover {
+.app-shell :is(.lgx, .xp) > .lrow:not(.nest):not(.tile):last-child,
+.app-shell :is(.lgx, .xp) > .lrow:not(.nest):not(.tile):last-child:hover {
     border-bottom-color: rgba(255, 240, 210, 0.06) !important;
+}
+
+.app-shell :is(.list-rows, .list-flush) > .lgx:last-child > .lrow:not(.nest):not(.tile):last-child {
+    border-bottom-color: transparent !important;
 }
 
 :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.list-rows, .list-flush) { row-gap: 0 !important; }

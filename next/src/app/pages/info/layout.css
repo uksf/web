@@ -96,7 +96,7 @@
 .info-docs-phone .art2{padding:0}
 .info .ddlg{width:min(720px,calc(100vw - 32px))}
 .info .pgrid.off2 :is(.inp2,.chp,.ck){opacity:.55;pointer-events:none}
-.info .pp>.cbx{padding:0 16px 8px}
+.info .pp .ppx>.cbx{padding:0 16px 8px}
 @media (max-width:1279px){
 .info .toc{display:none}
 }

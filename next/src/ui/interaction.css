@@ -41,9 +41,9 @@
     outline: 0 !important;
 }
 
-:is(.inp, .inp2, .inp4, .ui-combo):not(.er, .bad):focus-within,
+:is(.inp, .inp2, .inp4, .ui-combo, .ki:has(input)):not(.er, .bad):focus-within,
 .lbi.lbi:focus,
-:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), textarea):not(.er, .bad, :is(.inp, .inp2, .inp4, .ui-combo, .ki, .cf) *):focus {
+:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), textarea):not(.er, .bad, :is(.inp, .inp2, .inp4, .ui-combo, .ki) *):focus {
     outline: 0 !important;
     box-shadow: inset 0 0 0 1px var(--gold) !important;
 }
@@ -80,7 +80,7 @@
         text-decoration: underline !important;
     }
 
-    :is(.hdl, .hd, .tg, .tlk, .so, .pw, .chk2, .swt, .th button, .s > button, .rl > button, .ck > button, .chp > button, .inp button, .inp2 > button.mi, .lrow > button.mi, .pgr > button):hover:not(:disabled, .icb, .gb, .gd) {
+    :is(.hd, .tg, .tlk, .so, .pw, .chk2, .swt, .th button, .s > button, .rl > button, .ck > button, .chp > button, .inp button, .inp2 > button.mi, .lrow > button.mi, .pgr > button):hover:not(:disabled, .icb, .gb, .gd) {
         color: #fff !important;
     }
 
