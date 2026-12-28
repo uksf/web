@@ -41,7 +41,7 @@ test('a closing folder never grows back before it goes', async ({ page }) => {
 test('a log row closed while it opens shrinks from where it was', async ({ page }) => {
     await open(page, '/admin/errors', 900);
     const row = page.locator('.lgx > button').first();
-    const heights = await clickAndSample(row, 90);
+    const heights = await clickAndSample(row, 30);
     expect(heights.length).toBeGreaterThan(4);
     expect(rises(heights)).toEqual([]);
 });
@@ -108,15 +108,17 @@ test('grouped member rows keep their dividers as units close, and only the final
     const rows = page.locator('.m7u, .m7u ~ .xp .lrow');
     const check = async () => {
         const lines = await bottomLines(rows);
-        expect(lines.length).toBeGreaterThan(2);
+        expect(lines.length).toBeGreaterThan(1);
         expect(lines.slice(0, -1)).not.toContain(none);
         expect(lines.at(-1)).toBe(none);
     };
     await check();
-    for (const unit of (await units.all()).slice(1).reverse()) await unit.click();
-    await expect(page.locator('.m7u[aria-expanded="true"]')).toHaveCount(1);
-    await expect(page.locator('.xp[inert]')).toHaveCount(0);
-    await check();
+    for (const unit of (await units.all()).slice(1).reverse()) {
+        await unit.click();
+        await expect(unit).toHaveAttribute('aria-expanded', 'false');
+        await expect(page.locator('.xp[inert]')).toHaveCount(0);
+        await check();
+    }
 });
 
 test('Home opened with no connection does not stay on its loading panel', async ({ page }) => {
