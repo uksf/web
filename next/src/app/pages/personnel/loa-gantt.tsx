@@ -27,7 +27,7 @@ function Name({ loa, selection }: { loa: Loa; selection: Selection }) {
 function Item({ loa, selection, children }: { loa: Loa; selection: Selection; children: (toggle: (() => void) | undefined) => ReactNode }) {
     const open = selection.open === loa.id;
     const viewable = selection.access.canView(loa);
-    return <div className={open ? 'loa-item on' : 'loa-item'}>
+    return <div className={open ? 'row-box loa-item on' : 'row-box loa-item'}>
         {children(viewable ? () => selection.onToggle(loa.id) : undefined)}
         <Expand open={open}><LoaCard loa={loa} selection={selection} /></Expand>
     </div>;

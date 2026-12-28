@@ -11,8 +11,8 @@ async function open(page: Page, path: string, width = 1440) {
     await page.goto(path);
 }
 
-const clickAndSample = (button: Locator, box: string, again = 0) => button.evaluate((element: HTMLElement, { selector, wait }) => new Promise<number[]>(resolve => {
-    const target = element.closest('.lgx') ?? element.closest('.lrow')!.parentElement!.querySelector(selector)!;
+const clickAndSample = (button: Locator, again = 0) => button.evaluate((element: HTMLElement, wait) => new Promise<number[]>(resolve => {
+    const target = element.closest('.lgx') ?? element.closest('.lrow')!.nextElementSibling!;
     const heights: number[] = [];
     const sample = () => {
         if (target.isConnected) heights.push(target.getBoundingClientRect().height);
@@ -23,7 +23,7 @@ const clickAndSample = (button: Locator, box: string, again = 0) => button.evalu
     element.click();
     if (!wait) { requestAnimationFrame(sample); return; }
     window.setTimeout(() => { heights.push(target.getBoundingClientRect().height); start = performance.now(); element.click(); requestAnimationFrame(sample); }, wait);
-}), { selector: box, wait: again });
+}), again);
 
 const rises = (heights: number[]) => heights.filter((height, index) => index > 0 && height > heights[index - 1]! + 0.5);
 
@@ -32,7 +32,7 @@ test('a closing folder never grows back before it goes', async ({ page }) => {
     const folder = page.locator('.info-docs aside.tr .lrow', { hasText: 'Medical' }).first();
     await expect(page.getByText('Medic kit list')).toBeVisible();
     const toggle = folder.locator('button[aria-expanded="true"]').first();
-    const heights = await clickAndSample(toggle, '.xp');
+    const heights = await clickAndSample(toggle);
     expect(heights.length).toBeGreaterThan(4);
     expect(rises(heights)).toEqual([]);
     await expect(page.getByText('Medic kit list')).toHaveCount(0);
@@ -41,7 +41,7 @@ test('a closing folder never grows back before it goes', async ({ page }) => {
 test('a log row closed while it opens shrinks from where it was', async ({ page }) => {
     await open(page, '/admin/errors', 900);
     const row = page.locator('.lgx > button').first();
-    const heights = await clickAndSample(row, '.xp', 90);
+    const heights = await clickAndSample(row, 90);
     expect(heights.length).toBeGreaterThan(4);
     expect(rises(heights)).toEqual([]);
 });
@@ -75,4 +75,63 @@ test('the inherit checkbox sits inside its permission panel', async ({ page }) =
     await page.getByRole('button', { name: 'Create new document in Medical' }).click();
     await page.getByRole('button', { name: 'Viewers' }).click();
     await expect(page.locator('.pp .cbx', { hasText: 'Inherit from parent' })).toHaveCSS('padding-left', '16px');
+});
+
+const divider = 'rgba(255, 240, 210, 0.06)';
+const none = 'rgba(0, 0, 0, 0)';
+const bottomLines = (rows: Locator) => rows.evaluateAll(items => items.map(item => getComputedStyle(item).borderBottomColor));
+
+test('phone log rows keep the line between them', async ({ page }) => {
+    await open(page, '/admin/errors', 375);
+    const rows = page.locator('.lgx > .qr');
+    await expect(rows.nth(1)).toBeVisible();
+    const widths = await rows.evaluateAll(items => items.map(item => getComputedStyle(item).borderTopWidth));
+    expect(widths).toEqual(['0px', ...Array(widths.length - 1).fill('1px')]);
+});
+
+for (const [name, path, selector] of [
+    ['LOA chart', '/personnel/loas', '[data-testid="loa-gantt"] .loa-item > .lrow'],
+    ['discharges', '/personnel/discharges', '.p1dl .row-box > .lrow']
+] as const) test(`every closed ${name} row but the last has a divider`, async ({ page }) => {
+    await open(page, path);
+    const rows = page.locator(selector);
+    await expect(rows.nth(1)).toBeVisible();
+    const lines = await bottomLines(rows);
+    expect(lines).toEqual([...Array(lines.length - 1).fill(divider), none]);
+});
+
+test('grouped member rows keep their dividers as units close, and only the final row has none', async ({ page }) => {
+    await open(page, '/command/members');
+    await page.getByRole('button', { name: 'Group by unit' }).click();
+    const units = page.locator('.m7u');
+    await expect(units.nth(1)).toBeVisible();
+    const rows = page.locator('.m7u, .m7u ~ .xp .lrow');
+    const check = async () => {
+        const lines = await bottomLines(rows);
+        expect(lines.length).toBeGreaterThan(2);
+        expect(lines.slice(0, -1)).not.toContain(none);
+        expect(lines.at(-1)).toBe(none);
+    };
+    await check();
+    for (const unit of (await units.all()).slice(1).reverse()) await unit.click();
+    await expect(page.locator('.m7u[aria-expanded="true"]')).toHaveCount(1);
+    await expect(page.locator('.xp[inert]')).toHaveCount(0);
+    await check();
+});
+
+test('Home opened with no connection does not stay on its loading panel', async ({ page }) => {
+    await open(page, '/information/about');
+    await expect(page.locator('.app-brand')).toBeVisible();
+    await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+    await page.locator('.app-brand').click();
+    await expect(page).toHaveURL(/\/(home)?$/);
+    await expect(page.locator('.hero, [class*="hero"]').first()).toBeVisible();
+    await expect(page.getByText('Loading operations')).toHaveCount(0);
+});
+
+test('the last admin error row keeps its divider above the pager', async ({ page }) => {
+    await open(page, '/admin/errors');
+    const rows = page.locator('.lgx > .lrow');
+    await expect(rows.nth(1)).toBeVisible();
+    expect(new Set(await bottomLines(rows))).toEqual(new Set([divider]));
 });

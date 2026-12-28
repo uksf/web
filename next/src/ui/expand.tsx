@@ -31,7 +31,7 @@ export function Expand({ open, children, className }: { open: boolean; children:
         };
     }, [open, shown]);
     if (!shown) return null;
-    return <div className={className ? `xp ${className}` : 'xp'} ref={box} inert={!open}>{children}</div>;
+    return <div className={className ? `xp row-box ${className}` : 'xp row-box'} ref={box} inert={!open}>{children}</div>;
 }
 
 export function Glide({ open, children, className }: { open: boolean; children: ReactNode; className?: string }) {
@@ -50,7 +50,7 @@ export function Glide({ open, children, className }: { open: boolean; children: 
             animation.cancel();
         };
     }, [open]);
-    return <div className={className} ref={box}>{children}</div>;
+    return <div className={className ? `row-box ${className}` : 'row-box'} ref={box}>{children}</div>;
 }
 
 export function Chevron({ open, side = false, className }: { open: boolean; side?: boolean; className?: string }) {

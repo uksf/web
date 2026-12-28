@@ -94,7 +94,7 @@ function DischargeList({ people, initialFilter, refresh }: { people: DischargeCo
     return <>
         <div className="p1bar">{refresh}<SearchField label="Filter discharges" placeholder="Filter by name" value={filter} onChange={value => { setFilter(value); setOpen(null); write({ filter: value, page: 0 }); }} /><span className="f" /><Pager page={page} size={size} total={filtered.length} onPage={go} /></div>
         <div className="pn p1dl list-rows">
-            {rows.length ? rows.map(person => <div key={person.id}>
+            {rows.length ? rows.map(person => <div className="row-box" key={person.id}>
                 <DischargeRow person={person} open={open === person.id} phone={phone} onToggle={() => setOpen(open === person.id ? null : person.id)} />
                 <Expand open={open === person.id}><DischargeHistory person={person} phone={phone} actions={{ personnel: permissions.includes('PERSONNEL'), pending: actions.pending.includes(person.id), onReinstate: () => actions.reinstate(person), onRequest: () => actions.startRequest(person) }} /></Expand>
             </div>) : <div className="est sm"><i className="mi">filter_alt_off</i><b>{needle ? `No discharges match ${filter.trim()}` : 'No discharges'}</b>{needle ? <button type="button" className="b2c" onClick={() => { setFilter(''); write({ filter: '', page: 0 }); }}>Clear filter</button> : null}</div>}

@@ -70,6 +70,6 @@ export function GroupedFiles({ files, usage, view, actions, onSort, open, onTogg
         const head = <button type="button" className="fh3" aria-expanded={expanded} onClick={() => onToggle(map)}>
             <Chevron open={expanded} side /><MapTag map={map} /><small>{rows.length}</small>
             <span className="f" /><span className="dim">{`Last upload ${shortDate(latest.lastModified)}`}</span></button>;
-        return <div className={expanded ? 'gp3' : undefined} key={map}>{head}<Expand open={expanded}><FilesTable files={rows} usage={usage} view={view} actions={actions} onSort={onSort} withMap={false} /></Expand></div>;
+        return <div className={expanded ? 'row-box gp3' : 'row-box'} key={map}>{head}<Expand open={expanded}><FilesTable files={rows} usage={usage} view={view} actions={actions} onSort={onSort} withMap={false} /></Expand></div>;
     })}</div>;
 }

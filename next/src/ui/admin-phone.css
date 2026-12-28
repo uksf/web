@@ -7,7 +7,7 @@
 .admin.phone .pn{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
 .admin.phone .p1tabs{margin:0 -16px;padding:0 6px}
 .admin.phone .qr{padding:10px 14px;border-top:1px solid var(--rule)}
-.admin.phone .qr:first-child{border-top:0}
+.admin.phone :is(:not(.lgx)>.qr:first-child,.lgx:first-child>.qr){border-top:0}
 .admin.phone .qr.op{background:var(--wash)}
 .admin.phone .qr .w{display:flex;justify-content:space-between;font-size:13px;color:var(--dust)}
 .admin.phone .qr .w b{color:var(--text);font-weight:600}

@@ -22,19 +22,7 @@
     align-items: stretch;
 }
 
-:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow:not(.nest):not(.tile):last-child,
-:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow:not(.nest):not(.tile):last-child:hover,
-.app-shell .pn:is(.p1dl, .p4list) > :last-child > .lrow.nest:last-child,
-.app-shell .pn:is(.p1dl, .p4list) > :last-child > .lrow.nest:last-child:hover {
-    border-bottom-color: transparent !important;
-}
-
-.app-shell :is(.lgx, .xp) > .lrow:not(.nest):not(.tile):last-child,
-.app-shell :is(.lgx, .xp) > .lrow:not(.nest):not(.tile):last-child:hover {
-    border-bottom-color: rgba(255, 240, 210, 0.06) !important;
-}
-
-.app-shell :is(.list-rows, .list-flush) > .lgx:last-child > .lrow:not(.nest):not(.tile):last-child {
+:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u):last-child:not(.row-box:not(:last-child) *) {
     border-bottom-color: transparent !important;
 }
 
