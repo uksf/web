@@ -91,7 +91,8 @@ test('phone log rows keep the line between them', async ({ page }) => {
 
 for (const [name, path, selector] of [
     ['LOA chart', '/personnel/loas', '[data-testid="loa-gantt"] .loa-item > .lrow'],
-    ['discharges', '/personnel/discharges', '.p1dl .row-box > .lrow']
+    ['discharges', '/personnel/discharges', '.p1dl .row-box > .lrow'],
+    ['past LOAs', '/personnel/loas', '.p4list .row-box > .lrow']
 ] as const) test(`every closed ${name} row but the last has a divider`, async ({ page }) => {
     await open(page, path);
     const rows = page.locator(selector);
@@ -119,6 +120,15 @@ test('grouped member rows keep their dividers as units close, and only the final
         await expect(page.locator('.xp[inert]')).toHaveCount(0);
         await check();
     }
+});
+
+test('an open discharge has the plain wash, not the gold of a chosen item', async ({ page }) => {
+    await open(page, '/personnel/discharges');
+    const row = page.locator('.p1dr').first();
+    await row.click();
+    await expect(row).toHaveAttribute('aria-expanded', 'true');
+    await page.mouse.move(0, 0);
+    await expect.poll(() => row.evaluate(item => getComputedStyle(item, '::after').backgroundColor)).toBe('rgba(255, 240, 210, 0.05)');
 });
 
 test('Home opened with no connection does not stay on its loading panel', async ({ page }) => {
