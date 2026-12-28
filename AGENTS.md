@@ -349,6 +349,19 @@ Everything else lives in `styles.scss` at module scope (MDC overrides, modal lay
 
 `src/styles/_form-field.scss` (structural) and `src/styles/_form-field-theme.scss` (parameterized theme mixin) provide shared SCSS for custom form controls. The theme mixin is invoked once per host selector inside `.uksf-theme` in `styles.scss`.
 
+## Board Conversion (`next/`)
+
+Read first. Do these steps from `next/` before you write a board component, a conversion script, or a manifest edit. `next/test/README.md` covers how to add a section and run the gates.
+
+1. List the boards: `ls design/originals/screens`. The title of a board does not tell you what its page shows.
+2. Read the main body of each original you will convert: the `<main>` element, or the root element if the file has no `<main>`.
+3. Find and read the current manifest entry: `grep -rnF '<board id>' test src --include='*manifest*.ts' --include='*boards.ts'`. Some sections build their entries from the board lists in `src/`. No match means the board has no manifest entry.
+4. Copy fixture IDs, original filenames, manifest heights, and CSS selectors verbatim from that output. Never guess them or write them from memory.
+5. List the folder that holds the pair images and copy each name verbatim. The pair specs (`test/app/**/*pairs.spec.ts`) write the images to the folder in `PAIRS_DIR`. The ops-missions spec also needs `OPS_PAIRS=1`, and it writes to its own default folder if `PAIRS_DIR` is not set. A board can have no pair image.
+6. Before a script asserts a replacement count, print the count from that script, with the same `source` and `target` strings that it replaces: `source.split(target).length - 1` in JavaScript or `source.count(target)` in Python. Do not count with `grep`, because `grep` splits a multi-line target into separate patterns.
+
+After a context compaction, read these sources again before you edit.
+
 ## Testing
 
 ### Unit Tests (Vitest)
