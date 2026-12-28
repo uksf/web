@@ -181,28 +181,18 @@ test('unmount removes the sand listeners', async ({ page }) => {
     expect(errors).toEqual([]);
 });
 
-test('late op data recolours the hero sand without restarting it', async ({ page }) => {
+test('the hero waits for the op data, then starts its sand once in the op colour', async ({ page }) => {
     let release = () => undefined as void;
     const held = new Promise<void>(resolve => { release = resolve; });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await mockApi(page, { role: 'member', extra: [http.get(`${apiUrl}/campaigns`, async () => { await held; return HttpResponse.json([{ id: 'c1', name: 'Iron Wake', status: 0 }]); }), ...homeData()] });
     await page.clock.setFixedTime(homeNow);
     await page.goto('/home');
-    await expect(page.locator(hero)).toHaveAttribute('data-ready', '1');
-    const alphas = () => page.locator(hero).evaluate((canvas: HTMLCanvasElement) => {
-        const data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
-        let hash = 0;
-        for (let i = 3; i < data.length; i += 4) hash = Math.imul(hash ^ data[i]!, 16777619);
-        return hash;
-    });
-    const before = await alphas();
-    await page.locator(hero).evaluate(canvas => { canvas.dataset.kept = 'yes'; });
+    await expect(page.getByTestId('hero').getByRole('status')).toHaveText('Loading operations');
+    await expect(page.locator(hero)).toHaveCount(0);
+    await expect(page.getByTestId('hero')).not.toContainText('Next main op');
     release();
     await expect(page.getByTestId('countdown')).toBeVisible();
-    await expect(page.locator(hero)).toHaveAttribute('data-tone', 'main');
-    await expect(page.locator(hero)).toHaveAttribute('data-kept', 'yes');
-    expect(await alphas()).toBe(before);
-    await page.reload();
     await expect(page.locator(hero)).toHaveAttribute('data-ready', '1');
-    expect(await alphas()).not.toBe(before);
+    await expect(page.locator(hero)).toHaveAttribute('data-tone', 'main');
 });

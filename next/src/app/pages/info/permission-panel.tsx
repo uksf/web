@@ -1,3 +1,4 @@
+import { Chevron, Expand } from '../../../ui/expand';
 import { useState } from 'react';
 import { Select } from '../../../ui/select';
 import { ChipPicker, Checkbox, type PickOption } from './chip-picker';
@@ -47,9 +48,9 @@ export function PermissionPanel({ title, value, initial, inherited, options, ope
     const change = (next: Partial<PermissionValue>) => { if (!locked) onChange({ ...value, ...next }); };
     return <div className="pp">
                 <button type="button" className="ph2" aria-expanded={open} onClick={() => setOpen(!open)}><b>{title}</b>{value.inherit && !open ? <span>Inherited from parent</span> : null}<span className="f" />
-            <i className="mi">{open ? 'expand_less' : 'expand_more'}</i></button>
-        {filled(inherited) && open ? <Checkbox label="Inherit from parent" checked={value.inherit} onChange={toggleInherit} /> : null}
-        {open ? <div className={`pgrid${locked ? ' off2' : ''}`} aria-disabled={locked}>
+            <Chevron open={open} /></button>
+        <Expand open={open} className="ppx">{filled(inherited) ? <Checkbox label="Inherit from parent" checked={value.inherit} onChange={toggleInherit} /> : null}
+        <div className={`pgrid${locked ? ' off2' : ''}`} aria-disabled={locked}>
             <div className="cfs">
                                 <div className="cf"><label>Minimum rank</label>
                     <Select label="Select minimum rank" options={[{ value: '', label: 'No minimum rank' }, ...options.ranks]} value={value.rank} onChange={rank => change({ rank })} className="inp2">
@@ -58,6 +59,6 @@ export function PermissionPanel({ title, value, initial, inherited, options, ope
                 <Checkbox label="Expand to sub-units" checked={value.expandToSubUnits} onChange={expandToSubUnits => change({ expandToSubUnits })} />
             </div>
             <div className="cfs"><ChipPicker label="Members" placeholder="Select members" options={options.members} selected={value.members} onChange={members => change({ members })} /></div>
-        </div> : null}
+        </div></Expand>
     </div>;
 }

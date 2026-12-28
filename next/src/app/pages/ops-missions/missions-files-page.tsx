@@ -28,7 +28,7 @@ function Reports({ reports, onDismiss }: { reports: MissionReport[]; onDismiss: 
     return <div className="reports3">{reports.map(report => {
         const error = report.reports.some(item => item.error);
         const colour = error ? '#e06c5a' : report.reports.length ? '#e8b540' : '#6cbf84';
-        const dismiss = <button type="button" className="ib3" aria-label={`Dismiss the report for ${report.mission}`} onClick={() => onDismiss(report.mission)}><Icon name="close" /></button>;
+        const dismiss = <button type="button" className="ib3 icb" aria-label={`Dismiss the report for ${report.mission}`} onClick={() => onDismiss(report.mission)} data-tip="Dismiss"><Icon name="close" /></button>;
         return <div className="bn" style={{ '--c': colour } as CSSProperties} role="status" key={report.mission}>
             <div className="bh"><Icon name={report.reports.length ? 'warning' : 'check_circle'} /><span><b>{`Uploaded ${report.mission}`}</b>{reportSummary(report)}</span><span className="f" />{dismiss}</div>
             {report.reports.length ? <div className="wl">{report.reports.map((item, index) => <div key={index}><b data-feedback-secret>{item.title}</b><span data-feedback-secret>{item.detail}</span></div>)}</div> : null}

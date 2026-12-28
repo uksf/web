@@ -29,6 +29,11 @@
     border-bottom-color: transparent !important;
 }
 
+.app-shell .lgx:not(:last-child) > .lrow:not(.nest):not(.tile):last-child,
+.app-shell .lgx:not(:last-child) > .lrow:not(.nest):not(.tile):last-child:hover {
+    border-bottom-color: rgba(255, 240, 210, 0.06) !important;
+}
+
 :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.list-rows, .list-flush) { row-gap: 0 !important; }
 
 :is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow.s32:not(.op):not(.on) {
@@ -105,6 +110,3 @@
 
 .app-shell .trb.list-rows { padding: 8px !important; }
 .app-shell .list-rows :is(a, button) { cursor: pointer; }
-.app-shell .list-rows .lrow:hover { background: rgba(255, 240, 210, 0.05) !important; }
-.app-shell .list-rows .lrow:is(.on, [aria-current='page'], [aria-current='true'], [aria-pressed='true']) { background: rgba(254, 196, 0, 0.1) !important; }
-.app-shell .list-rows :is(a, button):focus-visible { outline: 2px solid #e0c27a; outline-offset: -2px; }

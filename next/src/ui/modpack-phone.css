@@ -48,8 +48,8 @@ body:has(.modpack-phone) { background: var(--canvas); }
 .modpack-phone .pah .bk { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-left: -8px; }
 .modpack-phone .pah .bk .mi { font-size: 22px; color: var(--text); }
 .modpack-phone .pah h1 { font-size: 24px; line-height: 1.5; margin: 0; }
-.modpack-phone .pah .st { margin-left: 4px; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 3px 10px 0; border-radius: 13px; font-size: 13px; font-weight: 700; color: var(--c); background: color-mix(in srgb,var(--c) 14%,transparent); line-height: 1; }
-.modpack-phone .st .mi { font-size: 16px; color: inherit; margin-top: -3px; }
+.modpack-phone .pah .st { margin-left: 4px; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px; font-size: 13px; font-weight: 700; color: var(--c); background: color-mix(in srgb,var(--c) 14%,transparent); line-height: 1; }
+.modpack-phone .st .mi { font-size: 16px; color: inherit; }
 .modpack-phone .pmeta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; padding: 18px; }
 .modpack-phone .pmeta span { display: flex; flex-direction: column; gap: 3px; }
 .modpack-phone .pmeta small { font-size: 12px; color: var(--quiet); }

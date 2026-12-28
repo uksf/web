@@ -42,7 +42,7 @@ function GenerationError({ message, onRetry, onClose }: { message: string; onRet
     return <div className="bn" role="alert" style={{ '--c': '#ef8a80' } as CSSProperties}>
         <div className="bh"><i className="mi">error</i><span><b>Mood generation could not start</b> <small data-feedback-secret>{`· ${message}`}</small></span>
         <span className="f" /><button type="button" className="b2" onClick={onRetry}>Try again</button>
-        <button type="button" className="ib3" aria-label="Dismiss" onClick={onClose}><i className="mi">close</i></button></div></div>;
+        <button type="button" className="ib3 icb" aria-label="Dismiss" onClick={onClose}><i className="mi">close</i></button></div></div>;
 }
 
 function NpcsView({ groups, layout, refetch }: { groups: VoiceGroup[]; layout: OpsLayout; refetch: () => void }) {

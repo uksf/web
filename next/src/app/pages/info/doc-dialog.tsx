@@ -39,7 +39,7 @@ export function DocDialog({ target, onClose, onSaved }: { target: DocTarget; onC
         save.mutate(target.kind === 'folder' ? { parent: target.parent, ...body } : body, { onSuccess: onSaved, onError: error => messages.failed(error.error) });
     };
     return <Modal label={title} className="dlg3 ddlg" onClose={onClose} form={submit}>
-        <div className="dh"><span className="ttl3">{title}</span><span className="f" /><button type="button" className="ib" aria-label="Close" onClick={onClose}><i className="mi">close</i></button></div>
+        <div className="dh"><span className="ttl3">{title}</span><span className="f" /><button type="button" className="ib icb lg" aria-label="Close" onClick={onClose}><i className="mi">close</i></button></div>
         <div className="dbd">
             {target.kind === 'document' ? <div className="dsub">{`In ${target.folderName}`}</div> : null}
             <div className="row3">

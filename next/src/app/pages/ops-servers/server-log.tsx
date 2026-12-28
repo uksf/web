@@ -133,7 +133,7 @@ export function ServerLog({ server, line, phone, stop }: { server: GameServer; l
         <Toggle icon="schedule" label="Times" on={times} onToggle={() => setTimes(!times)} />
         <Toggle icon="vertical_align_bottom" label="Follow" on={follow} onToggle={() => setFollow(!follow)} />
     </>;
-    const downloadButton = <button type="button" className="ib3" aria-label="Download the log" onClick={() => void download()}><i className="mi">download</i></button>;
+    const downloadButton = <button type="button" className="ib3 icb lg" aria-label="Download the log" onClick={() => void download()}><i className="mi">download</i></button>;
     const back = <Link className={phone ? 'bk4' : 'bk'} to={serverLink(server.id)}><i className="mi">arrow_back</i>{phone ? server.name : 'Servers'}</Link>;
     if (phone) {
         return <div className="qo"><div className="pd4">{back}<div className="hd"><b>{server.name}</b><StatePill state={serverState(server)} /><span className="f" />{stop}</div><div className="plg">

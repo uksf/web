@@ -76,7 +76,7 @@ for (const width of [1470, 800]) test(`an open LOA on the chart shows its card, 
     await page.getByTestId('loa-gantt').getByRole('button', { name: /Cpl\.Whitlock\.S/ }).click();
     await expect(card).toContainText('Requested');
     await expect(card.getByRole('button', { name: 'Delete' })).toBeVisible();
-    expect((await box(card)).width).toBe(460);
+    expect((await box(card)).width).toBe((await box(page.locator('.loa-item.on .p4gr'))).width);
     await expect(detail).toHaveCount(0);
     const past = page.getByRole('region', { name: 'Past LOAs' });
     const row = past.getByRole('button', { expanded: false }).and(past.locator('.lrow')).first();
@@ -92,14 +92,22 @@ for (const width of [1470, 800]) test(`an open LOA on the chart shows its card, 
     expect((await box(detail)).width).toBe((await box(past.locator('.lrow').first())).width);
 });
 
-test('the campaigns list has no campaign picker, and a campaign with no operations has no operation picker', async ({ page }) => {
+test('the campaign picker opens campaigns from the list, and a campaign with no operations has no operation picker', async ({ page }) => {
     await page.clock.setFixedTime(opsNow);
     await mockApi(page, { role: 'admin', notifications: [], extra: opsHandlers(opsData({ operations: [] }), []) });
     await page.goto('/operations/campaigns');
     await expect(page.locator('a.cl').first()).toBeVisible();
-    await expect(page.locator('.nav .pk')).toHaveCount(0);
-    await page.goto('/operations/campaigns/c-kestrel');
+    await page.getByRole('button', { name: 'Campaign All campaigns' }).click();
+    const campaigns = page.getByRole('menu', { name: 'Campaigns' });
+    await expect(campaigns.getByRole('menuitem', { name: 'All campaigns' })).toHaveCount(0);
+    await campaigns.getByRole('menuitem', { name: /Kestrel Ridge/ }).click();
+    await expect(page).toHaveURL(/\/operations\/campaigns\/c-kestrel$/);
     await expect(page.locator('.h2x')).toHaveText('Kestrel Ridge');
+    await expect(campaigns).toHaveCount(0);
+    await page.getByRole('button', { name: 'Campaign Kestrel Ridge' }).click();
+    await campaigns.getByRole('menuitem', { name: /All campaigns/ }).click();
+    await expect(page).toHaveURL(/\/operations\/campaigns$/);
+    await page.goBack();
     await expect(page.locator('.nav .pk')).toHaveCount(1);
 });
 
@@ -118,7 +126,7 @@ test('an open operation menu closes with its picker when a refetch empties the l
     const state = opsData();
     await mockApi(page, { role: 'admin', notifications: [], extra: opsHandlers(state, []) });
     await page.goto('/operations/campaigns/c-kestrel');
-    const picker = page.locator('.nav button.pk');
+    const picker = page.getByRole('button', { name: /^Operation / });
     await picker.click();
     await expect(page.getByRole('menu', { name: 'Operations' })).toBeVisible();
     state.operations = [];

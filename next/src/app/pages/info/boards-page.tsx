@@ -13,7 +13,7 @@ function BoardTile({ board, admin, onSettings, onDelete }: { board: BoardListIte
     const [menu, setMenu] = useState(false);
     return <div className={`pn bb${menu ? ' mo' : ''}`} style={{ '--bc': board.color } as CSSProperties} data-testid="board-tile">
                 <div className="bt2"><i className="mi">view_kanban</i>{admin ? <span className="mw">
-            <button type="button" className="ib" aria-label={`Options for ${board.name}`} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}><i className="mi">more_vert</i>
+            <button type="button" className="ib icb" aria-label={`Options for ${board.name}`} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)} data-tip="Options"><i className="mi">more_vert</i>
             </button>{menu ? <MenuItems label={`Options for ${board.name}`} onClose={() => setMenu(false)} items={[{ icon: 'settings', label: 'Settings', onClick: onSettings }, { icon: 'delete', label: 'Delete',
             danger: true, onClick: onDelete }]} /> : null}</span> : null}</div>
         <Link to={`/information/boards/${board.id}`} className="bn"><b>{board.name}</b></Link>

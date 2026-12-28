@@ -4,6 +4,7 @@ import { CampaignStatus, campaignPath, useCampaignMissions, useCampaigns, useCan
 import { campaignDates, campaignMaps, campaignStatus, playedSummary, plural } from './format';
 import { OpsLayout } from './ops-layout';
 import { Body, LinkButton, StateCard } from './parts';
+import { AllCampaignsBar } from './pickers';
 import { queryState } from './states';
 
 function byStart(campaigns: Campaign[], status: number, direction: 1 | -1) {
@@ -34,7 +35,7 @@ export function CampaignsPage() {
     };
     return <OpsLayout tab="Campaigns" variant="c2">
         <Body>
-            {create && query.data?.length ? <div className="nav"><span className="f" />{create}</div> : null}
+            <AllCampaignsBar>{create && query.data.length ? <><span className="f" />{create}</> : null}</AllCampaignsBar>
             {content()}
         </Body>
     </OpsLayout>;

@@ -27,7 +27,7 @@ function UnitDetail({ unit }: { unit: Unit }) {
     const back = () => location.key === 'default' ? navigate(orbat) : navigate(-1);
     return <>
         {phone ? null : <Crumbs unit={unit} orbat={orbat} />}
-        <div className="u6uh"><button type="button" className="u6bk" aria-label="Back" onClick={back}><i className="mi">arrow_back</i></button><h1>{unit.name}</h1></div>
+        <div className="u6uh"><button type="button" className="u6bk icb lg" aria-label="Back" onClick={back}><i className="mi">arrow_back</i></button><h1>{unit.name}</h1></div>
         <dl className="u6fx">
             <div><dt>Callsign</dt><dd>{unit.callsign || '—'}</dd></div>
             {unit.parentName && unit.parent ? <div><dt>Parent unit</dt><dd><Link to={unitHref(unit.parent)} className="u6gl">{unit.parentName}</Link></dd></div> : null}

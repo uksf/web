@@ -58,7 +58,7 @@ export function ResourcesPage() {
         : <Select className={selected ? 'sel' : 'sel ph'} value={run} options={options} onChange={pickRun} label="Recorded run"><span className="f">{selected?.label ?? 'Recorded run'}</span><i className="mi">arrow_drop_down</i></Select>;
     const customLabel = range && !chip && !run ? `${dayTime(range.from)} – ${dayTime(range.to)}` : 'Custom range';
     const bar = phone
-        ? <>{chipBar}<div className="prr">{picker}<button type="button" className="ib" aria-label="Custom range" onClick={() => setCustom(true)}><i className="mi">date_range</i></button></div></>
+        ? <>{chipBar}<div className="prr">{picker}<button type="button" className="ib icb lg" aria-label="Custom range" onClick={() => setCustom(true)}><i className="mi">date_range</i></button></div></>
         : <div className="rb">{chipBar}{picker}<button type="button" className="sel" style={{ minWidth: 0 }} onClick={() => setCustom(true)}><i className="mi">date_range</i><span>{customLabel}</span></button><span className="f" /><button type="button" className={ops ? 'osb on' : 'osb'} aria-pressed={ops} onClick={() => setOps(!ops)}><i className="mi">leaderboard</i>Op summary</button></div>;
     const content = <>{bar}{ops && !phone ? <OpsView runs={runs.data ?? []} onOpen={pickRun} /> : range ? <HistoryView range={range} runs={runs.data ?? []} layout={layout} onZoom={next => show(next)} key={`${range.from}-${range.to}`} /> : <LiveView layout={layout} />}</>;
     return <AdminPage tab="Resources" body={phone ? 'pr' : 'p1body'} overlay={custom ? <CustomRange range={range} onShow={next => show(next)} onClose={() => setCustom(false)} /> : null}>

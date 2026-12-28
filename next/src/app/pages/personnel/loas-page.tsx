@@ -92,7 +92,6 @@ export function LoasPage() {
             </>;
     return <PersonnelFrame tab="loas">
         <LoaToolbar filters={filters} filterText={text} today={today} onFilterText={setText} onChange={change} onNew={() => setCreating(true)} />
-        <span className="p1gmt">All dates and times are in GMT</span>
         {body}
         {creating ? <NewLoaDialog today={today} hour={ukHour()} sheet={phone} busy={create.isPending} onClose={() => setCreating(false)} onSubmit={submit} /> : null}
         {deleting ? <div className="dialogs app-dialogs"><ConfirmDialog title={`Delete the LOA for ${deleting.name}?`} body={`From ${longDate(dayOf(deleting.start))} to ${longDate(dayOf(deleting.end))}. This cannot be undone`} confirmLabel="Delete LOA" destructive scrim interactive onCancel={() => setDeleting(null)} onConfirm={confirmDelete} /></div> : null}

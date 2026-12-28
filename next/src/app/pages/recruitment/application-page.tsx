@@ -49,7 +49,7 @@ function ChatPanel({ application }: { application: DetailedApplication }) {
 function Header({ application, actions }: { application: DetailedApplication; actions: Actions }) {
     const [chip, label] = stateChip[application.account.application.state];
     return <div className="rvh">
-        <Link to="/recruitment" className="bk" aria-label="Back to recruitment"><i className="mi">arrow_back</i></Link>
+        <Link to="/recruitment" className="bk icb lg" aria-label="Back to recruitment"><i className="mi">arrow_back</i></Link>
         <div className="who"><h1>{fullName(application.account)}<span className={chip}>{label}</span></h1>{actions.lead ? null : <small>SR1 <b>{application.recruiter}</b></small>}</div>
         <span className="f" />
         {actions.lead ? <RecruiterSelect application={application} busy={actions.busy} onAssign={actions.onAssign} /> : null}
@@ -75,7 +75,7 @@ function PhoneApplication({ application, actions }: { application: DetailedAppli
     const counts = { chat: useThreadCount(record.applicationCommentThread), recruiter: useThreadCount(record.recruiterCommentThread) };
     const item = (id: typeof tab, text: string, count?: number) => <button type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : undefined} onClick={() => setTab(id)}>{text}{count === undefined ? null : <small>{count}</small>}</button>;
     return <div className="p1body pq">
-        <div className="pah"><Link to="/recruitment" className="bk" aria-label="Back to recruitment"><i className="mi">arrow_back</i></Link><h1>{fullName(application.account)}</h1><span className={chip}>{label}</span></div>
+        <div className="pah"><Link to="/recruitment" className="bk icb lg" aria-label="Back to recruitment"><i className="mi">arrow_back</i></Link><h1>{fullName(application.account)}</h1><span className={chip}>{label}</span></div>
         <div className="pact"><DecisionButtons application={application} busy={actions.busy} onState={actions.onState} onConfirm={actions.onConfirm} /></div>
         {actions.lead ? <RecruiterSelect application={application} busy={actions.busy} onAssign={actions.onAssign} phone /> : null}
         <nav className="pseg" role="tablist" aria-label="Application views">{item('details', 'Details')}{item('chat', 'Chat', counts.chat)}{item('recruiter', 'SR1 chat', counts.recruiter)}</nav>

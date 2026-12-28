@@ -179,7 +179,7 @@ test('Next opens the following step at the top, without the empty name preview o
     await page.setViewportSize({ width: 1280, height: 600 });
     await openApplication(page, null);
     await expect(page.getByText('Already started an application?')).toBeVisible();
-    await expect(page.getByText('Application to join UKSF')).toHaveCount(0);
+    await expect(page.getByText('Application to join UKSF')).toBeVisible();
     await page.getByRole('button', { name: 'Next' }).click();
     await expect(page.getByRole('heading', { name: 'Identity' })).toBeInViewport();
     expect(await page.locator('#main').evaluate(main => main.scrollTop)).toBe(0);

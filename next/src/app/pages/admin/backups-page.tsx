@@ -87,7 +87,7 @@ function Backups({ entries, refetch }: { entries: BackupEntry[]; refetch: () => 
         );
     } });
     return <>
-        <div className="bh">{active ? <><button type="button" className="gd" disabled>Running</button><RunningDots label="Backup running" /></> : <button type="button" className="gd" disabled={!runsKnown} onClick={runNow}>Run backup now</button>}<button type="button" className="ib" aria-label="Refresh" onClick={() => { refetch(); void runsQuery.refetch(); }}><i className="mi">refresh</i></button></div>
+        <div className="bh">{active ? <><button type="button" className="gd" disabled>Running</button><RunningDots label="Backup running" /></> : <button type="button" className="gd" disabled={!runsKnown} onClick={runNow}>Run backup now</button>}<button type="button" className="ib icb lg" aria-label="Refresh" onClick={() => { refetch(); void runsQuery.refetch(); }}><i className="mi">refresh</i></button></div>
         <div className="ar">Recent runs</div>{runsQuery.isPending ? <div className="pn lt rt"><div className="est"><span className="spin2" role="status" aria-label="Loading runs" /></div></div> : runsQuery.isError ? <PageFailed title="Backup runs did not load" detail={runsQuery.error?.error} onRetry={() => void runsQuery.refetch()} /> : <Runs runs={runs} />}
         <div className="ar">What is backed up</div>
         <div className="bc"><BackupTree actions={actions} /><BackupEntries entries={entries} onUpdate={update} onDelete={entry => remove([entry], entry.path)} /></div>

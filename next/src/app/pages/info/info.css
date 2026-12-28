@@ -107,9 +107,9 @@
 .info .kt{border-collapse:collapse;margin-top:6px;font-size:14px;width:100%}
 .info .kt th{text-align:left;font-size:12px;color:var(--brass);letter-spacing:1px;text-transform:uppercase;padding:8px 12px;border-bottom:1px solid var(--hairline)}
 .info .kt td{padding:9px 12px;border-bottom:1px solid var(--hairline)}
-.info .rd:has(.art2):not(:has(.toc)):not(:has(.rich-text-toolbar)){gap:32px}
+.info .rd:has(.art2):not(:has(.toc)){gap:32px}
 .info .dm button.gd{appearance:none;border:0;gap:6px;font-family:inherit;line-height:inherit;text-align:start;cursor:pointer}
-.info .rc:has(.art2):not(:has(.rich-text-toolbar)){background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:28px 40px 36px;width:820px;max-width:none;box-sizing:border-box;flex:none}
+.info .rc:has(.art2){background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:28px 40px 36px;width:820px;max-width:none;box-sizing:border-box;flex:none}
 .info .art2 h1{line-height:1.5}
 .info .ph .f{flex:1}
 .info .ph .gd{height:36px;padding:0 16px;border-radius:6px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#16120a;background:#fec400}

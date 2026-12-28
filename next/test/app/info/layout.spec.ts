@@ -142,7 +142,7 @@ test('editable info fields show a focus indicator on desktop and phone', async (
 
     await page.goto('/information/docs?folder=f-medical&document=d-sop');
     await page.getByRole('navigation', { name: 'Docs' }).getByRole('button', { name: 'Options for Casualty care SOP' }).click();
-    await page.getByRole('menuitem', { name: 'Edit document' }).click();
+    await page.getByRole('menuitem', { name: /Edit$/ }).click();
     const documentName = page.getByLabel('Document name');
     await documentName.focus();
     await page.keyboard.press('Shift+Tab');

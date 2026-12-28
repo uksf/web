@@ -53,7 +53,7 @@ export function TrainingCard({ accountId }: { accountId: string }) {
     return <section className="pn rs" aria-labelledby="training-title">
         <h2 id="training-title">Training and qualifications{pending || failed ? null : <em className="cnt">{`${count} held`}</em>}</h2>
         {failed ? <PageFailed title="Training did not load" onRetry={() => { void held.refetch(); void catalogue.refetch(); void categories.refetch(); }} />
-            : pending ? <PageLoading label="Loading training" />
+            : pending ? <PageLoading panel label="Loading training" />
                 : ids.length && groups.length ? <div className="tgs">{groups.map(item => <div className="tg" key={item.name}>
                     <div className="tgl"><span>{item.name}</span><em>{`${item.held}/${item.total}`}</em></div>
                     {item.ladder

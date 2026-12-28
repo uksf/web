@@ -37,7 +37,7 @@
 .app-home a.nd { color: inherit; text-decoration: none; }
 .app-home a.nd:focus-visible { outline: 2px solid var(--u-primary); outline-offset: 2px; border-radius: 4px; }
 .app-home .td .skl { display: block; height: 12px; width: 180px; }
-.app-home .hero .app-hero-skl { display: block; height: 56px; width: 320px; max-width: 100%; }
+.app-home .app-hero-loading p { position: absolute; inset: auto 0 24px; margin: 0; text-align: center; font-size: 14px; color: var(--dust); }
 .app-home .app-meta-line { margin-top: 6px; }
 .app-home .lb { min-width: 0; flex-wrap: wrap; }
 @media (max-width: 1023px) { .app-home .meta .app-server { flex-basis: 100%; } }

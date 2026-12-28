@@ -45,8 +45,6 @@
 .admin .lc-page{display:flex;flex-direction:column;min-width:0}
 .admin .lc-cards{display:flex;flex-direction:column;gap:16px}
 .admin button.lc-r{width:100%;text-align:left;cursor:pointer}
-.admin button.lc-r:hover{background:var(--wash)}
-.admin button.lc-stuck:hover{background:rgba(255,183,77,.18)}
 .admin .lc-r .cell{display:block}
 .admin .lc-r .lc-name{display:flex}
 .admin .lc-r :is(b,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

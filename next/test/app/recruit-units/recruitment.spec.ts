@@ -79,9 +79,7 @@ test('history search shows a visible keyboard focus indicator', async ({ page })
     const input = page.getByRole('textbox', { name: 'Search history' });
     await input.focus();
     await expect(input).toBeFocused();
-    const style = await input.evaluate(element => ({ style: getComputedStyle(element).outlineStyle, width: getComputedStyle(element).outlineWidth }));
-    expect(style.style).not.toBe('none');
-    expect(style.width).not.toBe('0px');
+    await expect(input.locator('xpath=ancestor::*[contains(concat(" ", @class, " "), " inp2 ")]')).toHaveCSS('box-shadow', 'rgb(254, 196, 0) 0px 0px 0px 1px inset');
 });
 
 test('account updates refresh the active list, history and statistics', async ({ page }) => {

@@ -38,9 +38,9 @@ export function TrainingTable(props: TrainingTableProps) {
         if (category && categoryEdit?.category?.id === category.id) return <CategoryForm initial={category.name} label={`Rename ${category.name}`} pending={pending} onSubmit={onCategorySubmit} onCancel={() => onCategoryEdit(null)} />;
         const name = category?.name ?? 'No category';
         return <div className="bh">{name}<small>{trainings.length}</small><span style={{ flex: 1 }} />{category ? <span className="ac">
-            <button type="button" aria-label={`Add ${name} training`} onClick={() => onForm({ categoryId: category.id })}><i className="mi">add</i></button>
-            <button type="button" aria-label={`Rename ${name}`} onClick={() => onCategoryEdit({ category })}><i className="mi">edit</i></button>
-            <button type="button" className="del" aria-label={`Delete ${name} category`} onClick={() => onCategoryDelete(category)}><i className="mi">delete_outline</i></button>
+            <button className="icb" type="button" aria-label={`Add ${name} training`} onClick={() => onForm({ categoryId: category.id })} data-tip="Add"><i className="mi">add</i></button>
+            <button className="icb" type="button" aria-label={`Rename ${name}`} onClick={() => onCategoryEdit({ category })} data-tip="Rename"><i className="mi">edit</i></button>
+            <button type="button" className="del icb" aria-label={`Delete ${name} category`} onClick={() => onCategoryDelete(category)} data-tip="Delete"><i className="mi">delete_outline</i></button>
         </span> : null}</div>;
     };
     const row = (training: Training) => {
@@ -53,9 +53,9 @@ export function TrainingTable(props: TrainingTableProps) {
             {training.teamspeakGroup ? <span className="mo">{training.teamspeakGroup}</span> : <span className="ns">Not set</span>}
             <span className="mbar">{width ? <i style={{ width }} /> : null}<span className={`nr${members ? '' : ' n0'}`}>{members}</span></span>
             <span className="ac">
-                <Select label={`Category of ${training.name}`} value={training.categoryId ?? ''} options={options} onChange={value => { if (value !== (training.categoryId ?? '')) onAssign(training, value || null); }}><i className="mi">drive_file_move</i></Select>
-                <button type="button" aria-label={`Edit ${training.name}`} onClick={() => onForm({ training })}><i className="mi">edit</i></button>
-                <button type="button" className="del" aria-label={`Delete ${training.name}`} onClick={() => onDelete(training)}><i className="mi">delete_outline</i></button>
+                <Select className="icb" label={`Category of ${training.name}`} value={training.categoryId ?? ''} options={options} onChange={value => { if (value !== (training.categoryId ?? '')) onAssign(training, value || null); }}><i className="mi">drive_file_move</i></Select>
+                <button className="icb" type="button" aria-label={`Edit ${training.name}`} onClick={() => onForm({ training })} data-tip="Edit"><i className="mi">edit</i></button>
+                <button type="button" className="del icb" aria-label={`Delete ${training.name}`} onClick={() => onDelete(training)} data-tip="Delete"><i className="mi">delete_outline</i></button>
             </span>
         </div>;
     };

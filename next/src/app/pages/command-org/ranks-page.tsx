@@ -91,8 +91,8 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
                 const members = count(rank);
                 const body = <><span><b>{rank.name}</b><span className="ab">{rank.abbreviation}{members ? ` · ${members} ${members === 1 ? 'member' : 'members'}` : ''}</span></span>{admin ? <i className="mi">chevron_right</i> : null}</>;
                 return admin ? <div key={rank.id} style={{ display: 'flex', alignItems: 'center' }}>
-                    <button type="button" className="hd" aria-label={`Move ${rank.name} up`} disabled={index === 0 || order.isPending} onClick={() => saveOrder(moveItem(ranks, index, index - 1))} style={{ minWidth: 44, minHeight: 44, opacity: index === 0 || order.isPending ? 0.35 : 1 }}><i className="mi" aria-hidden="true">arrow_upward</i></button>
-                    <button type="button" className="hd" aria-label={`Move ${rank.name} down`} disabled={index === ranks.length - 1 || order.isPending} onClick={() => saveOrder(moveItem(ranks, index, index + 1))} style={{ minWidth: 44, minHeight: 44, opacity: index === ranks.length - 1 || order.isPending ? 0.35 : 1 }}><i className="mi" aria-hidden="true">arrow_downward</i></button>
+                    <button type="button" className="hd" aria-label={`Move ${rank.name} up`} disabled={index === 0 || order.isPending} onClick={() => saveOrder(moveItem(ranks, index, index - 1))} style={{ minWidth: 44, minHeight: 44, opacity: index === 0 || order.isPending ? 0.35 : 1 }} data-tip="Move up"><i className="mi" aria-hidden="true">arrow_upward</i></button>
+                    <button type="button" className="hd" aria-label={`Move ${rank.name} down`} disabled={index === ranks.length - 1 || order.isPending} onClick={() => saveOrder(moveItem(ranks, index, index + 1))} style={{ minWidth: 44, minHeight: 44, opacity: index === ranks.length - 1 || order.isPending ? 0.35 : 1 }} data-tip="Move down"><i className="mi" aria-hidden="true">arrow_downward</i></button>
                     <button type="button" className="r7r" onClick={() => setForm({ mode: 'edit', rank })}>{body}</button>
                 </div> : <div key={rank.id} className="r7r">{body}</div>;
             })}</div>
@@ -123,8 +123,8 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
                             {rank.teamspeakGroup ? <span className="mo">{rank.teamspeakGroup}</span> : <span className="ns">Not set</span>}
                             {rank.discordRoleId ? <span className="mo">{rank.discordRoleId}</span> : <span className="ns">Not set</span>}
                             <span className="mbar">{width ? <i style={{ width }} /> : null}<span className={`nr${members ? '' : ' n0'}`}>{members}</span></span>
-                            <span className="ac"><button type="button" aria-label={`Edit ${rank.name}`} onClick={() => setForm({ mode: 'edit', rank })}><i className="mi">edit</i></button><button type="button" className="del" aria-label={`Delete ${rank.name}`} onClick={() => setDeleting(rank)}><i className="mi">delete_outline</i></button></span>
-                            {form ? null : <button type="button" className="ins" aria-label={`Insert a rank after ${rank.name}`} onClick={() => setForm({ mode: 'insert', index: index + 1 })}><i className="mi">add</i></button>}
+                            <span className="ac"><button className="icb" type="button" aria-label={`Edit ${rank.name}`} onClick={() => setForm({ mode: 'edit', rank })} data-tip="Edit"><i className="mi">edit</i></button><button type="button" className="del icb" aria-label={`Delete ${rank.name}`} onClick={() => setDeleting(rank)} data-tip="Delete"><i className="mi">delete_outline</i></button></span>
+                            {form ? null : <button type="button" className="ins" aria-label={`Insert a rank after ${rank.name}`} onClick={() => setForm({ mode: 'insert', index: index + 1 })} data-tip="Insert rank"><i className="mi">add</i></button>}
                         </div>}
                 </Fragment>;
             })}

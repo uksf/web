@@ -22,6 +22,7 @@ body.mpk-open { overflow: hidden; }
 .mpk-pop .del { color: #ef8a80; }
 
 .mpk .mpk-name { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+@media (min-width: 1024px) { .mpk .mwr { grid-template-rows: minmax(33px, auto); } }
 .mpk .mwr .mpk-info { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 0 0 14px; }
 .mpk .mwr .mpk-info a { display: inline-flex; align-items: center; gap: 6px; color: var(--menu-text); font-size: 13px; }
 .mpk .mwr .mpk-info b { margin-left: 4px; }

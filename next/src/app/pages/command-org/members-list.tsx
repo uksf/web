@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { Chevron, Expand } from '../../../ui/expand';
 import { Flag } from '../../../ui/flag';
 import { memberName, type Member, type TreeNode } from './types';
 
@@ -26,8 +27,8 @@ export function GroupedMembers({ root, members, selected, collapsed, onToggle, o
         const open = !collapsed.includes(node.id);
         const own = members.filter(member => member.unitObject?.id === node.id);
         return [
-            <button type="button" className="m7u" style={depth(level)} key={node.id} aria-expanded={open} onClick={() => onToggle(node.id)}><i className="mi" aria-hidden="true">{open ? 'expand_more' : 'chevron_right'}</i>{node.name}<small>{count}</small></button>,
-            ...(open ? [...own.map(member => <MemberRow key={member.id} member={member} level={level + 1} selected={member.id === selected} onSelect={onSelect} />), ...node.children.flatMap(child => render(child, level + 1))] : [])
+            <button type="button" className="m7u" style={depth(level)} key={node.id} aria-expanded={open} onClick={() => onToggle(node.id)}><Chevron open={open} side />{node.name}<small>{count}</small></button>,
+            <Expand open={open} key={`${node.id}-members`}>{own.map(member => <MemberRow key={member.id} member={member} level={level + 1} selected={member.id === selected} onSelect={onSelect} />)}{node.children.flatMap(child => render(child, level + 1))}</Expand>
         ];
     };
     const rows = render(root, 0);

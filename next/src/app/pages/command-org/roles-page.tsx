@@ -16,7 +16,7 @@ const checkRole = (body: Partial<Role>) => (api: ApiClient, value: string) => ap
 
 export function RolesPage() {
     const query = useApiQuery<RolesDataset>('/roles');
-    return <CommandFrame><QueryView query={query} failed="Roles did not load">{data => <Roles roles={data.roles} />}</QueryView></CommandFrame>;
+    return <CommandFrame><QueryView query={query} failed="Roles did not load" size={{ width: 1000 }}>{data => <Roles roles={data.roles} />}</QueryView></CommandFrame>;
 }
 
 function useRoleName(initial: string, editing?: Role) {
@@ -94,7 +94,7 @@ function Roles({ roles }: { roles: Role[] }) {
             return <div className="kr" style={{ gridTemplateColumns: columns }} key={role.id} data-testid="role-row">
                 <span className="nm">{role.name}</span>
                 <span className="mbar">{width ? <i style={{ width }} /> : null}<span className={`nr${members ? '' : ' n0'}`}>{members}</span></span>
-                <span className="ac">{admin ? <><button type="button" aria-label={`Edit ${role.name}`} onClick={() => setForm({ role })}><i className="mi">edit</i></button><button type="button" className="del" aria-label={`Delete ${role.name}`} onClick={() => setDeleting(role)}><i className="mi">delete_outline</i></button></> : null}</span>
+                <span className="ac">{admin ? <><button className="icb" type="button" aria-label={`Edit ${role.name}`} onClick={() => setForm({ role })} data-tip="Edit"><i className="mi">edit</i></button><button type="button" className="del icb" aria-label={`Delete ${role.name}`} onClick={() => setDeleting(role)} data-tip="Delete"><i className="mi">delete_outline</i></button></> : null}</span>
             </div>;
         })}
     </div>{dialog}</div>;

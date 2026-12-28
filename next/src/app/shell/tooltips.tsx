@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './tooltips.css';
 
-const controls = 'button, a[href], [role="button"], [role="switch"], label[aria-label]';
+const controls = '[data-tip], button, a[href], [role="button"], [role="switch"], label[aria-label]';
 const glyphs = '.mi, .i, [aria-hidden="true"], svg, canvas';
 const hoverDelay = 350;
 const edge = 8;
@@ -10,12 +10,23 @@ const edge = 8;
 const popoverSupported = () => typeof HTMLElement.prototype.showPopover === 'function';
 
 export function tooltipText(control: Element): string {
+    const tip = control.getAttribute('data-tip')?.trim();
+    if (tip) return tip;
     const name = control.getAttribute('aria-label')?.trim();
-    if (!name || control.hasAttribute('title')) return '';
+    if (!name) return '';
     const copy = control.cloneNode(true) as Element;
     const isGlyph = control.matches(glyphs);
     copy.querySelectorAll(glyphs).forEach(item => item.remove());
     return isGlyph || !copy.textContent?.trim() ? name : '';
+}
+
+function adoptTitle(target: Element) {
+    const titled = target.closest('[title]');
+    const title = titled?.getAttribute('title')?.trim();
+    if (!titled || !title) return;
+    titled.setAttribute('data-tip', title);
+    if (!titled.hasAttribute('aria-label') && !titled.textContent?.trim()) titled.setAttribute('aria-label', title);
+    titled.removeAttribute('title');
 }
 
 export function Tooltips() {
@@ -26,6 +37,7 @@ export function Tooltips() {
         let timer = 0;
         let current: Element | null = null;
         const hide = () => { window.clearTimeout(timer); current = null; setTip(null); };
+        const dismiss = () => setTip(null);
         const show = (control: Element, delay: number) => {
             window.clearTimeout(timer);
             current = control;
@@ -35,12 +47,15 @@ export function Tooltips() {
         };
         const over = (event: PointerEvent) => {
             if (event.pointerType === 'touch') return;
+            if (event.target instanceof Element) adoptTitle(event.target);
             const control = event.target instanceof Element ? event.target.closest(controls) : null;
             if (!control) { if (current) hide(); return; }
             if (control !== current) show(control, hoverDelay);
         };
         const focus = (event: FocusEvent) => {
-            if (event.target instanceof Element && event.target.matches(controls) && event.target.matches(':focus-visible')) show(event.target, 0);
+            if (!(event.target instanceof Element) || !event.target.matches(':focus-visible')) return;
+            adoptTitle(event.target);
+            if (event.target.matches(controls)) show(event.target, 0);
         };
         const key = (event: KeyboardEvent) => { if (event.key === 'Escape') hide(); };
         document.addEventListener('pointerover', over);
@@ -49,7 +64,7 @@ export function Tooltips() {
         document.addEventListener('focusout', hide);
         document.addEventListener('pointerdown', hide);
         document.addEventListener('keydown', key);
-        document.addEventListener('scroll', hide, true);
+        document.addEventListener('scroll', dismiss, true);
         return () => {
             hide();
             document.removeEventListener('pointerover', over);
@@ -58,7 +73,7 @@ export function Tooltips() {
             document.removeEventListener('focusout', hide);
             document.removeEventListener('pointerdown', hide);
             document.removeEventListener('keydown', key);
-            document.removeEventListener('scroll', hide, true);
+            document.removeEventListener('scroll', dismiss, true);
         };
     }, []);
 

@@ -63,8 +63,6 @@
     overflow: hidden;
     clip-path: inset(50%);
 }
-.ops-page .inp4:focus-within { box-shadow: var(--gold) 0px 0px 0px 2px inset; }
-.ops-page .inp4 input:focus-visible { outline: none; }
 .ops-page .envrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .ops-page .pd4 .envrow { flex-direction: column; align-items: flex-start; gap: 10px; }
 .ops-page .app-state .mi { font-size: 40px; }

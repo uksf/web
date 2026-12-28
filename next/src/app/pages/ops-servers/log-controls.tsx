@@ -26,6 +26,6 @@ export function FilterMenu({ icon, label, options, selected, onChange }: { icon:
 }
 
 export const StepButton = ({ up, disabled, onStep }: { up: boolean; disabled: boolean; onStep: (by: number) => void }) =>
-    <button type="button" className="ib3" aria-label={up ? 'Previous match' : 'Next match'} disabled={disabled}
+    <button type="button" className="ib3 icb lg" aria-label={up ? 'Previous match' : 'Next match'} disabled={disabled}
     onClick={() => onStep(up ? -1 : 1)}>
     <i className="mi">{up ? 'keyboard_arrow_up' : 'keyboard_arrow_down'}</i></button>;

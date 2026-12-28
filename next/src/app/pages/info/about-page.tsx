@@ -39,7 +39,7 @@ function About() {
     const { permissions } = useAuthState();
     const phone = usePhone();
     const member = !permissions.includes('UNLOGGED');
-    return <div className="abt">{member ? <Link className="gb info-back" to="/information"><i className="mi">arrow_back</i>Information</Link> : null}<div className="hero"><div className="art">
+    return <div className="abt"><div className="hero">{member ? <Link className="gb info-back" to="/information"><i className="mi">arrow_back</i>Information</Link> : null}<div className="art">
         <Sand name={phone ? 'about-phone' : 'about'} /><div className="scrim" /></div><div className="cap">
         <span className="ak">About UKSF</span><h1>British special forces, in Arma 3, since 2011</h1>
         <p className="lead">We are a milsim community that plays as a British special forces task force. This page tells you how we play, what we value,

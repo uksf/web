@@ -8,7 +8,7 @@ export function PersDialog({ title, sheet = false, width = 520, onClose, onSubmi
     const id = useId();
     const ref = useDialogFocus(true, onClose) as RefObject<HTMLDivElement>;
     const submit = (event: FormEvent) => { event.preventDefault(); onSubmit(); };
-    const close = <button type="button" className="ib" aria-label="Close" onClick={onClose}><i className="mi">close</i></button>;
+    const close = <button type="button" className="ib icb lg" aria-label="Close" onClick={onClose}><i className="mi">close</i></button>;
     const form = sheet
         ? <form className="nlx fs" onSubmit={submit}><div className="fsh">{close}<span className="ttl3" id={id}>{title}</span></div>{head}{children}<span className="f" />{footer}</form>
         : <form className="dlg3" style={{ width }} onSubmit={submit}><div className="dh"><span className="ttl3" id={id}>{title}</span><span className="f" />{close}</div>{head}{children}{footer}</form>;

@@ -14,7 +14,7 @@ import type { Training, TrainingCategory } from './types';
 export function TrainingPage() {
     const trainings = useApiQuery<Training[]>(trainingsPath);
     const categories = useApiQuery<TrainingCategory[]>(categoriesPath);
-    return <CommandFrame><QueryView query={trainings} failed="Training did not load">{list => <QueryView query={categories} failed="Training categories did not load">{groups => <TrainingList trainings={list} categories={groups} />}</QueryView>}</QueryView></CommandFrame>;
+    return <CommandFrame><QueryView query={trainings} failed="Training did not load" size={{ width: 1000 }}>{list => <QueryView size={{ width: 1000 }} query={categories} failed="Training categories did not load">{groups => <TrainingList trainings={list} categories={groups} />}</QueryView>}</QueryView></CommandFrame>;
 }
 
 function TrainingList({ trainings, categories }: { trainings: Training[]; categories: TrainingCategory[] }) {

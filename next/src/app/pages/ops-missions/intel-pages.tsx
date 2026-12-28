@@ -45,7 +45,7 @@ function IntelView({ place, page }: { place: Place; page: IntelPage }) {
                     <div className="detail-actions">
                         <Link className="b3 intel-back" to={back} aria-label={`Back to ${owner}`}><Icon name="arrow_back" /><span>Back</span></Link>
                         {can.command ? <><LinkButton kind="b2" icon="edit" label="Edit" to={`${back}/intel/${page.id}/edit`} />
-                            <button type="button" className="b3" aria-label="Delete intel page" onClick={() => setDeleting(true)}><Icon name="delete_outline" className="dlx" /></button></> : null}
+                            <button type="button" className="b3 icb lg" aria-label="Delete intel page" onClick={() => setDeleting(true)} data-tip="Delete"><Icon name="delete_outline" className="dlx" /></button></> : null}
                     </div>
                 </div>
                 {failed ? <div data-feedback-secret className="err" role="alert">{failed}</div> : null}

@@ -53,7 +53,7 @@ export function DeploymentsCard({ accountId, mine }: { accountId: string; mine: 
     const field = data?.inField;
     return <section className="pn rs" aria-labelledby="deployments-title"><h2 id="deployments-title">Deployments</h2>
         {query.isError ? <PageFailed title="Deployments did not load" onRetry={() => void query.refetch()} />
-            : query.isPending ? <PageLoading label="Loading deployments" />
+            : query.isPending ? <PageLoading panel label="Loading deployments" />
                 : data && !data.operations ? <EmptyState kind="none" title="No deployments recorded" detail="No sessions have been recorded for this member" />
                     : data && field ? <>
                         <Figures values={[

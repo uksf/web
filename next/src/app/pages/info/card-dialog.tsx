@@ -45,7 +45,7 @@ function Labels({ labels, known, onChange }: { labels: string[]; known: string[]
     };
     return <div className="cf"><label>Labels</label><div className="lbs">
                 {labels.map(label => <span className="lbe" key={label} style={{ '--lc': labelColour(label) } as CSSProperties}>{label}<button type="button"
-                    aria-label={`Remove ${label} label`} onClick={() => onChange(labels.filter(item => item !== label))}>
+                    aria-label={`Remove ${label} label`} onClick={() => onChange(labels.filter(item => item !== label))} data-tip="Remove">
             <i className="mi">close</i></button></span>)}
         {adding
                         ? <>
@@ -102,7 +102,7 @@ export function CardDialog({ board, card, column, phone, onClose, onChanged }: {
     return <>
         <Modal label="Card details" className={phone ? 'fsh' : 'dlg2'} onClose={confirming ? () => undefined : onClose}>
                         <div className="dh"><span className="crumb2"><i className="sd" style={{ '--sc': columnColours[column.key] } as CSSProperties} />{`${board.name} / ${column.name}`}</span><span className="f" />
-                <button type="button" className="ib" aria-label="Close card details" onClick={onClose}><i className="mi">close</i></button></div>
+                <button type="button" className="ib icb lg" aria-label="Close card details" onClick={onClose} data-tip="Close"><i className="mi">close</i></button></div>
             <input className="ttl2" aria-label="Card title" placeholder="Card title" value={values.title} onChange={event => change({ title: event.target.value })} />
             <div className="dg2">
                 <div className="dcol"><Description value={values.detail} onChange={detail => change({ detail })} /></div>

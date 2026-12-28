@@ -4,8 +4,11 @@ import type { ApiError } from '../core/api';
 import { CrestLoader } from '../ui/crest-loader';
 import './states.css';
 
-export function PageLoading({ label = 'Loading' }: { label?: string }) {
-    return <section className="app-state loading" aria-busy="true" data-state="loading"><CrestLoader className="app-crest" /><p role="status" aria-label={label}>{label}</p></section>;
+export type LoadingSize = { width?: number; height?: number };
+
+export function PageLoading({ label = 'Loading', panel = false, size }: { label?: string; panel?: boolean; size?: LoadingSize }) {
+    const style = size ? { maxWidth: size.width, minHeight: size.height } : undefined;
+    return <section className={panel ? 'app-state loading panel' : 'app-state loading'} style={style} aria-busy="true" data-state="loading"><CrestLoader className="app-crest" /><p role="status" aria-label={label}>{label}</p></section>;
 }
 
 export function PageFailed({ title, detail = 'Your connection or the API did not answer', onRetry }: { title: string; detail?: string; onRetry?: () => void }) {
@@ -25,8 +28,8 @@ export function PageNotFound({ title, detail, back }: { title: string; detail: s
 
 type QueryLike<T> = { data: T | undefined; isPending: boolean; isError: boolean; error: ApiError | null; refetch: () => unknown };
 
-export function QueryView<T>({ query, failed, notFound, children }: { query: QueryLike<T>; failed: string; notFound?: { title: string; detail: string; back?: { label: string; to: string } }; children: (data: T) => ReactNode }) {
-    if (query.isPending) return <PageLoading />;
+export function QueryView<T>({ query, failed, notFound, size, children }: { size?: LoadingSize; query: QueryLike<T>; failed: string; notFound?: { title: string; detail: string; back?: { label: string; to: string } }; children: (data: T) => ReactNode }) {
+    if (query.isPending) return <PageLoading size={size} />;
     if (query.isError) {
         if (notFound && query.error?.statusCode === 404) return <PageNotFound {...notFound} />;
         return <PageFailed title={failed} detail={query.error?.statusCode ? query.error.error : undefined} onRetry={() => void query.refetch()} />;

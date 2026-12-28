@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
+import { Chevron, Expand } from '../../../ui/expand';
 import { Pager } from '../../../ui/pager';
 import { useApiQuery } from '../../query';
 import { QueryView } from '../../states';
@@ -36,8 +37,8 @@ export function HistoryPage() {
                     const result = historyResult(item, accountId);
                     const expanded = open === item.data.id;
                     return <Fragment key={item.data.id}>
-                        <button type="button" className={`lrow s74 hsx${expanded ? ' op' : ''}`} aria-expanded={expanded} onClick={() => setOpen(expanded ? null : item.data.id)}><i className="mi" aria-hidden="true">{expanded ? 'expand_more' : 'chevron_right'}</i><small>{shortDate(item.data.dateCreated)}</small><span><TypeTag colorKey={item.colorKey} displayType={item.displayType} /></span><b>{item.data.displayRecipient}</b><Change request={item.data} /><span className="res" style={{ color: result.colour }}><i className="mi" aria-hidden="true">{result.icon}</i><span>{result.text}</span></span></button>
-                        {expanded ? <div className="hsd"><div className="rsn">{item.displayReason}</div><div className="mt">{`Asked by ${item.data.displayRequester} on ${longDate(item.data.dateCreated)}`}</div></div> : null}
+                        <button type="button" className={`lrow s74 hsx${expanded ? ' op' : ''}`} aria-expanded={expanded} onClick={() => setOpen(expanded ? null : item.data.id)}><Chevron open={expanded} side /><small>{shortDate(item.data.dateCreated)}</small><span><TypeTag colorKey={item.colorKey} displayType={item.displayType} /></span><b>{item.data.displayRecipient}</b><Change request={item.data} /><span className="res" style={{ color: result.colour }}><i className="mi" aria-hidden="true">{result.icon}</i><span>{result.text}</span></span></button>
+                        <Expand open={expanded}><div className="hsd"><div className="rsn">{item.displayReason}</div><div className="mt">{`Asked by ${item.data.displayRequester} on ${longDate(item.data.dateCreated)}`}</div></div></Expand>
                     </Fragment>;
                 })}</div> : <div className="pn emp2">{filter ? 'No requests match this filter' : 'No decided requests yet'}</div>}
                 <Pager page={page - 1} size={pageSize} total={data.totalCount} onPage={go} />

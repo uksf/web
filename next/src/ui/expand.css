@@ -1,0 +1,8 @@
+.xp { flex: none; min-width: 0; }
+.xp-chev { transition: rotate 220ms cubic-bezier(0.2, 0, 0, 1) !important; }
+.xp-chev.open { rotate: 180deg; }
+.xp-chev.side.open { rotate: 90deg; }
+
+@media (prefers-reduced-motion: reduce) {
+    .xp-chev { transition: none !important; }
+}

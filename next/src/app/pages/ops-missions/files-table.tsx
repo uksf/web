@@ -1,3 +1,4 @@
+import { Chevron, Expand } from '../../../ui/expand';
 import type { CSSProperties } from 'react';
 import { Icon, Pill } from '../../../ops-missions-bits';
 import type { MissionFile } from './data';
@@ -27,11 +28,11 @@ function Row({ file, usage, withMap, archived, actions }: { file: MissionFile; u
         <span className="nm">{file.name}</span><span className="dim size">{fileSize(file.size)}</span><span className="mono">{shortDate(file.lastModified)}</span>
         <Last usage={usage} />
         <span className="acts3">
-            <button type="button" className="ib3" aria-label={`Download ${file.name}`} title="Download" onClick={() => actions.onDownload(file)}><Icon name="download" /></button>
-            <button type="button" className="ib3" aria-label={`${archived ? 'Restore' : 'Archive'} ${file.name}`}
+            <button type="button" className="ib3 icb" aria-label={`Download ${file.name}`} title="Download" onClick={() => actions.onDownload(file)}><Icon name="download" /></button>
+            <button type="button" className="ib3 icb" aria-label={`${archived ? 'Restore' : 'Archive'} ${file.name}`}
                 title={archived ? 'Restore' : 'Archive'} onClick={() => actions.onArchive(file)}>
                 <Icon name={archived ? 'unarchive' : 'archive'} /></button>
-            <button type="button" className="ib3" aria-label={`Delete ${file.name}`} title="Delete" onClick={() => actions.onDelete(file)}><Icon name="delete_outline" className="dlx" /></button>
+            <button type="button" className="ib3 icb" aria-label={`Delete ${file.name}`} title="Delete" onClick={() => actions.onDelete(file)}><Icon name="delete_outline" className="dlx" /></button>
         </span>
     </div>;
 }
@@ -66,9 +67,9 @@ export function GroupedFiles({ files, usage, view, actions, onSort, open, onTogg
         const rows = files.filter(file => file.map === map);
         const latest = rows.reduce((best, file) => Date.parse(file.lastModified) > Date.parse(best.lastModified) ? file : best, rows[0]);
         const expanded = open.includes(map);
-        const head = <button type="button" className="fh3" aria-expanded={expanded} onClick={() => onToggle(map)} key={`h${map}`}>
-            <Icon name={expanded ? 'expand_more' : 'chevron_right'} /><MapTag map={map} /><small>{rows.length}</small>
+        const head = <button type="button" className="fh3" aria-expanded={expanded} onClick={() => onToggle(map)}>
+            <Chevron open={expanded} side /><MapTag map={map} /><small>{rows.length}</small>
             <span className="f" /><span className="dim">{`Last upload ${shortDate(latest.lastModified)}`}</span></button>;
-        return expanded ? <div className="gp3" key={map}>{head}<FilesTable files={rows} usage={usage} view={view} actions={actions} onSort={onSort} withMap={false} /></div> : head;
+        return <div className={expanded ? 'gp3' : undefined} key={map}>{head}<Expand open={expanded}><FilesTable files={rows} usage={usage} view={view} actions={actions} onSort={onSort} withMap={false} /></Expand></div>;
     })}</div>;
 }

@@ -18,6 +18,7 @@ function DatePick({ day, onChange }: { day: Day; onChange: (day: Day) => void })
 export function LoaToolbar({ filters, filterText, today, onFilterText, onChange, onNew }: { filters: LoaFilters; filterText: string; today: Day; onFilterText: (value: string) => void; onChange: (patch: Partial<LoaFilters>) => void; onNew: () => void }) {
     return <div className="p1bar">
         <button type="button" className="gd" onClick={onNew}>New LOA</button>
+        <span className="p1gmt">All dates and times are in GMT</span>
         <span className="f" />
         <SearchField label="Filter LOAs" placeholder="Filter" value={filterText} onChange={onFilterText} />
         <Select<ViewMode> label="People" className="gb" listClassName="pers-list" options={viewOptions} value={filters.view} onChange={view => onChange({ view })} render={option(viewOptions)} />

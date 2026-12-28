@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { Chevron } from '../../../ui/expand';
 import { Link } from 'react-router-dom';
 
 export type Discharge = { id: string; timestamp: string; rank: string; unit: string; role: string; dischargedBy: string; reason: string };
@@ -38,5 +39,5 @@ export function DischargeHistory({ person, phone, actions }: { person: Discharge
 export function DischargeRow({ person, open, phone, onToggle }: { person: DischargeCollection; open: boolean; phone: boolean; onToggle: () => void }) {
     const [label, colour] = dischargeState(person, phone);
     const count = !phone && open ? <span className="k2">{plural(person.discharges.length, 'discharge')}</span> : null;
-    return <button type="button" className={open ? 'lrow s42 nest p1dr on' : 'lrow s42 nest p1dr'} aria-expanded={open} onClick={onToggle}><span className="mi" aria-hidden="true">{open ? 'expand_less' : 'expand_more'}</span><b>{person.name}</b><span className="f" />{count}<span className="lb tint" style={{ '--lc': colour } as CSSProperties}>{label}</span></button>;
+    return <button type="button" className={open ? 'lrow s42 nest p1dr on' : 'lrow s42 nest p1dr'} aria-expanded={open} onClick={onToggle}><Chevron open={open} /><b>{person.name}</b><span className="f" />{count}<span className="lb tint" style={{ '--lc': colour } as CSSProperties}>{label}</span></button>;
 }

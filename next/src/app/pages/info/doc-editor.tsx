@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type Quill from 'quill';
 import type { Op } from 'quill';
-import { toolbarGroups } from '../../../ui/rich-text-editor';
+import { ToolbarButtons } from '../../../ui/rich-text-editor';
 
 type Ops = { ops: Op[] };
 
@@ -52,10 +52,7 @@ export function DocEditor({ text, editing, saving, onChange }: { text: string; e
     }, [editing, text]);
     useEffect(() => { instance.current?.enable(editing && !saving); }, [editing, saving]);
     return <>
-                {editing ? <div className="rich-text-toolbar" ref={toolbar} inert={saving}>{toolbarGroups.map((group, index) => <span key={index}>{group.map(([format,
-                    icon]) => { const [name, setting] = format.split(':'); return <button key={format} type="button" className={`ql-${name}`} value={setting}
-                    aria-label={icon}>
-            <i className="mi">{icon}</i></button>; })}</span>)}</div> : null}
+                {editing ? <div className="rich-text-toolbar" ref={toolbar} inert={saving}><ToolbarButtons /></div> : null}
         <div className={`rich-text-editor${editing ? '' : ' ro'}`} ref={host} data-testid="document-content" />
     </>;
 }

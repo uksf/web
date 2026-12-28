@@ -43,14 +43,14 @@ function moodActions(mood: MoodView, source: boolean, actions: VoiceActions, upl
 function RowActions({ list, mood, busy }: { list: MoodAction[] | string; mood: MoodView; busy: boolean }) {
     if (typeof list === 'string') return <span className="acts3" style={{ gap: 8 }}>{list ? <span className="cnt4">{list}</span> : null}</span>;
     return <span className="acts3" style={{ gap: 8 }}>{list.map(action => action.label === 'Delete'
-        ? <button type="button" className="b3" aria-label={`Delete ${moodLabel(mood.mood)}`} key={action.label} disabled={busy} onClick={action.run}><i className="mi dlx">delete_outline</i></button>
+        ? <button type="button" className="b3 icb" aria-label={`Delete ${moodLabel(mood.mood)}`} key={action.label} disabled={busy} onClick={action.run} data-tip="Delete"><i className="mi dlx">delete_outline</i></button>
         : <button type="button" className="b2 sm" key={action.label} disabled={busy} onClick={action.run}><i className="mi">{action.icon}</i>{action.label}</button>)}</span>;
 }
 
 function RowMenu({ list, mood }: { list: MoodAction[] | string; mood: MoodView }) {
     const [open, setOpen] = useState(false);
     const label = `${moodLabel(mood.mood)} actions`;
-    return <><button type="button" className="ib3" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}><i className="mi">more_vert</i></button>
+    return <><button type="button" className="ib3 icb lg" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}><i className="mi">more_vert</i></button>
         {open ? <PhoneMenu label={label} list={list} onClose={() => setOpen(false)} /> : null}</>;
 }
 
@@ -69,7 +69,7 @@ export function VoiceDetail({ group, actions, phone }: { group: VoiceGroup; acti
     const name = groupName(group);
     const generate = needsGeneration(group) && actions.canManage ? <button type="button" className="b2" disabled={actions.busy} onClick={() => actions.onGenerate([])}><i className="mi">auto_awesome</i>Generate missing</button> : null;
     const remove = base && actions.canManage ? phone
-        ? <button type="button" className="b3" style={{ flex: '0 0 auto' }} aria-label={`Delete ${name}`} onClick={actions.onDeleteVoice}><i className="mi dlx">delete_outline</i></button>
+        ? <button type="button" className="b3 icb lg" style={{ flex: '0 0 auto' }} aria-label={`Delete ${name}`} onClick={actions.onDeleteVoice} data-tip="Delete"><i className="mi dlx">delete_outline</i></button>
         : <button type="button" className="b2 warn" onClick={actions.onDeleteVoice}><i className="mi">delete</i>Delete voice</button>
         : null;
     const source = base

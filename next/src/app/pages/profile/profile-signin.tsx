@@ -26,7 +26,7 @@ function PasskeyMenu({ passkey, disabled, onRemove }: { passkey: Passkey; disabl
         return () => { document.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); };
     }, [open]);
     return <div className="kmw" ref={ref}>
-        <button type="button" className="mi km" disabled={disabled} aria-label={`${passkey.name} options`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>more_vert</button>
+        <button type="button" className="mi km icb" disabled={disabled} aria-label={`${passkey.name} options`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>more_vert</button>
         {open ? <div className="kmn" role="menu"><button type="button" role="menuitem" onClick={() => { setOpen(false); onRemove(); }}><i className="mi" aria-hidden="true">delete_outline</i>Remove passkey</button></div> : null}
     </div>;
 }

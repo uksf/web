@@ -88,7 +88,7 @@ export function Layer({ children, onDismiss }: { children: ReactNode; onDismiss?
 export function Back({ to, label, title, status }: { to: string; label: string; title: string; status?: ReactNode }) {
     return (
         <div className="pah">
-            <NavLink to={to} className="bk" aria-label={label}>
+            <NavLink to={to} className="bk icb lg" aria-label={label}>
                 <i className="mi">arrow_back</i>
             </NavLink>
             <h1>{title}</h1>

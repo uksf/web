@@ -57,8 +57,6 @@
 .app-command .m6empty { padding: 28px; color: var(--quiet); font-size: 14px; text-align: center; }
 .app-command .kt .ac button:not(.ui-btn) { appearance: none; border: 0; background: none; padding: 4px; display: inline-flex; color: var(--quiet); }
 .app-command .kt .ac button .mi { padding: 0; }
-.app-command .kt .ac button:hover .mi, .app-command .kt .ac button:focus-visible .mi { color: var(--text); }
-.app-command .kt .ac button.del:hover .mi { color: var(--command-org-delete); }
 .app-command .kt .kr .hd { appearance: none; border: 0; background: none; padding: 0; display: inline-flex; cursor: grab; }
 .app-command .kt .kr.dragging { opacity: .35; }
 .app-command .kt .kr.drop { box-shadow: inset 0 2px 0 var(--gold); }

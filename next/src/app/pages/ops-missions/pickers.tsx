@@ -2,13 +2,24 @@ import { useState, type ReactNode } from 'react';
 import { useDismiss } from '../../../ui/use-dismiss';
 import { Link } from 'react-router-dom';
 import { Icon, Pill } from '../../../ops-missions-bits';
-import { campaignPath, campaignsPath, missionPath, operationPath, useCampaign, useCampaignMissions, useMission, useMissions, useOperation, useOperations, type Place } from './data';
-import { missionSpan, missionStatus, nextMission, operationStatus, plural, when } from './format';
+import { campaignPath, campaignsPath, missionPath, operationPath, useCampaign, useCampaignMissions, useCampaigns, useMission, useMissions, useOperation, useOperations, type Place } from './data';
+import { campaignDates, campaignStatus, missionSpan, missionStatus, nextMission, operationStatus, plural, when } from './format';
 
-type Open = 'operation' | 'mission' | null;
+type Open = 'campaign' | 'operation' | 'mission' | null;
 
-function Crumb({ label, value, empty, to }: { label: string; value: string; empty?: boolean; to: string }) {
-    return <Link className={empty ? 'pk ph' : 'pk'} to={to}><span><small>{label}</small><b>{value}</b></span></Link>;
+function CampaignMenu({ campaignId, onPick }: { campaignId?: string; onPick: () => void }) {
+    const campaigns = [...(useCampaigns().data ?? [])].sort((a, b) => Date.parse(b.start ?? '') - Date.parse(a.start ?? '') || 0);
+    return <div className="menu" style={{ left: 0 }} role="menu" aria-label="Campaigns">
+        {campaignId ? <><Link className="al" to={campaignsPath} role="menuitem" onClick={onPick}><Icon name="view_list" /><b>All campaigns</b><Icon name="chevron_right" className="r" /></Link><hr /></> : null}
+        <span className="k">Go to a campaign</span>
+        {campaigns.map(campaign => <Link className={campaign.id === campaignId ? 'on' : ''} to={campaignPath(campaign.id)} role="menuitem" key={campaign.id} onClick={onPick}>
+            <b>{campaign.name}</b><small>{campaignDates(campaign)}</small><Pill status={campaignStatus(campaign.status)} /></Link>)}
+    </div>;
+}
+
+function CampaignTrigger({ value, empty = false, open, onToggle }: { value: string; empty?: boolean; open: boolean; onToggle: () => void }) {
+    return <button type="button" className={['pk', empty ? 'ph' : '', open ? 'open' : ''].filter(Boolean).join(' ')} aria-expanded={open} aria-haspopup="menu" onClick={onToggle}>
+        <span><small>Campaign</small><b>{value}</b></span><Icon name="expand_more" /></button>;
 }
 
 function OperationMenu({ campaignId, operationId, left, onPick }: { campaignId: string; operationId?: string; left: number; onPick: () => void }) {
@@ -64,7 +75,7 @@ export function Pickers({ place, missionLabel, operationLabel, children }: { pla
         setOpen(open === which ? null : which);
     };
     return <div className="nav" ref={bar}>
-        <Crumb label="Campaign" value={campaign.data?.name ?? '…'} to={campaignsPath} />
+        <CampaignTrigger value={campaign.data?.name ?? '…'} open={open === 'campaign'} onToggle={toggle('campaign')} />
         {pickOperation ? <><Icon name="chevron_right" className="sep" />
         <button type="button" className={['pk', operationId ? '' : 'ph', open === 'operation' ? 'open' : ''].filter(Boolean).join(' ')}
             aria-expanded={open === 'operation'} aria-haspopup="menu" onClick={event => toggle('operation')(event)}>
@@ -76,12 +87,21 @@ export function Pickers({ place, missionLabel, operationLabel, children }: { pla
             <span><small>Mission</small><b>{missionLabel ?? mission.data?.mission.title ?? 'All missions'}</b></span>
             <Icon name="expand_more" /></button></> : null}
         {children}
+        {open === 'campaign' ? <CampaignMenu campaignId={campaignId} onPick={() => setOpen(null)} /> : null}
         {pickOperation && open === 'operation' ? <OperationMenu campaignId={campaignId} operationId={operationId} left={left} onPick={() => setOpen(null)} /> : null}
         {pickMission && open === 'mission' ? <MissionMenu campaignId={campaignId} operationId={operationId} missionId={missionId} left={left} onPick={() => setOpen(null)} /> : null}
     </div>;
 }
 
-export function AllCampaignsBar() {
-    return <div className="nav"><Crumb label="Campaign" value="All campaigns" empty to={campaignsPath} /></div>;
+export function AllCampaignsBar({ children }: { children?: ReactNode }) {
+    const campaigns = useCampaigns().data;
+    const [open, setOpen] = useState(false);
+    const bar = useDismiss<HTMLDivElement>(open, () => setOpen(false));
+    return <div className="nav" ref={bar}>
+        {campaigns?.length ? <CampaignTrigger value="All campaigns" empty open={open} onToggle={() => setOpen(!open)} />
+            : <span className="pk ph"><span><small>Campaign</small><b>All campaigns</b></span></span>}
+        {children}
+        {open && campaigns?.length ? <CampaignMenu onPick={() => setOpen(false)} /> : null}
+    </div>;
 }
 

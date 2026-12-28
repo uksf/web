@@ -47,7 +47,7 @@ export function ServersPage() {
     const gamesReady = useFreshSuccess(gameServers);
     const queries = [latest, current, installed, updating, gameServers];
     const reload = () => { for (const query of queries) void query.refetch(); };
-    if (queries.some(query => query.isPending)) return <AdminPage tab="Arma server"><PageLoading /></AdminPage>;
+    if (queries.some(query => query.isPending)) return <AdminPage tab="Arma server"><PageLoading size={{ width: 760, height: 288 }} /></AdminPage>;
     const failed = queries.find(query => query.isError);
     if (failed || !latest.data || !current.data || !installed.data) return <AdminPage tab="Arma server"><PageFailed title="The server status did not load" detail={failed?.error?.error} onRetry={reload} /></AdminPage>;
     const buildOk = latest.data.latestBuild === current.data.currentBuild;

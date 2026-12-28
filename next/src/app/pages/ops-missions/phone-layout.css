@@ -21,7 +21,7 @@
     #ops-root.opc.ops-app .nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     #ops-root.opc.ops-app .nav > .sep { display: none; }
     #ops-root.opc.ops-app .nav > .pk { min-width: 0; height: 50px; }
-    #ops-root.opc.ops-app .nav > button.pk:nth-of-type(2) { grid-column: 1 / -1; }
+    #ops-root.opc.ops-app .nav > button.pk:nth-of-type(3) { grid-column: 1 / -1; }
     #ops-root.opc.ops-app .pk span { min-width: 0; flex: 1; }
     #ops-root.opc.ops-app .pk b { overflow: hidden; text-overflow: ellipsis; }
     #ops-root.opc.ops-app .nav .menu { left: 0 !important; max-width: 100%; }

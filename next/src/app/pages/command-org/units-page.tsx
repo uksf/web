@@ -91,7 +91,7 @@ function Units({ tree, units, refetch }: { tree: UnitTree; units: Unit[]; refetc
     const path = flat.find(unit => unit.node.id === selectedId)?.path ?? [];
     const editor = () => {
         if (creating) return <UnitEditor key={`new-${tab[0]}`} initial={newDraft} units={units} path={[]} pending={pending} phone={phone} onSubmit={submit} onCancel={close} onDelete={close} />;
-        if (detail.isPending || (detail.isStale && detail.isFetching)) return <div className="pn u7p"><PageLoading /></div>;
+        if (detail.isPending || (detail.isStale && detail.isFetching)) return <div className="pn u7p"><PageLoading panel /></div>;
         if (detail.isError) return <div className="pn u7p"><PageFailed title="That unit did not load" onRetry={() => void detail.refetch()} /></div>;
         return <UnitEditor key={detail.data.id} initial={draftOf(detail.data)} units={units} editing={detail.data} path={path} pending={pending} phone={phone} onSubmit={submit} onCancel={close} onDelete={() => setDeleting(detail.data)} />;
     };

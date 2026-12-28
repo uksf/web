@@ -49,7 +49,7 @@ export function BoardDialog({ boardId, onClose, onSaved }: { boardId: string | n
     };
     const title = boardId ? 'Board settings' : 'Create board';
     return <Modal label={title} className="dlg3 bdlg" onClose={onClose} form={save}>
-        <div className="dh"><span className="ttl3">{title}</span><span className="f" /><button type="button" className="ib" aria-label="Close" onClick={onClose}><i className="mi">close</i></button></div>
+        <div className="dh"><span className="ttl3">{title}</span><span className="f" /><button type="button" className="ib icb lg" aria-label="Close" onClick={onClose}><i className="mi">close</i></button></div>
         <div className="dbd">
                         <div className="cf"><label htmlFor="board-name">Board name</label><div className="inp2">
                 <input id="board-name" className={values.name ? 'v' : ''} placeholder="Name" value={values.name} onChange={event => change({ name: event.target.value })} /><span className="f" /></div></div>

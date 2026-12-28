@@ -1,31 +1,88 @@
-.app-shell :focus-visible {
-    outline: 2px solid #e0c27a;
-    outline-offset: 2px;
+:root {
+    --hover-wash: rgba(255, 240, 210, 0.05);
+    --hover-control: rgba(255, 240, 210, 0.1);
+    --field-line-hover: rgba(255, 240, 210, 0.4);
+}
+
+.icb.icb {
+    box-sizing: border-box !important;
+    flex: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 28px !important;
+    min-width: 0 !important;
+    height: 28px !important;
+    padding: 0 !important;
+    border-radius: 6px !important;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.icb.icb.lg { width: 36px !important; height: 36px !important; font-size: 20px; }
+.icb > :is(.mi, .i) { padding: 0 !important; font-size: 18px !important; line-height: 1 !important; }
+.icb.lg > :is(.mi, .i) { font-size: 20px !important; }
+.icb:disabled { opacity: 0.35; cursor: default; }
+
+.hdl.hdl, .kr .hd.hd:not(:has(+ .hd)):not(.hd + .hd) { cursor: grab; }
+
+:focus-visible {
+    outline: 2px solid #e0c27a !important;
+    outline-offset: 2px !important;
+}
+
+:is(.list-rows, .list-flush, .ui-select-list, .rows-inset) :is(a, button, [role='option']):focus-visible,
+:is(.lrow, .kr, .tf, .td, [role='tab'], [role='option'], [role='menuitem']):focus-visible {
+    outline-offset: -2px !important;
+}
+
+:is(textarea, [contenteditable='true'], [tabindex='-1'], input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'])):focus-visible {
+    outline: 0 !important;
+}
+
+:is(.inp, .inp2, .inp4, .ui-combo):not(.er, .bad):focus-within,
+.lbi.lbi:focus,
+:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), textarea):not(.er, .bad, :is(.inp, .inp2, .inp4, .ui-combo, .ki, .cf) *):focus {
+    outline: 0 !important;
+    box-shadow: inset 0 0 0 1px var(--gold) !important;
 }
 
 @media (hover: hover) {
-    :is(button, a[href], [role='button'], [role='option'], [role='menuitem'], [role='tab'], [role='switch'], [role='combobox'], summary, label:has(> input[type='checkbox'], > input[type='radio'])):hover:not(:disabled, [aria-disabled='true'], [aria-current]:not([aria-current='false']), [aria-selected='true'], .qname, .list-rows .lrow) {
-        background-image: linear-gradient(rgba(255, 240, 210, 0.05), rgba(255, 240, 210, 0.05)) !important;
+    .icb:hover:not(:disabled) {
+        background-image: linear-gradient(var(--hover-control), var(--hover-control)) !important;
+        color: var(--text);
     }
 
-    :is(.gd, .b1, .btn:not(.q), .app-bt.p, .ui-btn.primary):is(button, a[href]):hover:not(:disabled, [aria-disabled='true'], [aria-current]:not([aria-current='false']), [aria-selected='true'], .q, .qname, .list-rows .lrow) {
+    :is(.gb, .b2, .b3, .rwa, .vid, .tgl, .sty, .btn.q, .ui-btn.quiet, .ui-btn.danger, .pager > button, .arr > button, .bell, .qbt):hover:not(:disabled, .icb),
+    :is(.add10 > *, .pk, .mFc, .osb, .chip, .m6seg button, .chs button, .st3 button, .tb button, .end button, .pl):is(button, a):hover:not(:disabled, .on, .off) {
+        background-image: linear-gradient(var(--hover-wash), var(--hover-wash)) !important;
+        color: #fff;
+    }
+
+    :is(.gd, .b1, .btn:not(.q), .app-bt.p, .ui-btn:not(.quiet, .danger), .icb.gold, .ins):is(button, a):hover:not(:disabled, .off) {
         background-image: linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.18)) !important;
     }
 
-    :is(p, li, small) > a[href]:hover:not(:disabled, [aria-disabled='true'], [aria-current]:not([aria-current='false']), [aria-selected='true'], .qname, .list-rows .lrow, #none) {
-        background-image: none !important;
-        text-decoration: underline;
+    :is(.vh-n a, .mgidx > *, .toc a, .as, .u8n, .kc, .mBt, .cl, .lnk, .nd, .bn, .hmore, [role='menuitem'], [role='option']):hover:not(.on, .active, :disabled, [aria-disabled='true'], [aria-current='page'], [aria-selected='true']) {
+        background-image: linear-gradient(var(--hover-wash), var(--hover-wash)) !important;
     }
 
-    .app-shell :is(.gb, .ib, .btn.q, .ui-btn.quiet, .ui-btn.danger, .lk, .lnk, a.pn):hover,
-    .app-shell :is(.p1tabs, .u6stabs, .ui-tabs) :is(a, button):not(.on):hover,
-    .app-shell .vh-n a:not(.on):hover,
-    [role='listbox'] [role='option']:hover {
-        color: #fff;
-    }
-}
+    :is(.p1tabs, .u6stabs, .ui-tabs, .rvx) :is(a, button):not(.on):hover { color: #fff !important; }
 
-.app-shell :is(.ui-chip, .ui-card):hover {
-    background: rgba(255, 240, 210, 0.05);
-    color: #fff;
+    :is(.app-brand, .app-profile > .av):hover { filter: brightness(1.2); }
+
+    :is(.inp, .inp2, .inp4, .ui-combo, .sel):not(.er, .bad, :focus-within, :disabled, .off):hover {
+        box-shadow: inset 0 0 0 1px var(--field-line-hover) !important;
+    }
+
+    :is(.lk, .lk2, .u6gl, .app-card-link, p > a, small > a, li > a:not(.on), .lead a, .toc-link, .u6crumb3 a, .rvstrip a, .h > a, .nsi a):hover {
+        text-decoration: underline !important;
+    }
+
+    :is(.hdl, .hd, .tg, .tlk, .so, .pw, .chk2, .swt, .th button, .s > button, .rl > button, .ck > button, .chp > button, .inp button, .inp2 > button.mi, .lrow > button.mi, .pgr > button):hover:not(:disabled, .icb, .gb, .gd) {
+        color: #fff !important;
+    }
+
+    :is(button, [role='switch'], [role='checkbox']):is(.sw, .m6sw, .cb):hover { filter: brightness(1.2); }
 }

@@ -61,12 +61,11 @@ export function DocView({ metadata, crumb, toc }: { metadata: DocumentMetadata; 
     const updated = content.data?.lastUpdated ?? metadata.lastUpdated;
     return <>
         <div className="rc"><article className="art2" data-testid="document">
-            <div className="dm"><span className="crumb">{crumb}</span><span className="f" /><span className="upd">{editing ? 'Editing' : saving ? 'Saving' : `Updated ${timeAgo(updated)}`}</span>
+            <div className="dm"><div className="dt">{crumb ? <span className="crumb">{crumb}</span> : null}<h1>{metadata.name}</h1></div><span className="upd">{editing ? 'Editing' : saving ? 'Saving' : `Updated ${timeAgo(updated)}`}</span>
                 {metadata.canWrite && content.data ? editing
                     ? <button type="button" className="gd" disabled={saving} onClick={save}>Save</button>
                     : <button type="button" className="gb" disabled={saving} onClick={() => { draft.current = null; setOriginal(content.data); setEditing(true); }}><i className="mi">edit</i>Edit</button> : null}
             </div>
-            <h1>{metadata.name}</h1>
             {content.isPending ? <span className="emp3" role="status">Loading document</span>
                 : content.isError ? <span className="emp3">The document did not load</span>
                 : <DocEditor text={editing && original ? original.text : content.data.text}

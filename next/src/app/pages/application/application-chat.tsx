@@ -36,7 +36,7 @@ export function ApplicationChat({ threadId, accountId, closed = false, placehold
             {hidden ? <button type="button" className="more" onClick={() => setExpanded(true)}>{`Show ${hidden} earlier message${hidden === 1 ? '' : 's'}`}</button> : null}
             {visible.map(comment => <div className={comment.author === accountId ? 'm me' : 'm'} key={comment.id}>
                 <b>{commentAuthorName(comment.displayName)}</b><em title={new Date(comment.timestamp).toLocaleString('en-GB')}>{timeAgo(comment.timestamp)}</em>
-                {comment.author === accountId && !closed ? <button type="button" className="del" aria-label="Delete comment" onClick={() => void remove(comment)}><i className="mi">delete</i></button> : null}
+                {comment.author === accountId && !closed ? <button type="button" className="del icb" aria-label="Delete comment" onClick={() => void remove(comment)} data-tip="Delete"><i className="mi">delete</i></button> : null}
                 <p>{comment.content}</p>
             </div>)}
         </div>

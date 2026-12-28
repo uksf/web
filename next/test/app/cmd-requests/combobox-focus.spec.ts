@@ -10,7 +10,7 @@ function ring(locator: Locator) {
         const style = getComputedStyle(field);
         const input = getComputedStyle(element);
         return {
-            field: `${style.outlineWidth} ${style.outlineStyle} ${style.outlineColor} offset ${style.outlineOffset}`,
+            field: `${style.outlineWidth} ${style.outlineStyle} ${style.outlineColor} offset ${style.outlineOffset} shadow ${style.boxShadow}`,
             input: `${input.outlineWidth} ${input.outlineStyle} ${input.outlineColor} offset ${input.outlineOffset}`
         };
     });
@@ -36,10 +36,10 @@ test('Tab to New role and Recipients shows a keyboard focus ring', async ({ page
     await tabTo(page, recipients, 'Recipients');
     const focusedRecipients = await ring(recipients);
     expect(focusedRecipients, `Recipients focused ${focusedRecipients.field} / ${focusedRecipients.input} matches unfocused ${idleRecipients.field}`).not.toEqual(idleRecipients);
-    expect(focusedRecipients.field.includes('2px solid') || focusedRecipients.input.includes('2px solid'), `Recipients focus indicator ${JSON.stringify(focusedRecipients)}`).toBe(true);
+    expect(focusedRecipients.field.includes('rgb(254, 196, 0) 0px 0px 0px 1px inset'), `Recipients focus indicator ${JSON.stringify(focusedRecipients)}`).toBe(true);
     await tabTo(page, role, 'New role');
     const focusedRole = await ring(role);
     expect(focusedRole, `New role focused ${focusedRole.field} / ${focusedRole.input} matches unfocused ${idleRole.field}`).not.toEqual(idleRole);
-    expect(focusedRole.field.includes('2px solid') || focusedRole.input.includes('2px solid'), `New role focus indicator ${JSON.stringify(focusedRole)}`).toBe(true);
+    expect(focusedRole.field.includes('rgb(254, 196, 0) 0px 0px 0px 1px inset'), `New role focus indicator ${JSON.stringify(focusedRole)}`).toBe(true);
     expect(`${focusedRecipients.field} ${focusedRecipients.input} ${focusedRole.field} ${focusedRole.input}`, 'focus ring colour').toContain('rgb(254, 196, 0)');
 });

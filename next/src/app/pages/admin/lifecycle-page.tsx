@@ -1,3 +1,4 @@
+import { Chevron, Expand } from '../../../ui/expand';
 import { useEffect, useRef, useState } from 'react';
 import { useHub } from '../../hubs';
 import { useApiQuery } from '../../query';
@@ -70,10 +71,10 @@ function ServerRow({ row, open, onToggle }: { row: LifecycleRow; open: boolean; 
             <span className="cell"><b className={row.phase.tone}>{row.phase.text}</b><small className={row.goal.tone}>{row.goal.text}</small></span>
             <span className="cell"><b className={row.save.tone}>{[row.save.text, row.saveAt].filter(Boolean).join(', ')}</b><small>{[row.stored, row.storedIn].filter(Boolean).join(', ')}</small></span>
             <span className="cell"><b title={row.mission}>{row.mission}</b><small>{row.sessionDetail}</small></span>
-            <i className="mi lc-go" aria-hidden="true">{open ? 'expand_less' : 'expand_more'}</i>
+            <Chevron open={open} className="lc-go" />
         </button>
         {row.stopNote ? <div className="lc-note lc-warn"><i className="mi lc-warn" aria-hidden="true">schedule</i><span>{row.stopNote}</span>{row.stuckNote ? <span className="lc-quiet">{row.stuckNote}</span> : null}</div> : null}
-        {open ? <Detail row={row} /> : <Summary row={row} />}
+        <Expand open={open}><Detail row={row} /></Expand><Expand open={!open}><Summary row={row} /></Expand>
     </div>;
 }
 

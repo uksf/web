@@ -1,3 +1,4 @@
+import { Chevron, Expand } from '../../../ui/expand';
 import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { rootFolder, type DocumentMetadata, type FolderMetadata } from './info-api';
@@ -22,9 +23,9 @@ function DocumentRow({ document, folder, level, selected, actions }: { document:
     return <div className={`lrow td${selected ? ' on' : ''}${menu ? ' act' : ''}`} style={depth(level)}>
         <Link to={href} aria-current={selected ? 'page' : undefined}><i className="mi" aria-hidden="true">description</i><span>{document.name}</span></Link>
                 {document.canWrite ? <span className="ta"><span className="mw">
-            <button type="button" className="ib sm" aria-label={`Options for ${document.name}`} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}><i className="mi">more_horiz</i>
-            </button>{menu ? <MenuItems label={`Options for ${document.name}`} onClose={() => setMenu(false)} items={[{ icon: 'mode_edit', label: 'Edit document',
-                onClick: () => actions.editDocument(document, folder) }, { icon: 'highlight_off', label: 'Delete document', danger: true, onClick: () => actions.deleteDocument(document,
+            <button type="button" className="ib sm icb" aria-label={`Options for ${document.name}`} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)} data-tip="Options"><i className="mi">more_horiz</i>
+            </button>{menu ? <MenuItems label={`Options for ${document.name}`} onClose={() => setMenu(false)} items={[{ icon: 'mode_edit', label: 'Edit',
+                onClick: () => actions.editDocument(document, folder) }, { icon: 'highlight_off', label: 'Delete', danger: true, onClick: () => actions.deleteDocument(document,
                 folder) }]} /> : null}</span>
             </span> : null}
     </div>;
@@ -39,20 +40,20 @@ function FolderRow({ folder, level, ...props }: TreeProps & { folder: FolderMeta
     return <>
         <div className={`lrow tf${menu ? ' act' : ''}`} style={depth(level)}>
                         <button type="button" className="tt" aria-expanded={empty ? undefined : open} disabled={empty} onClick={() => onToggle(folder.id)}>
-                <i aria-hidden="true" className={`mi${empty ? ' blank' : ''}`}>{open ? 'expand_more' : 'chevron_right'}</i><i className="mi" aria-hidden="true">folder</i><span>{folder.name}</span></button>
+                <Chevron open={open} side className={empty ? 'blank' : undefined} /><i className="mi" aria-hidden="true">folder</i><span>{folder.name}</span></button>
                         {folder.canWrite ? <span className="ta">
-                <button type="button" className="ib sm" aria-label={`Create new document in ${folder.name}`} title="Create new document" onClick={() => actions.addDocument(folder)}><i className="mi">add</i></button>
-                <span className="mw"><button type="button" className="ib sm" aria-label={`Options for ${folder.name}`} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+                <button type="button" className="ib sm icb" aria-label={`Create new document in ${folder.name}`} title="Create new document" onClick={() => actions.addDocument(folder)}><i className="mi">add</i></button>
+                <span className="mw"><button type="button" className="ib sm icb" aria-label={`Options for ${folder.name}`} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)} data-tip="Options">
                 <i className="mi">more_horiz</i>
                 </button>{menu ? <MenuItems label={`Options for ${folder.name}`} onClose={() => setMenu(false)} items={[{ icon: 'add', label: 'Add folder',
-                    onClick: () => actions.addFolder(folder) }, { icon: 'mode_edit', label: 'Edit folder', onClick: () => actions.editFolder(folder) },
-                    { icon: 'highlight_off', label: 'Delete folder', danger: true, onClick: () => actions.deleteFolder(folder) }]} /> : null}</span>
+                    onClick: () => actions.addFolder(folder) }, { icon: 'mode_edit', label: 'Edit', onClick: () => actions.editFolder(folder) },
+                    { icon: 'highlight_off', label: 'Delete', danger: true, onClick: () => actions.deleteFolder(folder) }]} /> : null}</span>
                 </span> : null}
         </div>
-        {open ? <>
+        <Expand open={open}>
             {children.map(child => <FolderRow key={child.id} {...props} folder={child} level={level + 1} />)}
             {folder.documents.map(document => <DocumentRow key={document.id} document={document} folder={folder} level={level} selected={selected.folder === folder.id && selected.document === document.id} actions={actions} />)}
-        </> : null}
+        </Expand>
     </>;
 }
 

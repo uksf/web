@@ -10,17 +10,6 @@ export function flattenTree(nodes: TreeNode[]): FlatUnit[] {
     return walk(nodes, 0, null, []);
 }
 
-export function visibleUnits(units: FlatUnit[], collapsed: string[]): FlatUnit[] {
-    const hidden = new Set<string>();
-    return units.filter(unit => {
-        if (unit.parent && (hidden.has(unit.parent.id) || collapsed.includes(unit.parent.id))) {
-            hidden.add(unit.node.id);
-            return false;
-        }
-        return true;
-    });
-}
-
 function contains(node: TreeNode, id: string): boolean {
     return node.id === id || (node.children ?? []).some(child => contains(child, id));
 }

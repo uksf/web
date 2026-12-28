@@ -23,7 +23,7 @@ function DesktopDialog({ kind: initial, memberIds, onClose, onDone }: { kind: Re
     return <div className="cmdreq-modal">
         <div className="ovl" onClick={onClose} />
         <div className="dlg3" role="dialog" aria-modal="true" aria-label="New request" ref={ref} tabIndex={-1}>
-            <div className="dh"><h2 className="ttl3">New request</h2><span className="f" /><button type="button" className="ib" aria-label="Close" onClick={onClose}><i className="mi" aria-hidden="true">close</i></button></div>
+            <div className="dh"><h2 className="ttl3">New request</h2><span className="f" /><button type="button" className="ib icb lg" aria-label="Close" onClick={onClose}><i className="mi" aria-hidden="true">close</i></button></div>
             <div className="nr2">
                 <div className="rail" role="tablist" aria-label="Request type" aria-orientation="vertical">{requestKinds.map(item => <button type="button" role="tab" aria-selected={item.kind === kind} className={item.kind === kind ? 'on' : ''} style={{ '--tc': item.colour } as CSSProperties} key={item.kind} onClick={() => setKind(item.kind)}><i className="mi" aria-hidden="true">{item.icon}</i>{item.label}</button>)}</div>
                 <Form kind={kind} memberIds={memberIds} onDone={onDone} phone={false} footer={state => <div className="dft2"><button type="button" className="gb" onClick={onClose}>Cancel</button><span className="f" />{submitButton(state, false)}</div>} />
@@ -37,7 +37,7 @@ function PhoneDialog({ kind: initial, memberIds, onClose, onDone }: { kind?: Req
     const back = () => initial || !kind ? onClose() : setKind(undefined);
     const ref = useDismiss<HTMLDivElement>(back);
     return <div className="cmdreq-full" role="dialog" aria-modal="true" aria-label={kind ? kindLabel(kind) : 'New request'} ref={ref} tabIndex={-1}>
-        <div className="fsh"><button type="button" className="ib" aria-label={kind && !initial ? 'Back' : 'Close'} onClick={back}><i className="mi" aria-hidden="true">{kind && !initial ? 'arrow_back' : 'close'}</i></button><h2 className="ttl3">{kind ? kindLabel(kind) : 'New request'}</h2></div>
+        <div className="fsh"><button type="button" className="ib icb lg" aria-label={kind && !initial ? 'Back' : 'Close'} onClick={back}><i className="mi" aria-hidden="true">{kind && !initial ? 'arrow_back' : 'close'}</i></button><h2 className="ttl3">{kind ? kindLabel(kind) : 'New request'}</h2></div>
         {kind ? <Form kind={kind} memberIds={memberIds} onDone={onDone} phone footer={state => <div className="fsf">{submitButton(state, true)}</div>} />
             : <div className="tl2">{requestKinds.map(item => <button type="button" className="lrow f42" key={item.kind} onClick={() => setKind(item.kind)}><i className="mi" style={{ color: item.colour }} aria-hidden="true">{item.icon}</i><span className="f">{item.label}</span><i className="mi" aria-hidden="true">chevron_right</i></button>)}</div>}
     </div>;

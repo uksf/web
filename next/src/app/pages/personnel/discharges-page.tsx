@@ -9,6 +9,7 @@ import { settleAccountWrite, useApiMutation, useApiQuery, useSetApiData } from '
 import { usePhone } from '../../shell/use-phone';
 import { QueryView } from '../../states';
 import { DischargeHistory, DischargeRow, type DischargeCollection } from './discharge-rows';
+import { Expand } from '../../../ui/expand';
 import { Pager } from '../../../ui/pager';
 import { PersonnelFrame, SearchField } from './personnel-frame';
 import { ReinstateDialog } from './reinstate-dialog';
@@ -95,7 +96,7 @@ function DischargeList({ people, initialFilter, refresh }: { people: DischargeCo
         <div className="pn p1dl list-rows">
             {rows.length ? rows.map(person => <div key={person.id}>
                 <DischargeRow person={person} open={open === person.id} phone={phone} onToggle={() => setOpen(open === person.id ? null : person.id)} />
-                {open === person.id ? <DischargeHistory person={person} phone={phone} actions={{ personnel: permissions.includes('PERSONNEL'), pending: actions.pending.includes(person.id), onReinstate: () => actions.reinstate(person), onRequest: () => actions.startRequest(person) }} /> : null}
+                <Expand open={open === person.id}><DischargeHistory person={person} phone={phone} actions={{ personnel: permissions.includes('PERSONNEL'), pending: actions.pending.includes(person.id), onReinstate: () => actions.reinstate(person), onRequest: () => actions.startRequest(person) }} /></Expand>
             </div>) : <div className="est sm"><i className="mi">filter_alt_off</i><b>{needle ? `No discharges match ${filter.trim()}` : 'No discharges'}</b>{needle ? <button type="button" className="b2c" onClick={() => { setFilter(''); write({ filter: '', page: 0 }); }}>Clear filter</button> : null}</div>}
         </div>
         {actions.requesting ? <ReinstateDialog person={actions.requesting.person} draft={actions.requesting.reason} busy={actions.busy} onClose={actions.cancelRequest} onSubmit={actions.submitRequest} /> : null}
@@ -107,6 +108,6 @@ export function DischargesPage() {
     const { filter: routeFilter } = useParams();
     const query = useApiQuery<DischargeCollection[]>('/discharges', { staleTime: 0 });
     const initialFilter = params.get('filter') ?? routeFilter ?? '';
-    const refresh = <button type="button" className={query.isFetching ? 'ib gb rf spin' : 'ib gb rf'} aria-label="Refresh" title="Refresh" onClick={() => void query.refetch()}><i className="mi">refresh</i></button>;
+    const refresh = <button type="button" className={`${query.isFetching ? 'ib gb rf spin' : 'ib gb rf'} icb lg`} aria-label="Refresh" title="Refresh" onClick={() => void query.refetch()}><i className="mi">refresh</i></button>;
     return <PersonnelFrame tab="discharges"><QueryView query={query} failed="Discharges did not load">{people => <DischargeList people={people} initialFilter={initialFilter} refresh={refresh} />}</QueryView></PersonnelFrame>;
 }

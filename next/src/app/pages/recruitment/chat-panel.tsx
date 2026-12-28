@@ -38,7 +38,7 @@ export function CommentThread({ id, hint, placeholder }: { id: string; hint: str
             {thread.isPending ? <span className="rvn">Loading messages</span> : thread.isError ? <span className="rvn">Messages failed to load</span> : !comments.length ? <span className="rvn">No messages yet</span> : null}
             {comments.map(comment => <div className="m" key={comment.id}>
                 <b>{commentAuthorName(comment.displayName)}</b><em title={new Date(comment.timestamp).toLocaleString('en-GB')}>{timeAgo(comment.timestamp)}</em>
-                {comment.author === account?.id ? <button type="button" className="rvdel mi" aria-label="Delete message" onClick={() => void remove(comment.id)}>delete</button> : null}
+                {comment.author === account?.id ? <button type="button" className="rvdel mi icb" aria-label="Delete message" onClick={() => void remove(comment.id)} data-tip="Delete">delete</button> : null}
                 <p>{comment.content}</p>
             </div>)}
         </div>

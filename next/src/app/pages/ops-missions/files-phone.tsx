@@ -12,7 +12,7 @@ function RowMenu({ file, archived, actions }: { file: MissionFile; archived: boo
     const box = useDismiss<HTMLSpanElement>(open, () => setOpen(false));
     const item = (icon: string, label: string, run: () => void) => <button type="button" role="menuitem" onClick={() => { setOpen(false); run(); }}><Icon name={icon} />{label}</button>;
     return <span className="fmw" ref={box}>
-        <button type="button" className="ib3" aria-haspopup="menu" aria-expanded={open} aria-label={`Actions for ${file.name}`} onClick={() => setOpen(!open)}><Icon name="more_vert" /></button>
+        <button type="button" className="ib3 icb" aria-haspopup="menu" aria-expanded={open} aria-label={`Actions for ${file.name}`} onClick={() => setOpen(!open)} data-tip="Actions"><Icon name="more_vert" /></button>
         {open ? <span className="fmenu" role="menu" aria-label={`Actions for ${file.name}`}>
             {item('download', 'Download', () => actions.onDownload(file))}
             {item(archived ? 'unarchive' : 'archive', archived ? 'Restore' : 'Archive', () => actions.onArchive(file))}

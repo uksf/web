@@ -77,7 +77,7 @@ export function CommunicationsStep({ account, pending, setConfirmation }: { acco
     const head = pending || !platform ? { step: 'Step 4 of 5', next: 'Next: Steam', bar: '70%', title: 'Communications' } : heads[platform];
     return <div className="fc">
         <StepHead {...head} lead={lead} />
-        {pending || !platform ? <PageLoading label="Checking your TeamSpeak, Discord and Steam links" />
+        {pending || !platform ? <PageLoading panel label="Checking your TeamSpeak, Discord and Steam links" />
             : platform === 'teamspeak' ? <TeamspeakConnect account={account} onConnected={() => void auth.refresh()} />
                 : <ConnectPlatform platform={platform} onConnect={() => connect(platform)} />}
         <Help />

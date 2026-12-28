@@ -16,8 +16,6 @@
 .admin.admin-app .gd.off:disabled { opacity: 1; }
 .admin.admin-app .vr .inp2 { height: 28px; min-width: 0; }
 .admin.admin-app .vr .inp2 input, .admin.admin-app .vf .inp2 input { field-sizing: fixed; width: 100%; min-width: 0; }
-.admin.admin-app .inp2 input:focus-visible { outline: none; }
-.admin.admin-app .inp2:not(.er):has(input:focus-visible) { box-shadow: inset 0 0 0 1px rgba(255,240,210,.45); }
 .admin.admin-app .vr .v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 1023px) { .admin.admin-app .vr { grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; } }
 .admin.admin-app.phone .vfind .inp2 { width: 100%; }
@@ -45,3 +43,8 @@
 @media (max-width: 1279px) { .admin.admin-app:not(.tablet):not(.phone) .am2 .r { grid-template-columns: 150px minmax(80px,1fr) 48px 40px 96px 72px 72px 48px; } }
 .admin.admin-app .impa { display: flex; align-items: center; gap: 14px; }
 .admin.admin-app .abd { display: flex; flex-direction: column; gap: 12px; }
+.admin.admin-app .lgx { position: relative; }
+.admin.admin-app .lgx .lcopy { position: absolute; z-index: 1; top: 2px; right: 10px; color: var(--dust); }
+.admin.admin-app .lgx .lrow.op { padding-right: 52px; }
+.admin.admin-app .lgx .lx { background: none; }
+.admin.admin-app .bp .tgx { display: inline-flex; padding: 0; border: 0; background: none; color: inherit; }

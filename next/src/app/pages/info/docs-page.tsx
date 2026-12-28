@@ -24,7 +24,7 @@ function selectionDeleted(path: string, folder: string | null, documentId: strin
 
 function crumbOf(folders: FolderMetadata[], metadata: DocumentMetadata) {
     const names = new Map(folders.map(folder => [folder.id, folder.name]));
-    return [...ancestors(folders, metadata.folder).reverse().map(id => names.get(id) ?? ''), metadata.name].join(' / ');
+    return ancestors(folders, metadata.folder).reverse().map(id => names.get(id) ?? '').join(' / ');
 }
 
 export function DocsPage() {
@@ -79,7 +79,7 @@ export function DocsPage() {
             .finally(reload);
     };
     const toggle = (id: string) => setExpanded(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
-        const tree = folders.isPending ? <PageLoading label="Loading docs" /> : folders.isError ? <PageFailed title="Docs did not load" onRetry={reload} /> : <DocTree folders={all} selected={{ folder,
+        const tree = folders.isPending ? <PageLoading panel label="Loading docs" /> : folders.isError ? <PageFailed title="Docs did not load" onRetry={reload} /> : <DocTree folders={all} selected={{ folder,
         document: documentId }} expanded={expanded} onToggle={toggle} actions={actions} className={phone ? 'ptree' : undefined} />;
     const createRoot = () => setDialog({ kind: 'folder', parent: rootFolder });
     const view = metadata.data ? <DocView key={metadata.data.id} metadata={metadata.data} crumb={crumbOf(all, metadata.data)} toc={treeHidden && !phone} /> : null;
@@ -91,17 +91,17 @@ export function DocsPage() {
     if (phone) {
         const showTree = !metadata.data || picking;
         return <div className="info info-docs-phone" data-testid="docs">
-            {showTree ? <><div className="ph"><Link className="ib" to="/information" aria-label="Back to Information"><i className="mi">arrow_back</i></Link><h1>Docs</h1><span className="f" /><button type="button" className="ib" aria-label="Create new folder" onClick={createRoot}><i className="mi">create_new_folder</i></button></div>{tree}</>
+            {showTree ? <><div className="ph"><Link className="ib icb lg" to="/information" aria-label="Back to Information"><i className="mi">arrow_back</i></Link><h1>Docs</h1><span className="f" /><button type="button" className="ib icb lg" aria-label="Create new folder" onClick={createRoot}><i className="mi">create_new_folder</i></button></div>{tree}</>
                                 : <><button type="button" className="pn dpk" onClick={() => setPicking(true)}><i className="mi">menu_book</i><div><span className="k2">Docs</span>
-                    <b>{metadata.data ? crumbOf(all, metadata.data) : ''}</b></div><i className="mi">unfold_more</i></button>{view}</>}
+                    <b>{metadata.data ? `${crumbOf(all, metadata.data)} / ${metadata.data.name}` : ''}</b></div><i className="mi">unfold_more</i></button>{view}</>}
             {overlays}
         </div>;
     }
     return <div className="info info-docs" data-testid="docs">
         {treeHidden ? <button type="button" className="gb ob" onClick={() => setTreeHidden(false)}><i className="mi">menu_book</i>Docs</button>
-                        : <aside className="tr"><div className="trh"><Link className="ib" to="/information" aria-label="Back to Information"><i className="mi">arrow_back</i></Link><span className="k2">Docs</span><span className="f" />
-                <button type="button" className="ib" aria-label="Create new folder" title="Create new folder" onClick={createRoot}><i className="mi">create_new_folder</i></button>
-                <button type="button" className="ib" aria-label="Hide docs" title="Hide docs" onClick={() => setTreeHidden(true)}><i className="mi">first_page</i></button></div>{tree}</aside>}
+                        : <aside className="tr"><div className="trh"><Link className="ib icb lg" to="/information" aria-label="Back to Information"><i className="mi">arrow_back</i></Link><span className="k2">Docs</span><span className="f" />
+                <button type="button" className="ib icb lg" aria-label="Create new folder" title="Create new folder" onClick={createRoot}><i className="mi">create_new_folder</i></button>
+                <button type="button" className="ib icb lg" aria-label="Hide docs" title="Hide docs" onClick={() => setTreeHidden(true)}><i className="mi">first_page</i></button></div>{tree}</aside>}
                 <div className="rd">{view ?? (metadata.isPending && folder && documentId ? <PageLoading label="Loading document" /> : <div className="rc"><div className="emp" data-state="empty">
             <i className="mi">menu_book</i><b>Select a document from the left</b></div></div>)}</div>
         {overlays}

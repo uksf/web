@@ -80,7 +80,7 @@ test('a live label requires a matching mission stem, not a running server id', a
     await expect(page.getByTestId('week')).toContainText('Iron Wake 2');
     const release = await openLive('hold');
     await expect(page.getByRole('region', { name: 'Live operation' })).toHaveCount(0);
-    await expect(page.getByTestId('hero').locator('.k').first()).not.toHaveText(/Live now/);
+    await expect(page.getByTestId('hero')).not.toContainText('Live now');
     release();
 });
 
@@ -131,7 +131,7 @@ test('a launched op past its start is not replaced by the next op while the serv
     });
     await expect(page.getByTestId('week')).toContainText('Iron Wake 2');
     await expect(page.getByTestId('hero')).not.toContainText('Iron Wake 3');
-    await expect(page.getByTestId('hero').locator('.app-hero-skl')).toBeVisible();
+    await expect(page.getByTestId('hero').getByRole('status')).toHaveText('Loading operations');
     await expect(page.getByRole('region', { name: 'Live operation' })).toHaveCount(0);
     release();
     await expectLive(page);

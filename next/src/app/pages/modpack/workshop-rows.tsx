@@ -1,3 +1,4 @@
+import { Expand } from '../../../ui/expand';
 import { useState } from 'react';
 import { steamPath } from './steam-path';
 import { Menu, type MenuItem } from './menu';
@@ -22,7 +23,7 @@ function ModName({ name }: { name: string }) {
 
 function SteamLink({ mod }: { mod: WorkshopMod }) {
     return (
-        <a className="ibn st" title="Steam Workshop page" aria-label={`Steam Workshop page for ${mod.name}`} href={steamUrl(mod.steamId)} target="_blank" rel="nofollow noreferrer">
+        <a className="ibn st icb" title="Steam Workshop page" aria-label={`Steam Workshop page for ${mod.name}`} href={steamUrl(mod.steamId)} target="_blank" rel="nofollow noreferrer">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
                 <path d={steamPath} />
             </svg>
@@ -104,7 +105,7 @@ export function Row({ mod, section, actions, datesFailed }: { mod: WorkshopMod; 
                     ) : (
                         <button
                             type="button"
-                            className={`ibn${action.tone ? ` ${action.tone}` : ''}`}
+                            className={`ibn${action.tone ? ` ${action.tone}` : ''} icb`}
                             title={action.label}
                             aria-label={`${action.label} ${mod.name}`}
                             key={action.key}
@@ -116,8 +117,7 @@ export function Row({ mod, section, actions, datesFailed }: { mod: WorkshopMod; 
                 )}
             </span>
             <SteamLink mod={mod} />
-            {info ? (
-                <span className="mpk-info">
+            <Expand open={info} className="mpk-info">
                     {infoLinks(mod).map((link) => (
                         <a key={link.key} href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'nofollow noreferrer' : undefined}>
                             <i className="mi" aria-hidden="true">
@@ -126,8 +126,7 @@ export function Row({ mod, section, actions, datesFailed }: { mod: WorkshopMod; 
                             {link.label}
                         </a>
                     ))}
-                </span>
-            ) : null}
+            </Expand>
         </div>
     );
 }

@@ -62,7 +62,7 @@ test('rich text editor applies bold to typed text in its Delta', async ({ browse
     await page.keyboard.press('End');
     await page.keyboard.type(' testword');
     await page.keyboard.press('Control+Shift+ArrowLeft');
-    await page.getByRole('button', { name: 'format_bold' }).click();
+    await page.getByRole('button', { name: 'Bold' }).click();
     const ops = await page.evaluate(async () => {
         const path = '/node_modules/.vite/deps/quill.js';
         const { default: Quill } = await import(path);

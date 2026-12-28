@@ -86,10 +86,10 @@ export function BoardPage() {
     const opened = holding ? held : found;
     const cardProps = { onOpen: openCard, onDrop: drop, onMore: doneCards.requestMore, more: doneCards.more };
     return <div className="info info-board" data-testid="board">
-        <div className="ph kbh"><Link to="/information/boards" className="ib" aria-label="Back to boards"><i className="mi">arrow_back</i></Link>{phone ? <h1>{board.name}</h1> : <div><h1>{board.name}</h1></div>}<span className="f" />
+        <div className="ph kbh"><Link to="/information/boards" className="ib icb lg" aria-label="Back to boards"><i className="mi">arrow_back</i></Link>{phone ? <h1>{board.name}</h1> : <div><h1>{board.name}</h1></div>}<span className="f" />
             {query.isError ? <button type="button" className="gb" onClick={reload}><span>Board refresh failed</span> Retry</button> : null}
             {phone ? null : <NewCard boardId={boardId} />}
-            {admin ? <button type="button" className="ib" aria-label="Board settings" title="Board settings" onClick={() => setSettings(true)}><i className="mi">settings</i></button> : null}
+            {admin ? <button type="button" className="ib icb lg" aria-label="Board settings" title="Board settings" onClick={() => setSettings(true)}><i className="mi">settings</i></button> : null}
         </div>
         {phone ? <div className="row2 pnc"><NewCard boardId={boardId} /></div> : null}
         {phone ? <PhoneColumns board={board} {...cardProps} /> : <Columns board={board} {...cardProps} />}

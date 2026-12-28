@@ -1,4 +1,5 @@
-import { Fragment, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Glide } from '../../../ui/expand';
 import { AdminPage, useLayout } from './admin-layout';
 import { fullStamp, shortDate } from './format';
 import { Chips, columns, CopyEntry, FilterField, Header, LogBody, LogPager, Toolbar, tone, useLogs, type LogQuery } from './log-table';
@@ -24,7 +25,7 @@ function PhoneLog<T extends BasicLog>({ logs, chips, card }: { logs: LogQuery<T>
     return <><FilterField value={logs.typed} onChange={logs.setTyped} />{chips ? <div className="atb"><Chips items={chips} selected={logs.chips} onToggle={logs.toggleChip} /></div> : null}<LogBody logs={logs}>{rows => <div className="pn lt">{rows.map(row => {
         const isOpen = row.id === open;
         const { title, lead, detail } = card(row);
-        return <Fragment key={row.id}><button type="button" className={isOpen ? 'qr op' : 'qr'} aria-expanded={isOpen} onClick={() => toggle(row.id)}><span className="w"><b>{title}</b><span className="mono">{shortDate(row.timestamp)}</span></span><p>{lead}<span data-feedback-secret>{row.message}</span></p></button>{isOpen ? detail : null}</Fragment>;
+        return <Glide open={isOpen} className="lgx" key={row.id}><button type="button" className={isOpen ? 'qr op' : 'qr'} aria-expanded={isOpen} onClick={() => toggle(row.id)}><span className="w"><b>{title}</b><span className="mono">{shortDate(row.timestamp)}</span></span><p>{lead}<span data-feedback-secret>{row.message}</span></p></button>{isOpen ? detail : null}</Glide>;
     })}</div>}</LogBody><LogPager logs={logs} phone /></>;
 }
 
@@ -42,7 +43,7 @@ function AuditList() {
         const isOpen = row.id === open;
         const time = tablet ? shortDate(row.timestamp) : fullStamp(row.timestamp);
         const line = <button type="button" className={['lrow s32', tablet ? 'lr t8' : 'lr', isOpen ? 'op' : ''].filter(Boolean).join(' ')} style={columns(template)} aria-expanded={isOpen} onClick={() => toggle(row.id)}><span><span className="mono">{time}</span></span><span>{row.who}</span><span data-feedback-secret className={isOpen ? 'wr' : undefined}>{row.message}</span></button>;
-        return <Fragment key={row.id}>{line}{isOpen ? <CopyEntry text={`${fullStamp(row.timestamp)}\t${row.who}\t${row.message}`} /> : null}</Fragment>;
+        return <Glide open={isOpen} className="lgx" key={row.id}>{line}{isOpen ? <CopyEntry text={`${fullStamp(row.timestamp)}\t${row.who}\t${row.message}`} /> : null}</Glide>;
     })}</LogBody><LogPager logs={logs} /></div></>;
 }
 
@@ -77,7 +78,7 @@ export function ErrorsPage() {
         const line = tablet
             ? <button type="button" className={isOpen ? 'lrow s32 lr t8 op' : 'lrow s32 lr t8'} style={columns(template)} aria-expanded={isOpen} onClick={() => toggle(row.id)}><span><span className="mono">{shortDate(row.timestamp)}</span></span>{status}<span>{user}</span><span data-feedback-secret className={isOpen ? 'wr' : undefined}>{row.message}</span></button>
             : <button type="button" className={isOpen ? 'lrow s32 lr op' : 'lrow s32 lr'} style={columns(template)} aria-expanded={isOpen} onClick={() => toggle(row.id)}><span><span className="mono">{fullStamp(row.timestamp)}</span></span>{status}<span><span className="mono">{row.method}</span></span><span>{row.endpointName || '—'}</span><span>{user}</span><span data-feedback-secret className={isOpen ? 'wr' : undefined}>{row.message}</span></button>;
-        return <Fragment key={row.id}>{line}{isOpen ? <ErrorDetail row={row} /> : null}</Fragment>;
+        return <Glide open={isOpen} className="lgx" key={row.id}>{line}{isOpen ? <ErrorDetail row={row} /> : null}</Glide>;
     })}</LogBody><LogPager logs={logs} /></div></AdminPage>;
 }
 
@@ -99,9 +100,9 @@ export function LogsPage() {
         const isOpen = row.id === open;
         const time = <span><span className="mono">{tablet ? shortDate(row.timestamp) : fullStamp(row.timestamp)}</span></span>;
         const chip = <span><Level row={row} /></span>;
-        const message = <span data-feedback-secret className={isOpen ? 'wr' : undefined} title={row.message}>{row.message}</span>;
+        const message = <span data-feedback-secret className={isOpen ? 'wr' : undefined}>{row.message}</span>;
         const line = <button type="button" className={['lrow s32 lr', tablet ? 't8' : '', isOpen ? 'op' : ''].filter(Boolean).join(' ')} style={columns(template)} aria-expanded={isOpen} onClick={() => toggle(row.id)}>{time}{chip}{message}</button>;
-        return <Fragment key={row.id}>{line}{isOpen ? <CopyEntry text={`${fullStamp(row.timestamp)}\t${levelNames[row.level] ?? 'INFO'}\t${row.message}`} /> : null}</Fragment>;
+        return <Glide open={isOpen} className="lgx" key={row.id}>{line}{isOpen ? <CopyEntry text={`${fullStamp(row.timestamp)}\t${levelNames[row.level] ?? 'INFO'}\t${row.message}`} /> : null}</Glide>;
     })}</LogBody>{logs.result.data?.data.length ? <LogPager logs={logs} /> : null}</div></AdminPage>;
 }
 
@@ -124,9 +125,9 @@ export function DiscordPage() {
     return <AdminPage tab="Discord"><Toolbar logs={logs} chips={discordChips} /><div className="pn lt list-rows"><Header template={template} names={names} tablet={tablet} /><LogBody logs={logs}>{rows => rows.map(row => {
         const label = <span><Event row={row} /></span>;
         const isOpen = row.id === open;
-        const message = <span data-feedback-secret className={isOpen ? 'wr' : undefined} title={row.message}>{row.message}</span>;
+        const message = <span data-feedback-secret className={isOpen ? 'wr' : undefined}>{row.message}</span>;
         const time = <span><span className="mono">{tablet ? shortDate(row.timestamp) : fullStamp(row.timestamp)}</span></span>;
         const line = <button type="button" className={['lrow s32 lr', tablet ? 't8' : '', isOpen ? 'op' : ''].filter(Boolean).join(' ')} style={columns(template)} aria-expanded={isOpen} onClick={() => toggle(row.id)}>{time}{label}<span>{row.instigatorName}</span>{tablet ? null : <span><span className="mono">{row.instigatorId}</span></span>}{message}</button>;
-        return <Fragment key={row.id}>{line}{isOpen ? <CopyEntry text={`${fullStamp(row.timestamp)}\t${row.instigatorName}\t${row.message}`} /> : null}</Fragment>;
+        return <Glide open={isOpen} className="lgx" key={row.id}>{line}{isOpen ? <CopyEntry text={`${fullStamp(row.timestamp)}\t${row.instigatorName}\t${row.message}`} /> : null}</Glide>;
     })}</LogBody>{logs.result.data?.data.length ? <LogPager logs={logs} /> : null}</div></AdminPage>;
 }

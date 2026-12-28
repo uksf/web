@@ -84,7 +84,7 @@ export function BuildLog({
     const scrollButton = step?.running ? (
         <button
             type="button"
-            className={`ib${autoscroll ? ' on' : ''}`}
+            className={`ib${autoscroll ? ' on' : ''} icb lg`}
             title={autoscroll ? 'Turn autoscroll off' : 'Turn autoscroll on'}
             aria-label="Autoscroll"
             aria-pressed={autoscroll}
@@ -95,7 +95,7 @@ export function BuildLog({
     ) : (
         <button
             type="button"
-            className="ib"
+            className="ib icb lg"
             title="Scroll to bottom"
             aria-label="Scroll to bottom"
             onClick={() => {
@@ -141,7 +141,7 @@ export function BuildLog({
         return (
             <>
                 <div className="pah">
-                    <Link to={closeLink} className="bk" aria-label="Back to build">
+                    <Link to={closeLink} className="bk icb lg" aria-label="Back to build">
                         <i className="mi">arrow_back</i>
                     </Link>
                     <h1>{title}</h1>
@@ -183,7 +183,7 @@ export function BuildLog({
                 ) : loadError ? (
                     <PageFailed title="This build did not load" detail={loadError} onRetry={onRetry} />
                 ) : (
-                    <PageLoading label="Loading the log" />
+                    <PageLoading panel label="Loading the log" />
                 )}
             </>
         );
@@ -191,7 +191,7 @@ export function BuildLog({
     return (
         <div className="p1body">
             <div className="lgh">
-                <Link to={closeLink} className="bk" aria-label="Back to build">
+                <Link to={closeLink} className="bk icb lg" aria-label="Back to build">
                     <i className="mi">arrow_back</i>
                 </Link>
                 <div className="hd big">{title}</div>
@@ -241,7 +241,7 @@ export function BuildLog({
             ) : loadError ? (
                 <PageFailed title="This build did not load" detail={loadError} onRetry={onRetry} />
             ) : (
-                <PageLoading label="Loading the log" />
+                <PageLoading panel label="Loading the log" />
             )}
         </div>
     );

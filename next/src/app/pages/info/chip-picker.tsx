@@ -9,7 +9,7 @@ export function ChipPicker({ label, placeholder, options, selected, onChange }: 
                 <div className="cf"><label>{label}</label><Select label={placeholder} options={available} value="" onChange={value => onChange([...selected, value])} className="inp2"><span>{placeholder}</span>
             <span className="f" /><i className="mi">expand_more</i></Select></div>
                 {selected.length ? <div className="chs">{selected.map(value => <span className="chp" key={value}>{names.get(value) ?? value}<button type="button"
-                    className="mi" aria-label={`Remove ${names.get(value) ?? value}`} onClick={() => onChange(selected.filter(item => item !== value))}>close</button>
+                    className="mi" aria-label={`Remove ${names.get(value) ?? value}`} onClick={() => onChange(selected.filter(item => item !== value))} data-tip="Remove">close</button>
             </span>)}</div> : null}
     </>;
 }

@@ -66,7 +66,7 @@ export function HeadActions({ server, admin, canEditMods, locked, pending, now, 
     const log = <Link className="b2" to={`?log=${encodeURIComponent(server.id)}`}><i className="mi">description</i>Server log</Link>;
     if (isOffline(server)) return <>{log}
         {admin || canEditMods ? <Link className="b2" to={`${serverLink(server.id)}&edit=1`}><i className="mi">edit</i>Edit</Link> : null}
-        {admin ? <button type="button" className="ib3" aria-label={`Delete ${server.name}`} disabled={pending} onClick={actions.onDelete}><i className="mi dlx">delete_outline</i></button> : null}</>;
+        {admin ? <button type="button" className="ib3 icb lg" aria-label={`Delete ${server.name}`} disabled={pending} onClick={actions.onDelete} data-tip="Delete"><i className="mi dlx">delete_outline</i></button> : null}</>;
     if (isStopping(server)) {
         const allowed = killAllowed(server, now);
         return <>{admin && !allowed ? <span className="hint">Kill is available if the shutdown takes longer than normal</span> : null}
