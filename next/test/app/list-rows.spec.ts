@@ -33,7 +33,7 @@ test('discharges show one divider between rows and no border on the rejoin label
     await expect(page.locator('.p1dl .lb.tint').first()).toHaveCSS('border-top-width', '0px');
     const row = page.locator('.p1dl .p1dr').first();
     await row.hover();
-    await expect(row).toHaveCSS('border-bottom-color', 'rgba(255, 240, 210, 0.06)');
+    await expect(row).toHaveCSS('border-bottom-color', 'rgba(0, 0, 0, 0)');
 });
 
 test('mission files show one divider between rows and the first row starts below the header', async ({ page }) => {
