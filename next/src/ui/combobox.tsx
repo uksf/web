@@ -14,10 +14,7 @@ export function matchOptions(options: ComboOption[], text: string): ComboOption[
     return options.filter(option => words.every(word => option.label.toLowerCase().includes(word)));
 }
 
-function openOption(options: ComboOption[], from: number, step: 1 | -1): number {
-    for (let index = from; index >= 0 && index < options.length; index += step) if (!options[index]!.blocked) return index;
-    return -1;
-}
+const firstOpen = (options: ComboOption[]) => Math.max(0, options.findIndex(option => !option.blocked));
 
 export function Combobox(props: SingleProps | MultiProps) {
     const { label, options, loading = false, disabled = false, placeholder, className = '', listClassName = '' } = props;
@@ -29,18 +26,18 @@ export function Combobox(props: SingleProps | MultiProps) {
     const [active, setActive] = useState(0);
     const chosen = props.multiple ? props.value : [];
     const selected = props.multiple ? undefined : options.find(option => option.value === props.value && !option.blocked);
-    const shown = matchOptions(props.multiple ? options.filter(option => !chosen.includes(option.value)) : options, text);
-    const current = shown[active]?.blocked ? openOption(shown, active, 1) : active;
+    const unchosen = props.multiple ? options.filter(option => !chosen.includes(option.value)) : options;
+    const shown = matchOptions(unchosen, text);
     const listed = open && !disabled && (loading || shown.length > 0 || text.trim() !== '');
 
     useEffect(() => {
-        if (listed) document.getElementById(`${id}-${current}`)?.scrollIntoView({ block: 'nearest' });
-    }, [current, id, listed]);
+        if (listed) document.getElementById(`${id}-${active}`)?.scrollIntoView({ block: 'nearest' });
+    }, [active, id, listed]);
 
     const show = () => {
         if (open || disabled) return;
         setText('');
-        setActive(Math.max(0, selected ? options.indexOf(selected) : 0));
+        setActive(selected ? options.indexOf(selected) : firstOpen(unchosen));
         setOpen(true);
     };
     const close = () => { setOpen(false); setText(''); };
@@ -52,29 +49,26 @@ export function Combobox(props: SingleProps | MultiProps) {
         if (props.multiple) props.onChange([...props.value, option.value]);
         else props.onChange(option.value);
     };
-    const move = (step: 1 | -1) => {
-        const next = openOption(shown, current + step, step);
-        if (next >= 0) setActive(next);
-    };
     const type = (next: string) => {
-        setText(open || !selected || !next.startsWith(selected.label) ? next : next.slice(selected.label.length));
-        setActive(0);
+        const filter = open || !selected || !next.startsWith(selected.label) ? next : next.slice(selected.label.length);
+        setText(filter);
+        setActive(firstOpen(matchOptions(unchosen, filter)));
         setOpen(true);
     };
     const key = (event: KeyboardEvent<HTMLInputElement>) => {
-        if (event.key === 'ArrowDown') { event.preventDefault(); if (open) move(1); else show(); }
-        else if (event.key === 'ArrowUp') { event.preventDefault(); move(-1); }
-        else if (event.key === 'Enter') { event.preventDefault(); if (open) choose(shown[current]); else show(); }
+        if (event.key === 'ArrowDown') { event.preventDefault(); if (open) setActive(Math.min(active + 1, shown.length - 1)); else show(); }
+        else if (event.key === 'ArrowUp') { event.preventDefault(); setActive(Math.max(active - 1, 0)); }
+        else if (event.key === 'Enter') { event.preventDefault(); if (open) choose(shown[active]); else show(); }
         else if (event.key === 'Escape' && open) { event.stopPropagation(); close(); }
         else if (event.key === 'Backspace' && props.multiple && !text && props.value.length) props.onChange(props.value.slice(0, -1));
     };
     const labelOf = (value: string) => options.find(option => option.value === value)?.label ?? value;
-    const field = <input ref={input} id={id} disabled={disabled} role="combobox" aria-label={label} aria-busy={loading} aria-expanded={listed} aria-controls={`${id}-list`} aria-autocomplete="list" aria-activedescendant={listed && shown[current] ? `${id}-${current}` : undefined}
+    const field = <input ref={input} id={id} disabled={disabled} role="combobox" aria-label={label} aria-busy={loading} aria-expanded={listed} aria-controls={`${id}-list`} aria-autocomplete="list" aria-activedescendant={listed && shown[active] ? `${id}-${active}` : undefined}
         placeholder={open ? filterHint : placeholder} value={open || props.multiple ? text : selected?.label ?? ''} autoComplete="off" spellCheck={false}
         onChange={event => type(event.target.value)} onBlur={close} onKeyDown={key} />;
     const list = listed ? <div className={`ui-combo-list ${listClassName}`.trim()} id={`${id}-list`} role="listbox" aria-label={label}>
-        {shown.length ? shown.map((option, index) => <div key={option.value} id={`${id}-${index}`} role="option" aria-selected={props.multiple ? false : option.value === props.value} aria-disabled={option.blocked ? true : undefined} className={index === current ? 'on' : ''}
-            onPointerMove={() => { if (!option.blocked) setActive(index); }} onMouseDown={event => event.preventDefault()} onClick={() => choose(option)}>{option.label}{option.blocked ? <small>{option.blocked}</small> : null}</div>)
+        {shown.length ? shown.map((option, index) => <div key={option.value} id={`${id}-${index}`} role="option" aria-selected={props.multiple ? false : option.value === props.value} aria-disabled={option.blocked ? true : undefined} className={index === active ? 'on' : ''}
+            onPointerMove={() => setActive(index)} onMouseDown={event => event.preventDefault()} onClick={() => choose(option)}>{option.label}{option.blocked ? <>{' '}<small>{option.blocked}</small></> : null}</div>)
             : <div className="ui-combo-none">{loading ? 'Loading' : 'No matches'}</div>}
     </div> : null;
     const fromTrigger = (target: EventTarget) => target instanceof Element && !target.closest('button, input, .ui-combo-list');

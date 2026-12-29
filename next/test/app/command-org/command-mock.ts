@@ -102,6 +102,8 @@ export function requestAccounts(state: CommandState, others: { id: string; displ
     const accounts = state.census.map(member => ({ id: member.id, displayName: memberName(member) }));
     return [
         http.get(`${apiUrl}/accounts/members`, () => json([...accounts, ...others.filter(other => !accounts.some(account => account.displayName === other.displayName))])),
+        http.get(`${apiUrl}/accounts/roster`, () => json(state.census.map(member => ({ id: member.id, rank: member.rankObject?.name ?? '', roleAssignment: member.roleObject?.name ?? '' })))),
+        http.get(`${apiUrl}/accounts/m-:key`, ({ params }) => json({ id: `m-${params.key}`, attachedTroop: state.census.find(member => member.id === `m-${params.key}`)?.attachedTroop ?? null })),
         http.get(`${apiUrl}/accounts/training`, ({ request }) => json(new URL(request.url).searchParams.getAll('ids').map(id => ({ id, trainings: state.census.find(member => member.id === id)?.trainings.map(training => training.id) ?? [] }))))
     ];
 }

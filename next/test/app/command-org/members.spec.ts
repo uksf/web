@@ -75,13 +75,20 @@ test('an SFM medic shows their troop attachment and each request button opens it
     const detail = page.getByTestId('member-detail');
     await expect(detail).toContainText('Attached to Boat Troop');
     await expect(detail.getByRole('img', { name: 'Netherlands' })).toBeVisible();
-    const name = memberName(census.find(member => member.id === 'm-holloway')!);
+    const holloway = census.find(member => member.id === 'm-holloway')!;
+    const name = memberName(holloway);
     const dialog = page.getByRole('dialog', { name: 'New request' });
     for (const [button, tab, recipient] of memberButtons) {
         await detail.getByRole('button', { name: button }).click();
         await expect(dialog.getByRole('tab', { selected: true })).toHaveText(new RegExp(tab));
         if (recipient === 'chips') await expect(dialog.getByRole('button', { name: `Remove ${name}` })).toBeVisible();
         else await expect(dialog.getByRole('combobox', { name: 'Recipient', exact: true })).toHaveValue(name);
+        const current = { 'Promote or demote': ['New rank', holloway.rankObject!.name], 'Medic attachment': ['Troop', 'Boat Troop'] }[tab];
+        if (current) {
+            await dialog.getByRole('combobox', { name: current[0], exact: true }).click();
+            await expect(dialog.getByRole('option', { name: current[1] }).and(dialog.locator('[aria-disabled=true]'))).toHaveText(new RegExp(`^${current[1]} Current`));
+            await dialog.getByRole('combobox', { name: current[0], exact: true }).press('Escape');
+        }
         await dialog.getByRole('button', { name: 'Cancel' }).click();
         await expect(dialog).toHaveCount(0);
     }

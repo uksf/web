@@ -70,6 +70,7 @@ export function handlers(options: MockOptions, hubs = new MockHubs()): RequestHa
         http.get(`${apiUrl}/accounts/training`, ({ request }) => HttpResponse.json(
             new URL(request.url).searchParams.getAll('ids').map(id => ({ id, trainings: [] }))
         )),
+        http.get(`${apiUrl}/accounts/roster`, () => HttpResponse.json([])),
         http.get(`${apiUrl}/accounts/:id`, ({ params }) => HttpResponse.json({ id: params.id, displayName: 'SqnLdr.Hartley.J' })),
         http.post(`${apiUrl}/auth/impersonate/stop`, () => HttpResponse.json({ token: current = token('admin') })),
         http.post(`${apiUrl}/auth/login`, () => HttpResponse.json({ token: token('member') }))

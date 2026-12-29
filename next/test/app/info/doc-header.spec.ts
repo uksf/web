@@ -34,10 +34,11 @@ for (const [width, height] of [[1440, 900], [800, 1000]] as const) {
         const edit = await scrolled(page);
         expect(edit.after).toBe(edit.before);
         expect(edit.covered).toBe(true);
+        expect(await page.locator('.doc-body').evaluate(body => body.scrollTop)).toBeGreaterThan(500);
         await expect(page.locator('.dhd').getByRole('heading', { name: 'Casualty care SOP' })).toBeInViewport();
         await expect(page.locator('.dhd').getByRole('button', { name: 'Save' })).toBeInViewport();
         await expect(page.locator('.dhd').getByRole('button', { name: 'Bold' })).toBeInViewport();
-        const clip = await page.locator('.dbd').evaluate(body => body.getBoundingClientRect().top - document.querySelector('.dhd')!.getBoundingClientRect().bottom);
+        const clip = await page.locator('.doc-body').evaluate(body => body.getBoundingClientRect().top - document.querySelector('.dhd')!.getBoundingClientRect().bottom);
         expect(Math.round(clip)).toBe(0);
     });
 }

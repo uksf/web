@@ -54,11 +54,12 @@ export function RequestForm({ kind, memberIds, onDone, footer }: { kind: Exclude
         if (multi) setRecipients(left);
         else setRecipient(left[0] ?? '');
     };
+    const pickRecipients = (next: string[]) => { setRecipients(next); if (!next.length) setValue(''); };
     const pickRecipient = (next: string) => { setRecipient(next); setValue(''); setSecondary(''); };
     const label = kind === 'discharge' ? 'Submit discharge request' : targets.length > 1 ? `Submit ${targets.length} requests` : 'Submit request';
     return <>
         <form id={formId} className="frm" onSubmit={submit} aria-label={kind}>
-            {multi ? <ChipPicker label="Recipients" placeholder="Add recipient" options={blockHolders(kind, members.options, value, holders)} loading={loadingMembers} value={recipients} onChange={setRecipients} /> : <Pick label="Recipient" options={members.options} loading={loadingMembers} value={recipient} onChange={pickRecipient} />}
+            {multi ? <ChipPicker label="Recipients" placeholder="Add recipient" options={blockHolders(kind, members.options, value, holders)} loading={loadingMembers} value={recipients} onChange={pickRecipients} /> : <Pick label="Recipient" options={members.options} loading={loadingMembers} value={recipient} onChange={pickRecipient} />}
             {kind !== 'discharge' ? <Pick label={valueLabel[kind]!} options={choices} loading={loadingValues} value={value} optional={kind === 'medic' && !choices[0]?.blocked} waitingFor={waitingForRecipient} onChange={next => { setValue(next); setSecondary(''); }} /> : null}
             {kind === 'position' ? <Pick label="Position" options={positions} loading={loadingValues} value={secondary} waitingFor={waitingForRecipient ?? (value ? undefined : 'unit')} onChange={setSecondary} /> : null}
             <OptionsStatus checks={checks} />

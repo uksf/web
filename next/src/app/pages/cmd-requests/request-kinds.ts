@@ -46,10 +46,12 @@ export function useMembers(reverse = false) {
 
 type Holders = (value: string) => string[];
 
+const latest = { staleTime: 0 };
+
 export function useHolders(kind: RequestKind) {
     const byRoster = kind === 'rank' || kind === 'role';
-    const roster = useApiQuery<RosterAccount[]>(byRoster ? '/accounts/roster' : null);
-    const units = useApiQuery<Unit[]>(kind === 'transfer' ? '/units' : null);
+    const roster = useApiQuery<RosterAccount[]>(byRoster ? '/accounts/roster' : null, latest);
+    const units = useApiQuery<Unit[]>(kind === 'transfer' ? '/units' : null, latest);
     const held = (account: RosterAccount) => kind === 'rank' ? account.rank : account.roleAssignment || 'None';
     const holders: Holders = value => byRoster
         ? (roster.data ?? []).filter(account => held(account) === value).map(account => account.id)
@@ -75,7 +77,7 @@ export function blockHolders(kind: RequestKind, members: Option[], value: string
 }
 
 export function useValueOptions(kind: RequestKind, recipient: string) {
-    const account = useApiQuery<{ attachedTroop?: string | null }>(kind === 'medic' && recipient ? `/accounts/${recipient}` : null);
+    const account = useApiQuery<{ attachedTroop?: string | null }>(kind === 'medic' && recipient ? `/accounts/${recipient}` : null, latest);
     const ranks = useApiQuery<Rank[]>(kind === 'rank' ? '/ranks' : null);
     const roles = useApiQuery<{ roles: { name: string }[] }>(kind === 'role' ? '/roles' : null);
     const units = useApiQuery<Unit[]>(kind === 'transfer' ? '/units' : kind === 'medic' ? '/units?filter=combat' : kind === 'position' && recipient ? `/units?accountId=${recipient}` : null);

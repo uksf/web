@@ -94,7 +94,7 @@
 .info-docs .rd>.rc:has(.art2){display:flex;max-height:100%;margin:0;padding:0;overflow:hidden}
 .info-docs .art2{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 .info-docs .art2 .dhd{flex:none;padding:20px 40px 0}
-.info-docs .art2 .dbd{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:22px 40px 36px;scrollbar-width:thin;scrollbar-color:rgba(255,240,210,.22) transparent}
+.info-docs .art2 .doc-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:22px 40px 36px;scrollbar-width:thin;scrollbar-color:rgba(255,240,210,.22) transparent}
 .info-docs-phone .art2 .dhd{position:sticky;top:-18px;z-index:2;margin:0 -16px 16px;padding:8px 16px 0;background:var(--bg)}
 .info-docs-phone .art2 .dhd .dm{padding-bottom:10px}
 .info-docs-phone .art2 .rich-text-toolbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
