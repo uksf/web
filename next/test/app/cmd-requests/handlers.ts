@@ -36,8 +36,6 @@ export function requestHandlers(sent: Sent[], mock: RequestsMock = {}): RequestH
         http.post(`${apiUrl}/commandrequests/create/:kind`, ({ request }) => record(request)),
         http.patch(`${apiUrl}/accounts/training`, ({ request }) => record(request)),
         http.get(`${apiUrl}/accounts/members`, () => HttpResponse.json(members)),
-        http.get(`${apiUrl}/accounts/roster`, () => HttpResponse.json(roster)),
-        http.get(`${apiUrl}/accounts/:id`, ({ params }) => params.id === 'training' ? undefined : HttpResponse.json({ id: params.id, attachedTroop: params.id === 'holloway' ? 'boat' : null })),
         http.get(`${apiUrl}/ranks`, () => HttpResponse.json(ranks)),
         http.get(`${apiUrl}/roles`, () => HttpResponse.json(roles)),
         http.get(`${apiUrl}/trainings`, () => HttpResponse.json(trainings)),
@@ -51,9 +49,14 @@ export function requestHandlers(sent: Sent[], mock: RequestsMock = {}): RequestH
     ];
 }
 
+const recipientHandlers = [
+    http.get(`${apiUrl}/accounts/roster`, () => HttpResponse.json(roster)),
+    http.get(`${apiUrl}/accounts/holloway`, () => HttpResponse.json({ id: 'holloway', attachedTroop: 'boat' }))
+];
+
 export async function openRequests(page: Page, mock: RequestsMock = {}, options: Partial<MockOptions> = {}, path = '/command/requests') {
     const sent: Sent[] = [];
-    const api = await mockApi(page, { role: 'admin', ...options, extra: [...(options.extra ?? []), ...requestHandlers(sent, mock)] });
+    const api = await mockApi(page, { role: 'admin', ...options, extra: [...(options.extra ?? []), ...recipientHandlers, ...requestHandlers(sent, mock)] });
     await page.goto(path);
     await page.locator('#main').waitFor();
     return { sent, ...api };
