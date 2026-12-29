@@ -51,13 +51,21 @@ test('the last row of an open folder keeps its divider when more rows follow', a
     await expect(page.locator('.info-docs aside.tr .lrow', { hasText: 'Medic kit list' })).toHaveCSS('border-bottom-color', 'rgba(255, 240, 210, 0.06)');
 });
 
-test('an open phone log row keeps its date clear of the copy button', async ({ page }) => {
-    await open(page, '/admin/errors', 375);
+for (const log of ['audit', 'errors', 'logs', 'discord']) test(`a phone ${log} row keeps its date clear of the copy button, which copies the entry`, async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await open(page, `/admin/${log}`, 375);
     const row = page.locator('.lgx').first();
+    const message = await row.locator('p [data-feedback-secret]').innerText();
     await row.locator('button.qr').click();
-    const copy = await row.locator('.lcopy').boundingBox();
-    const date = await row.locator('.w > :last-child').boundingBox();
-    expect(date!.x + date!.width).toBeLessThanOrEqual(copy!.x);
+    const copy = row.getByRole('button', { name: 'Copy entry' });
+    const button = (await copy.boundingBox())!;
+    const date = (await row.locator('.w > :last-child').boundingBox())!;
+    expect(date.x + date.width).toBeLessThanOrEqual(button.x);
+    await copy.click();
+    await expect(row.getByRole('button', { name: 'Copied' })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(message);
+    await page.mouse.move(5, 5);
+    await expect(copy).toBeVisible();
 });
 
 test('the reason field of a request shows keyboard focus', async ({ page }) => {
@@ -106,8 +114,9 @@ test('grouped member rows keep their dividers as units close, and only the final
     await page.getByRole('button', { name: 'Group by unit' }).click();
     const units = page.locator('.m7u');
     await expect(units.nth(1)).toBeVisible();
-    const rows = page.locator('.m7u, .m7u ~ .xp .lrow');
+    const rows = page.locator(':is(.m7u, .m7u ~ .xp .lrow):not(:has(+ .on, + .xp > .on:first-child))');
     const check = async () => {
+        await page.mouse.move(0, 0);
         const lines = await bottomLines(rows);
         expect(lines.length).toBeGreaterThan(1);
         expect(lines.slice(0, -1)).not.toContain(none);

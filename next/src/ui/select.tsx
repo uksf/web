@@ -61,7 +61,7 @@ export function Select<T extends string>({ id: controlId, label, options, value,
         if (!items.length) return;
         const rect = button.current!.getBoundingClientRect();
         anchor.current = { left: rect.left, top: rect.top };
-        setPosition({ left: rect.left, top: rect.bottom, minWidth: rect.width, maxWidth: Math.max(rect.width, 320) });
+        setPosition({ left: rect.left, top: rect.bottom, minWidth: rect.width, maxWidth: Math.min(window.innerWidth - 16, Math.max(rect.width, 320)) });
         setActive(Math.max(0, index));
         setOpen(true);
     };

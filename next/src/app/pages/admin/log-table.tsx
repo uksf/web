@@ -108,5 +108,5 @@ export function LogBody<T>({ logs, children }: { logs: LogQuery<T>; children: (r
 
 export function CopyEntry({ text, children }: { text: string; children?: ReactNode }) {
     const [copied, setCopied] = useState(false);
-    return <>{children ? <div className="lx">{children}</div> : null}<button type="button" className="icb lcopy" aria-label={copied ? 'Copied' : 'Copy entry'} onClick={() => void navigator.clipboard?.writeText(text).then(() => setCopied(true))}><i className="mi">{copied ? 'check' : 'content_copy'}</i></button></>;
+    return <>{children ? <div className="lx">{children}</div> : null}<button type="button" className="icb lcopy" aria-label={copied ? 'Copied' : 'Copy entry'} onClick={() => void navigator.clipboard?.writeText(text).then(() => setCopied(true))} onPointerLeave={() => setCopied(false)} onBlur={() => setCopied(false)}><i className="mi">{copied ? 'check' : 'content_copy'}</i></button></>;
 }

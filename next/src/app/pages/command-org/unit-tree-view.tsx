@@ -31,7 +31,7 @@ export function UnitTreeView({ units, selected, canDrag, phone, onSelect, onMove
                     event.preventDefault();
                     if (next) onMove(next);
                 }}><i className="mi dg">drag_indicator</i></button> : <span className="lf" style={{ width: 13 }} />}
-            {parent ? <button type="button" className="tg" aria-label={`${open ? 'Collapse' : 'Expand'} ${node.name}`} aria-expanded={open} onClick={() => toggle(node.id)}><Chevron open={open} side /></button> : <span className="lf" />}
+            {parent ? <button type="button" className="tg" aria-label={`${open ? 'Collapse' : 'Expand'} ${node.name}`} data-tip={open ? 'Collapse' : 'Expand'} aria-expanded={open} onClick={() => toggle(node.id)}><Chevron open={open} side /></button> : <span className="lf" />}
             <button type="button" className="nb" aria-current={selected === node.id ? 'true' : undefined} onClick={() => onSelect(unit)}><span>{node.name}</span>{phone ? <i className="mi ch" aria-hidden="true">chevron_right</i> : null}</button>
             {showDrop && dragged ? <><span className="u7line" style={depth(unit.depth)} /><span className="u7drag"><i className="mi">drag_indicator</i>{dragged.node.name}</span><span className="u7tip">Move into <b>{move.parentName}</b>{move.after ? `, after ${move.after}` : ', first'}</span></> : null}
         </div>{parent ? <Expand open={open}>{renderUnits(node.id)}</Expand> : null}</Fragment>;

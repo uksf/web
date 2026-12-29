@@ -18,19 +18,21 @@ function useOpen() {
     return { open, toggle: (id: string) => setOpen(open === id ? undefined : id) };
 }
 
-type Card = { title: ReactNode; lead?: ReactNode; detail?: (open: boolean) => ReactNode };
+type Card = { title: ReactNode; lead?: ReactNode; detail: (open: boolean) => ReactNode };
 
 function PhoneLog<T extends BasicLog>({ logs, chips, card }: { logs: LogQuery<T>; chips?: [string, string, string][]; card: (row: T) => Card }) {
     const { open, toggle } = useOpen();
     return <><FilterField value={logs.typed} onChange={logs.setTyped} />{chips ? <div className="atb"><Chips items={chips} selected={logs.chips} onToggle={logs.toggleChip} /></div> : null}<LogBody logs={logs}>{rows => <div className="pn lt">{rows.map(row => {
         const isOpen = row.id === open;
         const { title, lead, detail } = card(row);
-        return <Glide open={isOpen} className="lgx" key={row.id}><button type="button" className={isOpen ? 'qr op' : 'qr'} aria-expanded={isOpen} onClick={() => toggle(row.id)}><span className="w"><b>{title}</b><span className="mono">{shortDate(row.timestamp)}</span></span><p>{lead}<span data-feedback-secret>{row.message}</span></p></button>{detail?.(isOpen)}</Glide>;
+        return <Glide open={isOpen} className="lgx" key={row.id}><button type="button" className={isOpen ? 'qr op' : 'qr'} aria-expanded={isOpen} onClick={() => toggle(row.id)}><span className="w"><b>{title}</b><span className="mono">{shortDate(row.timestamp)}</span></span><p>{lead}<span data-feedback-secret>{row.message}</span></p></button>{detail(isOpen)}</Glide>;
     })}</div>}</LogBody><LogPager logs={logs} phone /></>;
 }
 
+const auditText = (row: AuditLog) => `${fullStamp(row.timestamp)}\t${row.who}\t${row.message}`;
+
 function PhoneAudit() {
-    return <PhoneLog logs={useLogs<AuditLog>('/logging/audit')} card={row => ({ title: row.who })} />;
+    return <PhoneLog logs={useLogs<AuditLog>('/logging/audit')} card={row => ({ title: row.who, detail: () => <CopyEntry text={auditText(row)} /> })} />;
 }
 
 function AuditList() {
@@ -43,7 +45,7 @@ function AuditList() {
         const isOpen = row.id === open;
         const time = tablet ? shortDate(row.timestamp) : fullStamp(row.timestamp);
         const line = <button type="button" className={['lrow s32', tablet ? 'lr t8' : 'lr', isOpen ? 'op' : ''].filter(Boolean).join(' ')} style={columns(template)} aria-expanded={isOpen} onClick={() => toggle(row.id)}><span><span className="mono">{time}</span></span><span>{row.who}</span><span data-feedback-secret className={isOpen ? 'wr' : undefined}>{row.message}</span></button>;
-        return <Glide open={isOpen} className="lgx" key={row.id}>{line}<CopyEntry text={`${fullStamp(row.timestamp)}\t${row.who}\t${row.message}`} /></Glide>;
+        return <Glide open={isOpen} className="lgx" key={row.id}>{line}<CopyEntry text={auditText(row)} /></Glide>;
     })}</LogBody><LogPager logs={logs} /></div></>;
 }
 
@@ -89,20 +91,22 @@ function Level({ row }: { row: BasicLog }) {
     return <span className="mlv" style={tone(levelColour[level])}>{level}</span>;
 }
 
+const basicText = (row: BasicLog) => `${fullStamp(row.timestamp)}\t${levelNames[row.level] ?? 'INFO'}\t${row.message}`;
+
 export function LogsPage() {
     const layout = useLayout();
     const logs = useLogs<BasicLog>('/logging/basic', { url: 'levels', api: 'levels', all: 4 });
     const { open, toggle } = useOpen();
     const tablet = layout === 'tablet';
     const template = tablet ? '112px 64px minmax(0,1fr)' : '184px 90px minmax(0,1fr)';
-    if (layout === 'phone') return <AdminPage tab="Logs"><PhoneLog logs={logs} chips={levelChips} card={row => ({ title: <Level row={row} /> })} /></AdminPage>;
+    if (layout === 'phone') return <AdminPage tab="Logs"><PhoneLog logs={logs} chips={levelChips} card={row => ({ title: <Level row={row} />, detail: () => <CopyEntry text={basicText(row)} /> })} /></AdminPage>;
     return <AdminPage tab="Logs"><Toolbar logs={logs} chips={levelChips} /><div className="pn lt list-rows"><Header template={template} names={['Time', 'Level', 'Message']} tablet={tablet} /><LogBody logs={logs}>{rows => rows.map(row => {
         const isOpen = row.id === open;
         const time = <span><span className="mono">{tablet ? shortDate(row.timestamp) : fullStamp(row.timestamp)}</span></span>;
         const chip = <span><Level row={row} /></span>;
         const message = <span data-feedback-secret className={isOpen ? 'wr' : undefined}>{row.message}</span>;
         const line = <button type="button" className={['lrow s32 lr', tablet ? 't8' : '', isOpen ? 'op' : ''].filter(Boolean).join(' ')} style={columns(template)} aria-expanded={isOpen} onClick={() => toggle(row.id)}>{time}{chip}{message}</button>;
-        return <Glide open={isOpen} className="lgx" key={row.id}>{line}<CopyEntry text={`${fullStamp(row.timestamp)}\t${levelNames[row.level] ?? 'INFO'}\t${row.message}`} /></Glide>;
+        return <Glide open={isOpen} className="lgx" key={row.id}>{line}<CopyEntry text={basicText(row)} /></Glide>;
     })}</LogBody>{logs.result.data?.data.length ? <LogPager logs={logs} /> : null}</div></AdminPage>;
 }
 
@@ -114,6 +118,8 @@ function Event({ row }: { row: DiscordLog }) {
     return <span className="mlv" style={tone(colour)}>{event}</span>;
 }
 
+const discordText = (row: DiscordLog) => `${fullStamp(row.timestamp)}\t${row.instigatorName}\t${row.message}`;
+
 export function DiscordPage() {
     const layout = useLayout();
     const logs = useLogs<DiscordLog>('/logging/discord', { url: 'events', api: 'eventTypes', all: 5 });
@@ -121,13 +127,13 @@ export function DiscordPage() {
     const tablet = layout === 'tablet';
     const template = tablet ? '112px 92px 104px minmax(0,1fr)' : '184px 130px 130px 180px minmax(0,1fr)';
     const names = tablet ? ['Time', 'Event', 'Instigator', 'Message'] : ['Time', 'Event', 'Instigator', 'Instigator ID', 'Message'];
-    if (layout === 'phone') return <AdminPage tab="Discord"><PhoneLog logs={logs} chips={discordChips} card={row => ({ title: row.instigatorName, lead: <><Event row={row} /> </> })} /></AdminPage>;
+    if (layout === 'phone') return <AdminPage tab="Discord"><PhoneLog logs={logs} chips={discordChips} card={row => ({ title: row.instigatorName, lead: <><Event row={row} /> </>, detail: () => <CopyEntry text={discordText(row)} /> })} /></AdminPage>;
     return <AdminPage tab="Discord"><Toolbar logs={logs} chips={discordChips} /><div className="pn lt list-rows"><Header template={template} names={names} tablet={tablet} /><LogBody logs={logs}>{rows => rows.map(row => {
         const label = <span><Event row={row} /></span>;
         const isOpen = row.id === open;
         const message = <span data-feedback-secret className={isOpen ? 'wr' : undefined}>{row.message}</span>;
         const time = <span><span className="mono">{tablet ? shortDate(row.timestamp) : fullStamp(row.timestamp)}</span></span>;
         const line = <button type="button" className={['lrow s32 lr', tablet ? 't8' : '', isOpen ? 'op' : ''].filter(Boolean).join(' ')} style={columns(template)} aria-expanded={isOpen} onClick={() => toggle(row.id)}>{time}{label}<span>{row.instigatorName}</span>{tablet ? null : <span><span className="mono">{row.instigatorId}</span></span>}{message}</button>;
-        return <Glide open={isOpen} className="lgx" key={row.id}>{line}<CopyEntry text={`${fullStamp(row.timestamp)}\t${row.instigatorName}\t${row.message}`} /></Glide>;
+        return <Glide open={isOpen} className="lgx" key={row.id}>{line}<CopyEntry text={discordText(row)} /></Glide>;
     })}</LogBody>{logs.result.data?.data.length ? <LogPager logs={logs} /> : null}</div></AdminPage>;
 }
