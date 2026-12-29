@@ -103,8 +103,8 @@ test('update training removes held records', async ({ page }) => {
     const { sent } = await openRequests(page);
     await open(page, 'Update training');
     await chips(page, 'Members', ['LCpl.Fairbairn.G', 'Pte.Ellingham.O']);
-    await chips(page, 'Training', ['Night Vision']);
     await dialog(page).getByRole('radio', { name: 'Remove' }).click();
+    await chips(page, 'Training', ['Night Vision']);
     await expect(submit(page)).toHaveText('Remove 2 training records');
     await submit(page).click();
     await expect(dialog(page)).toHaveCount(0);

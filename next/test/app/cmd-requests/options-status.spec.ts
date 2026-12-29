@@ -8,7 +8,7 @@ test('recipient and role lookup failures are visible and retryable', async ({ pa
     let rolesFail = true;
     const extra = [
         http.get(`${apiUrl}/accounts/members`, () => membersFail ? HttpResponse.json({ error: 'Members unavailable', statusCode: 400 }, { status: 400 }) : HttpResponse.json([{ id: 'ellingham', displayName: 'Pte.Ellingham.O' }])),
-        http.get(`${apiUrl}/roles`, () => rolesFail ? HttpResponse.json({ error: 'Roles unavailable', statusCode: 400 }, { status: 400 }) : HttpResponse.json({ roles: [{ name: 'Rifleman' }] }))
+        http.get(`${apiUrl}/roles`, () => rolesFail ? HttpResponse.json({ error: 'Roles unavailable', statusCode: 400 }, { status: 400 }) : HttpResponse.json({ roles: [{ name: 'Signaller' }] }))
     ];
     await openRequests(page, {}, { extra });
     await page.getByRole('button', { name: 'New request' }).click();
@@ -23,8 +23,8 @@ test('recipient and role lookup failures are visible and retryable', async ({ pa
     await dialog.getByRole('button', { name: 'Retry Roles' }).click();
     await dialog.getByRole('combobox', { name: 'Recipients' }).fill('Pte.Ellingham.O');
     await page.getByRole('option', { name: 'Pte.Ellingham.O' }).click();
-    await dialog.getByRole('combobox', { name: 'New role' }).fill('Rifleman');
-    await page.getByRole('option', { name: 'Rifleman' }).click();
+    await dialog.getByRole('combobox', { name: 'New role' }).fill('Signaller');
+    await page.getByRole('option', { name: 'Signaller' }).click();
     await dialog.getByLabel('Reason').fill('Assignment');
     await expect(dialog.locator('button[type=submit]')).toBeEnabled();
 });

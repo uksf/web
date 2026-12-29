@@ -9,4 +9,6 @@
 .ui-combo-list [role=option] { padding: 8px; border-radius: 4px; cursor: pointer; }
 .ui-combo-list [role=option].on { background: var(--fill-quiet); }
 .ui-combo-list [role=option][aria-selected=true] { color: var(--gold); }
+.ui-combo-list [role=option][aria-disabled=true] { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--quiet); cursor: not-allowed; }
+.ui-combo-list [role=option] small { flex: none; margin-block: -4px; font-size: 12px; }
 .ui-combo-none { padding: 8px; color: var(--quiet); }

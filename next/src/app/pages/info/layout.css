@@ -64,7 +64,6 @@
 .info-docs{flex-direction:row;gap:0;flex:1 1 0;min-height:0}
 .info-docs .tr{align-self:stretch;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,240,210,.22) transparent}
 .info-docs .rd{min-height:0;align-items:flex-start;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,240,210,.22) transparent}
-.info-docs .rd>.rc:has(.art2){margin-bottom:36px}
 .info-docs .rd .toc{position:sticky;left:auto;top:30px;flex:none;margin:30px -222px 0 -16px}
 .info .tf,.info .td{position:relative;padding-left:calc(8px + var(--d,0) * 18px)}
 .info .td{padding-left:calc(44px + var(--d,0) * 18px)}
@@ -88,7 +87,17 @@
 .info .art2 .dt .crumb{font-size:12px}
 .info .art2 .dt h1{margin:0;font-size:18px;font-weight:700;letter-spacing:0;line-height:1.3;color:var(--text)}
 .info .art2 .dm :is(.gb,.gd){flex:none;height:36px}
-.info .art2 .rich-text-toolbar{position:sticky;top:0;z-index:2;background:var(--panel-2)}
+.info .art2 .dhd{border-bottom:1px solid var(--hairline)}
+.info .art2 .dhd .dm{border:0;margin:0}
+.info .art2 .rich-text-toolbar{margin:0 -8px 8px;padding:0;background:none;box-shadow:none}
+.info-docs .rd:has(.art2){overflow:hidden}
+.info-docs .rd>.rc:has(.art2){display:flex;max-height:100%;margin:0;padding:0;overflow:hidden}
+.info-docs .art2{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.info-docs .art2 .dhd{flex:none;padding:20px 40px 0}
+.info-docs .art2 .dbd{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:22px 40px 36px;scrollbar-width:thin;scrollbar-color:rgba(255,240,210,.22) transparent}
+.info-docs-phone .art2 .dhd{position:sticky;top:-18px;z-index:2;margin:0 -16px 16px;padding:8px 16px 0;background:var(--bg)}
+.info-docs-phone .art2 .dhd .dm{padding-bottom:10px}
+.info-docs-phone .art2 .rich-text-toolbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .info .rich-text-editor.ro .ql-editor{cursor:default}
 .info .rd>.app-state{flex:1}
 .info .rd .rc>.emp{min-height:calc(100vh - 200px)}

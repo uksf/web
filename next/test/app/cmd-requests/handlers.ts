@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { http, HttpResponse, type RequestHandler } from 'msw';
 import { apiUrl, mockApi, type MockOptions } from '../mock-api';
-import { heldTraining, history, historyTotal, memberUnits, members, myRequests, otherRequests, ranks, roles, trainings, units } from './fixtures';
+import { heldTraining, history, historyTotal, memberUnits, members, myRequests, otherRequests, ranks, roles, roster, trainings, units } from './fixtures';
 
 export type Sent = { method: string; path: string; body: unknown };
 
@@ -36,6 +36,8 @@ export function requestHandlers(sent: Sent[], mock: RequestsMock = {}): RequestH
         http.post(`${apiUrl}/commandrequests/create/:kind`, ({ request }) => record(request)),
         http.patch(`${apiUrl}/accounts/training`, ({ request }) => record(request)),
         http.get(`${apiUrl}/accounts/members`, () => HttpResponse.json(members)),
+        http.get(`${apiUrl}/accounts/roster`, () => HttpResponse.json(roster)),
+        http.get(`${apiUrl}/accounts/:id`, ({ params }) => params.id === 'training' ? undefined : HttpResponse.json({ id: params.id, attachedTroop: params.id === 'holloway' ? 'boat' : null })),
         http.get(`${apiUrl}/ranks`, () => HttpResponse.json(ranks)),
         http.get(`${apiUrl}/roles`, () => HttpResponse.json(roles)),
         http.get(`${apiUrl}/trainings`, () => HttpResponse.json(trainings)),

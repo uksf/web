@@ -45,9 +45,13 @@ export const members = [
     { id: 'fenwick', displayName: 'Pte.Fenwick.C' }, { id: 'gallagher', displayName: 'Pte.Gallagher.S' }
 ];
 
+export const roster = [
+    { id: 'ellingham', rank: 'Private', roleAssignment: 'Rifleman' }, { id: 'dunmore', rank: 'Private', roleAssignment: 'Combat Medic' }, { id: 'kowalski', rank: 'Private', roleAssignment: '' },
+    { id: 'fairbairn', rank: 'Lance Corporal', roleAssignment: 'Rifleman' }, { id: 'wren', rank: 'Private', roleAssignment: 'Rifleman' }, { id: 'holloway', rank: 'Sergeant', roleAssignment: 'Rifleman' }
+];
 export const ranks = [{ name: 'Sergeant', abbreviation: 'Sgt' }, { name: 'Corporal', abbreviation: 'Cpl' }, { name: 'Lance Corporal', abbreviation: 'LCpl' }, { name: 'Private', abbreviation: 'Pte' }];
 export const roles = { roles: [{ name: 'Rifleman' }, { name: 'Section 2IC' }, { name: 'Combat Medic' }] };
-export const units = [{ id: 'boat', name: 'Boat Troop', chainOfCommand: {} }, { id: 'air', name: 'Air Troop', chainOfCommand: {} }, { id: 'reserves', name: 'Reserves', chainOfCommand: {} }];
+export const units = [{ id: 'boat', name: 'Boat Troop', chainOfCommand: {} }, { id: 'air', name: 'Air Troop', chainOfCommand: {} }, { id: 'reserves', name: 'Reserves', members: ['wren'], chainOfCommand: {} }];
 export const memberUnits = [{ id: 'sfm', name: 'SFM', chainOfCommand: { first: 'other' } }, { id: 'pathfinders', name: 'Pathfinders', chainOfCommand: {} }];
 export const trainings = [{ id: 'fastrope', name: 'Fast Rope Qualified' }, { id: 'nv', name: 'Night Vision' }, { id: 'medic', name: 'Combat Medic' }];
 export const heldTraining: Record<string, string[]> = { ellingham: ['nv'], fairbairn: ['fastrope', 'nv'] };

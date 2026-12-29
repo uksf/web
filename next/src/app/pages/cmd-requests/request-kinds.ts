@@ -32,7 +32,9 @@ export const valueLabel: Partial<Record<RequestKind, string>> = { rank: 'New ran
 
 type BasicAccount = { id: string; displayName: string };
 type Rank = { name: string; abbreviation: string };
-type Unit = { id: string; name: string; chainOfCommand?: { first?: string; second?: string; third?: string; nco?: string } };
+type Unit = { id: string; name: string; members?: string[]; chainOfCommand?: { first?: string; second?: string; third?: string; nco?: string } };
+
+type RosterAccount = { id: string; rank: string; roleAssignment: string };
 
 const toOptions = (accounts: BasicAccount[] | undefined): Option[] => (accounts ?? []).map(account => ({ value: account.id, label: account.displayName }));
 const unitOptions = (units: Unit[] | undefined): Option[] => (units ?? []).map(unit => ({ value: unit.id, label: unit.name }));
@@ -42,7 +44,38 @@ export function useMembers(reverse = false) {
     return { options: toOptions(query.data), check: { name: 'Recipients', query } };
 }
 
+type Holders = (value: string) => string[];
+
+export function useHolders(kind: RequestKind) {
+    const byRoster = kind === 'rank' || kind === 'role';
+    const roster = useApiQuery<RosterAccount[]>(byRoster ? '/accounts/roster' : null);
+    const units = useApiQuery<Unit[]>(kind === 'transfer' ? '/units' : null);
+    const held = (account: RosterAccount) => kind === 'rank' ? account.rank : account.roleAssignment || 'None';
+    const holders: Holders = value => byRoster
+        ? (roster.data ?? []).filter(account => held(account) === value).map(account => account.id)
+        : units.data?.find(unit => unit.id === value)?.members ?? [];
+    return { holders, checks: byRoster ? [{ name: 'Current ranks and roles', query: roster }] : [] };
+}
+
+const heldNoun: Partial<Record<RequestKind, string>> = { rank: 'rank', role: 'role', transfer: 'unit' };
+
+export function blockHeld(kind: RequestKind, options: Option[], recipients: string[], members: Option[], holders: Holders): Option[] {
+    return options.map(option => {
+        const having = holders(option.value).filter(id => recipients.includes(id));
+        if (!having.length) return option;
+        if (recipients.length === 1) return { ...option, blocked: `Current ${heldNoun[kind]}` };
+        return { ...option, blocked: having.length === 1 ? `${members.find(member => member.value === having[0])?.label ?? 'One recipient'} has this` : `${having.length} recipients have this` };
+    });
+}
+
+export function blockHolders(kind: RequestKind, members: Option[], value: string, holders: Holders): Option[] {
+    if (!value) return members;
+    const having = new Set(holders(value));
+    return members.map(member => having.has(member.value) ? { ...member, blocked: `Already has this ${heldNoun[kind]}` } : member);
+}
+
 export function useValueOptions(kind: RequestKind, recipient: string) {
+    const account = useApiQuery<{ attachedTroop?: string | null }>(kind === 'medic' && recipient ? `/accounts/${recipient}` : null);
     const ranks = useApiQuery<Rank[]>(kind === 'rank' ? '/ranks' : null);
     const roles = useApiQuery<{ roles: { name: string }[] }>(kind === 'role' ? '/roles' : null);
     const units = useApiQuery<Unit[]>(kind === 'transfer' ? '/units' : kind === 'medic' ? '/units?filter=combat' : kind === 'position' && recipient ? `/units?accountId=${recipient}` : null);
@@ -51,7 +84,12 @@ export function useValueOptions(kind: RequestKind, recipient: string) {
     if (kind === 'rank') return { options: [...(ranks.data ?? [])].reverse().map(rank => ({ value: rank.name, label: rank.name })), checks: [{ name: 'Ranks', query: ranks }] };
     if (kind === 'role') return { options: [{ value: 'None', label: 'None' }, ...(roles.data?.roles ?? []).map(role => ({ value: role.name, label: role.name }))], checks: [{ name: 'Roles', query: roles }] };
     if (kind === 'removal') return { options: recipient ? unitOptions([...(auxiliary.data ?? []), ...(secondary.data ?? [])]) : [], checks: recipient ? [{ name: 'Auxiliary units', query: auxiliary }, { name: 'Secondary units', query: secondary }] : [] };
-    if (kind === 'medic') return { options: [{ value: '', label: 'None' }, ...unitOptions(units.data)], checks: [{ name: 'Units', query: units }] };
+    if (kind === 'medic') {
+        const attached = account.data?.attachedTroop ?? '';
+        const blocked = attached ? 'Current troop' : 'Not attached';
+        const options = [{ value: '', label: 'None' }, ...unitOptions(units.data)].map(option => account.data && option.value === attached ? { ...option, blocked } : option);
+        return { options, checks: [{ name: 'Units', query: units }, ...(recipient ? [{ name: 'Current troop', query: account }] : [])] };
+    }
     if (kind === 'discharge' || (kind === 'position' && !recipient)) return { options: [], checks: [] };
     return { options: unitOptions(units.data), checks: [{ name: 'Units', query: units }] };
 }
@@ -63,5 +101,6 @@ export function usePositions(recipient: string, unitId: string): Option[] {
     const chain = unit.chainOfCommand ?? {};
     const held = (id: string | undefined) => !!id && id === recipient;
     const positions = [['1iC', chain.first], ['2iC', chain.second], ['3iC', chain.third], ['NCOiC', chain.nco]] as const;
-    return [{ value: 'None', label: 'None' }, ...positions.filter(([, id]) => !held(id)).map(([name]) => ({ value: name, label: name }))];
+    const holdsNone = !positions.some(([, id]) => held(id));
+    return [{ value: 'None', label: 'None', blocked: holdsNone ? 'Holds no position' : undefined }, ...positions.map(([name, id]) => ({ value: name, label: name, blocked: held(id) ? 'Current position' : undefined }))];
 }

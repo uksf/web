@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { Combobox } from '../../../ui/combobox';
 import { ChipPicker, type Option } from './chip-picker';
 import { OptionsStatus, optionsLoading, optionsReady } from './options-status';
-import { createPath, multiRecipient, useMembers, usePositions, useValueOptions, valueLabel, type RequestKind } from './request-kinds';
+import { blockHeld, blockHolders, createPath, multiRecipient, useHolders, useMembers, usePositions, useValueOptions, valueLabel, type RequestKind } from './request-kinds';
 import { useSend, type Call } from './send';
 
 export type FooterState = { formId: string; disabled: boolean; pending: boolean; label: string; danger: boolean };
@@ -31,15 +31,18 @@ export function RequestForm({ kind, memberIds, onDone, footer }: { kind: Exclude
     const members = useMembers(kind === 'discharge');
     const values = useValueOptions(kind, recipient);
     const positions = usePositions(kind === 'position' ? recipient : '', value);
+    const { holders, checks: holderChecks } = useHolders(kind);
     const { pending, send } = useSend(onDone);
     const targets = multi ? recipients : recipient ? [recipient] : [];
     const needsValue = kind !== 'discharge' && kind !== 'medic';
-    const checks = [members.check, ...values.checks];
+    const choices: Option[] = multi ? blockHeld(kind, values.options, recipients, members.options, holders) : values.options;
+    const chosen = choices.find(option => option.value === value);
+    const allowed = !chosen?.blocked && !positions.find(option => option.value === secondary)?.blocked;
+    const checks = [members.check, ...values.checks, ...holderChecks];
     const loadingMembers = optionsLoading([members.check]);
-    const loadingValues = optionsLoading(values.checks);
-    const followsRecipient = kind === 'position' || kind === 'removal';
+    const loadingValues = optionsLoading([...values.checks, ...holderChecks]);
     const waitingForRecipient = !targets.length ? 'recipient' : undefined;
-    const ready = optionsReady(checks) && targets.length > 0 && (!needsValue || !!value) && (kind !== 'position' || !!secondary) && !!reason.trim();
+    const ready = optionsReady(checks) && targets.length > 0 && allowed && (!needsValue || !!value) && (kind !== 'position' || !!secondary) && !!reason.trim();
     const formId = `cmdreq-form-${kind}`;
     const submit = async (event: FormEvent) => {
         event.preventDefault();
@@ -51,12 +54,12 @@ export function RequestForm({ kind, memberIds, onDone, footer }: { kind: Exclude
         if (multi) setRecipients(left);
         else setRecipient(left[0] ?? '');
     };
-    const pickRecipient = (next: string) => { setRecipient(next); if (followsRecipient) { setValue(''); setSecondary(''); } };
+    const pickRecipient = (next: string) => { setRecipient(next); setValue(''); setSecondary(''); };
     const label = kind === 'discharge' ? 'Submit discharge request' : targets.length > 1 ? `Submit ${targets.length} requests` : 'Submit request';
     return <>
         <form id={formId} className="frm" onSubmit={submit} aria-label={kind}>
-            {multi ? <ChipPicker label="Recipients" placeholder="Add recipient" options={members.options} loading={loadingMembers} value={recipients} onChange={setRecipients} /> : <Pick label="Recipient" options={members.options} loading={loadingMembers} value={recipient} onChange={pickRecipient} />}
-            {kind !== 'discharge' ? <Pick label={valueLabel[kind]!} options={values.options} loading={loadingValues} value={value} optional={kind === 'medic'} waitingFor={waitingForRecipient} onChange={next => { setValue(next); setSecondary(''); }} /> : null}
+            {multi ? <ChipPicker label="Recipients" placeholder="Add recipient" options={blockHolders(kind, members.options, value, holders)} loading={loadingMembers} value={recipients} onChange={setRecipients} /> : <Pick label="Recipient" options={members.options} loading={loadingMembers} value={recipient} onChange={pickRecipient} />}
+            {kind !== 'discharge' ? <Pick label={valueLabel[kind]!} options={choices} loading={loadingValues} value={value} optional={kind === 'medic' && !choices[0]?.blocked} waitingFor={waitingForRecipient} onChange={next => { setValue(next); setSecondary(''); }} /> : null}
             {kind === 'position' ? <Pick label="Position" options={positions} loading={loadingValues} value={secondary} waitingFor={waitingForRecipient ?? (value ? undefined : 'unit')} onChange={setSecondary} /> : null}
             <OptionsStatus checks={checks} />
             <div className="cf"><label htmlFor={`${formId}-reason`}>Reason</label><textarea id={`${formId}-reason`} className="rsx" placeholder="Why is this needed?" value={reason} onChange={event => setReason(event.target.value)} /></div>

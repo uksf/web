@@ -1,7 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import type Quill from 'quill';
 import type { Op } from 'quill';
-import { ToolbarButtons } from '../../../ui/rich-text-editor';
 
 type Ops = { ops: Op[] };
 
@@ -33,12 +32,11 @@ async function mount(host: HTMLDivElement, toolbar: HTMLDivElement | null, text:
     ready(editor);
 }
 
-export function DocEditor({ text, editing, saving, onChange }: { text: string; editing: boolean; saving: boolean; onChange: (text: string) => void }) {
+export function DocEditor({ toolbar, text, editing, saving, onChange }: { toolbar: RefObject<HTMLDivElement | null>; text: string; editing: boolean; saving: boolean; onChange: (text: string) => void }) {
     const host = useRef<HTMLDivElement>(null);
     const instance = useRef<Quill | null>(null);
     const locked = useRef(saving);
     locked.current = saving;
-    const toolbar = useRef<HTMLDivElement>(null);
     const change = useRef(onChange);
     change.current = onChange;
     useEffect(() => {
@@ -49,10 +47,7 @@ export function DocEditor({ text, editing, saving, onChange }: { text: string; e
             editor.enable(editing && !locked.current);
         }, () => disposed);
         return () => { disposed = true; instance.current = null; element?.replaceChildren(); element?.classList.remove('ql-container', 'ql-disabled'); toolbar.current?.classList.remove('ql-toolbar'); };
-    }, [editing, text]);
+    }, [editing, text, toolbar]);
     useEffect(() => { instance.current?.enable(editing && !saving); }, [editing, saving]);
-    return <>
-                {editing ? <div className="rich-text-toolbar" ref={toolbar} inert={saving}><ToolbarButtons /></div> : null}
-        <div className={`rich-text-editor${editing ? '' : ' ro'}`} ref={host} data-testid="document-content" />
-    </>;
+    return <div className={`rich-text-editor${editing ? '' : ' ro'}`} ref={host} data-testid="document-content" />;
 }
