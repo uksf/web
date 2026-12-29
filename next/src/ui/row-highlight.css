@@ -32,44 +32,43 @@
 }
 
 :is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow:is(.on, .op, .act),
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.loa-item, .lgx):is(.on, :has(> .op)) > :is(.lrow:not(.tile), .p4gr, .qstrip, .qr) {
+:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.loa-item.on, .lgx:has(> .op)) > :is(.lrow:not(.tile), .p4gr, .qstrip, .qr) {
     border-block-color: transparent !important;
 }
 
 :is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow:is(.on, .op, .act) + :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl),
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.loa-item, .lgx):is(.on, :has(> .op)) + :is(.loa-item, .lgx) > :is(.lrow:not(.tile), .p4gr, .qstrip, .qr) {
+:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.loa-item.on, .lgx:has(> .op)) + :is(.loa-item, .lgx) > :is(.lrow:not(.tile), .p4gr, .qstrip, .qr) {
     border-top-color: transparent !important;
 }
 
 :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl):has(+ .lrow:is(.on, .op, .act)),
 :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl):has(+ .xp > .lrow:is(.on, .op, .act):first-child),
 :is(.app-shell, .cmdreq-layer, .app-command-layer) .row-box:has(+ .row-box > .lrow:is(.on, .op, .act):first-child) > :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl):last-child,
-:is(.app-shell, .cmdreq-layer, .app-command-layer) .xp:has(+ .lrow:is(.on, .op, .act)) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl):last-child,
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.loa-item, .lgx):has(+ .loa-item.on) > :is(.lrow:not(.tile), .p4gr, .qstrip, .qr),
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.loa-item, .lgx):has(+ .lgx > .op) > :is(.lrow:not(.tile), .p4gr, .qstrip, .qr) {
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .xp:has(+ .lrow:is(.on, .op, .act)) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl):last-child:not(.xp:has(+ .lrow:is(.on, .op, .act)) .xp:not(:last-child) *),
+:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.loa-item, .lgx):has(+ .loa-item.on, + .lgx > .op) > :is(.lrow:not(.tile), .p4gr, .qstrip, .qr) {
     border-bottom-color: transparent !important;
 }
 
 @media (hover: hover) {
-    :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.list-rows .lrow, a.lrow, button.lrow, .m7u, .kr:not(.kh, .top, .add), .p1tr:not(.p1th), .p1pr, .rcr:not(.h), button.lc-r, .p4gr, .qstrip, a.cl):hover,
-    :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.loa-item, .lgx):hover > :is(.lrow:not(.tile), .p4gr, .qstrip, .qr) {
+    :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.list-rows .lrow, a.lrow, button.lrow, .m7u, .kr:not(.kh, .top, .add), .p1tr:not(.p1th), .p1pr, .rcr:not(.h), button.lc-r, a.cl):hover,
+    :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lgx, .loa-item.on, .loa-item:has(> button.lrow, .qname)):hover > :is(.lrow:not(.tile), .p4gr, .qstrip, .qr) {
         border-block-color: transparent !important;
     }
 
-    :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.list-rows .lrow, a.lrow, button.lrow, .m7u, .kr:not(.kh, .top, .add), .p1tr:not(.p1th), .p1pr, .rcr:not(.h), button.lc-r, .p4gr, .qstrip, a.cl):hover + :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl),
-    :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.loa-item, .lgx):hover + :is(.loa-item, .lgx) > :is(.lrow:not(.tile), .p4gr, .qstrip, .qr) {
+    :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.list-rows .lrow, a.lrow, button.lrow, .m7u, .kr:not(.kh, .top, .add), .p1tr:not(.p1th), .p1pr, .rcr:not(.h), button.lc-r, a.cl):hover + :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl),
+    :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lgx, .loa-item.on, .loa-item:has(> button.lrow, .qname)):hover + :is(.loa-item, .lgx) > :is(.lrow:not(.tile), .p4gr, .qstrip, .qr) {
         border-top-color: transparent !important;
     }
 
-    :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl):has(+ :is(.list-rows .lrow, a.lrow, button.lrow, .m7u, .kr:not(.kh, .top, .add), .p1tr:not(.p1th), .p1pr, .rcr:not(.h), button.lc-r, .p4gr, .qstrip, a.cl):hover),
-    :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl):has(+ .xp > :is(.list-rows .lrow, a.lrow, button.lrow, .m7u, .kr:not(.kh, .top, .add), .p1tr:not(.p1th), .p1pr, .rcr:not(.h), button.lc-r, .p4gr, .qstrip, a.cl):hover:first-child),
-    :is(.app-shell, .cmdreq-layer, .app-command-layer) .row-box:has(+ .row-box > :is(.list-rows .lrow, a.lrow, button.lrow, .m7u, .kr:not(.kh, .top, .add), .p1tr:not(.p1th), .p1pr, .rcr:not(.h), button.lc-r, .p4gr, .qstrip, a.cl):hover:first-child) > :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl):last-child,
-    :is(.app-shell, .cmdreq-layer, .app-command-layer) .xp:has(+ :is(.list-rows .lrow, a.lrow, button.lrow, .m7u, .kr:not(.kh, .top, .add), .p1tr:not(.p1th), .p1pr, .rcr:not(.h), button.lc-r, .p4gr, .qstrip, a.cl):hover) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl):last-child,
-    :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.loa-item, .lgx):has(+ :is(.loa-item, .lgx):hover) > :is(.lrow:not(.tile), .p4gr, .qstrip, .qr) {
+    :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl):has(+ :is(.list-rows .lrow, a.lrow, button.lrow, .m7u, .kr:not(.kh, .top, .add), .p1tr:not(.p1th), .p1pr, .rcr:not(.h), button.lc-r, a.cl):hover),
+    :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl):has(+ .xp > :is(.list-rows .lrow, a.lrow, button.lrow, .m7u, .kr:not(.kh, .top, .add), .p1tr:not(.p1th), .p1pr, .rcr:not(.h), button.lc-r, a.cl):hover:first-child),
+    :is(.app-shell, .cmdreq-layer, .app-command-layer) .row-box:has(+ .row-box > :is(.list-rows .lrow, a.lrow, button.lrow, .m7u, .kr:not(.kh, .top, .add), .p1tr:not(.p1th), .p1pr, .rcr:not(.h), button.lc-r, a.cl):hover:first-child) > :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl):last-child,
+    :is(.app-shell, .cmdreq-layer, .app-command-layer) .xp:has(+ :is(.list-rows .lrow, a.lrow, button.lrow, .m7u, .kr:not(.kh, .top, .add), .p1tr:not(.p1th), .p1pr, .rcr:not(.h), button.lc-r, a.cl):hover) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl):last-child:not(.xp:has(+ :is(.list-rows .lrow, a.lrow, button.lrow, .m7u, .kr:not(.kh, .top, .add), .p1tr:not(.p1th), .p1pr, .rcr:not(.h), button.lc-r, a.cl):hover) .xp:not(:last-child) *),
+    :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.loa-item, .lgx):has(+ .lgx:hover, + .loa-item.on:hover, + .loa-item:hover > button.lrow, + .loa-item:hover .qname) > :is(.lrow:not(.tile), .p4gr, .qstrip, .qr) {
         border-bottom-color: transparent !important;
     }
 
-    :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.list-rows .lrow, a.lrow, button.lrow, .p4gr:has(.qname), .qstrip:has(.qname), .m7u, .kr:not(.kh, .top, .add, :has(input)), .p1tr:not(.p1th), .p1pr, .rcr:not(.h), button.lc-r, .loa-item.on, .lgx, a.cl):hover {
+    :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.list-rows .lrow, a.lrow, button.lrow, .m7u, .kr:not(.kh, .top, .add), .p1tr:not(.p1th), .p1pr, .rcr:not(.h), button.lc-r, a.cl, .p4gr:has(.qname), .qstrip:has(.qname), .loa-item.on, .lgx):hover {
         --row-mark: rgba(255, 240, 210, 0.07);
         --row-level: 1;
     }
