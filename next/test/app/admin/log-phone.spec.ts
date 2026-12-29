@@ -92,7 +92,7 @@ test('/admin/errors opens the request detail and its copy control at 375px', asy
     await card.click();
     await expect(page.locator('.lx dl')).toContainText('URL/modpack/builds/963/rebuild');
     await expect(page.locator('.lx dl')).toContainText('ExceptionNullReferenceException');
-    expect(await hitText(page.getByRole('button', { name: 'Copy entry' }))).toMatchObject({ start: true, end: true, inside: true });
+    expect(await hitText(page.locator('.lgx:has(> .op)').getByRole('button', { name: 'Copy entry' }))).toMatchObject({ start: true, end: true, inside: true });
     await card.click();
     await expect(page.locator('.lx')).toHaveCount(0);
 });

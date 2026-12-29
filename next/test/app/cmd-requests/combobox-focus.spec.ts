@@ -37,6 +37,9 @@ test('Tab to New role and Recipients shows a keyboard focus ring', async ({ page
     const focusedRecipients = await ring(recipients);
     expect(focusedRecipients, `Recipients focused ${focusedRecipients.field} / ${focusedRecipients.input} matches unfocused ${idleRecipients.field}`).not.toEqual(idleRecipients);
     expect(focusedRecipients.field.includes('rgb(254, 196, 0) 0px 0px 0px 1px inset'), `Recipients focus indicator ${JSON.stringify(focusedRecipients)}`).toBe(true);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(role).toBeEnabled();
     await tabTo(page, role, 'New role');
     const focusedRole = await ring(role);
     expect(focusedRole, `New role focused ${focusedRole.field} / ${focusedRole.input} matches unfocused ${idleRole.field}`).not.toEqual(idleRole);

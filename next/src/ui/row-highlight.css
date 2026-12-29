@@ -1,35 +1,63 @@
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip) {
-    position: relative;
+:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl) {
+    position: relative !important;
+    z-index: var(--row-level, auto) !important;
 }
 
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip)::after {
+:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl)::before,
+:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl)::after {
     content: '';
     position: absolute;
-    inset: 2px 4px;
-    border-radius: 6px;
-    background: var(--row-mark, transparent);
+    z-index: 1;
+    inset: -1px var(--row-side, 0px) var(--row-end, -1px);
     pointer-events: none;
 }
 
-:is(.app-shell, .cmdreq-layer, .app-command-layer) .list-rows :is(.lrow:not(.tile), .m7u)::after { inset-inline: 0; }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl)::before {
+    background:
+        linear-gradient(var(--row-edge, transparent), var(--row-edge, transparent)) top / 100% 2px no-repeat,
+        linear-gradient(var(--row-edge, transparent), var(--row-edge, transparent)) bottom / 100% 2px no-repeat;
+}
 
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u, .p4gr, .qstrip):is(.on, .op, .act),
-:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr):not(.add, .tgt):hover {
+:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl)::after {
+    border-radius: 6px;
+    background: var(--row-mark, transparent);
+}
+
+:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl):last-child:not(.row-box:not(:last-child) *) { --row-end: 0px; }
+
+:is(.app-shell, .cmdreq-layer, .app-command-layer) .lgx { --row-end: 0px; }
+
+:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl):is(.on, .op, .act),
+:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl):not(.add, .tgt):hover {
     background-color: transparent !important;
 }
 
-:is(.app-shell, .cmdreq-layer, .app-command-layer) .lrow:is(.on, .op, .act) { --row-mark: var(--hover-wash); }
+:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:is(.on, .op, .act), .loa-item.on, .lgx:has(> .op)) {
+    --row-mark: var(--hover-wash);
+    --row-edge: var(--row-base, var(--panel));
+    --row-level: 1;
+}
 
 :is(.app-shell, .cmdreq-layer, .app-command-layer) .list-rows .lrow:not(.nest, .op):is(.on, [aria-current='page'], [aria-current='true'], [aria-pressed='true']) {
     --row-mark: rgba(254, 196, 0, 0.1);
 }
 
 @media (hover: hover) {
-    :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.list-rows .lrow, a.lrow, button.lrow, .p4gr:has(.qname), .qstrip:has(.qname), .m7u, .kr:not(.kh, .top, .add, :has(input)), .p1tr:not(.p1th), .p1pr, .rcr:not(.h), button.lc-r):hover {
+    :is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.list-rows .lrow, a.lrow, button.lrow, .p4gr:has(.qname), .qstrip:has(.qname), .m7u, .kr:not(.kh, .top, .add, :has(input)), .p1tr:not(.p1th), .p1pr, .rcr:not(.h), button.lc-r, .loa-item.on, .lgx, a.cl):hover {
         --row-mark: rgba(255, 240, 210, 0.07);
+        --row-edge: var(--row-base, var(--panel));
+        --row-level: 1;
     }
 
     :is(.app-shell, .cmdreq-layer, .app-command-layer) .list-rows .lrow:not(.nest, .op):is(.on, [aria-current='page'], [aria-current='true'], [aria-pressed='true']):hover {
         --row-mark: rgba(254, 196, 0, 0.14);
     }
 }
+
+:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.loa-item.on, .lgx) > :is(.lrow, .p4gr, .qstrip, .qr) {
+    --row-mark: transparent !important;
+    --row-edge: transparent !important;
+    --row-level: auto !important;
+}
+
+:is(.app-shell, .cmdreq-layer, .app-command-layer) :is(.lrow:not(.tile), .m7u, .kr, .p1tr, .p1pr, .rcr, .lc-r, .qstrip, .p4gr, .loa-item, .lgx, a.cl):has([role='menu'], [role='listbox']) { --row-level: 2; }

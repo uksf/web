@@ -75,7 +75,7 @@ export function TrainingForm({ memberIds, onDone, footer, phone }: { memberIds: 
     return <>
         <form id={formId} className="frm" onSubmit={submit} aria-label="Update training">
             <ChipPicker label="Members" placeholder="Add member" options={memberOptions.options} loading={optionsLoading([memberOptions.check])} value={members} onChange={setMembers} />
-            <ChipPicker label="Training" placeholder="Add training" options={trainingOptions} loading={trainingQuery.isFetching} value={trainings} onChange={setTrainings} />
+            <ChipPicker label="Training" disabled={!members.length} placeholder={members.length ? 'Add training' : 'Select a member first'} options={trainingOptions} loading={trainingQuery.isFetching} value={trainings} onChange={setTrainings} />
             <div className="seg3" role="radiogroup" aria-label="Action">{[false, true].map(value => <button type="button" role="radio" aria-checked={remove === value} key={String(value)} className={remove === value ? 'on' : undefined} onClick={() => setRemove(value)}>{value ? 'Remove' : 'Add'}</button>)}</div>
             <OptionsStatus checks={checks} />
             {members.length > 200 ? <p role="alert">Select at most 200 members for a training update</p> : null}

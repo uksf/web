@@ -68,8 +68,10 @@ test('clicking the single-select chevron opens the list', async ({ page }) => {
     await openRequests(page);
     await page.getByRole('button', { name: 'New request' }).click();
     await dialog(page).getByRole('tab', { name: 'Assign role' }).click();
+    await dialog(page).getByRole('combobox', { name: 'Recipients' }).click();
+    await page.getByRole('option').first().click();
     const role = dialog(page).getByRole('combobox', { name: 'New role', exact: true });
-    await expect(role).toBeVisible();
+    await expect(role).toBeEnabled();
     const arrow = role.locator('xpath=following-sibling::*[contains(@class,"ui-combo-arrow")]');
     const box = await arrow.boundingBox();
     if (!box) throw new Error('New role chevron has no box');

@@ -198,15 +198,15 @@
 .pers .p4lg{flex-wrap:wrap;gap:8px 16px}
 }
 
-.pers .loa-item { position: relative; }
-.pers .loa-item.on::after { content: ''; position: absolute; inset: 2px 4px; border-radius: 6px; background: var(--hover-wash); pointer-events: none; }
-.pers .loa-item.on > :is(.p4r, .p4gr, .qstrip).on:not(:hover) { --row-mark: transparent; }
 .pers :is(.p4gr, .qstrip):has(.qname) { cursor: pointer; }
-.pers .loa-detail { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px 14px; margin: 0; padding: 4px 16px 16px 50px; font-size: 14px; }
-.pers .loa-detail.chart { position: relative; display: flex; align-items: flex-start; gap: 16px; padding: 4px 16px 16px; background: var(--panel); }
+.pers .loa-detail { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px 14px; margin: 0; padding: 12px 16px 12px 50px; font-size: 14px; }
+.pers .loa-detail.chart { position: relative; display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-top: 1px solid var(--hairline); background: var(--panel); }
 .pers .loa-detail.chart dl { flex: 1; min-width: 0; display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 12px 16px; margin: 0; }
 @media (max-width: 1023px) { .pers .loa-detail.chart dl { grid-template-columns: 118px minmax(0, 1fr); } }
 .pers .p4past .p4d { flex: none; }
 .pers .loa-detail dt { font-size: 12px; font-weight: 600; color: var(--dust); }
 .pers .loa-detail dd { margin: 2px 0 0; overflow-wrap: anywhere; }
-@media (max-width: 639px) { .pers .loa-detail, .pers .loa-detail.chart dl { grid-template-columns: minmax(0, 1fr); padding: 0 14px 14px; } }
+@media (max-width: 639px) {
+    .pers .loa-detail, .pers .loa-detail.chart dl { grid-template-columns: minmax(0, 1fr); }
+    .pers .loa-detail { padding: 12px 14px; }
+}

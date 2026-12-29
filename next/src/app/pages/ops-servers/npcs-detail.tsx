@@ -10,7 +10,8 @@ type MoodAction = { label: string; icon: string; run: () => void };
 
 export function Play({ voice, label, playing, onPlay }: { voice: NpcVoice; label: string; playing: string | null; onPlay: (voice: NpcVoice) => void }) {
     const on = playing === sampleKey(voice);
-    return <button type="button" className={on ? 'pl on' : 'pl'} aria-label={on ? `Stop ${label}` : `Play ${label}`} aria-pressed={on} onClick={() => onPlay(voice)}><i className="mi">{on ? 'stop' : 'play_arrow'}</i></button>;
+    const verb = on ? 'Stop' : 'Play';
+    return <button type="button" className={on ? 'pl on' : 'pl'} aria-label={`${verb} ${label}`} data-tip={verb} aria-pressed={on} onClick={() => onPlay(voice)}><i className="mi">{on ? 'stop' : 'play_arrow'}</i></button>;
 }
 
 export function MoodSummary({ group }: { group: VoiceGroup }) {

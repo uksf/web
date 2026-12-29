@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import './combobox.css';
 
 export type ComboOption = { value: string; label: string };
@@ -67,8 +67,18 @@ export function Combobox(props: SingleProps | MultiProps) {
             : <div className="ui-combo-none">{loading ? 'Loading' : 'No matches'}</div>}
     </div> : null;
     const fromTrigger = (target: EventTarget) => target instanceof Element && !target.closest('button, input, .ui-combo-list');
-    const openTrigger = (target: EventTarget) => { if (!(target instanceof Element) || target.closest('button, .ui-combo-list')) return; show(); if (fromTrigger(target)) input.current?.focus(); };
-    return <div className={`ui-combo${props.multiple ? ' many' : ' one'}${open ? ' open' : ''}${disabled ? ' off' : ''} ${className}`.trim()} onPointerUp={event => { if (fromTrigger(event.target)) input.current?.focus(); }} onClick={event => openTrigger(event.target)}>
+    const press = (event: MouseEvent<HTMLDivElement>) => {
+        const { target, currentTarget, clientX, clientY } = event;
+        if (!(target instanceof Element) || target.closest('button, .ui-combo-list')) return;
+        const box = currentTarget.getBoundingClientRect();
+        const outside = clientX < box.left || clientX > box.right || clientY < box.top || clientY > box.bottom;
+        const fromLabel = outside && (clientX > 0 || clientY > 0);
+        if (fromLabel) return;
+        if (open && target.closest('.ui-combo-arrow')) close();
+        else show();
+        if (fromTrigger(target)) input.current?.focus();
+    };
+    return <div className={`ui-combo${props.multiple ? ' many' : ' one'}${open ? ' open' : ''}${disabled ? ' off' : ''} ${className}`.trim()} onPointerUp={event => { if (fromTrigger(event.target)) input.current?.focus(); }} onMouseDown={event => { if (fromTrigger(event.target)) event.preventDefault(); }} onClick={press}>
         {props.multiple ? props.value.map(value => <button type="button" className="cp2" key={value} aria-label={`Remove ${labelOf(value)}`} onClick={() => props.onChange(props.value.filter(entry => entry !== value))}>{labelOf(value)}<i className="mi" aria-hidden="true">close</i></button>) : null}
         {field}
         {props.multiple ? null : <i className="mi ui-combo-arrow" aria-hidden="true">{open ? 'arrow_drop_up' : 'arrow_drop_down'}</i>}

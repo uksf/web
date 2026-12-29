@@ -53,7 +53,7 @@ export function TrainingTable(props: TrainingTableProps) {
             {training.teamspeakGroup ? <span className="mo">{training.teamspeakGroup}</span> : <span className="ns">Not set</span>}
             <span className="mbar">{width ? <i style={{ width }} /> : null}<span className={`nr${members ? '' : ' n0'}`}>{members}</span></span>
             <span className="ac">
-                <Select className="icb" label={`Category of ${training.name}`} value={training.categoryId ?? ''} options={options} onChange={value => { if (value !== (training.categoryId ?? '')) onAssign(training, value || null); }}><i className="mi">drive_file_move</i></Select>
+                <Select className="icb" tip="Category" label={`Category of ${training.name}`} value={training.categoryId ?? ''} options={options} onChange={value => { if (value !== (training.categoryId ?? '')) onAssign(training, value || null); }}><i className="mi">drive_file_move</i></Select>
                 <button className="icb" type="button" aria-label={`Edit ${training.name}`} onClick={() => onForm({ training })} data-tip="Edit"><i className="mi">edit</i></button>
                 <button type="button" className="del icb" aria-label={`Delete ${training.name}`} onClick={() => onDelete(training)} data-tip="Delete"><i className="mi">delete_outline</i></button>
             </span>

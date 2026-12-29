@@ -34,7 +34,7 @@ export function Secret({ id, label, value, disabled, onChange }: { id: string; l
     const [shown, setShown] = useState(false);
     return <div className="sin">
         <input id={id} data-feedback-secret type={shown ? 'text' : 'password'} aria-label={label} value={value} disabled={disabled} onChange={event => onChange(event.target.value)} />
-        <i className="mi" role="button" tabIndex={0} aria-label={shown ? `Hide ${label}` : `Show ${label}`}
+        <i className="mi" role="button" tabIndex={0} aria-label={shown ? `Hide ${label}` : `Show ${label}`} data-tip={shown ? 'Hide' : 'Show'}
         onClick={() => setShown(!shown)} onKeyDown={toggleKeys(() => setShown(!shown))}>{shown ? 'visibility_off' : 'visibility'}</i></div>;
 }
 

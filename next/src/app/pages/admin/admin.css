@@ -43,9 +43,10 @@
 @media (max-width: 1279px) { .admin.admin-app:not(.tablet):not(.phone) .am2 .r { grid-template-columns: 150px minmax(80px,1fr) 48px 40px 96px 72px 72px 48px; } }
 .admin.admin-app .impa { display: flex; align-items: center; gap: 14px; }
 .admin.admin-app .abd { display: flex; flex-direction: column; gap: 12px; }
-.admin.admin-app .lgx { position: relative; }
-.admin.admin-app.phone .lgx .qr.op .w { padding-right: 36px; }
+.admin.admin-app.phone .lgx:has(.lcopy) .qr .w { padding-right: 36px; }
+.admin.admin-app.phone .lgx .qr.op { background: none; }
 .admin.admin-app .lgx .lcopy { position: absolute; z-index: 1; top: 2px; right: 10px; color: var(--dust); }
-.admin.admin-app .lgx .lrow.op { padding-right: 52px; }
+@media (hover: hover) { .admin.admin-app .lgx:not(:hover, :focus-within, :has(> .op)) .lcopy { opacity: 0; } }
+.admin.admin-app .lgx .lrow { padding-right: 52px; }
 .admin.admin-app .lgx .lx { background: none; }
 .admin.admin-app .bp .tgx { display: inline-flex; padding: 0; border: 0; background: none; color: inherit; }

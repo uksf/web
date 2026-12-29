@@ -94,8 +94,8 @@
 #ops-root.opc:is(.c1, .c2, .c3, .c4, .c5, .c6, .c7, .c8, .c9, .c10, .c11, .c12) .galw { position: relative; }
 #ops-root.opc:is(.c1, .c2, .c3, .c4, .c5, .c6, .c7, .c8, .c9, .c10, .c11, .c12) .galw::after { content: ""; position: absolute; top: 0px; right: 0px; bottom: 0px; width: 90px; background: linear-gradient(90deg, rgba(28, 26, 22, 0), rgb(28, 26, 22)); pointer-events: none; }
 #ops-root.opc:is(.c1, .c2, .c3, .c4, .c5, .c6, .c7, .c8, .c9, .c10, .c11, .c12) .toc a { font-size: 13.5px; color: var(--dust); padding: 5px 8px; border-radius: 4px; }
-#ops-root.opc:is(.c1, .c2, .c3, .c4, .c5, .c6, .c7, .c8, .c9, .c10, .c11, .c12) .pk { height: 46px; padding: 0px 10px 0px 14px; border-radius: 6px; display: inline-flex; align-items: center; gap: 10px; box-shadow: rgba(255, 240, 210, 0.2) 0px 0px 0px 1px inset; }
-#ops-root.opc:is(.c1, .c2, .c3, .c4, .c5, .c6, .c7, .c8, .c9, .c10, .c11, .c12) .pk span { display: flex; flex-direction: column; gap: 1px; }
+#ops-root.opc:is(.c1, .c2, .c3, .c4, .c5, .c6, .c7, .c8, .c9, .c10, .c11, .c12) .pk { height: 56px; padding: 0px 12px 0px 16px; border-radius: 6px; display: inline-flex; align-items: center; gap: 10px; box-shadow: rgba(255, 240, 210, 0.2) 0px 0px 0px 1px inset; }
+#ops-root.opc:is(.c1, .c2, .c3, .c4, .c5, .c6, .c7, .c8, .c9, .c10, .c11, .c12) .pk span { display: flex; flex-direction: column; gap: 3px; line-height: 1.2; }
 #ops-root.opc:is(.c1, .c2, .c3, .c4, .c5, .c6, .c7, .c8, .c9, .c10, .c11, .c12) .nxl { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center; padding: 20px 24px; }
 #ops-root.opc:is(.c1, .c2, .c3, .c4, .c5, .c6, .c7, .c8, .c9, .c10, .c11, .c12) .oc.cur { box-shadow: rgba(90, 160, 240, 0.45) 0px 0px 0px 1px inset; }
 #ops-root.opc:is(.c1, .c2, .c3, .c4, .c5, .c6, .c7, .c8, .c9, .c10, .c11, .c12) .cl { display: grid; grid-template-columns: 1fr 130px 170px 200px 20px; gap: 16px; align-items: center; min-height: 64px; padding: 8px 16px 8px 20px; border-top: 1px solid var(--fill-row); }

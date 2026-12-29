@@ -54,5 +54,5 @@ export function Glide({ open, children, className }: { open: boolean; children: 
 }
 
 export function Chevron({ open, side = false, className }: { open: boolean; side?: boolean; className?: string }) {
-    return <i className={['mi', 'xp-chev', side ? 'side' : '', open ? 'open' : '', className ?? ''].filter(Boolean).join(' ')} aria-hidden="true">{side ? 'chevron_right' : 'expand_more'}</i>;
+    return <i className={['mi', 'xp-chev', side ? 'sideways' : '', open ? 'open' : '', className ?? ''].filter(Boolean).join(' ')} aria-hidden="true">{side ? 'chevron_right' : 'expand_more'}</i>;
 }

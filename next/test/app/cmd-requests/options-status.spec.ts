@@ -40,6 +40,8 @@ test('training option failure is retryable on phones', async ({ page }) => {
     await expect(dialog.getByText('Training did not load: Training unavailable')).toBeVisible();
     failing = false;
     await dialog.getByRole('button', { name: 'Retry Training' }).click();
+    await dialog.getByRole('combobox', { name: 'Members' }).click();
+    await page.getByRole('option').first().click();
     await dialog.getByRole('combobox', { name: 'Training' }).fill('Fast Rope Qualified');
     await expect(page.getByRole('option', { name: 'Fast Rope Qualified' })).toBeVisible();
 });

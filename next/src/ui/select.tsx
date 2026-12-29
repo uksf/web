@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 
 export type SelectOption = { value: string; label: string; content?: ReactNode };
 
-export function Select<T extends string>({ id: controlId, label, options, value, onChange, className = '', iconClassName = '', listClassName = '', render, children }: { id?: string; label?: string; options: readonly (SelectOption | T)[]; value: T; onChange: (value: T) => void; className?: string; iconClassName?: string; listClassName?: string; render?: (option: SelectOption) => ReactNode; children?: ReactNode | ((option: SelectOption) => ReactNode) }) {
+export function Select<T extends string>({ id: controlId, label, options, value, onChange, className = '', iconClassName = '', listClassName = '', tip, render, children }: { id?: string; label?: string; options: readonly (SelectOption | T)[]; value: T; onChange: (value: T) => void; className?: string; iconClassName?: string; listClassName?: string; tip?: string; render?: (option: SelectOption) => ReactNode; children?: ReactNode | ((option: SelectOption) => ReactNode) }) {
     const id = useId();
     const button = useRef<HTMLButtonElement>(null);
     const list = useRef<HTMLDivElement>(null);
@@ -12,7 +12,7 @@ export function Select<T extends string>({ id: controlId, label, options, value,
     const searchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const [open, setOpen] = useState(false);
     const [active, setActive] = useState(0);
-    const [position, setPosition] = useState<{ left: number; top: number; width: number; maxHeight?: number }>({ left: 0, top: 0, width: 0 });
+    const [position, setPosition] = useState<{ left: number; top: number; minWidth: number; maxWidth: number; maxHeight?: number }>({ left: 0, top: 0, minWidth: 0, maxWidth: 0 });
     const items = options.map(option => typeof option === 'string' ? { value: option, label: option } : option);
     const selected = items.findIndex(option => option.value === value);
 
@@ -39,7 +39,8 @@ export function Select<T extends string>({ id: controlId, label, options, value,
     useLayoutEffect(() => {
         if (!open || !list.current || !button.current) return;
         const { top, bottom } = button.current.getBoundingClientRect();
-        const height = list.current.offsetHeight;
+        const { offsetHeight: height, offsetWidth: width } = list.current;
+        setPosition(current => ({ ...current, left: Math.max(8, Math.min(current.left, window.innerWidth - width - 8)) }));
         const below = window.innerHeight - bottom;
         if (height <= below) return;
         const above = top > below;
@@ -60,7 +61,7 @@ export function Select<T extends string>({ id: controlId, label, options, value,
         if (!items.length) return;
         const rect = button.current!.getBoundingClientRect();
         anchor.current = { left: rect.left, top: rect.top };
-        setPosition({ left: rect.left, top: rect.bottom, width: rect.width });
+        setPosition({ left: rect.left, top: rect.bottom, minWidth: rect.width, maxWidth: Math.max(rect.width, 320) });
         setActive(Math.max(0, index));
         setOpen(true);
     };
@@ -99,5 +100,5 @@ export function Select<T extends string>({ id: controlId, label, options, value,
     const labelNode = shown ? render?.(shown) ?? shown.content ?? shown.label : null;
     const icon = iconClassName ? <i className={iconClassName}>arrow_drop_down</i> : null;
     const closed = typeof children === 'function' ? (shown ? children(shown) : null) : children ?? <>{labelNode}{icon}</>;
-    return <><button ref={button} id={controlId} type="button" className={className} role="combobox" aria-label={label} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? id : undefined} aria-activedescendant={open ? `${id}-option-${active}` : undefined} onClick={() => open ? setOpen(false) : show(Math.max(0, selected))} onKeyDown={keyDown}>{closed}</button>{open && createPortal(<div ref={list} id={id} role="listbox" className={`ui-select-list ${listClassName}`.trim()} style={{ position: 'fixed', ...position }}>{items.map((option, index) => <div id={`${id}-option-${index}`} role="option" aria-selected={index === selected} className={index === active ? 'active' : ''} key={option.value} onPointerMove={() => setActive(index)} onClick={() => choose(index)}>{option.content ?? option.label}</div>)}</div>, document.body)}</>;
+    return <><button ref={button} id={controlId} type="button" className={className} role="combobox" aria-label={label} data-tip={tip} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? id : undefined} aria-activedescendant={open ? `${id}-option-${active}` : undefined} onClick={() => open ? setOpen(false) : show(Math.max(0, selected))} onKeyDown={keyDown}>{closed}</button>{open && createPortal(<div ref={list} id={id} role="listbox" className={`ui-select-list ${listClassName}`.trim()} style={{ position: 'fixed', width: 'max-content', boxSizing: 'border-box', ...position }}>{items.map((option, index) => <div id={`${id}-option-${index}`} role="option" aria-selected={index === selected} className={index === active ? 'active' : ''} key={option.value} onPointerMove={() => setActive(index)} onClick={() => choose(index)}>{option.content ?? option.label}</div>)}</div>, document.body)}</>;
 }

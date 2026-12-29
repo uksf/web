@@ -15,7 +15,7 @@ test('Audit loads the first page from the API, pages forward and opens an entry'
     await expect(page.getByText('1 – 25 of 1,482')).toBeVisible();
     await page.locator('.lr:not(.lh)').nth(4).click();
     await expect(page.locator('.lr.op')).toContainText('Discharge request approved');
-    await expect(page.getByRole('button', { name: 'Copy entry' })).toBeVisible();
+    await expect(page.locator('.lgx:has(> .op)').getByRole('button', { name: 'Copy entry' })).toBeVisible();
     await page.getByRole('button', { name: 'Next page' }).click();
     await expect.poll(() => recorder.last('GET', '/logging/audit')?.query.page).toBe('2');
     await expect(page).toHaveURL(/page=1/);

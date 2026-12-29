@@ -97,7 +97,7 @@ export function siteSandSim(spec: SiteSpec, seed: number, w: number, h: number, 
             if (!crowded(x, y, core) || k === 5) best = [x, y];
         }
         const at = best ?? [p.x, p.y];
-        return { x: at[0], y: at[1], spin: tx * (at[1] - p.y) - ty * (at[0] - p.x) < 0 ? -1 : 1 };
+        return { x: at[0], y: at[1], spin: tx * (at[1] - p.y) - ty * (at[0] - p.x) < 0 ? 1 : -1 };
     };
     sim.step = dt => {
         const jumped = Math.hypot(p.x - lastX, p.y - lastY);

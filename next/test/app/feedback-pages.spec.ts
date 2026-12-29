@@ -113,7 +113,7 @@ test('a desktop log row opens its whole message with its line breaks', async ({ 
     await expect(row).toHaveAttribute('aria-expanded', 'true');
     expect(await height(row)).toBeGreaterThan(before + 30);
     expect(await row.locator('.wr').evaluate(element => (element as HTMLElement).innerText)).toBe(message);
-    await expect(page.getByRole('button', { name: 'Copy entry' })).toBeVisible();
+    await expect(page.locator('.lgx:has(> .op)').getByRole('button', { name: 'Copy entry' })).toBeVisible();
 });
 
 test('build log lines sit together without rules, and long line numbers fit', async ({ page }) => {
@@ -156,7 +156,7 @@ for (const [layout, width] of [['desktop', 1440], ['tablet', 800]] as const) {
             await expect(row, path).toHaveAttribute('aria-expanded', 'true');
             await expect(row, path).toBeFocused();
             await page.keyboard.press('Tab');
-            await expect(page.getByRole('button', { name: 'Copy entry' }), path).toBeFocused();
+            await expect(page.locator('.lgx:has(> .op)').getByRole('button', { name: 'Copy entry' }), path).toBeFocused();
             await page.keyboard.press('Shift+Tab');
             await page.keyboard.press('Enter');
             await expect(row, path).toHaveAttribute('aria-expanded', 'false');

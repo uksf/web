@@ -32,7 +32,7 @@ for (const route of sweepRoutes()) test(`every kind of control on ${route.path} 
             const own = element.matches('.hd, .hdl, .tg, .ins, .pl, .shot, .ic, .av, .ck, .cb') || !!element.closest('.rl, .chp, .inp, .inp2, .tb, .end, .pager, .arr');
             const size = `${Math.round(box.width)}x${Math.round(box.height)}`;
             const boxed = element.matches('.icb, .gb, .gd, .b1, .b2, .b3, .btn, .ui-btn, .rwa, .pl, .ins, .cb, .sw, .m6sw, .add10 > *, .pager > *') || !!element.closest('.pager');
-            const row = element.parentElement?.closest('.lrow, .kr');
+            const row = element.parentElement?.closest('.lrow, .kr, .lgx');
             const oddSize = iconOnly && !own && !['28x28', '36x36'].includes(size) ? size : '';
             found.push({ kind, unnamed, iconOnly, boxed, chosen: element.matches('.on'), oddSize, inRow: !!row });
         });
@@ -41,7 +41,7 @@ for (const route of sweepRoutes()) test(`every kind of control on ${route.path} 
     const look = (index: number) => page.evaluate(at => {
         const element = document.querySelector(`[data-hover="${at}"]`);
         if (!element) return 'gone';
-        const row = element.parentElement?.closest('.lrow, .kr');
+        const row = element.parentElement?.closest('.lrow, .kr, .lgx');
         return [element, ...element.querySelectorAll('*'), ...(row ? [row] : [])].flatMap(part => [undefined, '::after', '::before'].map(pseudo => getComputedStyle(part, pseudo))).map(style => {
             return [style.backgroundColor, style.backgroundImage, style.color, style.textDecorationLine, style.boxShadow, style.filter].join('|');
         }).join('\n');

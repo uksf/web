@@ -64,7 +64,7 @@
         background-image: linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.18)) !important;
     }
 
-    :is(.vh-n a, .mgidx > *, .toc a, .as, .u8n, .kc, .mBt, .cl, .lnk, .nd, .bn, .hmore, [role='menuitem'], [role='option']):hover:not(.on, .active, :disabled, [aria-disabled='true'], [aria-current='page'], [aria-selected='true']) {
+    :is(.vh-n a, .mgidx > *, .toc a, .as, .u8n, .kc, .mBt, .lnk, .nd, .bn, .hmore, [role='menuitem'], [role='option']):hover:not(.on, .active, :disabled, [aria-disabled='true'], [aria-current='page'], [aria-selected='true']) {
         background-image: linear-gradient(var(--hover-wash), var(--hover-wash)) !important;
     }
 

@@ -45,6 +45,8 @@ test('a single select filters, shows Type to filter while open and keeps the sel
     await openRequests(page);
     await page.getByRole('button', { name: 'New request' }).click();
     await dialog(page).getByRole('tab', { name: 'Assign role' }).click();
+    await dialog(page).getByRole('combobox', { name: 'Recipients' }).click();
+    await page.getByRole('option').first().click();
     const role = dialog(page).getByRole('combobox', { name: 'New role', exact: true });
     await expect(role).toHaveAttribute('placeholder', 'Select');
     await role.click();

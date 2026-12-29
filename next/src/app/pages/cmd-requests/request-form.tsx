@@ -38,7 +38,7 @@ export function RequestForm({ kind, memberIds, onDone, footer }: { kind: Exclude
     const loadingMembers = optionsLoading([members.check]);
     const loadingValues = optionsLoading(values.checks);
     const followsRecipient = kind === 'position' || kind === 'removal';
-    const waitingForRecipient = followsRecipient && !recipient ? 'recipient' : undefined;
+    const waitingForRecipient = !targets.length ? 'recipient' : undefined;
     const ready = optionsReady(checks) && targets.length > 0 && (!needsValue || !!value) && (kind !== 'position' || !!secondary) && !!reason.trim();
     const formId = `cmdreq-form-${kind}`;
     const submit = async (event: FormEvent) => {
