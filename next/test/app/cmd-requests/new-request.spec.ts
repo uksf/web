@@ -130,3 +130,16 @@ test.describe('phone', () => {
         expect(posts(sent)).toEqual([{ method: 'POST', path: '/commandrequests/create/discharge', body: { recipient: 'gallagher', reason: 'Inactive' } }]);
     });
 });
+
+test('a position request holds the unit until a recipient is chosen, and the position until a unit is chosen', async ({ page }) => {
+    await openRequests(page);
+    await open(page, 'Chain of command position');
+    const field = (label: string) => dialog(page).getByRole('combobox', { name: label, exact: true });
+    await expect(field('Unit')).toBeDisabled();
+    await expect(field('Position')).toBeDisabled();
+    await pick(page, 'Recipient', 'Sgt.Holloway.P');
+    await expect(field('Unit')).toBeEnabled();
+    await expect(field('Position')).toBeDisabled();
+    await pick(page, 'Unit', 'SFM');
+    await expect(field('Position')).toBeEnabled();
+});

@@ -102,6 +102,15 @@ test('grouping by unit asks for every member and groups them under the combat tr
     await expect(page.getByTestId('member-row').filter({ hasText: 'Fairbairn' })).toHaveCount(1);
 });
 
+test('the group button says what it will do next', async ({ page }) => {
+    await mockCommand(page);
+    await page.goto('/command/members');
+    await page.getByRole('button', { name: 'Group by unit' }).click();
+    await expect(page.getByRole('button', { name: 'Group by unit' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Ungroup' }).click();
+    await expect(page.getByRole('button', { name: 'Group by unit' })).toBeVisible();
+});
+
 test('an account update on the hub reloads the members', async ({ page }) => {
     const { calls, hubs, state } = await mockCommand(page);
     await page.goto('/command/members');
