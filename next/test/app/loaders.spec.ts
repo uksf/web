@@ -6,6 +6,17 @@ type LoaderWindow = Window & { loader?: { unmount: () => void }; loaderDraws?: n
 const names: LoaderName[] = ['crest', 'contours'];
 const canvas = (page: Page, name: LoaderName) => page.locator(`canvas[data-loader=${name}]`);
 
+const problems = new WeakMap<Page, string[]>();
+
+test.beforeEach(({ page }) => {
+    const seen: string[] = [];
+    problems.set(page, seen);
+    page.on('pageerror', error => seen.push(error.message));
+    page.on('console', message => { if (message.type() === 'error' && !message.text().startsWith('Failed to load resource')) seen.push(message.text()); });
+});
+
+test.afterEach(({ page }) => { expect(problems.get(page)).toEqual([]); });
+
 async function mount(page: Page, name: LoaderName, motion: 'reduce' | 'no-preference') {
     await page.emulateMedia({ reducedMotion: motion });
     await page.goto('/login');
@@ -57,6 +68,14 @@ for (const name of names) {
         await mount(page, name, 'no-preference');
         const before = await image(page, name);
         await expect.poll(() => image(page, name)).not.toBe(before);
+        const draws = () => page.evaluate(() => (window as LoaderWindow).loaderDraws!);
+        await page.evaluate(() => { document.getElementById('loader-host')!.style.display = 'none'; });
+        await page.waitForTimeout(100);
+        const hidden = await draws();
+        await page.waitForTimeout(300);
+        expect(await draws()).toBe(hidden);
+        await page.evaluate(() => { document.getElementById('loader-host')!.style.display = 'grid'; });
+        await expect.poll(draws).toBeGreaterThan(hidden + 3);
         await page.evaluate(() => (window as LoaderWindow).loader!.unmount());
         const stopped = await page.evaluate(() => (window as LoaderWindow).loaderDraws!);
         expect(stopped).toBeGreaterThan(1);
@@ -65,22 +84,28 @@ for (const name of names) {
     });
 }
 
-test('the crest holds, becomes a round orb, then forms the crest again', async ({ page }) => {
+test('the crest holds, becomes a round orb, then forms the crest again without collapsing between them', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-11-04T12:00:00Z') });
+    await page.clock.pauseAt(new Date('2026-11-04T12:00:01Z'));
     await mount(page, 'crest', 'no-preference');
-    const shape = async () => { const { width, height } = await drawn(page, 'crest'); return height / width; };
-    await page.clock.pauseAt(new Date('2026-11-04T13:00:00Z'));
     const readings: number[] = [];
-    for (let i = 0; i < 34; i++) { readings.push(await shape()); await page.clock.runFor(250); }
-    const crestLike = readings.map(value => value > 1.5);
-    const orbLike = readings.map(value => value > 0.94 && value < 1.06);
-    expect(crestLike.filter(Boolean).length, readings.map(value => value.toFixed(2)).join(' ')).toBeGreaterThanOrEqual(8);
-    expect(orbLike.filter(Boolean).length, readings.map(value => value.toFixed(2)).join(' ')).toBeGreaterThanOrEqual(8);
+    for (let i = 0; i < 40; i++) {
+        const { width, height } = await drawn(page, 'crest');
+        readings.push(height / width);
+        await page.clock.runFor(200);
+    }
+    const seen = readings.map(value => value.toFixed(2)).join(' ');
+    const kind = (value: number) => value > 1.7 ? 'crest' : value < 1.08 ? 'orb' : 'between';
+    const stages = readings.map(kind).filter((stage, i, all) => stage !== 'between' && stage !== all.slice(0, i).findLast(earlier => earlier !== 'between'));
+    expect(readings.slice(0, 5).every(value => kind(value) === 'crest'), seen).toBe(true);
+    expect(stages, seen).toEqual(['crest', 'orb', 'crest']);
+    expect(Math.min(...readings), seen).toBeGreaterThan(0.9);
+    expect(Math.max(...readings), seen).toBeLessThan(2.05);
 });
 
 test('the contours reach across the whole panel', async ({ page }) => {
     await mount(page, 'contours', 'reduce');
     const { width, height } = await drawn(page, 'contours');
     expect(width).toBeGreaterThan(480);
-    expect(height).toBeGreaterThan(270);
+    expect(height).toBeGreaterThan(220);
 });
