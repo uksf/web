@@ -17,6 +17,7 @@ body.mpk-open { overflow: hidden; }
 .mpk-pop { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 220px; display: flex; flex-direction: column; padding: 6px; border-radius: 8px; background: var(--menu); box-shadow: 0 0 0 1px var(--line), 0 12px 30px rgba(0,0,0,.5); }
 .mpk-pop > a, .mpk-pop > button { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--menu-text); font: inherit; font-size: 14px; text-align: left; text-decoration: none; cursor: pointer; }
 .mpk-pop > a:hover, .mpk-pop > button:hover, .mpk-pop > a:focus-visible, .mpk-pop > button:focus-visible { background: var(--fill-bell); outline: none; }
+.mpk-pop > button:disabled { opacity: 0.4; cursor: default; background: transparent; }
 .mpk-pop .mi { font-size: 18px; }
 .mpk-pop b { margin-left: auto; padding-left: 12px; color: var(--text); }
 .mpk-pop .del { color: #ef8a80; }

@@ -28,7 +28,7 @@ export function MissionPicker({ missions, value, disabled, pending, launching, o
         else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setOpen(false); setQuery(''); }
     };
     const blocked = disabled || pending || open || !value;
-    const launch = <BusyButton busy={pending} spin={launching} type="button" className={blocked && !pending ? 'b1 off' : 'b1'} disabled={blocked} onClick={onLaunch}>
+    const launch = <BusyButton busy={pending} spin={launching} type="button" className={blocked && !launching ? 'b1 off' : 'b1'} disabled={blocked} onClick={onLaunch}>
         <i className="mi">play_arrow</i>
         Launch</BusyButton>;
     if (!open) return <div className="launch-row">

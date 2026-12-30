@@ -73,10 +73,10 @@ export function HeadActions({ server, admin, canEditMods, locked, running, now, 
         const allowed = killAllowed(server, now);
         return <>{admin && !allowed ? <span className="hint">Kill is available if the shutdown takes longer than normal</span> : null}
             {log}<button type="button" className="b2 off" disabled>Stop</button>
-            {admin ? <BusyButton busy={!!running} spin={running === 'kill'} type="button" className={allowed && !locked ? 'b2 warn' : 'b2 warn off'} disabled={!allowed || locked}
+            {admin ? <BusyButton busy={!!running} spin={running === 'kill'} type="button" className={allowed && !locked && (!running || running === 'kill') ? 'b2 warn' : 'b2 warn off'} disabled={!allowed || locked}
             onClick={actions.onKill}><i className="mi">dangerous</i>Kill</BusyButton> : null}</>;
     }
-    return <>{log}<BusyButton busy={!!running} spin={running === 'stop'} type="button" className={locked ? 'b2 off' : 'b2'} disabled={locked} onClick={actions.onStop}>Stop</BusyButton></>;
+    return <>{log}<BusyButton busy={!!running} spin={running === 'stop'} type="button" className={locked || (running && running !== 'stop') ? 'b2 off' : 'b2'} disabled={locked} onClick={actions.onStop}>Stop</BusyButton></>;
 }
 
 export function DetailBody({ server, missions, mission, result, locked, running, now, phone = false, actions }: DetailProps) {

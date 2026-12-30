@@ -2,6 +2,7 @@ import { useRunning } from '../../../ui/use-running';
 import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useId, useState } from 'react';
 import { Select } from '../../../ui/select';
+import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
 import { useApiMutation, useApiQuery, useSetApiData } from '../../query';
 import { QueryView } from '../../states';
@@ -83,12 +84,13 @@ function Variables({ variables, refetch }: { variables: VariableItem[]; refetch:
     const [find, setFind] = useState('');
     const [confirm, setConfirm] = useState<Confirm>();
     const { track, running } = useRunning();
+    const { messages } = useCore();
     const remove = useApiMutation<string, VariableItem[]>('DELETE', key => `/variables/${encodeURIComponent(key)}`);
     const group = picked && groups.includes(picked) ? picked : groups[0] ?? '';
     const needle = find.trim().toLowerCase();
     const rows = needle ? variables.filter(variable => `${variable.key} ${display(variable.item)}`.toLowerCase().includes(needle)) : variables.filter(variable => groupOf(variable.key) === group);
     const saved = (list: VariableItem[]) => setData<VariableItem[]>('/variables', () => list);
-    const askDelete = (variable: VariableItem) => setConfirm({ title: `Delete the variable ${variable.key}?`, body: 'Anything that reads this variable stops working until you add it again', action: 'Delete variable', icon: 'delete_outline', onConfirm: () => void track(variable.key, remove.mutateAsync(variable.key)).then(saved, () => undefined) });
+    const askDelete = (variable: VariableItem) => setConfirm({ title: `Delete the variable ${variable.key}?`, body: 'Anything that reads this variable stops working until you add it again', action: 'Delete variable', icon: 'delete_outline', onConfirm: () => void track(variable.key, remove.mutateAsync(variable.key)).then(saved, (error: ApiError) => messages.failed(error?.error || 'The variable was not deleted')) });
     return <>
         <div className="vfind"><div className="inp2"><i className="mi">search</i><input data-feedback-secret className={find ? 'val' : 'ph'} placeholder="Find a key or value" aria-label="Find a key or value" value={find} onChange={event => setFind(event.target.value)} /></div></div>
         <AddForm />

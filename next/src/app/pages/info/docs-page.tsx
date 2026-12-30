@@ -77,7 +77,7 @@ export function DocsPage() {
         track(target.path, api.request('DELETE', target.path))
             .then(() => { if (selectionDeleted(target.path, folder, documentId, all)) setParams({}); })
             .catch((error: { error?: string }) => messages.failed(error.error ?? 'The delete did not complete'))
-            .finally(() => { setDeleting(current => current === target ? null : current); reload(); });
+            .finally(() => { setDeleting(current => current?.path === target.path ? null : current); reload(); });
     };
     const toggle = (id: string) => setExpanded(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
         const tree = folders.isPending ? <PageLoading panel label="Loading docs" /> : folders.isError ? <PageFailed title="Docs did not load" onRetry={reload} /> : <DocTree folders={all} selected={{ folder,

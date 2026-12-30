@@ -63,13 +63,12 @@ test('two held Workshop updates spin their own buttons and leave Install alone',
     const updates = page.getByRole('region', { name: 'Updates available' }).getByRole('button', { name: /^Update / });
     await expect(updates).toHaveCount(2);
     const names = await updates.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label')!));
-    await updates.nth(0).click();
-    await updates.nth(1).click();
-    await expect.poll(() => spinning(page)).toEqual(names);
+    for (const name of names) await page.getByRole('button', { name }).click();
+    await expect.poll(async () => (await spinning(page)).sort()).toEqual([...names].sort());
     await page.getByRole('button', { name: 'Install mod' }).click();
     await page.getByRole('dialog').getByRole('textbox').first().fill('https://steamcommunity.com/sharedfiles/filedetails/?id=123456789');
     await expect(page.getByRole('dialog').getByRole('button', { name: 'Install' })).toBeEnabled();
-    expect(await spinning(page)).toEqual(names);
+    expect((await spinning(page)).sort()).toEqual([...names].sort());
     update.open();
     await expect.poll(() => spinning(page)).toEqual([]);
 });

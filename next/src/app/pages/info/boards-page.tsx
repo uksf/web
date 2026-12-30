@@ -30,7 +30,7 @@ export function BoardsPage() {
     const [deleting, setDeleting] = useState<BoardListItem | null>(null);
     const remove = useApiMutation<string>('DELETE', id => `/boards/${id}`);
     const confirmDelete = (board: BoardListItem) => {
-        remove.mutate(board.id, { onError: error => messages.failed(error.error), onSettled: () => setDeleting(current => current === board ? null : current) });
+        remove.mutate(board.id, { onError: error => messages.failed(error.error), onSettled: () => setDeleting(current => current?.id === board.id ? null : current) });
     };
     return <div className="info info-boards" data-testid="boards">
                 <div className="ph"><div><h1>Boards</h1><div className="sub">Task boards you can see. Open one to add or move cards</div></div>

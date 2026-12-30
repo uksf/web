@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
-export type MenuItem = { label: ReactNode; key: string; icon?: string; tone?: string; onSelect?: () => void; href?: string; external?: boolean };
+export type MenuItem = { label: ReactNode; key: string; icon?: string; tone?: string; disabled?: boolean; onSelect?: () => void; href?: string; external?: boolean };
 
 export function Menu({ trigger, label, className, items }: { trigger: ReactNode; label: string; className: string; items: MenuItem[] }) {
     const id = useId();
@@ -16,7 +16,7 @@ export function Menu({ trigger, label, className, items }: { trigger: ReactNode;
         };
         document.addEventListener('pointerdown', outside);
         document.addEventListener('keydown', key);
-        root.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+        root.current?.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')?.focus();
         return () => {
             document.removeEventListener('pointerdown', outside);
             document.removeEventListener('keydown', key);
@@ -50,6 +50,7 @@ export function Menu({ trigger, label, className, items }: { trigger: ReactNode;
                                 type="button"
                                 role="menuitem"
                                 className={item.tone}
+                                disabled={item.disabled}
                                 onClick={() => {
                                     close();
                                     item.onSelect?.();

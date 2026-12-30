@@ -134,7 +134,7 @@ export function Row({ mod, section, actions, busy, datesFailed }: { mod: Worksho
 
 export function PhoneRow({ mod, section, actions, busy, datesFailed }: { mod: WorkshopMod; section: SectionKey; actions: Action[]; busy: boolean; datesFailed: boolean }) {
     const items: MenuItem[] = [
-        ...actions.map((action) => ({ key: action.key, label: action.label, icon: action.icon, tone: action.tone === 'del' ? 'del' : undefined, onSelect: action.run })),
+        ...actions.map((action) => ({ key: action.key, label: action.label, icon: action.icon, tone: action.tone === 'del' ? 'del' : undefined, disabled: busy && action.key !== 'error', onSelect: action.run })),
         ...infoLinks(mod)
     ];
     const inline = actions.filter((action) => action.label !== 'Uninstall' || action.spin);
