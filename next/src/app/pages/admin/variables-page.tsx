@@ -1,3 +1,4 @@
+import { useRunning } from '../../../ui/use-running';
 import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useId, useState } from 'react';
 import { Select } from '../../../ui/select';
@@ -58,7 +59,7 @@ function AddForm() {
     return <form className="vf vs" onSubmit={event => { event.preventDefault(); submit(); }}><Field label="Key" value={key} onChange={setKey} error={check.state === 'taken' ? 'That key is already in use' : undefined} /><Field secret label="Item" value={item} onChange={setItem} error={add.error?.error} />{check.state === 'checking' ? <span role="status">Checking that key</span> : null}{check.state === 'failed' ? <p role="alert"><span data-feedback-secret>{check.reason}</span> <button type="button" onClick={() => setAttempt(value => value + 1)}>Retry</button></p> : null}<BusyButton busy={add.isPending} type="submit" className="gb" disabled={!ready}>Add variable</BusyButton></form>;
 }
 
-function Row({ variable, onSaved, onDelete }: { variable: VariableItem; onSaved: (list: VariableItem[]) => void; onDelete: () => void }) {
+function Row({ variable, deleting, onSaved, onDelete }: { variable: VariableItem; deleting: boolean; onSaved: (list: VariableItem[]) => void; onDelete: () => void }) {
     const { messages } = useCore();
     const [editing, setEditing] = useState<string>();
     const edit = useApiMutation<VariableItem, VariableItem[]>('PATCH', '/variables');
@@ -71,7 +72,7 @@ function Row({ variable, onSaved, onDelete }: { variable: VariableItem; onSaved:
     if (editing !== undefined) {
         return <form className="lrow s42 vr v3" onSubmit={event => { event.preventDefault(); save(); }}><span className="mono">{variable.key}</span><span className="inp2"><input data-feedback-secret className="val" aria-label={`Value of ${variable.key}`} value={editing} onChange={event => setEditing(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') setEditing(undefined); }} /></span><span className="rwas"><BusyButton busy={edit.isPending} type="submit" className="rwa" disabled={!editing}>Save</BusyButton><button type="button" className="rwa" onClick={() => setEditing(undefined)}>Cancel</button></span></form>;
     }
-    return <div className="lrow s42 vr v3"><span className="mono">{variable.key}</span><span data-feedback-secret className="v" title={display(variable.item)}>{display(variable.item)}</span><span className="rwas"><button type="button" className="rwa" aria-label={`Edit ${variable.key}`} onClick={() => setEditing(display(variable.item))}>Edit</button><button type="button" className="rwa del" aria-label={`Delete ${variable.key}`} onClick={onDelete}>Delete</button></span></div>;
+    return <div className="lrow s42 vr v3"><span className="mono">{variable.key}</span><span data-feedback-secret className="v" title={display(variable.item)}>{display(variable.item)}</span><span className="rwas"><button type="button" className="rwa" aria-label={`Edit ${variable.key}`} onClick={() => setEditing(display(variable.item))}>Edit</button><BusyButton busy={deleting} type="button" className="rwa del" aria-label={`Delete ${variable.key}`} onClick={onDelete}>Delete</BusyButton></span></div>;
 }
 
 function Variables({ variables, refetch }: { variables: VariableItem[]; refetch: () => void }) {
@@ -81,19 +82,20 @@ function Variables({ variables, refetch }: { variables: VariableItem[]; refetch:
     const [picked, setPicked] = useState<string>();
     const [find, setFind] = useState('');
     const [confirm, setConfirm] = useState<Confirm>();
+    const { track, running } = useRunning();
     const remove = useApiMutation<string, VariableItem[]>('DELETE', key => `/variables/${encodeURIComponent(key)}`);
     const group = picked && groups.includes(picked) ? picked : groups[0] ?? '';
     const needle = find.trim().toLowerCase();
     const rows = needle ? variables.filter(variable => `${variable.key} ${display(variable.item)}`.toLowerCase().includes(needle)) : variables.filter(variable => groupOf(variable.key) === group);
     const saved = (list: VariableItem[]) => setData<VariableItem[]>('/variables', () => list);
-    const askDelete = (variable: VariableItem) => setConfirm({ title: `Delete the variable ${variable.key}?`, body: 'Anything that reads this variable stops working until you add it again', action: 'Delete variable', icon: 'delete_outline', onConfirm: () => remove.mutate(variable.key, { onSuccess: saved }) });
+    const askDelete = (variable: VariableItem) => setConfirm({ title: `Delete the variable ${variable.key}?`, body: 'Anything that reads this variable stops working until you add it again', action: 'Delete variable', icon: 'delete_outline', onConfirm: () => void track(variable.key, remove.mutateAsync(variable.key)).then(saved, () => undefined) });
     return <>
         <div className="vfind"><div className="inp2"><i className="mi">search</i><input data-feedback-secret className={find ? 'val' : 'ph'} placeholder="Find a key or value" aria-label="Find a key or value" value={find} onChange={event => setFind(event.target.value)} /></div></div>
         <AddForm />
         <div className="v2">{layout === 'desk'
             ? <div className="pn gl list-rows">{groups.map(name => <button type="button" className={name === group && !needle ? 'lrow s42 on' : 'lrow s42'} aria-pressed={name === group && !needle} key={name} onClick={() => { setFind(''); setPicked(name); }}>{name}</button>)}</div>
             : groups.length ? <div className="pk8"><Select className="sel" value={group} options={groups} onChange={name => { setFind(''); setPicked(name); }} label="Group"><span className="lb">Group</span><b>{group}</b><span className="f" /><small>{`${variables.filter(variable => groupOf(variable.key) === group).length} variables`}</small><i className="mi">expand_more</i></Select></div> : null}
-            <div className="pn lt"><div className="vg" data-feedback-secret={needle ? true : undefined}>{needle ? `Matching "${find.trim()}"` : group}</div>{rows.length ? rows.map(variable => <Row variable={variable} key={variable.key} onSaved={saved} onDelete={() => askDelete(variable)} />) : <div className="est"><i className="mi">search_off</i><b>No variables match</b></div>}</div></div>
+            <div className="pn lt"><div className="vg" data-feedback-secret={needle ? true : undefined}>{needle ? `Matching "${find.trim()}"` : group}</div>{rows.length ? rows.map(variable => <Row variable={variable} deleting={running(variable.key)} key={variable.key} onSaved={saved} onDelete={() => askDelete(variable)} />) : <div className="est"><i className="mi">search_off</i><b>No variables match</b></div>}</div></div>
         {confirm ? <AdminDialog confirm={confirm} onClose={() => setConfirm(undefined)} /> : null}
     </>;
 }

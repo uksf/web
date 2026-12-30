@@ -17,7 +17,7 @@ export function useNow(active: boolean): number {
     return now;
 }
 
-export type BuildControls = { admin: boolean; canRebuild: boolean; cancelling: boolean; rebuilding: boolean; onCancel: () => void; onRebuild: () => void };
+export type BuildControls = { admin: boolean; canRebuild: boolean; cancelled: boolean; cancelling: boolean; rebuilding: boolean; onCancel: () => void; onRebuild: () => void };
 
 export function StatusPill({ build }: { build: BuildSummary }) {
     const status = buildStatus(build);
@@ -33,10 +33,10 @@ export function AdminButtons({ build, controls }: { build: BuildSummary; control
     if (!controls.admin) return null;
     return (
         <>
-            {!build.finished && !controls.cancelling ? (
-                <button type="button" className="gb" onClick={controls.onCancel}>
+            {!build.finished && !controls.cancelled ? (
+                <BusyButton busy={controls.cancelling} type="button" className="gb" onClick={controls.onCancel}>
                     <i className="mi">stop</i>Cancel build
-                </button>
+                </BusyButton>
             ) : null}
             {controls.canRebuild ? (
                 <BusyButton busy={controls.rebuilding} type="button" className="gb" onClick={controls.onRebuild}>

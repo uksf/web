@@ -1,3 +1,4 @@
+import { useRunning } from '../../../ui/use-running';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useCore } from '../../core-context';
@@ -45,9 +46,9 @@ function BuildsPage({ kind }: { kind: BuildsKind }) {
     const { messages } = useCore();
     const [search, setSearch] = useSearchParams();
     const [creating, setCreating] = useState(false);
-    const [cancelling, setCancelling] = useState(false);
-    const [rebuilding, setRebuilding] = useState(false);
-    const rebuildLock = useRef(false);
+    const [cancelled, setCancelled] = useState(false);
+    const { track, running } = useRunning();
+    const locks = useRef(new Set<string>());
     const [created, setCreated] = useState<string | null>(null);
     const call = useCall<CreatedBuild>();
     const branches = useBranches(admin && kind === 'dev');
@@ -72,6 +73,8 @@ function BuildsPage({ kind }: { kind: BuildsKind }) {
     }, [arrived]);
     const selectCreated = (result: CreatedBuild) => setCreated(result?.id ?? null);
     const { groups, group, build: selected } = selection(kind, builds, search, !phone);
+    const selectedId = useRef(selected?.id);
+    selectedId.current = selected?.id;
     const detail = useBuild(selected);
     const build = detail.build;
     const loadError = detail.query.isError ? detail.query.error?.error || 'This build did not load' : '';
@@ -82,7 +85,7 @@ function BuildsPage({ kind }: { kind: BuildsKind }) {
         if (!query.data || phone || !selected) return;
         if (search.get('build') !== selected.id && (kind === 'rc' || !search.get('build'))) choose(selected);
     }, [query.data, phone, selected?.id]);
-    useEffect(() => setCancelling(false), [selected?.id]);
+    useEffect(() => setCancelled(false), [selected?.id]);
     const link = (changes: Record<string, string | null>) => {
         const next = new URLSearchParams(search);
         for (const [key, value] of Object.entries(changes))
@@ -94,47 +97,32 @@ function BuildsPage({ kind }: { kind: BuildsKind }) {
     const closeLog = link({ log: null, step: null, line: null });
     const backToList = kind === 'dev' ? '/modpack/builds-dev' : '/modpack/builds-rc';
     const showError = (error: { error?: string }) => messages.failed(error.error || 'The request failed');
+    const send = (key: string, path: string, body?: unknown) => {
+        locks.current.add(key);
+        return track(key, call.mutateAsync({ method: 'POST', path, body })).finally(() => locks.current.delete(key));
+    };
+    const cancelKey = `cancel:${selected?.id}`;
+    const rebuildKey = `rebuild:${selected?.id}`;
     const controls: BuildControls = {
         admin,
-        cancelling,
-        rebuilding,
+        cancelled,
+        cancelling: running(cancelKey),
+        rebuilding: running(rebuildKey),
         canRebuild: selected ? canRebuild(kind, selected, groups) : false,
         onCancel: () => {
-            if (!selected || cancelling) return;
-            setCancelling(true);
-            call.mutate(
-                { method: 'POST', path: `/modpack/builds/${selected.id}/cancel` },
-                {
-                    onError: (error) => {
-                        setCancelling(false);
-                        showError(error);
-                    }
-                }
-            );
+            if (!selected || locks.current.has(cancelKey)) return;
+            const id = selected.id;
+            void send(cancelKey, `/modpack/builds/${id}/cancel`).then(() => { if (selectedId.current === id) setCancelled(true); }, showError);
         },
         onRebuild: () => {
-            if (!selected || rebuildLock.current) return;
-            rebuildLock.current = true;
-            setRebuilding(true);
-            void call.mutateAsync({ method: 'POST', path: `/modpack/builds/${selected.id}/rebuild` })
-                .then(selectCreated, showError)
-                .finally(() => { rebuildLock.current = false; setRebuilding(false); });
+            if (!selected || locks.current.has(rebuildKey)) return;
+            void send(rebuildKey, `/modpack/builds/${selected.id}/rebuild`).then(selectCreated, showError);
         }
     };
     const run = (body: NewBuild) => {
-        call.mutate(
-            { method: 'POST', path: '/modpack/newbuild', body },
-            {
-                onSuccess: (result) => {
-                    setCreating(false);
-                    selectCreated(result);
-                },
-                onError: (error) => {
-                    setCreating(false);
-                    showError(error);
-                }
-            }
-        );
+        void send('create', '/modpack/newbuild', body)
+            .then(selectCreated, showError)
+            .finally(() => setCreating(false));
     };
     const branchList = branches.data ?? [];
     const branchError = branches.isError ? branches.error?.error || 'Branches did not load' : '';
@@ -223,7 +211,7 @@ function BuildsPage({ kind }: { kind: BuildsKind }) {
                 <NewBuildDialog
                     branches={branchList}
                     branchError={branchError}
-                    pending={call.isPending}
+                    pending={running('create')}
                     onClose={() => setCreating(false)}
                     onRetryBranches={() => void branches.refetch()}
                     onRun={run}

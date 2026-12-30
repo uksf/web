@@ -5,11 +5,11 @@ import { Sheet } from './sheet';
 import { emptyParent, type Unit } from './types';
 import { branches, parentOptions, useUnitDraft, type TextField, type UnitDraft } from './unit-form';
 
-type EditorProps = { initial: UnitDraft; units: Unit[]; editing?: Unit; path: string[]; pending: boolean; phone: boolean; onSubmit: (draft: UnitDraft) => void; onCancel: () => void; onDelete: () => void };
+type EditorProps = { initial: UnitDraft; units: Unit[]; editing?: Unit; path: string[]; pending: boolean; saving: boolean; phone: boolean; onSubmit: (draft: UnitDraft) => void; onCancel: () => void; onDelete: () => void };
 
 const labels: Record<TextField, string> = { name: 'Unit name', shortname: 'Short name', callsign: 'Callsign', icon: 'Unit icon', teamspeakGroup: 'TeamSpeak group ID', discordRoleId: 'Discord role ID' };
 
-export function UnitEditor({ initial, units, editing, path, pending, phone, onSubmit, onCancel, onDelete }: EditorProps) {
+export function UnitEditor({ initial, units, editing, path, pending, saving, phone, onSubmit, onCancel, onDelete }: EditorProps) {
     const { draft, error, valid, setText, setBranch, setParent, togglePrefer } = useUnitDraft(initial, units, editing);
     const creating = !editing;
     const root = editing?.parent === emptyParent;
@@ -33,12 +33,12 @@ export function UnitEditor({ initial, units, editing, path, pending, phone, onSu
     </>;
     const remove = creating ? null : <div><button type="button" className="gx" disabled={!!deleteReason} onClick={onDelete}><i className="mi">delete_outline</i>Delete unit</button>{deleteReason ? <span>{deleteReason}</span> : null}</div>;
     const action = creating ? 'Add unit' : 'Save';
-    if (phone) return <Sheet title={creating ? 'New unit' : 'Unit'} onBack={onCancel} footer={<><BusyButton busy={pending} type="button" className={`gd wide${valid ? '' : ' off'}`} disabled={!valid} onClick={() => onSubmit(draft)}>{action}</BusyButton><button type="button" className="gb wide" onClick={onCancel}>Cancel</button></>}>
+    if (phone) return <Sheet title={creating ? 'New unit' : 'Unit'} onBack={onCancel} footer={<><BusyButton busy={pending} spin={saving} type="button" className={`gd wide${valid ? '' : ' off'}`} disabled={!valid} onClick={() => onSubmit(draft)}>{action}</BusyButton><button type="button" className="gb wide" onClick={onCancel}>Cancel</button></>}>
         <div className="u7q"><div className="u7p">{body}</div>{remove ? <div style={{ marginTop: 18 }}>{remove}</div> : null}</div>
     </Sheet>;
     const submit = (event: FormEvent) => { event.preventDefault(); if (valid && !pending) onSubmit(draft); };
     return <form className="pn u7p" aria-label={creating ? 'New unit' : `Edit ${editing.name}`} onSubmit={submit}>
         {body}
-        <div className="u7f">{remove}<span className="f" /><button type="button" className="gb" onClick={onCancel}>Cancel</button><BusyButton busy={pending} type="submit" className={`gd${valid ? '' : ' off'}`} disabled={!valid}>{action}</BusyButton></div>
+        <div className="u7f">{remove}<span className="f" /><button type="button" className="gb" onClick={onCancel}>Cancel</button><BusyButton busy={pending} spin={saving} type="submit" className={`gd${valid ? '' : ' off'}`} disabled={!valid}>{action}</BusyButton></div>
     </form>;
 }

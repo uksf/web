@@ -79,7 +79,7 @@ export function ServerToolbar({ admin, canKillAll, canStopAll, stopping, killing
     const locked = disabled && !admin;
     const upload = <BusyButton busy={uploading} type="button" className={locked ? 'b2 off' : 'b2'} disabled={locked}
         onClick={onUpload}><i className="mi">upload</i>
-        {uploading ? 'Uploading' : 'Upload missions'}</BusyButton>;
+        Upload missions</BusyButton>;
     const stop = canStopAll ? <BusyButton busy={stopping} type="button" className={locked ? 'b2 off' : 'b2'} disabled={locked} onClick={onStopAll}><i className="mi" aria-hidden="true">stop_circle</i>Stop all</BusyButton> : null;
     const kill = canKillAll && instanceCount > 0 ? <BusyButton busy={killing} type="button" className="b2 warn" onClick={onKillAll}><i className="mi">dangerous</i>{`Kill ${instanceCount} Arma instance${instanceCount === 1 ? '' : 's'}`}</BusyButton> : null;
     const control = admin ? <Switch on={!disabled} label="Server control" onToggle={onToggle}>Server control</Switch> : disabled ? <span className="ctl"><i className="mi">lock</i>Server control has been disabled by an admin</span> : null;

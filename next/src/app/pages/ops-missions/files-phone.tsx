@@ -13,7 +13,7 @@ function RowMenu({ file, archived, actions }: { file: MissionFile; archived: boo
     const box = useDismiss<HTMLSpanElement>(open, () => setOpen(false));
     const item = (icon: string, label: string, run: () => void) => <button type="button" role="menuitem" onClick={() => { setOpen(false); run(); }}><Icon name={icon} />{label}</button>;
     return <span className="fmw" ref={box}>
-        <button type="button" className="ib3 icb" aria-haspopup="menu" aria-expanded={open} aria-label={`Actions for ${file.name}`} onClick={() => setOpen(!open)} data-tip="Actions"><Icon name="more_vert" /></button>
+        <BusyButton busy={actions.running('download', file) || actions.running('archive', file)} type="button" className="ib3 icb" aria-haspopup="menu" aria-expanded={open} aria-label={`Actions for ${file.name}`} onClick={() => setOpen(!open)} data-tip="Actions"><Icon name="more_vert" /></BusyButton>
         {open ? <span className="fmenu" role="menu" aria-label={`Actions for ${file.name}`}>
             {item('download', 'Download', () => actions.onDownload(file))}
             {item(archived ? 'unarchive' : 'archive', archived ? 'Restore' : 'Archive', () => actions.onArchive(file))}
@@ -44,7 +44,7 @@ export function PhoneFiles({ files, usage, view, counts, uploading, onView, onUp
         <div className="row3">
             <FilesSwitch archived={view.archived} counts={counts} onView={onView} />
             <span className="f" />
-            <BusyButton busy={!!uploading} type="button" className="b1" onClick={onUpload}><Icon name="upload" />{uploading ? 'Uploading' : 'Upload'}</BusyButton>
+            <BusyButton busy={!!uploading} type="button" className="b1" onClick={onUpload}><Icon name="upload" />Upload</BusyButton>
         </div>
         {files.length ? <div className="ml3">{files.map(file => <div className="lrow s74 p2 mr3" key={file.path} data-testid="file-row">
             <div><b className="nm">{file.name}</b><span className="mm3"><MapTag map={file.map} /><span>{`${shortDate(file.lastModified)} · ${fileSize(file.size)}`}</span></span><Last usage={usage.get(file.path)} /></div>

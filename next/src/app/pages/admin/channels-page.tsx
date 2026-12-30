@@ -32,28 +32,28 @@ const hint = <p className="hint3"><code>---</code> on its own line starts a new 
 
 function useSend() {
     const { api, messages: dialog } = useCore();
-    const [pending, setPending] = useState(false);
-    const send = async (steps: () => Promise<void>, done?: string) => {
-        setPending(true);
-        try { await steps(); if (done) dialog.done(done); } catch (error) { dialog.failed((error as ApiError).error || 'The request failed'); } finally { setPending(false); }
+    const [action, setAction] = useState('');
+    const send = async (key: string, steps: () => Promise<void>, done?: string) => {
+        setAction(key);
+        try { await steps(); if (done) dialog.done(done); } catch (error) { dialog.failed((error as ApiError).error || 'The request failed'); } finally { setAction(''); }
     };
-    return { api, pending, send };
+    return { api, action, pending: !!action, send };
 }
 
 function Editor({ channel, onSaved }: { channel: ChannelContent; onSaved: (saved: ChannelContent) => void }) {
     const [name, setName] = useState(channel.name);
     const [content, setContent] = useState(channel.content);
-    const { api, pending, send } = useSend();
+    const { api, action, pending, send } = useSend();
     const body = { channelId: channel.channelId, name, content };
-    const save = () => send(async () => onSaved(await api.request<ChannelContent>('PUT', `${path}/${channel.id}`, body)), 'Channel content saved');
-    const publish = () => send(async () => { onSaved(await api.request<ChannelContent>('PUT', `${path}/${channel.id}`, body)); onSaved(await api.request<ChannelContent>('POST', `${path}/${channel.id}/publish`, {})); }, 'Published to Discord');
+    const save = () => send('save', async () => onSaved(await api.request<ChannelContent>('PUT', `${path}/${channel.id}`, body)), 'Channel content saved');
+    const publish = () => send('publish', async () => { onSaved(await api.request<ChannelContent>('PUT', `${path}/${channel.id}`, body)); onSaved(await api.request<ChannelContent>('POST', `${path}/${channel.id}/publish`, {})); }, 'Published to Discord');
     return <div className="pn cp">
         <div className="cph"><b>{channel.name}</b><span className="f" />{channel.publishedAt ? <span className="pill pub"><i className="mi">check</i>{`Published ${longDate(channel.publishedAt)}`}</span> : <span className="pill not"><i className="mi">schedule</i>Not published</span>}</div>
         <div className="kv2"><span>Channel</span><span className="mono">{channel.channelId}</span><span>Messages</span><span>{channel.messageIds.length}</span></div>
         <Input label="Name" value={name} onChange={setName} />
         <div className="pv"><div className="csec"><span className="pvh">Content</span><textarea className="ta" style={{ minHeight: 304 }} aria-label="Content" value={content} onChange={event => setContent(event.target.value)} /></div><Preview content={content} /></div>
         {hint}
-        <div className="btns"><BusyButton busy={pending} shared type="button" className="gb" disabled={!name} onClick={() => void save()}>Save</BusyButton><BusyButton busy={pending} shared type="button" className="gd" disabled={!name} onClick={() => void publish()}>Save and publish</BusyButton><span className="f" /></div>
+        <div className="btns"><BusyButton busy={pending} spin={action === 'save'} type="button" className="gb" disabled={!name} onClick={() => void save()}>Save</BusyButton><BusyButton busy={pending} spin={action === 'publish'} type="button" className="gd" disabled={!name} onClick={() => void publish()}>Save and publish</BusyButton><span className="f" /></div>
     </div>;
 }
 
@@ -61,7 +61,7 @@ function AddChannel({ onAdded, onCancel }: { onAdded: (added: ChannelContent) =>
     const [form, setForm] = useState<ChannelRequest>({ channelId: '', name: '', content: '' });
     const { api, pending, send } = useSend();
     const ready = !!form.channelId && !!form.name && !!form.content && !pending;
-    const add = () => send(async () => onAdded(await api.request<ChannelContent>('POST', path, form)));
+    const add = () => send('add', async () => onAdded(await api.request<ChannelContent>('POST', path, form)));
     return <div className="pn cp"><div className="csec"><h4>Add channel</h4><div className="crow"><Input label="Channel ID" value={form.channelId} onChange={channelId => setForm({ ...form, channelId })} /><Input label="Name" value={form.name} onChange={name => setForm({ ...form, name })} /></div><textarea className={form.content ? 'ta' : 'ta ph3'} placeholder="Content" aria-label="Content" value={form.content} onChange={event => setForm({ ...form, content: event.target.value })} /><div className="btns"><BusyButton busy={pending} type="button" className="gd" disabled={!ready} onClick={() => void add()}>Add</BusyButton><button type="button" onClick={onCancel}>Cancel</button></div></div>{hint}</div>;
 }
 

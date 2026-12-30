@@ -1,10 +1,11 @@
+import { useRunning } from '../../../ui/use-running';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ConfirmDialog } from '../../../ui/confirm-dialog';
 import { useCore } from '../../core-context';
 import { usePhone } from '../../shell/use-phone';
 import { PageFailed, QueryView } from '../../states';
-import { useCall } from './call';
+import { useCall, type Call } from './call';
 import { ModpackFrame, useAccess } from './frame';
 import { InstallDialog, type InstallRequest } from './install-dialog';
 import { InterventionDialog, type Resolution } from './intervention-dialog';
@@ -22,11 +23,13 @@ export function WorkshopPage() {
     const filter = params.get('filter') ?? '';
     const { query, dates, mods, datesFailed, reloadMod, markUpdating } = useWorkshop();
     const call = useCall();
+    const { track, running, any } = useRunning();
+    const send = (key: string, request: Call) => track(key, call.mutateAsync(request));
     const [installing, setInstalling] = useState(false);
     const [resolving, setResolving] = useState<WorkshopMod | null>(null);
     const [confirm, setConfirm] = useState<Confirm | null>(null);
     const fail = (error: { error: string }) => messages.failed(error.error);
-    const post = (mod: WorkshopMod, action: string) => call.mutate({ method: 'POST', path: `${workshopPath}/${mod.steamId}/${action}`, body: {} }, { onError: fail });
+    const post = (mod: WorkshopMod, action: string) => void send(`${mod.id}:${action}`, { method: 'POST', path: `${workshopPath}/${mod.steamId}/${action}`, body: {} }).catch(fail);
     const setFilter = (value: string) =>
         setParams(
             (current) => {
@@ -37,46 +40,29 @@ export function WorkshopPage() {
             { replace: true }
         );
     const install = (request: InstallRequest) =>
-        call.mutate(
-            { method: 'POST', path: workshopPath, body: request },
-            {
-                onSuccess: () => setInstalling(false),
-                onError: (error) => {
-                    setInstalling(false);
-                    fail(error);
-                }
-            }
-        );
+        void send('install', { method: 'POST', path: workshopPath, body: request })
+            .catch(fail)
+            .finally(() => setInstalling(false));
     const resolve = (mod: WorkshopMod, resolution: Resolution) =>
-        call.mutate(
-            { method: 'POST', path: `${workshopPath}/${mod.steamId}/resolve`, body: resolution },
-            {
-                onSuccess: () => setResolving(null),
-                onError: (error) => {
-                    setResolving(null);
-                    fail(error);
-                }
-            }
-        );
+        void send(`${mod.id}:resolve`, { method: 'POST', path: `${workshopPath}/${mod.steamId}/resolve`, body: resolution })
+            .catch(fail)
+            .finally(() => setResolving((current) => (current?.id === mod.id ? null : current)));
     const update = (mod: WorkshopMod) => {
         markUpdating(mod);
-        call.mutate(
-            { method: 'POST', path: `${workshopPath}/${mod.steamId}/update`, body: {} },
-            {
-                onError: (error) => {
-                    void reloadMod(mod.id);
-                    fail(error);
-                }
-            }
-        );
+        void send(`${mod.id}:update`, { method: 'POST', path: `${workshopPath}/${mod.steamId}/update`, body: {} }).catch((error) => {
+            void reloadMod(mod.id);
+            fail(error);
+        });
     };
     const remove = ({ kind, mod }: Confirm) => {
         setConfirm(null);
-        if (kind === 'Delete' && canDelete(mod)) call.mutate({ method: 'DELETE', path: `${workshopPath}/${mod.steamId}` }, { onError: fail });
+        if (kind === 'Delete' && canDelete(mod)) void send(`${mod.id}:delete`, { method: 'DELETE', path: `${workshopPath}/${mod.steamId}` }).catch(fail);
         else post(mod, 'uninstall');
     };
-    const busyWith = (mod: WorkshopMod) => call.isPending && `${call.variables.path}/`.startsWith(`${workshopPath}/${mod.steamId}/`);
-    const actionsFor = (mod: WorkshopMod): Action[] => {
+    const busyWith = (mod: WorkshopMod) => any(`${mod.id}:`);
+    const spins = (mod: WorkshopMod, key: string) => running(`${mod.id}:${key}`) && !(key === 'resolve' && resolving?.id === mod.id);
+    const actionsFor = (mod: WorkshopMod): Action[] => listActions(mod).map((action) => ({ ...action, spin: spins(mod, action.key) }));
+    const listActions = (mod: WorkshopMod): Action[] => {
         const errorActions: Action[] = hasError(mod)
             ? [
                   { key: 'error', label: 'View error', icon: 'error_outline', text: true, run: () => messages.failed(mod.errorMessage || 'Unknown error') },
@@ -89,7 +75,7 @@ export function WorkshopPage() {
             ...(interventionRequired(mod)
                 ? [{ key: 'resolve', label: interventionLabel(mod), short: hasFilesToSelect(mod) ? 'Select files' : undefined, icon: 'checklist', tone: 'gold' as const, run: () => setResolving(mod) }]
                 : []),
-            ...(updateAvailable(mod) ? [{ key: 'update', label: 'Update', icon: 'keyboard_double_arrow_up', tone: 'gold' as const, run: () => update(mod) }] : []),
+            ...(updateAvailable(mod) || running(`${mod.id}:update`) ? [{ key: 'update', label: 'Update', icon: 'keyboard_double_arrow_up', tone: 'gold' as const, run: () => update(mod) }] : []),
             ...(canUninstall(mod)
                 ? [
                       neverReleased(mod)
@@ -168,8 +154,8 @@ export function WorkshopPage() {
                     )
                 }
             </QueryView>
-            {installing ? <InstallDialog pending={call.isPending} onClose={() => setInstalling(false)} onInstall={install} /> : null}
-            {resolving ? <InterventionDialog mod={resolving} pending={call.isPending} onClose={() => setResolving(null)} onResolve={(resolution) => resolve(resolving, resolution)} /> : null}
+            {installing ? <InstallDialog pending={running('install')} onClose={() => setInstalling(false)} onInstall={install} /> : null}
+            {resolving ? <InterventionDialog mod={resolving} pending={running(`${resolving.id}:resolve`)} onClose={() => setResolving(null)} onResolve={(resolution) => resolve(resolving, resolution)} /> : null}
             {confirm ? (
                 <div className="dialogs">
                     <ConfirmDialog

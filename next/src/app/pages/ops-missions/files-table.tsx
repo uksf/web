@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { Chevron, Expand } from '../../../ui/expand';
 import type { CSSProperties } from 'react';
 import { Icon, Pill } from '../../../ops-missions-bits';
@@ -5,7 +6,8 @@ import type { MissionFile } from './data';
 import type { FilesView, SortField, Usage } from './files-data';
 import { fileSize, mapColour, mapLabel, shortDate, weekday } from './format';
 
-export type RowActions = { onDownload: (file: MissionFile) => void; onArchive: (file: MissionFile) => void; onDelete: (file: MissionFile) => void };
+export type FileAction = 'download' | 'archive';
+export type RowActions = { running: (action: FileAction, file: MissionFile) => boolean; onDownload: (file: MissionFile) => void; onArchive: (file: MissionFile) => void; onDelete: (file: MissionFile) => void };
 
 const columns = (withMap: boolean): CSSProperties => ({ gridTemplateColumns: withMap ? '140px 1fr 90px 160px 360px 120px' : '1fr 90px 160px 360px 120px' });
 
@@ -28,10 +30,10 @@ function Row({ file, usage, withMap, archived, actions }: { file: MissionFile; u
         <span className="nm">{file.name}</span><span className="dim size">{fileSize(file.size)}</span><span className="mono">{shortDate(file.lastModified)}</span>
         <Last usage={usage} />
         <span className="acts3">
-            <button type="button" className="ib3 icb" aria-label={`Download ${file.name}`} title="Download" onClick={() => actions.onDownload(file)}><Icon name="download" /></button>
-            <button type="button" className="ib3 icb" aria-label={`${archived ? 'Restore' : 'Archive'} ${file.name}`}
+            <BusyButton busy={actions.running('download', file)} type="button" className="ib3 icb" aria-label={`Download ${file.name}`} title="Download" onClick={() => actions.onDownload(file)}><Icon name="download" /></BusyButton>
+            <BusyButton busy={actions.running('archive', file)} type="button" className="ib3 icb" aria-label={`${archived ? 'Restore' : 'Archive'} ${file.name}`}
                 title={archived ? 'Restore' : 'Archive'} onClick={() => actions.onArchive(file)}>
-                <Icon name={archived ? 'unarchive' : 'archive'} /></button>
+                <Icon name={archived ? 'unarchive' : 'archive'} /></BusyButton>
             <button type="button" className="ib3 icb" aria-label={`Delete ${file.name}`} title="Delete" onClick={() => actions.onDelete(file)}><Icon name="delete_outline" className="dlx" /></button>
         </span>
     </div>;

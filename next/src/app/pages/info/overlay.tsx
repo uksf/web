@@ -31,6 +31,6 @@ export function MenuItems({ label, onClose, items }: { label: string; onClose: (
         <i className="mi">{item.icon}</i>{item.label}</button>)}</div>;
 }
 
-export function Confirm({ title, body, confirm, onConfirm, onCancel }: { title: string; body: string; confirm: string; onConfirm: () => void; onCancel: () => void }) {
-    return createPortal(<div className="dialogs app-dialogs info-confirm"><ConfirmDialog title={title} body={body} confirmLabel={confirm} destructive scrim interactive onConfirm={onConfirm} onCancel={onCancel} /></div>, document.body);
+export function Confirm({ title, body, confirm, busy, onConfirm, onCancel }: { title: string; body: string; confirm: string; busy?: boolean; onConfirm: () => void; onCancel: () => void }) {
+    return createPortal(<div className="dialogs app-dialogs info-confirm"><ConfirmDialog title={title} body={body} confirmLabel={confirm} destructive scrim interactive busy={busy} onConfirm={onConfirm} onCancel={onCancel} /></div>, document.body);
 }

@@ -13,7 +13,7 @@ function Option({ mission, index, active, onChoose }: { mission: Mission; index:
         <b>{mission.name}</b><span className="f" /><small>{`${mission.map} · ${played(mission)}`}</small></div>;
 }
 
-export function MissionPicker({ missions, value, disabled, pending, onChange, onLaunch }: { missions: Mission[]; value: Mission | null; disabled: boolean; pending: boolean; onChange: (mission: Mission) => void; onLaunch: () => void }) {
+export function MissionPicker({ missions, value, disabled, pending, launching, onChange, onLaunch }: { missions: Mission[]; value: Mission | null; disabled: boolean; pending: boolean; launching: boolean; onChange: (mission: Mission) => void; onLaunch: () => void }) {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState('');
     const [active, setActive] = useState(0);
@@ -28,7 +28,7 @@ export function MissionPicker({ missions, value, disabled, pending, onChange, on
         else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setOpen(false); setQuery(''); }
     };
     const blocked = disabled || pending || open || !value;
-    const launch = <BusyButton busy={pending} shared type="button" className={blocked && !pending ? 'b1 off' : 'b1'} disabled={blocked} onClick={onLaunch}>
+    const launch = <BusyButton busy={pending} spin={launching} type="button" className={blocked && !pending ? 'b1 off' : 'b1'} disabled={blocked} onClick={onLaunch}>
         <i className="mi">play_arrow</i>
         Launch</BusyButton>;
     if (!open) return <div className="launch-row">

@@ -17,7 +17,7 @@ import './recruitment.css';
 
 const stateChip: Record<ApplicationStateValue, [string, string]> = { [ApplicationState.Waiting]: ['rvs', 'Waiting'], [ApplicationState.Accepted]: ['rvs ok', 'Accepted'], [ApplicationState.Rejected]: ['rvs no', 'Rejected'] };
 
-type Actions = { busy: boolean; deciding: boolean; lead: boolean; onState: (state: ApplicationStateValue) => void; onAssign: (id: string) => void; onConfirm: (confirm: Confirm) => void };
+type Actions = { busy: boolean; deciding?: ApplicationStateValue; lead: boolean; onState: (state: ApplicationStateValue) => void; onAssign: (id: string) => void; onConfirm: (confirm: Confirm) => void };
 
 function useActions(id: string) {
     const { messages } = useCore();
@@ -29,7 +29,7 @@ function useActions(id: string) {
     const failed = (error: { error?: string }) => messages.failed(error.error || 'The change was not saved');
     return {
         busy: state.isPending || assign.isPending,
-        deciding: state.isPending,
+        deciding: state.isPending ? state.variables.updatedState : undefined,
         onState: (updatedState: ApplicationStateValue) => state.mutate({ updatedState }, { onError: failed }),
         onAssign: (newRecruiter: string) => assign.mutate({ newRecruiter }, { onError: failed })
     };

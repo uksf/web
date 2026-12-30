@@ -63,7 +63,8 @@ export function CardDialog({ board, card, column, phone, onClose, onChanged }: {
     const [values, setValues] = useState(() => valuesOf(card));
     const [tab, setTab] = useState<'comments' | 'activity'>('comments');
     const [confirming, setConfirming] = useState(false);
-    const [busy, setBusy] = useState(false);
+    const [action, setAction] = useState<'save' | 'delete' | null>(null);
+    const busy = !!action;
     const [threadId, setThreadId] = useState(card.commentThreadId);
     const [threadFailed, setThreadFailed] = useState(false);
     const creating = useRef(false);
@@ -81,19 +82,19 @@ export function CardDialog({ board, card, column, phone, onClose, onChanged }: {
     const change = (next: Partial<Values>) => setValues({ ...values, ...next });
     const ready = !!values.title.trim() && changed(values, card) && !busy;
     const fail = (error: { error?: string; statusCode?: number }) => {
-        setBusy(false);
+        setAction(null);
         if (error.statusCode === 404) { messages.failed('This card was deleted'); onChanged(); return; }
         messages.failed(error.error ?? 'The change was not saved');
     };
     const save = () => {
         if (!ready) return;
-        setBusy(true);
+        setAction('save');
         const body: CardRequest = { title: values.title, detail: values.detail, labels: values.labels, assigneeId: values.assigneeId || null };
         api.request('PUT', `/boards/${board.id}/cards/${card.id}`, body).then(onChanged, fail);
     };
     const remove = () => {
         setConfirming(false);
-        setBusy(true);
+        setAction('delete');
         api.request('DELETE', `/boards/${board.id}/cards/${card.id}`).then(onChanged, fail);
     };
     const members = [{ value: '', label: 'Unassigned' }, ...board.members.map(member => ({ value: member.id, label: member.displayName }))];
@@ -126,8 +127,8 @@ export function CardDialog({ board, card, column, phone, onClose, onChanged }: {
                         {tab === 'comments' ? <Comments threadId={threadId} comments={comments} failed={threadFailed} onRetry={ensure} /> : <div className="cms">{activity.length ? activity.map(entry => <div className="act"
                             key={`${entry.timestamp}${entry.description}`}>
                 <b>{entry.userName}</b><span>{entry.description}</span><em title={new Date(entry.timestamp).toLocaleString()}>{timeAgo(entry.timestamp)}</em></div>) : <span className="emp3">No activity</span>}</div>}
-                        <div className="dft"><BusyButton busy={busy} shared className="dl" type="button" onClick={() => setConfirming(true)}><i className="mi" aria-hidden="true">delete</i>Delete</BusyButton><span className="f" />
-                <BusyButton busy={busy} shared className={`gd${ready ? '' : ' off2'}`} type="button" disabled={!ready} onClick={save}>Save</BusyButton></div>
+                        <div className="dft"><BusyButton busy={busy} spin={action === 'delete'} className="dl" type="button" onClick={() => setConfirming(true)}><i className="mi" aria-hidden="true">delete</i>Delete</BusyButton><span className="f" />
+                <BusyButton busy={busy} spin={action === 'save'} className={`gd${ready ? '' : ' off2'}`} type="button" disabled={!ready} onClick={save}>Save</BusyButton></div>
         </Modal>
         {confirming ? <Confirm title={`Delete the card ${card.title}?`} body="This cannot be undone" confirm="Delete card" onCancel={() => setConfirming(false)} onConfirm={remove} /> : null}
     </>;

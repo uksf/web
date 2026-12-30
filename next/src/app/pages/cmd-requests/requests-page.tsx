@@ -30,8 +30,9 @@ function useDecide() {
             void client.invalidateQueries({ queryKey: apiKey('/commandrequests') });
         }
     });
-    const decide: Decide = (request, state, overridden) => { mutation.mutate({ request, state, overridden }); };
-    return { busy: mutation.isPending, decide };
+    const decide = (request: RequestItem, state: number, overridden: boolean, settled?: () => void) => { mutation.mutate({ request, state, overridden }, { onSettled: settled }); };
+    const decisionOn = (request: RequestItem) => mutation.isPending && mutation.variables.request.data.id === request.data.id ? mutation.variables : undefined;
+    return { busy: mutation.isPending, decisionOn, decide };
 }
 
 function Section({ title, count, empty, children }: { title: string; count: number; empty: string; children: React.ReactNode }) {
@@ -43,14 +44,14 @@ export function RequestsPage() {
     const { account } = useAuthState();
     const accountId = account?.id ?? '';
     const { query, refresh } = useRequests();
-    const { busy, decide } = useDecide();
+    const { busy, decisionOn, decide } = useDecide();
     const [creating, setCreating] = useState(false);
     const [open, setOpen] = useState<string | null>(null);
     const [history, setHistory] = useState<HistoryItem | null>(null);
     const all = [...(query.data?.myRequests ?? []), ...(query.data?.otherRequests ?? [])];
     const selected = all.find(item => item.data.id === open);
-    const onDecide: Decide = (request, state, overridden) => { setOpen(null); decide(request, state, overridden); };
-    const cards = (items: RequestItem[]) => items.map(item => <RequestCard key={item.data.id} request={item} accountId={accountId} busy={busy} onDecide={decide} />);
+    const onDecide: Decide = (request, state, overridden) => decide(request, state, overridden, () => setOpen(current => current === request.data.id ? null : current));
+    const cards = (items: RequestItem[]) => items.map(item => <RequestCard key={item.data.id} request={item} accountId={accountId} busy={busy} decision={decisionOn(item)} onDecide={decide} />);
     return <div className={`app-cmdreq${phone ? ' phone' : ''}`} data-testid="command-requests">
         <CommandHeader />
         <QueryView query={query} failed="Requests failed to load">{data => phone
@@ -66,7 +67,7 @@ export function RequestsPage() {
             </div><HistorySide accountId={accountId} /></div>}
         </QueryView>
         {creating ? <NewRequestDialog onClose={() => setCreating(false)} onCreated={refresh} /> : null}
-        {selected ? <RequestSheet request={selected} accountId={accountId} busy={busy} onDecide={onDecide} onClose={() => setOpen(null)} /> : null}
+        {selected ? <RequestSheet request={selected} accountId={accountId} busy={busy} decision={decisionOn(selected)} onDecide={onDecide} onClose={() => setOpen(null)} /> : null}
         {history ? <HistorySheet item={history} accountId={accountId} onClose={() => setHistory(null)} /> : null}
     </div>;
 }

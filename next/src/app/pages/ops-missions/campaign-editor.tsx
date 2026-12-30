@@ -17,7 +17,7 @@ const statusOptions = [['Upcoming', CampaignStatus.Upcoming], ['Current', Campai
 
 function CampaignForm({ campaign }: { campaign?: Campaign }) {
     const navigate = useNavigate();
-    const { send, pending } = useSend();
+    const { send, pending, removing } = useSend();
     const [name, setName] = useState(campaign?.name ?? '');
     const [status, setStatus] = useState(String(campaign?.status ?? CampaignStatus.Upcoming));
     const [start, setStart] = useState(toDateInput(campaign?.start));
@@ -55,7 +55,7 @@ function CampaignForm({ campaign }: { campaign?: Campaign }) {
     return <Body flat dialog={dialog}>
         {campaign ? <Pickers place={{ campaignId: campaign.id }} /> : <AllCampaignsBar />}
         <EditForm title={campaign ? 'Editing campaign' : 'New campaign'} cancel={back} submit={campaign ? 'Save' : 'Create'}
-            off={!name.trim()} pending={pending} onSubmit={submit}
+            off={!name.trim()} pending={pending} spin={pending && !removing} onSubmit={submit}
             extra={campaign && campaign.status !== CampaignStatus.Past ? <button type="button" className="b2 del" onClick={() => { recount(counts); setDeleting(true); }}>
             <Icon name="delete_outline" />Delete campaign</button> : undefined}>
             {failed ? <div data-feedback-secret className="err" role="alert">{failed}</div> : null}

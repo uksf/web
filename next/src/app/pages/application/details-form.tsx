@@ -34,7 +34,7 @@ function ReferenceField({ value, onChange }: { value: string; onChange: (value: 
     return <div className="fld"><label htmlFor={id}>Where did you hear about UKSF? <em>*</em></label><Select id={id} className={value ? 'inp' : 'inp ph'} label="Where did you hear about UKSF?" value={value} onChange={onChange} options={referenceOptions}><span className="f">{value || 'Select one'}</span><i className="mi">expand_more</i></Select></div>;
 }
 
-export function DetailsForm({ initial, label, onSubmit, pending, requireChange = false, actions, ariaLabel }: { initial: Details; label: string; onSubmit: (details: Details) => void; pending: boolean; requireChange?: boolean; actions?: ReactNode; ariaLabel: string }) {
+export function DetailsForm({ initial, label, onSubmit, pending, spin = pending, requireChange = false, actions, ariaLabel }: { initial: Details; label: string; onSubmit: (details: Details) => void; pending: boolean; spin?: boolean; requireChange?: boolean; actions?: ReactNode; ariaLabel: string }) {
     const [values, setValues] = useState(initial);
     const [touched, setTouched] = useState<Record<string, boolean>>({});
     const set = <K extends keyof Details>(key: K) => (value: Details[K]) => { setValues(current => ({ ...current, [key]: value })); setTouched(current => ({ ...current, [key]: true })); };
@@ -71,6 +71,6 @@ export function DetailsForm({ initial, label, onSubmit, pending, requireChange =
             </Panel>
             <Panel title="Finally"><ReferenceField value={values.reference} onChange={set('reference')} /></Panel>
         </fieldset>
-        <div className="nav2">{actions}<span className="sp" /><BusyButton busy={pending} type="submit" className={ready ? 'btn' : 'btn off'} disabled={!ready}>{label}</BusyButton></div>
+        <div className="nav2">{actions}<span className="sp" /><BusyButton busy={pending} spin={spin} type="submit" className={ready ? 'btn' : 'btn off'} disabled={!ready}>{label}</BusyButton></div>
     </form>;
 }

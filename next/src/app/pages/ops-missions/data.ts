@@ -84,16 +84,16 @@ export function errorText(error: unknown, fallback: string): string {
 export function useSend() {
     const { api } = useCore();
     const refresh = useRefresh();
-    const [pending, setPending] = useState(false);
+    const [method, setMethod] = useState('');
     const send = async <T = unknown>(method: string, path: string, body?: unknown): Promise<T> => {
-        setPending(true);
+        setMethod(method);
         try {
             const result = await api.request<T>(method, path, body);
             void refresh(method === 'DELETE' ? 'none' : 'active');
             return result;
         } finally {
-            setPending(false);
+            setMethod('');
         }
     };
-    return { send, pending };
+    return { send, pending: !!method, removing: method === 'DELETE' };
 }

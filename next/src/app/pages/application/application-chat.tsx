@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { commentAuthorName, commentThreadPath, useCommentThread, type ThreadComment } from '../../comment-thread';
 import { useCore } from '../../core-context';
@@ -10,7 +11,7 @@ const shownCount = 4;
 
 export function ApplicationChat({ threadId, accountId, closed = false, placeholder = 'Write a message to your SR1' }: { threadId: string; accountId: string; closed?: boolean; placeholder?: string }) {
     const { api, messages } = useCore();
-    const { thread, canPost, remove: removeComment } = useCommentThread(threadId, { canPost: !closed });
+    const { thread, canPost, remove: removeComment, removing } = useCommentThread(threadId, { canPost: !closed });
     const [text, setText] = useState('');
     const [expanded, setExpanded] = useState(false);
     const [posting, setPosting] = useState(false);
@@ -36,7 +37,7 @@ export function ApplicationChat({ threadId, accountId, closed = false, placehold
             {hidden ? <button type="button" className="more" onClick={() => setExpanded(true)}>{`Show ${hidden} earlier message${hidden === 1 ? '' : 's'}`}</button> : null}
             {visible.map(comment => <div className={comment.author === accountId ? 'm me' : 'm'} key={comment.id}>
                 <b>{commentAuthorName(comment.displayName)}</b><em title={new Date(comment.timestamp).toLocaleString('en-GB')}>{timeAgo(comment.timestamp)}</em>
-                {comment.author === accountId && !closed ? <button type="button" className="del icb" aria-label="Delete comment" onClick={() => void remove(comment)} data-tip="Delete"><i className="mi">delete</i></button> : null}
+                {comment.author === accountId && !closed ? <BusyButton busy={removing(comment.id)} type="button" className="del icb" aria-label="Delete comment" onClick={() => void remove(comment)} data-tip="Delete"><i className="mi">delete</i></BusyButton> : null}
                 <p>{comment.content}</p>
             </div>)}
         </div>
@@ -49,7 +50,7 @@ export function ApplicationChat({ threadId, accountId, closed = false, placehold
                     </div>
                     {text.length > 900 ? <span className="hint">{`${text.length} / 1000`}</span> : null}
                 </div>
-                <div className="acts"><span className="sp" /><button type="submit" className={text.trim() && !posting ? 'btn q sm' : 'btn q sm off'} disabled={!text.trim() || posting}>Send</button></div>
+                <div className="acts"><span className="sp" /><BusyButton busy={posting} type="submit" className={text.trim() ? 'btn q sm' : 'btn q sm off'} disabled={!text.trim()}>Send</BusyButton></div>
             </form> : null}
     </>;
 }

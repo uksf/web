@@ -3,13 +3,13 @@ import { Link } from 'react-router-dom';
 import { Icon, Section } from '../../../ops-missions-bits';
 import { RichTextEditor, type RichText } from '../../../ui/rich-text-editor';
 
-export function EditForm({ title, cancel, submit, off = false, pending = false, wide = false, extra, onSubmit, children }:
-    { title: string; cancel: string; submit: string; off?: boolean; pending?: boolean; wide?: boolean;
+export function EditForm({ title, cancel, submit, off = false, pending = false, spin = pending, wide = false, extra, onSubmit, children }:
+    { title: string; cancel: string; submit: string; off?: boolean; pending?: boolean; spin?: boolean; wide?: boolean;
     extra?: ReactNode; onSubmit: () => void; children: ReactNode }) {
     const send = (event: FormEvent) => { event.preventDefault(); if (!off && !pending) onSubmit(); };
     return <form className={wide ? 'pn trd full' : 'pn trd'} aria-label={title} onSubmit={send}>
         <div className="ehead"><span className="k2">{title}</span><span className="f" />{extra}
-            <Link className="b2" to={cancel}>Cancel</Link><button type="submit" className={off ? 'b1 off' : 'b1'} aria-disabled={off || pending} aria-busy={pending || undefined}>
+            <Link className="b2" to={cancel}>Cancel</Link><button type="submit" className={off ? 'b1 off' : 'b1'} aria-disabled={off || pending} aria-busy={spin || undefined}>
             <Icon name="check" />{submit}</button></div>
         {children}
     </form>;

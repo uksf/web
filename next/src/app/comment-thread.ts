@@ -1,3 +1,4 @@
+import { useRunning } from '../ui/use-running';
 import { useCore } from './core-context';
 import { useHub } from './hubs';
 import { useApiQuery, useSetApiData } from './query';
@@ -16,6 +17,7 @@ function isComment(value: unknown): value is ThreadComment {
 export function useCommentThread(threadId: string | null, options: { canPost?: boolean; staleTime?: number } = {}) {
     const { api } = useCore();
     const setData = useSetApiData();
+    const { track, running } = useRunning();
     const path = threadId ? commentThreadPath(threadId) : null;
     const canPostEnabled = options.canPost !== false;
     const queryOptions = options.staleTime === undefined ? undefined : { staleTime: options.staleTime };
@@ -34,8 +36,8 @@ export function useCommentThread(threadId: string | null, options: { canPost?: b
         void thread.refetch();
         if (canPostEnabled) void canPost.refetch();
     });
-    const remove = (commentId: string) => api.request('POST', `${path}/${commentId}`, {}).then(() => {
+    const remove = (commentId: string) => track(commentId, api.request('POST', `${path}/${commentId}`, {})).then(() => {
         if (path) setData<CommentThreadData>(path, current => ({ comments: (current?.comments ?? []).filter(item => item.id !== commentId) }));
     });
-    return { path, thread, canPost, remove };
+    return { path, thread, canPost, remove, removing: running };
 }

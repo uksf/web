@@ -36,6 +36,7 @@ function DraftActions({
     editing,
     preview,
     busy,
+    releasing,
     onEdit,
     onPreview,
     onDiscard,
@@ -47,6 +48,7 @@ function DraftActions({
     editing: boolean;
     preview: boolean;
     busy: boolean;
+    releasing: boolean;
     onEdit: () => void;
     onPreview: (preview: boolean) => void;
     onDiscard: () => void;
@@ -76,13 +78,13 @@ function DraftActions({
     }
     return (
         <>
-            <BusyButton busy={busy} shared type="button" className="gb" onClick={onRegenerate}>
+            <BusyButton busy={busy} spin={busy && !releasing} type="button" className="gb" onClick={onRegenerate}>
                 <i className="mi">autorenew</i>Regenerate changelog
             </BusyButton>
             <button type="button" className="gb" disabled={busy} onClick={onEdit}>
                 <i className="mi">edit</i>Edit draft
             </button>
-            <BusyButton busy={busy} shared type="button" className="gd" aria-label={`Release ${release.version}`} onClick={onRelease}>
+            <BusyButton busy={busy} spin={busy && releasing} type="button" className="gd" aria-label={`Release ${release.version}`} onClick={onRelease}>
                 <i className="mi">rocket_launch</i>Release
             </BusyButton>
         </>
@@ -147,6 +149,7 @@ export function ReleaseDetail({ release, admin, exportData }: { release: Release
                         editing={editing}
                         preview={preview}
                         busy={call.isPending}
+                        releasing={call.variables?.path === path}
                         onEdit={() => {
                             setText(toEditable(release.changelog));
                             setEditing(true);

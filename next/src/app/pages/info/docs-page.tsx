@@ -1,3 +1,4 @@
+import { useRunning } from '../../../ui/use-running';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useCore } from '../../core-context';
@@ -71,12 +72,12 @@ export function DocsPage() {
         if (edited && !edited.id) expand(edited.kind === 'folder' ? edited.parent : edited.folder);
         setDialog(null);
     };
+    const { track, running } = useRunning();
     const remove = (target: NonNullable<Deleting>) => {
-        setDeleting(null);
-        api.request('DELETE', target.path)
+        track(target.path, api.request('DELETE', target.path))
             .then(() => { if (selectionDeleted(target.path, folder, documentId, all)) setParams({}); })
             .catch((error: { error?: string }) => messages.failed(error.error ?? 'The delete did not complete'))
-            .finally(reload);
+            .finally(() => { setDeleting(current => current === target ? null : current); reload(); });
     };
     const toggle = (id: string) => setExpanded(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
         const tree = folders.isPending ? <PageLoading panel label="Loading docs" /> : folders.isError ? <PageFailed title="Docs did not load" onRetry={reload} /> : <DocTree folders={all} selected={{ folder,
@@ -85,7 +86,7 @@ export function DocsPage() {
     const view = metadata.data ? <DocView key={metadata.data.id} metadata={metadata.data} crumb={crumbOf(all, metadata.data)} toc={treeHidden && !phone} /> : null;
     const overlays = <>
         {dialog ? <DocDialog target={dialog} onClose={() => setDialog(null)} onSaved={saved} /> : null}
-        {deleting ? <Confirm title={deleting.title} body={deleting.body} confirm={deleting.action} onCancel={() => setDeleting(null)} onConfirm={() => remove(deleting)} /> : null}
+        {deleting ? <Confirm title={deleting.title} body={deleting.body} confirm={deleting.action} busy={running(deleting.path)} onCancel={() => setDeleting(null)} onConfirm={() => remove(deleting)} /> : null}
     </>;
 
     if (phone) {

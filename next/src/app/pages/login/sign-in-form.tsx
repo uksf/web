@@ -12,6 +12,7 @@ export function message(error: unknown, fallback: string): string {
     return (error as { error?: string })?.error || fallback;
 }
 
+type Method = 'password' | 'passkey';
 type Failure = { error?: string; statusCode?: number };
 
 const clientError = (failure: Failure) => (failure?.statusCode ?? 0) >= 400 && (failure?.statusCode ?? 0) < 500;
@@ -22,7 +23,8 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
     const navigate = useNavigate();
     const signedOut = useLocation().state === 'signed-out';
     const [values, setValues] = useState({ name: '', email: '', password: '', stay: true });
-    const [pending, setPending] = useState(false);
+    const [method, setMethod] = useState<Method | null>(null);
+    const pending = !!method;
     const [error, setError] = useState('');
     const [passwordRejected, setPasswordRejected] = useState(false);
     const busy = useRef(false);
@@ -32,9 +34,9 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
     stay.current = values.stay;
 
     const finish = () => navigate(takeRedirect(window.localStorage) ?? '/home');
-    const idle = () => { busy.current = false; setPending(false); };
+    const idle = () => { busy.current = false; setMethod(null); };
     const fail = (text: string) => { idle(); setError(text); };
-    const start = () => { autofill.current?.abort(); busy.current = true; setPending(true); setError(''); setPasswordRejected(false); };
+    const start = (next: Method) => { autofill.current?.abort(); busy.current = true; setMethod(next); setError(''); setPasswordRejected(false); };
 
     const completePasskey = (passkey: PasskeyCredential) => auth.loginWithPasskey(passkey, stay.current, lifetime.current?.signal).then(() => {
         rememberDevicePasskey();
@@ -50,7 +52,7 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
     }).finally(() => { if (lifetime.current?.signal.aborted) idle(); });
     const passkeyFailed = (failure: unknown) => {
         busy.current = false;
-        setPending(false);
+        setMethod(null);
         if (!isPasskeyCancelled(failure)) setError(message(failure, 'Passkey sign-in failed'));
     };
     const offerAutofill = () => offer('conditional');
@@ -64,7 +66,7 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
         try {
             const passkey = await getPasskeyAssertion(api, navigator.credentials, prompt, request.signal);
             if (request.signal.aborted || busy.current) return;
-            start();
+            start('passkey');
             await completePasskey(passkey);
         } catch {
             if (!request.signal.aborted && prompt !== 'conditional') void offerAutofill();
@@ -81,7 +83,7 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
     const submit = (event: FormEvent) => {
         event.preventDefault();
         if (values.name || !values.email || !values.password || busy.current) return;
-        start();
+        start('password');
         const signal = lifetime.current?.signal;
         auth.login(values.email, values.password, values.stay, signal).then(() => {
             void upgradeAfterPasswordSignIn(api);
@@ -95,7 +97,7 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
     };
     const passkey = async () => {
         if (busy.current) return;
-        start();
+        start('passkey');
         const life = lifetime.current;
         try {
             const credential = await getPasskeyAssertion(api, navigator.credentials, 'modal', life?.signal);
@@ -119,8 +121,8 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
         <PasswordField id="password" label="Password" value={values.password} onChange={password => setValues({ ...values, password })} bad={passwordRejected} autoComplete="current-password" />
         {error ? <div className="err" role="alert"><i className="mi">error_outline</i>{error}</div> : null}
         <StaySignedIn checked={values.stay} onChange={value => setValues({ ...values, stay: value })} trailing={<><span className="sp" /><button type="button" className="lk" onClick={onReset}>Reset Password</button></>} />
-        <BusyButton busy={pending} shared type="submit" disabled={!filled} className={filled ? 'btn lg wide' : 'btn q lg wide off'}>Sign in</BusyButton>
-        {typeof window.PublicKeyCredential === 'function' ? <BusyButton busy={pending} shared type="button" className="btn q lg wide" onClick={() => void passkey()}><i className="mi">key</i>Sign in with a passkey</BusyButton> : null}
+        <BusyButton busy={pending} spin={method === 'password'} type="submit" disabled={!filled} className={filled ? 'btn lg wide' : 'btn q lg wide off'}>Sign in</BusyButton>
+        {typeof window.PublicKeyCredential === 'function' ? <BusyButton busy={pending} spin={method === 'passkey'} type="button" className="btn q lg wide" onClick={() => void passkey()}><i className="mi">key</i>Sign in with a passkey</BusyButton> : null}
         <p className="lead small">New to UKSF? <Link to="/application">Apply to join</Link></p>
     </form>;
 }

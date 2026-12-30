@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { Fragment, useState } from 'react';
 import { useCore } from '../../core-context';
 import { isApiError, useApiMutation, useApiQuery, useSetApiData } from '../../query';
@@ -38,8 +39,9 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
     const order = useApiMutation<Rank[], Rank[]>('POST', '/ranks/order');
     const store = (next: Rank[]) => setData<Rank[]>('/ranks', () => next);
     const fail = (error: unknown) => { setBusy(false); showError(error); };
-    const saveOrder = (next: Rank[]) => order.mutate(next, { onSuccess: store, onError: fail });
-    const reorder = useReorder(ranks, saveOrder, order.isPending);
+    const [moving, setMoving] = useState('');
+    const saveOrder = (next: Rank[], key = '') => { setMoving(key); order.mutate(next, { onSuccess: store, onError: fail }); };
+    const reorder = useReorder(ranks, next => saveOrder(next), order.isPending);
     const count = (rank: Rank) => census.data?.data.filter(member => member.rankObject?.name === rank.name).length ?? 0;
     const most = Math.max(0, ...ranks.map(count));
 
@@ -91,8 +93,8 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
                 const members = count(rank);
                 const body = <><span><b>{rank.name}</b><span className="ab">{rank.abbreviation}{members ? ` · ${members} ${members === 1 ? 'member' : 'members'}` : ''}</span></span>{admin ? <i className="mi">chevron_right</i> : null}</>;
                 return admin ? <div key={rank.id} style={{ display: 'flex', alignItems: 'center' }}>
-                    <button type="button" className="hd" aria-label={`Move ${rank.name} up`} disabled={index === 0 || order.isPending} onClick={() => saveOrder(moveItem(ranks, index, index - 1))} style={{ minWidth: 44, minHeight: 44, opacity: index === 0 || order.isPending ? 0.35 : 1 }} data-tip="Move up"><i className="mi" aria-hidden="true">arrow_upward</i></button>
-                    <button type="button" className="hd" aria-label={`Move ${rank.name} down`} disabled={index === ranks.length - 1 || order.isPending} onClick={() => saveOrder(moveItem(ranks, index, index + 1))} style={{ minWidth: 44, minHeight: 44, opacity: index === ranks.length - 1 || order.isPending ? 0.35 : 1 }} data-tip="Move down"><i className="mi" aria-hidden="true">arrow_downward</i></button>
+                    <BusyButton busy={order.isPending} spin={order.isPending && moving === `${rank.id}:up`} type="button" className="hd" aria-label={`Move ${rank.name} up`} disabled={index === 0} onClick={() => saveOrder(moveItem(ranks, index, index - 1), `${rank.id}:up`)} style={{ minWidth: 44, minHeight: 44, opacity: index === 0 || order.isPending ? 0.35 : 1 }} data-tip="Move up"><i className="mi" aria-hidden="true">arrow_upward</i></BusyButton>
+                    <BusyButton busy={order.isPending} spin={order.isPending && moving === `${rank.id}:down`} type="button" className="hd" aria-label={`Move ${rank.name} down`} disabled={index === ranks.length - 1} onClick={() => saveOrder(moveItem(ranks, index, index + 1), `${rank.id}:down`)} style={{ minWidth: 44, minHeight: 44, opacity: index === ranks.length - 1 || order.isPending ? 0.35 : 1 }} data-tip="Move down"><i className="mi" aria-hidden="true">arrow_downward</i></BusyButton>
                     <button type="button" className="r7r" onClick={() => setForm({ mode: 'edit', rank })}>{body}</button>
                 </div> : <div key={rank.id} className="r7r">{body}</div>;
             })}</div>

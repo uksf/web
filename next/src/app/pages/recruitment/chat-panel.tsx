@@ -22,7 +22,7 @@ export function useThreadCount(id: string) {
 export function CommentThread({ id, hint, placeholder }: { id: string; hint: string; placeholder: string }) {
     const { account } = useAuthState();
     const { messages } = useCore();
-    const { thread, canPost, remove: removeComment } = useCommentThread(id);
+    const { thread, canPost, remove: removeComment, removing } = useCommentThread(id);
     const [text, setText] = useState('');
     const post = useApiMutation<{ content: string }>('PUT', commentThreadPath(id));
     const remove = (commentId: string) => removeComment(commentId).catch((error: { error?: string }) => messages.failed(error?.error || 'The message was not deleted'));
@@ -39,7 +39,7 @@ export function CommentThread({ id, hint, placeholder }: { id: string; hint: str
             {thread.isPending ? <span className="rvn">Loading messages</span> : thread.isError ? <span className="rvn">Messages failed to load</span> : !comments.length ? <span className="rvn">No messages yet</span> : null}
             {comments.map(comment => <div className="m" key={comment.id}>
                 <b>{commentAuthorName(comment.displayName)}</b><em title={new Date(comment.timestamp).toLocaleString('en-GB')}>{timeAgo(comment.timestamp)}</em>
-                {comment.author === account?.id ? <button type="button" className="rvdel mi icb" aria-label="Delete message" onClick={() => void remove(comment.id)} data-tip="Delete">delete</button> : null}
+                {comment.author === account?.id ? <BusyButton busy={removing(comment.id)} type="button" className="rvdel mi icb" aria-label="Delete message" onClick={() => void remove(comment.id)} data-tip="Delete">delete</BusyButton> : null}
                 <p>{comment.content}</p>
             </div>)}
         </div>

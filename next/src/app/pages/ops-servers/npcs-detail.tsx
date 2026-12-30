@@ -1,13 +1,14 @@
+import type { VoiceVerb } from './npcs-data';
 import { BusyButton } from '../../../ui/busy-button';
 import { useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useEscape } from './dialogs';
 import { groupName, moodCounts, moodLabel, needsGeneration, readyCount, sampleKey, seconds, sourceText, type Mood, type MoodView, type NpcVoice, type VoiceGroup } from './npcs-model';
 
-export type VoiceActions = { canManage: boolean; busy: boolean; playing: string | null;
+export type VoiceActions = { canManage: boolean; busy: boolean; running: (action: VoiceVerb, mood?: Mood) => boolean; playing: string | null;
     onPlay: (voice: NpcVoice) => void; onGenerate: (moods: Mood[]) => void; onUploadMood: (mood: Mood, file: File) => void;
     onDeleteVoice: () => void; onDeleteMood: (mood: MoodView) => void };
-type MoodAction = { label: string; icon: string; run: () => void };
+type MoodAction = { verb: VoiceVerb; label: string; icon: string; run: () => void };
 
 export function Play({ voice, label, playing, onPlay }: { voice: NpcVoice; label: string; playing: string | null; onPlay: (voice: NpcVoice) => void }) {
     const on = playing === sampleKey(voice);
@@ -35,24 +36,27 @@ function MoodChip({ mood }: { mood: MoodView }) {
 function moodActions(mood: MoodView, source: boolean, actions: VoiceActions, upload: (mood: Mood) => void): MoodAction[] | string {
     if (mood.state === 'generating') return 'Waits for the voice generator';
     if (!actions.canManage) return '';
-    const own = { label: 'Upload own', icon: 'upload', run: () => upload(mood.mood) };
-    const remove = { label: 'Delete', icon: 'delete_outline', run: () => actions.onDeleteMood(mood) };
-    if (mood.state === 'ready') return source ? [{ label: 'Regenerate', icon: 'autorenew', run: () => actions.onGenerate([mood.mood]) }, own, remove] : [remove];
+    const own = { verb: 'upload' as const, label: 'Upload own', icon: 'upload', run: () => upload(mood.mood) };
+    const remove = { verb: 'delete' as const, label: 'Delete', icon: 'delete_outline', run: () => actions.onDeleteMood(mood) };
+    if (mood.state === 'ready') return source ? [{ verb: 'generate', label: 'Regenerate', icon: 'autorenew', run: () => actions.onGenerate([mood.mood]) }, own, remove] : [remove];
     if (!source) return 'Needs a source sample';
-    return [{ label: mood.state === 'failed' ? 'Try again' : 'Generate', icon: mood.state === 'failed' ? 'autorenew' : 'auto_awesome', run: () => actions.onGenerate([mood.mood]) }, own];
+    return [{ verb: 'generate', label: mood.state === 'failed' ? 'Try again' : 'Generate', icon: mood.state === 'failed' ? 'autorenew' : 'auto_awesome', run: () => actions.onGenerate([mood.mood]) }, own];
 }
 
-function RowActions({ list, mood, busy }: { list: MoodAction[] | string; mood: MoodView; busy: boolean }) {
+function RowActions({ list, mood, actions }: { list: MoodAction[] | string; mood: MoodView; actions: VoiceActions }) {
     if (typeof list === 'string') return <span className="acts3" style={{ gap: 8 }}>{list ? <span className="cnt4">{list}</span> : null}</span>;
     return <span className="acts3" style={{ gap: 8 }}>{list.map(action => action.label === 'Delete'
-        ? <BusyButton busy={busy} shared type="button" className="b3 icb" aria-label={`Delete ${moodLabel(mood.mood)}`} key={action.label} onClick={action.run} data-tip="Delete"><i className="mi dlx">delete_outline</i></BusyButton>
-        : <BusyButton busy={busy} shared type="button" className="b2 sm" key={action.label} onClick={action.run}><i className="mi">{action.icon}</i>{action.label}</BusyButton>)}</span>;
+        ? <BusyButton busy={actions.busy} spin={actions.running(action.verb, mood.mood)} type="button" className="b3 icb" aria-label={`Delete ${moodLabel(mood.mood)}`} key={action.label} onClick={action.run} data-tip="Delete"><i className="mi dlx">delete_outline</i></BusyButton>
+        : <BusyButton busy={actions.busy} spin={actions.running(action.verb, mood.mood)} type="button" className="b2 sm" key={action.label} onClick={action.run}><i className="mi">{action.icon}</i>{action.label}</BusyButton>)}</span>;
 }
 
-function RowMenu({ list, mood }: { list: MoodAction[] | string; mood: MoodView }) {
+const verbs: VoiceVerb[] = ['generate', 'upload', 'delete'];
+
+function RowMenu({ list, mood, actions }: { list: MoodAction[] | string; mood: MoodView; actions: VoiceActions }) {
     const [open, setOpen] = useState(false);
     const label = `${moodLabel(mood.mood)} actions`;
-    return <><button type="button" className="ib3 icb lg" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}><i className="mi">more_vert</i></button>
+    const spin = verbs.some(verb => actions.running(verb, mood.mood));
+    return <><BusyButton busy={actions.busy} spin={spin} type="button" className="ib3 icb lg" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}><i className="mi">more_vert</i></BusyButton>
         {open ? <PhoneMenu label={label} list={list} onClose={() => setOpen(false)} /> : null}</>;
 }
 
@@ -69,10 +73,10 @@ export function VoiceDetail({ group, actions, phone }: { group: VoiceGroup; acti
     const base = group.base;
     const ready = readyCount(group);
     const name = groupName(group);
-    const generate = needsGeneration(group) && actions.canManage ? <BusyButton busy={actions.busy} shared type="button" className="b2" onClick={() => actions.onGenerate([])}><i className="mi">auto_awesome</i>Generate missing</BusyButton> : null;
+    const generate = needsGeneration(group) && actions.canManage ? <BusyButton busy={actions.busy} spin={actions.running('generate')} type="button" className="b2" onClick={() => actions.onGenerate([])}><i className="mi">auto_awesome</i>Generate missing</BusyButton> : null;
     const remove = base && actions.canManage ? phone
-        ? <button type="button" className="b3 icb lg" style={{ flex: '0 0 auto' }} aria-label={`Delete ${name}`} onClick={actions.onDeleteVoice} data-tip="Delete"><i className="mi dlx">delete_outline</i></button>
-        : <button type="button" className="b2 warn" onClick={actions.onDeleteVoice}><i className="mi">delete</i>Delete voice</button>
+        ? <BusyButton busy={actions.busy} spin={actions.running('delete')} type="button" className="b3 icb lg" style={{ flex: '0 0 auto' }} aria-label={`Delete ${name}`} onClick={actions.onDeleteVoice} data-tip="Delete"><i className="mi dlx">delete_outline</i></BusyButton>
+        : <BusyButton busy={actions.busy} spin={actions.running('delete')} type="button" className="b2 warn" onClick={actions.onDeleteVoice}><i className="mi">delete</i>Delete voice</BusyButton>
         : null;
     const source = base
         ? <div className="src4"><Play voice={base} label="source sample" playing={actions.playing} onPlay={actions.onPlay} />{phone ? null : <span>Source sample</span>}
@@ -86,11 +90,11 @@ export function VoiceDetail({ group, actions, phone }: { group: VoiceGroup; acti
         {source}{generate || remove ? <div className="acts">{generate}{remove}</div> : null}
         <div className="sec2"><h4>Moods</h4><small>{`${ready} of 5 ready`}</small></div>
         <div className="pm4">{group.moods.map(mood => <div className="lrow s74 p57" key={mood.mood} style={{ position: 'relative' }}>{play(mood)}<span className="t"><b>{moodLabel(mood.mood)}</b><MoodChip mood={mood} /></span>
-            <RowMenu list={moodActions(mood, !!base, actions, upload)} mood={mood} /></div>)}</div>{input}</div>;
+            <RowMenu list={moodActions(mood, !!base, actions, upload)} mood={mood} actions={actions} /></div>)}</div>{input}</div>;
     return <div className="pn dt4" data-testid="voice-detail"><div className="hd"><b>{name}</b><VoiceId id={group.voiceId} /><span className="f" />{generate}{remove}</div>{source}
         <div className="sec2"><h4>Moods</h4><small>{`${ready} of 5 ready. A missing mood uses the source sample`}</small></div>
         <div className="ml4">{group.moods.map(mood => <div className="lrow s74" key={mood.mood}>{play(mood)}<b>{moodLabel(mood.mood)}</b>
             <span><MoodChip mood={mood} />{mood.state === 'failed' && mood.error ? <span data-feedback-secret className="err4" style={{ marginLeft: 8 }}>{mood.error}</span> : null}</span>
-            <RowActions list={moodActions(mood, !!base, actions, upload)} mood={mood} busy={actions.busy} /></div>)}</div>
+            <RowActions list={moodActions(mood, !!base, actions, upload)} mood={mood} actions={actions} /></div>)}</div>
             {input}</div>;
 }

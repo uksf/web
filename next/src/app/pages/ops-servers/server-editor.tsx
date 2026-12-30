@@ -10,10 +10,10 @@ import { StatePill, Switch } from './servers-list';
 import { errorText } from './transfer';
 
 type TextKey = 'name' | 'hostName' | 'port' | 'apiPort' | 'profileName';
-export type EditorProps = { server?: GameServer; admin: boolean; canEditMods: boolean; phone: boolean; onDone: (id?: string) => void; onDelete: () => void };
+export type EditorProps = { server?: GameServer; admin: boolean; canEditMods: boolean; phone: boolean; deleting: boolean; onDone: (id?: string) => void; onDelete: () => void };
 
 
-export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDelete }: EditorProps) {
+export function ServerEditor({ server, admin, canEditMods, phone, deleting, onDone, onDelete }: EditorProps) {
     const { api, messages } = useCore();
     const [draft, setDraft] = useState<ServerDraft>(() => server ? draftOf(server) : blankDraft);
     const [baseline, setBaseline] = useState<ServerDraft>(() => server ? draftOf(server) : blankDraft);
@@ -126,7 +126,7 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
         {modsHead}{modsTable ? <div className="mbox">{modsTable}</div> : null}</div></div>;
     const head = server
         ? <div className="hd"><b>{server.name}</b><StatePill state={serverState(server)} /><span className="f" />
-            {admin ? <button type="button" className="b2 warn" onClick={onDelete}><i className="mi">delete</i>Delete server</button> : null}{cancel}{saveButton}</div>
+            {admin ? <BusyButton busy={deleting} type="button" className="b2 warn" onClick={onDelete}><i className="mi">delete</i>Delete server</BusyButton> : null}{cancel}{saveButton}</div>
         : <div className="hd"><b>New server</b><span className="f" />{cancel}{saveButton}</div>;
     return <div className="pn sdt fill" role="form" aria-label={title}>{head}{problem}
         <div className="sedit"><div><div className="mh2 one"><h4>Settings</h4></div>{settings}</div>

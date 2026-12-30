@@ -1,3 +1,4 @@
+import { useRunning } from '../../../ui/use-running';
 import { Pager } from '../../../ui/pager';
 import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -109,6 +110,7 @@ export function MissionsFilesPage() {
     const { usage } = fileUsage;
     const connectionId = useServersHub(() => reload(), reload);
     const requests = useFileRequests(connectionId);
+    const { track, running } = useRunning();
     const [uploading, setUploading] = useState('');
     const [reports, setReports] = useState<MissionReport[]>([]);
     const [dragging, setDragging] = useState(false);
@@ -135,8 +137,9 @@ export function MissionsFilesPage() {
         if (pbos.length < files.length) setMixed({ files: pbos, skipped: files.length - pbos.length }); else send(pbos);
     };
     const actions: RowActions = {
-        onDownload: file => void requests.download(file.path).catch(fail),
-        onArchive: file => void (view.archived ? requests.restore(file.path) : requests.archive(file.path)).then(reload, fail),
+        running: (action, file) => running(`${action}:${file.path}`),
+        onDownload: file => void track(`download:${file.path}`, requests.download(file.path)).catch(fail),
+        onArchive: file => void track(`archive:${file.path}`, view.archived ? requests.restore(file.path) : requests.archive(file.path)).then(reload, fail),
         onDelete: setDeleting
     };
     const confirmDelete = () => {

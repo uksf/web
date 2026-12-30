@@ -52,7 +52,7 @@ function ServersView({ data, disabled, isDisabled, layout, refetch, update, onNo
     const flags: Record<string, LaunchFlag> = Object.fromEntries(Object.entries(actions.results).map(([id, result]) => [id, result.failed ? 'error' : 'warning']));
     const detailProps = (server: GameServer): DetailProps => ({
         server, missions: data.missions, mission: data.missions.find(item => item.path === missions[server.id]) ?? null, result: actions.results[server.id],
-            admin, canEditMods, locked, pending: actions.pending.includes(server.id), now, phone,
+            admin, canEditMods, locked, running: actions.actionOn(server), now, phone,
         actions: {
             onStop: () => actions.stop(server), onKill: () => actions.setDialog({ kind: 'kill', server }), onDelete: () => actions.setDialog({ kind: 'delete', server }),
             onLaunch: () => { const mission = data.missions.find(item => item.path === missions[server.id]); if (mission) void actions.launch(server, mission); },
@@ -60,16 +60,16 @@ function ServersView({ data, disabled, isDisabled, layout, refetch, update, onNo
         }
     });
     const done = (id?: string) => { refetch(); navigate(id ? `?server=${encodeURIComponent(id)}` : '?'); };
-    const editor = (server?: GameServer) => <ServerEditor key={server?.id ?? 'new'} server={server} admin={admin} canEditMods={canEditMods} phone={phone}
+    const editor = (server?: GameServer) => <ServerEditor key={server?.id ?? 'new'} server={server} admin={admin} canEditMods={canEditMods} phone={phone} deleting={!!server && actions.actionOn(server) === 'delete'}
         onDone={done} onDelete={() => server && actions.setDialog({ kind: 'delete', server })} />;
-    const toolbar = <ServerToolbar admin={admin} canKillAll={superadmin} canStopAll={serversToStop(servers).length > 0} stopping={actions.pending.includes('stopAll')} killing={actions.pending.includes('all')}
+    const toolbar = <ServerToolbar admin={admin} canKillAll={superadmin} canStopAll={serversToStop(servers).length > 0} stopping={actions.running('stopAll')} killing={actions.running('all')}
         disabled={disabled} instanceCount={data.instanceCount} uploading={actions.uploading} vertical={phone}
         onToggle={() => void actions.toggleControl(disabled)} onStopAll={actions.prepareStopAll} onKillAll={() => void actions.prepareKillAll()} onUpload={() => picker.current?.click()} />;
     const dialogs = <ServerDialogs dialog={actions.dialog} servers={servers} onCancel={() => actions.setDialog(null)} onConfirm={actions.confirm} />;
     const input = <input ref={picker} type="file" accept=".pbo" multiple className="ops-vh" tabIndex={-1} aria-label="Mission files"
         onChange={event => { const files = Array.from(event.target.files ?? []); event.target.value = ''; void actions.upload(files); }} />;
     const stop = (server: GameServer) => isLive(server) && !isStopping(server)
-        ? <BusyButton busy={actions.pending.includes(server.id)} type="button" className={locked ? 'b2 off' : 'b2'} disabled={locked}
+        ? <BusyButton busy={!!actions.actionOn(server)} spin={actions.actionOn(server) === 'stop'} type="button" className={locked ? 'b2 off' : 'b2'} disabled={locked}
         onClick={() => actions.stop(server)}>Stop</BusyButton> : null;
     const dragProps = locked ? {} : {
         onDragEnter: (event: DragEvent) => { if (hasFiles(event)) setDropping(true); },

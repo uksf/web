@@ -5,7 +5,7 @@ import { steamPath } from './steam-path';
 import { Menu, type MenuItem } from './menu';
 import { hasError, modDetail, steamUrl, type SectionKey, type WorkshopMod } from './workshop-model';
 
-export type Action = { key: string; label: string; short?: string; icon: string; text?: boolean; tone?: 'gold' | 'del'; run: () => void };
+export type Action = { key: string; label: string; short?: string; icon: string; text?: boolean; tone?: 'gold' | 'del'; spin?: boolean; run: () => void };
 
 function ModName({ name }: { name: string }) {
     return (
@@ -100,11 +100,11 @@ export function Row({ mod, section, actions, busy, datesFailed }: { mod: Worksho
             <span className="acts">
                 {actions.map((action) =>
                     (action.tone === 'gold' && action.key !== 'update') || action.text ? (
-                        <BusyButton busy={busy} shared type="button" className={action.text ? 'gb' : 'gd'} aria-label={action.text ? `${action.label} ${mod.name}` : undefined} key={action.key} onClick={action.run}>
+                        <BusyButton busy={busy && action.key !== 'error'} spin={action.spin} type="button" className={action.text ? 'gb' : 'gd'} aria-label={action.text ? `${action.label} ${mod.name}` : undefined} key={action.key} onClick={action.run}>
                             {action.label}
                         </BusyButton>
                     ) : (
-                        <BusyButton busy={busy} shared
+                        <BusyButton busy={busy && action.key !== 'error'} spin={action.spin}
                             type="button"
                             className={`ibn${action.tone ? ` ${action.tone}` : ''} icb`}
                             title={action.label}
@@ -137,7 +137,7 @@ export function PhoneRow({ mod, section, actions, busy, datesFailed }: { mod: Wo
         ...actions.map((action) => ({ key: action.key, label: action.label, icon: action.icon, tone: action.tone === 'del' ? 'del' : undefined, onSelect: action.run })),
         ...infoLinks(mod)
     ];
-    const inline = actions.filter((action) => action.label !== 'Uninstall');
+    const inline = actions.filter((action) => action.label !== 'Uninstall' || action.spin);
     return (
         <div className="lrow s56 p1 stack pwk" data-testid="workshop-mod">
             <span className="t">
@@ -153,7 +153,7 @@ export function PhoneRow({ mod, section, actions, busy, datesFailed }: { mod: Wo
             {inline.length ? (
                 <span className="acts">
                     {inline.map((action) => (
-                        <BusyButton busy={busy} shared type="button" className={action.tone === 'gold' ? 'gd' : action.tone === 'del' ? 'gb gx' : 'gb'} key={action.key} onClick={action.run}>
+                        <BusyButton busy={busy && action.key !== 'error'} spin={action.spin} type="button" className={action.tone === 'gold' ? 'gd' : action.tone === 'del' ? 'gb gx' : 'gb'} key={action.key} onClick={action.run}>
                             {action.short ?? action.label}
                         </BusyButton>
                     ))}

@@ -17,7 +17,7 @@ const statusOptions = [['Upcoming', OperationStatus.Upcoming], ['Current', Opera
 
 function OperationForm({ campaignId, operation }: { campaignId: string; operation?: Operation }) {
     const navigate = useNavigate();
-    const { send, pending } = useSend();
+    const { send, pending, removing } = useSend();
     const [title, setTitle] = useState(operation?.title ?? '');
     const [status, setStatus] = useState(String(operation?.status ?? OperationStatus.Upcoming));
     const [brief, setBrief] = useState<RichText | undefined>(operation?.brief ? parseRichText(operation.brief) : undefined);
@@ -50,7 +50,7 @@ function OperationForm({ campaignId, operation }: { campaignId: string; operatio
     return <Body flat dialog={dialog}>
         <Pickers place={{ campaignId, operationId: operation?.id }} operationLabel={operation ? undefined : 'New operation'} />
         <EditForm title={operation ? 'Editing operation' : 'New operation'} cancel={back} submit={operation ? 'Save' : 'Create'}
-            off={!title.trim()} pending={pending} onSubmit={submit}
+            off={!title.trim()} pending={pending} spin={pending && !removing} onSubmit={submit}
             extra={operation ? <button type="button" className="b2 del" onClick={() => { recount(counts); setDeleting(true); }}>
             <Icon name="delete_outline" />Delete operation</button> : undefined}>
             {failed ? <div data-feedback-secret className="err" role="alert">{failed}</div> : null}

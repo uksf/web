@@ -1,3 +1,4 @@
+import { useRunning } from '../../../ui/use-running';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCore } from '../../core-context';
@@ -72,16 +73,15 @@ export function useSamplePlayer(listed: NpcVoice[]) {
     return { playing, toggle };
 }
 
+export type VoiceVerb = 'generate' | 'upload' | 'delete';
+const voiceAction = (voiceId: string, action: VoiceVerb, mood = '') => `${voiceId}|${action}|${mood}`;
+
 export function useVoiceActions(refetch: () => void) {
     const { api, messages } = useCore();
     const transfer = useTransfer();
-    const [busy, setBusy] = useState<string[]>([]);
+    const { track, running, any } = useRunning();
     const [failure, setFailure] = useState<{ message: string; retry: () => void } | null>(null);
-    const hold = async (id: string, work: () => Promise<unknown>) => {
-        setBusy(current => [...current, id]);
-        try { await work(); } finally { setBusy(current => current.filter(item => item !== id)); }
-    };
-    const generate = (voiceId: string, list: Mood[]): Promise<void> => hold(voiceId, async () => {
+    const generate = (voiceId: string, list: Mood[]): Promise<void> => track(voiceAction(voiceId, 'generate', list[0]), (async () => {
         setFailure(null);
         try {
             await api.request<NpcVoiceJob>('POST', `/npcvoices/${encodeURIComponent(voiceId)}/generate-moods`, { moods: list });
@@ -89,26 +89,23 @@ export function useVoiceActions(refetch: () => void) {
             setFailure({ message: errorText(error, 'Mood generation could not start'), retry: () => void generate(voiceId, list) });
         }
         refetch();
-    });
-    const uploadMood = (group: VoiceGroup, mood: Mood, file: File) => hold(group.voiceId, async () => {
+    })());
+    const uploadMood = (group: VoiceGroup, mood: Mood, file: File) => track(voiceAction(group.voiceId, 'upload', mood), (async () => {
         const form = new FormData();
         form.append('sample', file, file.name);
         form.append('moodOf', group.voiceId);
         form.append('moodLabel', mood);
         try { await transfer.upload<NpcVoice>('/npcvoices', form); refetch(); } catch (error) { messages.failed(errorText(error, 'Upload failed')); }
-    });
+    })());
     const remove = async (voice: NpcVoice): Promise<boolean> => {
-        let removed = false;
-        await hold(voice.voiceId, async () => {
-            try {
-                await api.request('DELETE', `/npcvoices/${encodeURIComponent(voice.id)}`);
-                removed = true;
-            } catch (error) {
-                messages.failed(errorText(error, 'The voice could not be deleted'));
-            }
-            refetch();
-        });
+        const mood = voice.moodOf ? voice.voiceId.slice(voice.moodOf.length + 1) : undefined;
+        const request = api.request('DELETE', `/npcvoices/${encodeURIComponent(voice.id)}`);
+        const removed = await track(voiceAction(voice.moodOf ?? voice.voiceId, 'delete', mood), request.then(() => true, error => {
+            messages.failed(errorText(error, 'The voice could not be deleted'));
+            return false;
+        }));
+        refetch();
         return removed;
     };
-    return { busy, failure, clearFailure: () => setFailure(null), generate, uploadMood, remove };
+    return { running: (voiceId: string, action?: VoiceVerb, mood?: Mood) => action ? running(voiceAction(voiceId, action, mood)) : any(`${voiceId}|`), failure, clearFailure: () => setFailure(null), generate, uploadMood, remove };
 }
