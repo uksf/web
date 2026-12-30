@@ -59,7 +59,7 @@ function MissionDetail({ place, dto, next }: { place: Required<Place>; dto: Miss
     const [failed, setFailed] = useState('');
     const intelSummary = counted([intelQuery])
         ? `This deletes the WARNO and ${plural(intel.length, 'intel page')}`
-        : `${countFailure([intelQuery], 'Intel pages could not be counted.')} This also deletes the WARNO and its intel pages.`;
+        : countFailure([intelQuery], 'Intel pages could not be counted', 'the WARNO and its intel pages');
     const state = missionStatus(dto, next);
     const base = missionPath(campaignId, operationId, mission.id);
     const played = mission.status === MissionStatus.Complete;

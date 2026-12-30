@@ -43,7 +43,7 @@ function OperationForm({ campaignId, operation }: { campaignId: string; operatio
     const counts = [missionQuery, intelQuery];
     const cascade = counted(counts)
         ? `This deletes ${plural(missions.length, 'mission')} with their WARNOs, and ${plural(intel.length, 'intel page')}, plus all mission intel pages`
-        : `${countFailure(counts, 'Missions and intel could not be counted.')} This also deletes all mission WARNOs and descendant intel pages.`;
+        : countFailure(counts, 'Missions and intel could not be counted', 'all mission WARNOs and descendant intel pages');
     const dialog = deleting && operation ? <ConfirmDelete title={`Delete ${operation.title}?`} summary={cascade}
         names={ordered.map(dto => dto.mission.title)} action="Delete operation" pending={pending} spin={removing}
         onCancel={() => setDeleting(false)} onConfirm={confirmDelete} /> : undefined;
