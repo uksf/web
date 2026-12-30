@@ -33,9 +33,9 @@ async function send(type, pairs) {
     signal: AbortSignal.timeout(30_000),
   });
   sent.push({ type, body, status: response.status });
-  const expected = type === "mission_ended" ? 200 : 202;
-  const older = type === "mission_ended" && response.status === 202 ? " (an API before 03f7cf80 queues mission_ended and answers 202)" : "";
-  if (response.status !== expected) throw new Error(`${type} answered ${response.status}, expected ${expected}${older}: ${await response.text()}`);
+  const queuedBefore = type === "mission_ended" ? "03f7cf80" : "7503700f";
+  const older = response.status === 202 ? ` (an API before ${queuedBefore} queues ${type} and answers 202)` : "";
+  if (response.status !== 200) throw new Error(`${type} answered ${response.status}, expected 200${older}: ${await response.text()}`);
 }
 
 async function until(description, predicate) {

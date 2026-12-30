@@ -17,6 +17,7 @@ fi
 LOCK="${TMPDIR:-/tmp}/uksf-verify.lock"
 API_PORT=5500
 WEB_PORT=4200
+WEB_HEAP_MB=1024
 
 source "$SCRIPTS/uksf-verify-lib.sh"
 source "$SCRIPTS/uksf-verify-dotnet.sh"
@@ -66,14 +67,14 @@ up() {
   (
     [[ -z $INJECTED_MONGO ]] || export appSettings__connectionStrings__database="$INJECTED_MONGO"
     [[ -z $INJECTED_TOKEN_KEY ]] || export appSettings__secrets__tokenKey="$INJECTED_TOKEN_KEY"
-    ASPNETCORE_ENVIRONMENT=Development UKSF_VERIFY_MODE=1 UKSF_FEATURE_ON=NOTIFICATIONS UKSF_VERIFY_EMAIL_DIR="$dir/email" \
+    ASPNETCORE_ENVIRONMENT=Development UKSF_VERIFY_MODE=1 UKSF_FEATURE_ON=NOTIFICATIONS UKSF_VERIFY_EMAIL_DIR="$dir/email" DOTNET_gcServer=0 \
       exec nohup "$dir/api-bin/UKSF.Api" --contentRoot "$api_dir/UKSF.Api" > "$dir/api.log" 2>&1
   ) &
   echo $! > "$dir/api.pid"
   started_at "$(cat "$dir/api.pid")" > "$dir/api.started"
 
   cd "$WEB_DIR"
-  nohup python3 -c 'import os, sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' \
+  NODE_OPTIONS="${NODE_OPTIONS:-} --max-old-space-size=$WEB_HEAP_MB" nohup python3 -c 'import os, sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' \
     node node_modules/@angular/cli/bin/ng.js serve --port "$WEB_PORT" > "$dir/web.log" 2>&1 &
   echo $! > "$dir/web.pgid"
   started_at "$(cat "$dir/web.pgid")" > "$dir/web.started"

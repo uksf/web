@@ -1,6 +1,6 @@
 # Verification transcript
 
-Generated 2026-12-29T12:41:46Z on the Linux host by the verify-uksf maintainer pass, from the web worktree root. Each `$` line is the exact command the script ran through `eval`, followed by its output and exit status. The variables are:
+Generated 2026-12-30T12:36:35Z on the Linux host by the verify-uksf maintainer pass, from the web worktree root. Each `$` line is the exact command the script ran through `eval`, followed by its output and exit status. The variables are:
 
 - `A`: the uksf/api checkout.
 - `CHK`: `~/.pi/agent/skills/maintain-verification-skill/scripts/surface-check.mjs`, the checker that SKILL.md names under Entry-point coverage.
@@ -10,19 +10,22 @@ Generated 2026-12-29T12:41:46Z on the Linux host by the verify-uksf maintainer p
 ```text
 ## Web revisions
 $ git rev-parse origin/main
-ad496e9182b64c860dbe04603ffa02235b494ca3
+ff1fe42eaaedaf7d665ce1bec4c5d5c5d9d2a65f
 [exit 0]
 
 $ git merge-base HEAD origin/main
-ad496e9182b64c860dbe04603ffa02235b494ca3
+ff1fe42eaaedaf7d665ce1bec4c5d5c5d9d2a65f
 [exit 0]
 
 $ git diff --stat $(git merge-base HEAD origin/main) -- $S
+ .agents/skills/verify-uksf/scripts/drive-mission.mjs | 6 +++---
+ .agents/skills/verify-uksf/scripts/uksf-verify.sh    | 5 +++--
+ 2 files changed, 6 insertions(+), 5 deletions(-)
 [exit 0]
 
 ## API revision
 $ git -C "$A" rev-parse origin/main
-1297bcb9642115efc7521e55dfdc04a60bf4b738
+aa974189450199e60019c72e2b5f3e36658d647b
 [exit 0]
 
 ## Surface reader against API origin/main
@@ -110,53 +113,38 @@ $ (node --test $S/uksf-verify-dotnet.test.mjs 2>&1 | grep -E '^# (tests|pass|fai
 
 ## Live drives
 
-This table lists each `result.json` that the drives wrote on 2026-12-29, in run order. Web base `ad496e91`, API `1297bcb9`, database `devLocal`. Each drive ran as `node $S/drive-<name>.mjs "$R" "$ID" "$S"`, and `signup` and `application-details` ran as `drive-signup.mjs` with `--details`. Every run used the committed scripts.
+This table lists each `result.json` that the drives wrote on 2026-12-30, in run order. Web base `ff1fe42e`, API `aa974189`, database `devLocal`. Each drive ran as `node $S/drive-<name>.mjs "$R" "$ID" "$S"`, and `signup` and `application-details` ran as `drive-signup.mjs` with `--details`. The first two runs used the base scripts. The second of them also had `DOTNET_gcServer=0` and a 1024 MB Node heap limit in the environment of `up`. The last three runs used the committed scripts.
 
 | Drive | Run | Result |
 |---|---|---|
-| application-details | `v20261229121125-fc48aa97df388a11` | pass |
-| signup | `v20261229121125-fc48aa97df388a11` | fail: page load timeout on sign-in |
-| mission | `v20261229121125-fc48aa97df388a11` | pass |
-| reinstatement | `v20261229121125-fc48aa97df388a11` | stops before its write, control visible |
-| availability | `v20261229121125-fc48aa97df388a11` | fail: page load timeout |
-| server | `v20261229121125-fc48aa97df388a11` | fail: page load timeout |
-| unit | `v20261229121125-fc48aa97df388a11` | fail: page load timeout |
-| build | `v20261229121125-fc48aa97df388a11` | fail: page load timeout |
-| application-details | `v20261229122403-f4c04f137c532b07` | pass |
-| signup | `v20261229122403-f4c04f137c532b07` | pass |
-| availability | `v20261229122403-f4c04f137c532b07` | stops before its write, control visible |
-| server | `v20261229122403-f4c04f137c532b07` | pass |
-| unit | `v20261229122403-f4c04f137c532b07` | pass |
-| build | `v20261229122403-f4c04f137c532b07` | pass |
-| reinstatement | `v20261229122403-f4c04f137c532b07` | stops before its write, control visible |
-| feedback | `v20261229122403-f4c04f137c532b07` | pass |
-| lifecycle | `v20261229122403-f4c04f137c532b07` | pass |
-| steam | `v20261229122403-f4c04f137c532b07` | refused: the run account already existed, and this drive needs a new one |
-| steam | `v20261229123014-3460babf3ace1779` | pass |
-| feedback | `v20261229123123-2eddc10347f2cf2b` | pass |
-| application-details | `v20261229123704-1d511453bc0e1635` | pass |
-| signup | `v20261229123704-1d511453bc0e1635` | pass |
-| mission | `v20261229123704-1d511453bc0e1635` | pass |
-| availability | `v20261229123704-1d511453bc0e1635` | stops before its write, control visible |
-| server | `v20261229123704-1d511453bc0e1635` | pass |
-| unit | `v20261229123704-1d511453bc0e1635` | pass |
-| build | `v20261229123704-1d511453bc0e1635` | pass |
-| application-details | `v20261229123907-eb915b75962bb5b3` | pass |
-| signup | `v20261229123907-eb915b75962bb5b3` | pass |
-| mission | `v20261229123907-eb915b75962bb5b3` | pass |
-| availability | `v20261229123907-eb915b75962bb5b3` | stops before its write, control visible |
-| server | `v20261229123907-eb915b75962bb5b3` | pass |
-| unit | `v20261229123907-eb915b75962bb5b3` | pass |
-| build | `v20261229123907-eb915b75962bb5b3` | pass |
-| feedback | `v20261229123907-eb915b75962bb5b3` | pass |
+| signup | `v20261230121513-bc5d7423dc46a65b` | fail: `dotnet` data check timeout |
+| mission | `v20261230121513-bc5d7423dc46a65b` | fail: `mission_started` answered 200, the base driver expected 202 |
+| reinstatement | `v20261230121513-bc5d7423dc46a65b` | stops before its write, control visible |
+| availability | `v20261230121513-bc5d7423dc46a65b` | fail: page load timeout |
+| server | `v20261230121513-bc5d7423dc46a65b` | fail: page load timeout |
+| unit | `v20261230121513-bc5d7423dc46a65b` | fail: page load timeout |
+| build | `v20261230121513-bc5d7423dc46a65b` | fail: `dotnet` timeout |
+| application-details | `v20261230122521-911830af0dac1f0b` | pass |
+| signup | `v20261230122521-911830af0dac1f0b` | pass |
+| mission | `v20261230122521-911830af0dac1f0b` | fail: `mission_started` answered 200, the base driver expected 202 |
+| application-details | `v20261230122612-881226c9bf5488b2` | pass |
+| signup | `v20261230122612-881226c9bf5488b2` | pass |
+| mission | `v20261230122612-881226c9bf5488b2` | pass |
+| reinstatement | `v20261230122612-881226c9bf5488b2` | stops before its write, control visible |
+| availability | `v20261230122612-881226c9bf5488b2` | stops before its write, control visible |
+| server | `v20261230122612-881226c9bf5488b2` | pass |
+| unit | `v20261230122612-881226c9bf5488b2` | pass |
+| build | `v20261230122612-881226c9bf5488b2` | pass |
+| feedback | `v20261230122612-881226c9bf5488b2` | pass |
+| lifecycle | `v20261230122612-881226c9bf5488b2` | pass |
+| steam | `v20261230123214-e6bc986913adb40a` | pass |
+| mission | `v20261230123309-e56726b403b937e0` | pass |
 
-Four of these runs also carried hand-written probes that are not part of this skill. They checked statements that the drivers do not reach:
+Two of these runs also carried hand-written probes that are not part of this skill. They checked statements that the drivers do not reach:
 
 | Run | Observed |
 |---|---|
-| `v20261229121125-fc48aa97df388a11` | The status codes and bodies for malformed game events under each protocol header, the 400 answers of the two old Steam start routes, `GET /accounts/exists` with a raw and an encoded address, and a repeated `mission_started` that left the session unchanged. |
-| `v20261229122403-f4c04f137c532b07` | The React unit editor's refusals, and its disabled Save on an untouched unit. |
-| `v20261229123123-2eddc10347f2cf2b` | The masks on secret inputs in a feedback capture. The browser answered the allowed check and the capture post, so nothing was stored. |
-| `v20261229123907-eb915b75962bb5b3` | The React unit editor again, and Reinstate, enabled, in an open row of the React discharges page. The probe did not click Reinstate. |
+| `v20261230122612-881226c9bf5488b2` | The status codes for a repeated `mission_started`, a `mission_started` without `map`, presence events with an earlier `X-Enqueued-At`, a repeated connect, `mission_ended` with `saved` false, event types that are not acknowledged, and malformed bodies under each protocol header. |
+| `v20261230123309-e56726b403b937e0` | Each session event with a `sessionId` of `nil`, `null`, `any`, and `<null>`. Only `any` parses. With it, `mission_ended` answered 503 and the other three answered 200. |
 
-In run `v20261229121125-fc48aa97df388a11` the doctor after the availability drive failed only the connection check, on one connection to `48.214.152.142:443`. The sign-in and availability drives had timed out before that check. The server, unit, and build drives then ran, against the rule in SKILL.md, and failed on page loads. Those three results are not evidence about a healthy run. The cause of the timeouts is not known. Runs `v20261229122403-f4c04f137c532b07` and `v20261229123907-eb915b75962bb5b3` set lower heap limits for .NET and Node. Run `v20261229123704-1d511453bc0e1635` did not. Its drives passed too, except availability, which found its control and stopped before its write. After each `down`, `cleanup.json` counted 0 remaining records.
+In run `v20261230121513-bc5d7423dc46a65b` five drives timed out while every doctor was healthy. SKILL.md gives the memory measurements under Doctor. In run `v20261230123214-e6bc986913adb40a` the doctor after the Steam drive failed only the connection check, on one connection to `2.16.194.156:443`, an address of `steamcommunity.com` that day. No drive followed it. After each `down`, `cleanup.json` counted 0 remaining records.
