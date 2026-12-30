@@ -39,7 +39,7 @@ export function useServersData() {
     const disabled = control.query;
     const set = useSetApiData();
     const update = (change: (current: GameServersUpdate) => GameServersUpdate) => set<GameServersUpdate | undefined>(serversPath, current => current ? change(current) : current);
-    const refetch = () => { void servers.refetch(); void disabled.refetch(); };
+    const refetch = () => Promise.all([servers.refetch(), disabled.refetch()]);
     useHub('servers', {
         ReceiveDisabledState: control.receive,
         ReceiveServersUpdate: next => set<GameServersUpdate>(serversPath, () => next as GameServersUpdate),

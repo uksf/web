@@ -78,9 +78,7 @@ function BuildsPage({ kind }: { kind: BuildsKind }) {
     const detail = useBuild(selected);
     const build = detail.build;
     const loadError = detail.query.isError ? detail.query.error?.error || 'This build did not load' : '';
-    const retryDetail = () => {
-        void detail.query.refetch();
-    };
+    const retryDetail = () => detail.query.refetch();
     useEffect(() => {
         if (!query.data || phone || !selected) return;
         if (search.get('build') !== selected.id && (kind === 'rc' || !search.get('build'))) choose(selected);
@@ -213,7 +211,7 @@ function BuildsPage({ kind }: { kind: BuildsKind }) {
                     branchError={branchError}
                     pending={running('create')}
                     onClose={() => setCreating(false)}
-                    onRetryBranches={() => void branches.refetch()}
+                    onRetryBranches={() => branches.refetch()}
                     onRun={run}
                 />
             ) : null}

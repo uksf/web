@@ -1,3 +1,4 @@
+import { RetryButton } from '../../../ui/retry-button';
 import { useState } from 'react';
 import type { ApiError } from '../../../core/api';
 import { RunningDots } from '../../../ui/running-dots';
@@ -87,8 +88,8 @@ function Backups({ entries, refetch }: { entries: BackupEntry[]; refetch: () => 
         );
     } });
     return <>
-        <div className="bh">{active ? <><button type="button" className="gd" disabled>Running</button><RunningDots label="Backup running" /></> : <button type="button" className="gd" disabled={!runsKnown} onClick={runNow}>Run backup now</button>}<button type="button" className="ib icb lg" aria-label="Refresh" onClick={() => { refetch(); void runsQuery.refetch(); }}><i className="mi">refresh</i></button></div>
-        <div className="ar">Recent runs</div>{runsQuery.isPending ? <div className="pn lt rt"><div className="est"><span className="spin2" role="status" aria-label="Loading runs" /></div></div> : runsQuery.isError ? <PageFailed title="Backup runs did not load" detail={runsQuery.error?.error} onRetry={() => void runsQuery.refetch()} /> : <Runs runs={runs} />}
+        <div className="bh">{active ? <><button type="button" className="gd" disabled>Running</button><RunningDots label="Backup running" /></> : <button type="button" className="gd" disabled={!runsKnown} onClick={runNow}>Run backup now</button>}<RetryButton className="ib icb lg" label="Refresh" onRetry={() => Promise.all([refetch(), runsQuery.refetch()])}><i className="mi">refresh</i></RetryButton></div>
+        <div className="ar">Recent runs</div>{runsQuery.isPending ? <div className="pn lt rt"><div className="est"><span className="spin2" role="status" aria-label="Loading runs" /></div></div> : runsQuery.isError ? <PageFailed title="Backup runs did not load" detail={runsQuery.error?.error} onRetry={() => runsQuery.refetch()} /> : <Runs runs={runs} />}
         <div className="ar">What is backed up</div>
         <div className="bc"><BackupTree actions={actions} /><BackupEntries entries={entries} onUpdate={update} onDelete={entry => remove([entry], entry.path)} /></div>
         {confirm ? <AdminDialog confirm={confirm} onClose={() => setConfirm(undefined)} /> : null}
@@ -97,5 +98,5 @@ function Backups({ entries, refetch }: { entries: BackupEntry[]; refetch: () => 
 
 export function BackupsPage() {
     const query = useApiQuery<BackupEntry[]>('/backups/entries');
-    return <AdminPage tab="Backups" body="bk"><QueryView query={query} failed="Could not load the backup selection">{entries => <Backups entries={entries} refetch={() => void query.refetch()} />}</QueryView></AdminPage>;
+    return <AdminPage tab="Backups" body="bk"><QueryView query={query} failed="Could not load the backup selection">{entries => <Backups entries={entries} refetch={() => query.refetch()} />}</QueryView></AdminPage>;
 }

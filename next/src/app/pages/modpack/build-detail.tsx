@@ -96,7 +96,7 @@ export function BuildDetail({
     logLink: (step?: number, line?: number) => string;
     phone: boolean;
     loadError?: string;
-    onRetry?: () => void;
+    onRetry?: () => unknown;
 }) {
     const builder = useBuilderName(summary.builderId);
     const now = useNow(summary.running);

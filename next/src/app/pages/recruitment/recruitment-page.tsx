@@ -50,10 +50,10 @@ export function RecruitmentPage() {
     const taking = ownActivity ? <TakingPanel accountId={me} settings={ownActivity.account.settings} /> : null;
     const activity = stats.data ? <ActivityPanel activity={stats.data.activity} lead={lead} me={me} phone={phone} /> : null;
     const list: ReactNode = active.isPending ? <PageLoading label="Loading applications" />
-        : active.isError ? <PageFailed title="Active applications failed to load" onRetry={() => void active.refetch()} />
+        : active.isError ? <PageFailed title="Active applications failed to load" onRetry={() => active.refetch()} />
             : <ActiveList applications={active.data} me={me} Card={phone ? PhoneCard : ApplicantCard} />;
-    const history = <><QueryNotice name="recruiters" pending={recruiters.isPending} error={recruiters.isError} retry={() => void recruiters.refetch()} /><History recruiters={recruiters.data ?? []} /></>;
-    const statsNotice = <QueryNotice name="statistics" pending={stats.isPending} error={stats.isError} retry={() => void stats.refetch()} />;
+    const history = <><QueryNotice name="recruiters" pending={recruiters.isPending} error={recruiters.isError} retry={() => recruiters.refetch()} /><History recruiters={recruiters.data ?? []} /></>;
+    const statsNotice = <QueryNotice name="statistics" pending={stats.isPending} error={stats.isError} retry={() => stats.refetch()} />;
     if (phone) return <div className="app-rec phone" data-testid="recruitment">
         <div className="ph"><div><h1>Recruitment</h1></div></div>
         <div className="p1body pq">

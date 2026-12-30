@@ -1,3 +1,4 @@
+import { RetryButton } from '../../../ui/retry-button';
 import { BusyButton } from '../../../ui/busy-button';
 import { useState } from 'react';
 import { Select } from '../../../ui/select';
@@ -12,14 +13,14 @@ export function NewBuildDialog({
     branchError,
     pending,
     onClose,
-    onRetryBranches,
+    onRetryBranches = () => undefined,
     onRun
 }: {
     branches: string[];
     branchError?: string;
     pending: boolean;
     onClose: () => void;
-    onRetryBranches?: () => void;
+    onRetryBranches?: () => unknown;
     onRun: (build: NewBuild) => void;
 }) {
     const options = [noBranch, ...branches];
@@ -55,9 +56,9 @@ export function NewBuildDialog({
                 {branchError ? (
                     <div className="qerr" role="alert">
                         <span data-feedback-secret>{branchError}</span>
-                        <button type="button" className="qb s" onClick={onRetryBranches}>
+                        <RetryButton className="qb s" onRetry={onRetryBranches}>
                             Try again
-                        </button>
+                        </RetryButton>
                     </div>
                 ) : null}
                 <div className="qfl">

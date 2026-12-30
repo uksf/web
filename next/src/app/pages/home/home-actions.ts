@@ -7,7 +7,7 @@ type Review = { id: string; state: number };
 type CommandRequests = { myRequests: { reviews: Review[] }[] };
 type ActiveApplication = { account: { application?: { recruiter?: string } } };
 
-export type ActionCounts = { loading: boolean; failed: boolean; requests: number; applications: number; retry: () => void };
+export type ActionCounts = { loading: boolean; failed: boolean; requests: number; applications: number; retry: () => unknown };
 export type FundingMonth = { raisedPence: number; targetPence: number; percentage: number; payerCount: number; daysLeft: number; monthName: string; donateUrl: string };
 
 const pendingReview = 2;
@@ -25,10 +25,7 @@ export function useActionCounts(accountId: string, command: boolean, recruiter: 
     return {
         loading: (command && requests.isPending) || (recruiter && applications.isPending),
         failed: requestsFailed || applicationsFailed,
-        retry: () => {
-            if (requestsFailed) void requests.refetch();
-            if (applicationsFailed) void applications.refetch();
-        },
+        retry: () => Promise.all([requestsFailed && requests.refetch(), applicationsFailed && applications.refetch()]),
         requests: (requests.data?.myRequests ?? []).filter(request => request.reviews.some(review => review.id === accountId && review.state === pendingReview)).length,
         applications: (applications.data ?? []).filter(application => application.account.application?.recruiter === accountId).length
     };

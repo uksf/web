@@ -71,7 +71,7 @@ export function History({ recruiters }: { recruiters: Recruiter[] }) {
             <span className="f" />
             <Pager page={state.page} size={state.size} total={total} onPage={page => update({ page })} />
         </div>
-        {result.isError ? <PageFailed title="Application history failed to load" onRetry={() => void result.refetch()} />
+        {result.isError ? <PageFailed title="Application history failed to load" onRetry={() => result.refetch()} />
             : <div className="pn rct" data-testid="history" aria-busy={result.isPending}>
                 <div className="rcr h"><span>Name</span><span>SR1</span><span>Applied</span><span>Outcome</span><span>Took</span></div>
                 {result.data && !result.data.data.length ? <div className="rcr"><span className="s">No applications match</span></div> : null}

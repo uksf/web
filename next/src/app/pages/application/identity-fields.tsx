@@ -1,3 +1,4 @@
+import { RetryButton } from '../../../ui/retry-button';
 import { useId, useRef, type KeyboardEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Select } from '../../../ui/select';
@@ -57,6 +58,6 @@ export function NationField({ value, onChange }: { value: string; onChange: (val
             <span className="f">{shown ? shown.content : catalogue.isPending ? 'Loading countries' : 'Select your nation'}</span>
             <i className="mi">expand_more</i>
         </Select>
-        {catalogue.isError ? <div role="alert">Countries could not be loaded <button type="button" className="btn q sm" onClick={() => void catalogue.refetch()}>Retry countries</button></div> : null}
+        {catalogue.isError ? <div role="alert">Countries could not be loaded <RetryButton className="btn q sm" onRetry={() => catalogue.refetch()}>Retry countries</RetryButton></div> : null}
     </div>;
 }

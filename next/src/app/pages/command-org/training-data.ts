@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useRunning } from '../../../ui/use-running';
 import { useCore } from '../../core-context';
 import { isApiError, useSetApiData } from '../../query';
 import { useShowError } from './data';
@@ -22,6 +23,7 @@ export function useTrainingWrites() {
     const setData = useSetApiData();
     const showError = useShowError();
     const [pending, setPending] = useState(false);
+    const { track, running } = useRunning();
     const send = <T>(path: string, request: () => Promise<T>, done?: () => void) => {
         setPending(true);
         request().then(next => { setData<T>(path, () => next); done?.(); }, showError).finally(() => setPending(false));
@@ -29,10 +31,11 @@ export function useTrainingWrites() {
     const assignRequest = (trainingId: string, categoryId: string | null) => api.request<Training[]>('PUT', `/trainings/${trainingId}/category`, { categoryId });
     return {
         pending,
+        deleting: (category: TrainingCategory) => running(category.id),
         addCategory: (name: string, done: () => void) => send(categoriesPath, () => api.request<TrainingCategory[]>('POST', categoriesPath, { name }), done),
         renameCategory: (category: TrainingCategory, name: string, done: () => void) => send(categoriesPath, () => api.request<TrainingCategory[]>('PATCH', `${categoriesPath}/${category.id}`, { name }), done),
         deleteCategory: (category: TrainingCategory, done: () => void) => send(categoriesPath, async () => {
-            const next = await api.request<TrainingCategory[]>('DELETE', `${categoriesPath}/${category.id}`);
+            const next = await track(category.id, api.request<TrainingCategory[]>('DELETE', `${categoriesPath}/${category.id}`));
             const trainings = await api.request<Training[]>('GET', trainingsPath);
             setData<Training[]>(trainingsPath, () => trainings);
             return next;

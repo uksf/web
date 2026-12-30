@@ -1,3 +1,4 @@
+import { RetryButton } from '../../../ui/retry-button';
 import { Fragment, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useApiQuery } from '../../query';
@@ -83,7 +84,7 @@ export function TrainingForm({ memberIds, onDone, footer, phone }: { memberIds: 
             <OptionsStatus checks={checks} />
             {members.length > 200 ? <p role="alert">Select at most 200 members for a training update</p> : null}
             {checkingHeld ? <span className="sr" role="status">Loading held training</span> : null}
-            {heldFailed ? <div role="alert">Held training did not load: {heldQuery.isError ? <span data-feedback-secret>{heldQuery.error.error || 'Request failed'}</span> : 'Response omitted selected members'} <button type="button" className="gb" onClick={() => void heldQuery.refetch()}>Retry held training</button></div> : null}
+            {heldFailed ? <div role="alert">Held training did not load: {heldQuery.isError ? <span data-feedback-secret>{heldQuery.error.error || 'Request failed'}</span> : 'Response omitted selected members'} <RetryButton className="gb" onRetry={() => heldQuery.refetch()}>Retry held training</RetryButton></div> : null}
             {grid && (ready || checkingHeld) ? <Grid held={ready ? held : null} members={members} trainings={trainings} labels={labels} fixed={fixed} chosen={chosen} onToggle={toggle} remove={remove} /> : null}
         </form>
         {footer({ formId, disabled: !ready || !cells.length || pending, pending, label: `${remove ? 'Remove' : 'Add'} ${cells.length} training record${cells.length === 1 ? '' : 's'}`, danger: false })}

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
 import { ConfirmDialog } from '../../../ui/confirm-dialog';
+import type { ApiError } from '../../../core/api';
+import { useRunning } from '../../../ui/use-running';
 import { useCore } from '../../core-context';
 import { useApiMutation } from '../../query';
 import { usePhone } from '../../shell/use-phone';
@@ -70,7 +72,8 @@ export function LoasPage() {
     const past = useLoaList(loasPath('past', filters, filters.filter, pastPage, pastPageSize, today));
     const create = useApiMutation<LoaBody>('POST', '/commandrequests/create/loa');
     const remove = useApiMutation<Loa>('DELETE', loa => `/loa/${loa.id}`);
-    const access: RowAccess = { canView: loa => canViewReason(loa, permissions), canDelete: loa => canDelete(loa, permissions), removing: loa => remove.isPending && remove.variables.id === loa.id };
+    const { track, running } = useRunning();
+    const access: RowAccess = { canView: loa => canViewReason(loa, permissions), canDelete: loa => canDelete(loa, permissions), removing: loa => running(loa.id) };
     const change = (patch: Partial<LoaFilters>) => { setPastPage(1); update(patch); };
     const clear = () => { setText(''); change({ filter: '' }); };
     const failed = [current, future, past].find(query => query.isError);
@@ -82,9 +85,9 @@ export function LoasPage() {
     const confirmDelete = () => {
         const loa = deleting;
         setDeleting(null);
-        if (loa) remove.mutate(loa, { onError: error => messages.failed(error.error) });
+        if (loa) track(loa.id, remove.mutateAsync(loa)).catch((error: ApiError) => messages.failed(error.error));
     };
-    const body = failed ? <PageFailed title="LOAs did not load" detail={failed.error?.statusCode ? failed.error.error : undefined} onRetry={() => void refresh()} />
+    const body = failed ? <PageFailed title="LOAs did not load" detail={failed.error?.statusCode ? failed.error.error : undefined} onRetry={() => refresh()} />
         : loading || !current.data || !future.data || !past.data ? <PageLoading />
             : <>
                 <Timeline loas={[...current.data.data, ...future.data.data]} filters={filters} today={today} phone={phone} access={access} onDelete={setDeleting} onClear={clear} />

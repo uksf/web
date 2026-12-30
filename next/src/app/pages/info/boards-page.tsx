@@ -1,6 +1,8 @@
 import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
+import type { ApiError } from '../../../core/api';
+import { useRunning } from '../../../ui/use-running';
 import { useCore } from '../../core-context';
 import { useApiMutation } from '../../query';
 import { QueryView } from '../../states';
@@ -29,8 +31,11 @@ export function BoardsPage() {
     const [dialog, setDialog] = useState<{ mode: 'create' } | { mode: 'edit'; id: string } | null>(null);
     const [deleting, setDeleting] = useState<BoardListItem | null>(null);
     const remove = useApiMutation<string>('DELETE', id => `/boards/${id}`);
+    const { track, running } = useRunning();
     const confirmDelete = (board: BoardListItem) => {
-        remove.mutate(board.id, { onError: error => messages.failed(error.error), onSettled: () => setDeleting(current => current?.id === board.id ? null : current) });
+        track(board.id, remove.mutateAsync(board.id))
+            .catch((error: ApiError) => messages.failed(error.error))
+            .finally(() => setDeleting(current => current?.id === board.id ? null : current));
     };
     return <div className="info info-boards" data-testid="boards">
                 <div className="ph"><div><h1>Boards</h1><div className="sub">Task boards you can see. Open one to add or move cards</div></div>
@@ -39,6 +44,6 @@ export function BoardsPage() {
             ? <div className="pn emp" data-state="empty"><i className="mi">view_kanban</i><b>No boards available</b></div>
             : <div className="bgr">{boards.map(board => <BoardTile key={board.id} board={board} admin={admin} onSettings={() => setDialog({ mode: 'edit', id: board.id })} onDelete={() => setDeleting(board)} />)}</div>}</QueryView>
         {dialog ? <BoardDialog boardId={dialog.mode === 'edit' ? dialog.id : null} onClose={() => setDialog(null)} onSaved={() => setDialog(null)} /> : null}
-        {deleting ? <Confirm title={`Delete the board ${deleting.name}?`} body="The board and its cards are removed for everyone" confirm="Delete board" busy={remove.isPending && remove.variables === deleting.id} onCancel={() => setDeleting(null)} onConfirm={() => confirmDelete(deleting)} /> : null}
+        {deleting ? <Confirm title={`Delete the board ${deleting.name}?`} body="The board and its cards are removed for everyone" confirm="Delete board" busy={running(deleting.id)} onCancel={() => setDeleting(null)} onConfirm={() => confirmDelete(deleting)} /> : null}
     </div>;
 }

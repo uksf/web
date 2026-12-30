@@ -69,10 +69,7 @@ export function useFileUsage() {
         usage,
         failed: campaignQuery.isError || results.some(result => result.isError),
         pending: campaignQuery.isPending || results.some(result => result.isPending),
-        retry: () => {
-            if (campaignQuery.isError) void campaignQuery.refetch();
-            for (const result of results) if (result.isError) void result.refetch();
-        }
+        retry: () => Promise.all([campaignQuery, ...results].filter(query => query.isError).map(query => query.refetch()))
     };
 }
 

@@ -84,7 +84,7 @@ export function StatisticsPanel({ stats }: { stats: StatsResponse | undefined })
     return <div className="pn rcq" data-testid="statistics"><h3>Statistics</h3>
         <div className="rcsg" role="radiogroup" aria-label="Period">{option('month', 'Last month')}{option('total', 'Total')}</div>
         {stats ? <div><div className="rcy h"><span /><span>You</span><span>All SR1</span></div>{yours.map((stat, index) => <div className="rcy" key={stat.fieldName}><span>{stat.fieldName}</span><b>{stat.fieldValue}</b><b>{all[index]?.fieldValue ?? ''}</b></div>)}</div> : null}
-        <QueryNotice name="funnel" pending={funnel.isPending} error={funnel.isError} retry={() => void funnel.refetch()} />
+        <QueryNotice name="funnel" pending={funnel.isPending} error={funnel.isError} retry={() => funnel.refetch()} />
         {funnelData ? <Funnel data={funnelData} /> : null}
     </div>;
 }

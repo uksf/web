@@ -1,3 +1,4 @@
+import { RetryButton } from '../../../ui/retry-button';
 import { Link } from 'react-router-dom';
 import type { ActionCounts, FundingMonth } from './home-actions';
 import { formatDay, formatTime, formatWeekday, listedThisWeek, sameDay, weekDays, type RunningServers, type ScheduledOp, type ServerMission } from './home-schedule';
@@ -12,11 +13,11 @@ function ActionRow({ icon, text, to }: { icon: string; text: string; to: string 
     </Link>;
 }
 
-function ActionsUnavailable({ retry }: { retry: () => void }) {
+function ActionsUnavailable({ retry }: { retry: () => unknown }) {
     return <div className="td">
         <span className="tdi" aria-hidden="true">error_outline</span>
         <span className="tdt"><b>Some actions could not be checked</b></span>
-        <button type="button" className="btn q sm" onClick={retry}>Retry</button>
+        <RetryButton className="btn q sm" onRetry={retry}>Retry</RetryButton>
     </div>;
 }
 

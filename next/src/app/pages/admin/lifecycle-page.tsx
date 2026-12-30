@@ -115,7 +115,7 @@ function Updated({ at, cards }: { at: number; cards: boolean }) {
 export function LifecyclePage() {
     const cards = useMedia('(max-width: 1279px)');
     const query = useLifecycle();
-    if (query.isError && !query.data) return <AdminPage tab="Lifecycle"><PageFailed title="Lifecycle did not load" detail={query.error.statusCode ? query.error.error : undefined} onRetry={() => void query.refetch()} /></AdminPage>;
+    if (query.isError && !query.data) return <AdminPage tab="Lifecycle"><PageFailed title="Lifecycle did not load" detail={query.error.statusCode ? query.error.error : undefined} onRetry={() => query.refetch()} /></AdminPage>;
     const rows = query.data?.map(server => lifecycleRow(server, query.dataUpdatedAt));
     return <AdminPage tab="Lifecycle" body="lc-page">
         {query.isError ? <div className="lc-err" role="alert"><i className="mi" aria-hidden="true">error</i><span>Failed to load lifecycle</span></div> : null}

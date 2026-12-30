@@ -80,7 +80,7 @@ export function DocsPage() {
             .finally(() => { setDeleting(current => current?.path === target.path ? null : current); reload(); });
     };
     const toggle = (id: string) => setExpanded(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
-        const tree = folders.isPending ? <PageLoading panel label="Loading docs" /> : folders.isError ? <PageFailed title="Docs did not load" onRetry={reload} /> : <DocTree folders={all} selected={{ folder,
+        const tree = folders.isPending ? <PageLoading panel label="Loading docs" /> : folders.isError ? <PageFailed title="Docs did not load" onRetry={() => refetch(foldersPath)} /> : <DocTree folders={all} selected={{ folder,
         document: documentId }} expanded={expanded} onToggle={toggle} actions={actions} className={phone ? 'ptree' : undefined} />;
     const createRoot = () => setDialog({ kind: 'folder', parent: rootFolder });
     const view = metadata.data ? <DocView key={metadata.data.id} metadata={metadata.data} crumb={crumbOf(all, metadata.data)} toc={treeHidden && !phone} /> : null;

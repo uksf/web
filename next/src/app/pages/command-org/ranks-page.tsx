@@ -77,13 +77,14 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
     };
     const confirmDelete = () => {
         if (!deleting) return;
-        remove.mutate(deleting.id, { onSuccess: next => { store(next); setDeleting(null); setForm(null); }, onError: error => { setDeleting(null); showError(error); } });
+        const close = () => setDeleting(current => current?.id === deleting.id ? null : current);
+        remove.mutate(deleting.id, { onSuccess: next => { store(next); close(); setForm(null); }, onError: error => { close(); showError(error); } });
     };
     const confirmation = deleting ? (() => {
         const names = holders(census.data, member => member.rankObject?.name === deleting.name);
         return { title: `Delete ${deleting.name}?`, ...holdersSummary(names.length, 'rank', 'They lose the rank and get a notification'), members: names, action: 'Delete rank' };
     })() : null;
-    const dialog = confirmation ? <ConfirmDialog confirmation={confirmation} pending={remove.isPending} census={census} onConfirm={confirmDelete} onClose={() => setDeleting(null)} /> : null;
+    const dialog = confirmation && deleting ? <ConfirmDialog confirmation={confirmation} pending={remove.isPending} spin={remove.isPending && remove.variables === deleting.id} census={census} onConfirm={confirmDelete} onClose={() => setDeleting(null)} /> : null;
 
     if (phone) {
         const editing = form?.mode === 'edit' ? form.rank : undefined;

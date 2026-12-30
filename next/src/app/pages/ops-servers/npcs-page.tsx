@@ -104,7 +104,7 @@ function NpcsView({ groups, layout, refetch }: { groups: VoiceGroup[]; layout: O
 export function NpcsPage() {
     const layout = useOpsLayout();
     const voices = useVoices();
-    const refetch = () => void voices.refetch();
+    const refetch = () => voices.refetch();
     const content = voices.isPending ? <PageLoading label="Loading NPC voices" />
         : voices.isError ? <PageFailed title="The NPC voices did not load" detail={voices.error.statusCode ? voices.error.error : undefined} onRetry={refetch} />
             : <NpcsView groups={groupsOf(voices.data)} layout={layout} refetch={refetch} />;

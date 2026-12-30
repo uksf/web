@@ -99,7 +99,7 @@ export function WorkshopPage() {
             {phone ? 'Install' : 'Install mod'}
         </button>
     ) : null;
-    const datesAlert = dates.isError ? <PageFailed title="Steam update dates did not load" detail={dates.error?.error} onRetry={() => void dates.refetch()} /> : null;
+    const datesAlert = dates.isError ? <PageFailed title="Steam update dates did not load" detail={dates.error?.error} onRetry={() => dates.refetch()} /> : null;
     const list = (body: ReactNode) =>
         phone ? (
             <>

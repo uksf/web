@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { ApiError } from '../core/api';
 import { CrestLoader } from '../ui/crest-loader';
+import { RetryButton } from '../ui/retry-button';
 import './states.css';
 
 export type LoadingSize = { width?: number; height?: number };
@@ -11,12 +12,12 @@ export function PageLoading({ label = 'Loading', panel = false, size }: { label?
     return <section className={panel ? 'app-state loading panel' : 'app-state loading'} style={style} aria-busy="true" data-state="loading"><CrestLoader className="app-crest" /><p role="status" aria-label={label}>{label}</p></section>;
 }
 
-export function PageFailed({ title, detail = 'Your connection or the API did not answer', onRetry }: { title: string; detail?: string; onRetry?: () => void }) {
+export function PageFailed({ title, detail = 'Your connection or the API did not answer', onRetry }: { title: string; detail?: string; onRetry?: () => unknown }) {
     return <section className="app-state failed" role="alert" data-state="failed">
         <i className="mi">cloud_off</i><b>{title}</b><span data-feedback-secret>{detail}</span>
         <div className="r">
             <button type="button" className="app-bt s" onClick={() => window.location.reload()}>Reload the page</button>
-            {onRetry ? <button type="button" className="app-bt p" onClick={onRetry}>Try again</button> : null}
+            {onRetry ? <RetryButton className="app-bt p" onRetry={onRetry}>Try again</RetryButton> : null}
         </div>
     </section>;
 }
@@ -32,7 +33,7 @@ export function QueryView<T>({ query, failed, notFound, size, children }: { size
     if (query.isPending) return <PageLoading size={size} />;
     if (query.isError) {
         if (notFound && query.error?.statusCode === 404) return <PageNotFound {...notFound} />;
-        return <PageFailed title={failed} detail={query.error?.statusCode ? query.error.error : undefined} onRetry={() => void query.refetch()} />;
+        return <PageFailed title={failed} detail={query.error?.statusCode ? query.error.error : undefined} onRetry={() => query.refetch()} />;
     }
     return <>{children(query.data as T)}</>;
 }

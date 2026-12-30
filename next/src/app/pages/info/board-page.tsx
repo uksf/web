@@ -1,3 +1,4 @@
+import { RetryButton } from '../../../ui/retry-button';
 import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -81,14 +82,14 @@ export function BoardPage() {
         if (status === 403) return <div className="info info-board"><section className="emp board-denied" role="alert"><i className="mi">lock</i><b>You don't have access to this board</b>
             <Link className="gb" to="/information/boards"><i className="mi">arrow_back</i>Back to Boards</Link></section></div>;
         return <div className="info info-board">{status === 404 ? <PageNotFound title="Board not found" detail="This board does not exist or was deleted" back={{ label: 'Back to Boards',
-            to: '/information/boards' }} /> : <PageFailed title="Board did not load" onRetry={reload} />}</div>;
+            to: '/information/boards' }} /> : <PageFailed title="Board did not load" onRetry={() => refetch(path)} />}</div>;
     }
     const board = doneCards.shown ?? query.data;
     const opened = holding ? held : found;
     const cardProps = { onOpen: openCard, onDrop: drop, onMore: doneCards.requestMore, more: doneCards.more };
     return <div className="info info-board" data-testid="board">
         <div className="ph kbh"><Link to="/information/boards" className="ib icb lg" aria-label="Back to boards"><i className="mi">arrow_back</i></Link>{phone ? <h1>{board.name}</h1> : <div><h1>{board.name}</h1></div>}<span className="f" />
-            {query.isError ? <button type="button" className="gb" onClick={reload}><span>Board refresh failed</span> Retry</button> : null}
+            {query.isError ? <RetryButton className="gb" onRetry={() => refetch(path)}><span>Board refresh failed</span> Retry</RetryButton> : null}
             {phone ? null : <NewCard boardId={boardId} />}
             {admin ? <button type="button" className="ib icb lg" aria-label="Board settings" title="Board settings" onClick={() => setSettings(true)}><i className="mi">settings</i></button> : null}
         </div>

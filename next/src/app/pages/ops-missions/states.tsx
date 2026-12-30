@@ -8,7 +8,7 @@ export function queryState(queries: Query[], failed: string, notFound?: { title:
     const broken = queries.find(query => query.isError);
     if (broken) {
         if (notFound && broken.error?.statusCode === 404) return <PageNotFound {...notFound} />;
-        return <PageFailed title={failed} detail={broken.error?.statusCode ? broken.error.error : undefined} onRetry={() => { for (const query of queries) if (query.isError) void query.refetch(); }} />;
+        return <PageFailed title={failed} detail={broken.error?.statusCode ? broken.error.error : undefined} onRetry={() => Promise.all(queries.filter(query => query.isError).map(query => query.refetch()))} />;
     }
     if (queries.some(query => query.isPending)) return <PageLoading />;
     return null;

@@ -23,7 +23,7 @@ export function UnitsPage() {
     return <CommandFrame><QueryView query={tree} failed="Units did not load">{data =>
         <QueryView query={all} failed="Unit list did not load">{units => units.length
             ? <Units tree={data} units={units} refetch={() => { void tree.refetch(); void all.refetch(); }} />
-            : <PageFailed title="No units are available" detail="The unit list is empty" onRetry={() => void all.refetch()} />}
+            : <PageFailed title="No units are available" detail="The unit list is empty" onRetry={() => all.refetch()} />}
         </QueryView>}
     </QueryView></CommandFrame>;
 }
@@ -93,14 +93,15 @@ function Units({ tree, units, refetch }: { tree: UnitTree; units: Unit[]; refetc
     const editor = () => {
         if (creating) return <UnitEditor key={`new-${tab[0]}`} initial={newDraft} units={units} path={[]} pending={pending} saving={saving} phone={phone} onSubmit={submit} onCancel={close} onDelete={close} />;
         if (detail.isPending || (detail.isStale && detail.isFetching)) return <div className="pn u7p"><PageLoading panel /></div>;
-        if (detail.isError) return <div className="pn u7p"><PageFailed title="That unit did not load" onRetry={() => void detail.refetch()} /></div>;
+        if (detail.isError) return <div className="pn u7p"><PageFailed title="That unit did not load" onRetry={() => detail.refetch()} /></div>;
         return <UnitEditor key={detail.data.id} initial={draftOf(detail.data)} units={units} editing={detail.data} path={path} pending={pending} saving={saving} phone={phone} onSubmit={submit} onCancel={close} onDelete={() => setDeleting(detail.data)} />;
     };
     const hint = <div className="pn u7p"><div className="u7hint"><i className="mi">account_tree</i><b>Select a unit to edit it</b>{admin ? <span>Admins drag a unit by its handle to move it</span> : null}</div></div>;
     const segments = <span className="m6seg" role="tablist" aria-label="Unit branch">{tabs.map(([key, label]) => <button type="button" role="tab" aria-selected={tab[0] === key} key={key} className={tab[0] === key ? 'on' : ''} onClick={() => update({ branch: key === 'combat' ? null : key, unit: null })}>{label}</button>)}</span>;
     const addButton = <button type="button" className="gd" onClick={() => update({ unit: 'new' })}><i className="mi">add</i>Add unit</button>;
     const treeView = <UnitTreeView units={flat} selected={selectedId} canDrag={admin && !pending} phone={phone} onSelect={select} onMove={onMove} />;
-    const confirm = deleting ? <ConfirmDialog confirmation={deleteConfirmation(deleting)} pending={remove.isPending} onClose={() => setDeleting(null)} onConfirm={() => remove.mutate(deleting.id, { onSuccess: () => { setDeleting(null); done(); }, onError: error => { setDeleting(null); showError(error); } })} /> : null;
+    const closeDelete = (id: string) => setDeleting(current => current?.id === id ? null : current);
+    const confirm = deleting ? <ConfirmDialog confirmation={deleteConfirmation(deleting)} pending={remove.isPending} spin={remove.isPending && remove.variables === deleting.id} onClose={() => setDeleting(null)} onConfirm={() => remove.mutate(deleting.id, { onSuccess: () => { closeDelete(deleting.id); done(); }, onError: error => { closeDelete(deleting.id); showError(error); } })} /> : null;
     if (phone) return <div className="u7 u7m" data-testid="units">{segments}{treeView}{addButton}{selectedId ? editor() : null}{confirm}</div>;
     return <div className="u7" data-testid="units">
         <div className="u7tb">{segments}<span className="f" />{addButton}</div>

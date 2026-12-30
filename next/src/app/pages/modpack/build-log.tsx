@@ -61,7 +61,7 @@ export function BuildLog({
     closeLink: string;
     phone: boolean;
     loadError?: string;
-    onRetry?: () => void;
+    onRetry?: () => unknown;
 }) {
     const builder = useBuilderName(summary.builderId);
     const now = useNow(summary.running);

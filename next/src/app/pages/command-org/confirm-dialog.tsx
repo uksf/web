@@ -1,3 +1,4 @@
+import { RetryButton } from '../../../ui/retry-button';
 import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -6,7 +7,7 @@ export type Confirmation = { title: string; summary: string; detail?: string; me
 
 type CensusState = { isPending: boolean; isError: boolean; data?: { data: unknown[]; totalCount: number }; refetch: () => unknown };
 
-export function ConfirmDialog({ confirmation, pending, census, onConfirm, onClose }: { confirmation: Confirmation; pending: boolean; census?: CensusState; onConfirm: () => void; onClose: () => void }) {
+export function ConfirmDialog({ confirmation, pending, spin = pending, census, onConfirm, onClose }: { confirmation: Confirmation; pending: boolean; spin?: boolean; census?: CensusState; onConfirm: () => void; onClose: () => void }) {
     const cancel = useRef<HTMLButtonElement>(null);
     useEffect(() => {
         cancel.current?.focus();
@@ -22,7 +23,7 @@ export function ConfirmDialog({ confirmation, pending, census, onConfirm, onClos
             <span className="cic"><i className="mi dlx">delete_outline</i></span>
             <h3 id="command-confirm-title">{title}</h3>
             <div className="dbd">
-                {census?.isPending ? <p>Loading member data</p> : census?.isError ? <div role="alert">Member data did not load <button type="button" onClick={() => void census.refetch()}>Try again</button></div> : incomplete ? <p role="alert">Member data is incomplete; deletion is unavailable</p> : <>
+                {census?.isPending ? <p>Loading member data</p> : census?.isError ? <div role="alert">Member data did not load <RetryButton onRetry={() => census.refetch()}>Try again</RetryButton></div> : incomplete ? <p role="alert">Member data is incomplete; deletion is unavailable</p> : <>
                     <p className="cbd">{detail ? <><b>{summary}</b><br />{detail}</> : summary}</p>
                     {members.length ? <div className="who">{members.map(member => <span key={member}>{member}</span>)}</div> : null}
                     {secondarySummary ? <><p className="cbd"><b>{secondarySummary}</b></p><div className="who">{secondaryMembers.map(member => <span key={member}>{member}</span>)}</div></> : null}
@@ -30,7 +31,7 @@ export function ConfirmDialog({ confirmation, pending, census, onConfirm, onClos
             </div>
             <div className="cft">
                 <button ref={cancel} type="button" className="gb" onClick={onClose}>Cancel</button>
-                <BusyButton busy={pending} type="button" className="gr2" disabled={census?.isPending || census?.isError || Boolean(incomplete)} onClick={onConfirm}><i className="mi">delete_outline</i>{action}</BusyButton>
+                <BusyButton busy={pending} spin={spin} type="button" className="gr2" disabled={census?.isPending || census?.isError || Boolean(incomplete)} onClick={onConfirm}><i className="mi">delete_outline</i>{action}</BusyButton>
             </div>
         </div>
     </div>, document.body);

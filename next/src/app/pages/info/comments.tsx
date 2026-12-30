@@ -1,3 +1,4 @@
+import { RetryButton } from '../../../ui/retry-button';
 import { BusyButton } from '../../../ui/busy-button';
 import { useState } from 'react';
 import { useAuthState } from '../../../core/auth-context';
@@ -11,8 +12,8 @@ export function useComments(threadId: string | null) {
     return { ...state, canPost: state.canPost.data === true };
 }
 
-function CommentFailure({ onRetry }: { onRetry: () => void }) {
-    return <div className="cms" role="alert"><span className="emp3">Comments did not load</span><button type="button" onClick={onRetry}>Retry</button></div>;
+function CommentFailure({ onRetry }: { onRetry: () => unknown }) {
+    return <div className="cms" role="alert"><span className="emp3">Comments did not load</span><RetryButton onRetry={onRetry}>Retry</RetryButton></div>;
 }
 
 export function Comments({ threadId, comments, failed, onRetry }: { threadId: string | null; comments: ReturnType<typeof useComments>; failed?: boolean; onRetry?: () => void }) {
@@ -24,7 +25,7 @@ export function Comments({ threadId, comments, failed, onRetry }: { threadId: st
         if (failed && onRetry) return <CommentFailure onRetry={onRetry} />;
         return <span className="emp3">Loading comments</span>;
     }
-    if (comments.thread.isError && !comments.thread.isFetching) return <CommentFailure onRetry={() => void comments.thread.refetch()} />;
+    if (comments.thread.isError && !comments.thread.isFetching) return <CommentFailure onRetry={() => comments.thread.refetch()} />;
     const list = comments.thread.data?.comments;
     const post = () => {
         if (!text.trim() || busy) return;

@@ -139,6 +139,6 @@ export function LiveView({ layout }: { layout: Layout }) {
         }
     }, () => void query.refetch());
     if (query.isPending) return <PageLoading />;
-    if (query.isError) return <PageFailed title="Resources did not load" detail={query.error?.error} onRetry={() => void query.refetch()} />;
+    if (query.isError) return <PageFailed title="Resources did not load" detail={query.error?.error} onRetry={() => query.refetch()} />;
     return <Live live={query.data} layout={layout} snaps={snaps} />;
 }

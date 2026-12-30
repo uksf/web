@@ -97,7 +97,7 @@ export function Toolbar<T>({ logs, chips }: { logs: LogQuery<T>; chips?: [string
 export function LogBody<T>({ logs, children }: { logs: LogQuery<T>; children: (rows: T[]) => ReactNode }) {
     const { result } = logs;
     if (result.isPending) return <PageLoading />;
-    if (result.isError) return <PageFailed title="The log did not load" detail={result.error?.statusCode ? result.error.error : undefined} onRetry={() => void result.refetch()} />;
+    if (result.isError) return <PageFailed title="The log did not load" detail={result.error?.statusCode ? result.error.error : undefined} onRetry={() => result.refetch()} />;
     if (!result.data.data.length) {
         return logs.filtered
             ? <div className="est"><i className="mi">filter_alt_off</i><b>No entries match the filter</b><span>Try another level or search</span><button type="button" className="b2c" onClick={logs.clear}>Clear filter</button></div>

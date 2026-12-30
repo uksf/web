@@ -1,3 +1,4 @@
+import { RetryButton } from '../../../ui/retry-button';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
@@ -108,6 +109,6 @@ export function DischargesPage() {
     const { filter: routeFilter } = useParams();
     const query = useApiQuery<DischargeCollection[]>('/discharges', { staleTime: 0 });
     const initialFilter = params.get('filter') ?? routeFilter ?? '';
-    const refresh = <button type="button" className={`${query.isFetching ? 'ib gb rf spin' : 'ib gb rf'} icb lg`} aria-label="Refresh" title="Refresh" onClick={() => void query.refetch()}><i className="mi">refresh</i></button>;
+    const refresh = <RetryButton className="ib gb rf icb lg" label="Refresh" onRetry={() => query.refetch()}><i className="mi">refresh</i></RetryButton>;
     return <PersonnelFrame tab="discharges"><QueryView query={query} failed="Discharges did not load">{people => <DischargeList people={people} initialFilter={initialFilter} refresh={refresh} />}</QueryView></PersonnelFrame>;
 }

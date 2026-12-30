@@ -46,7 +46,7 @@ export function DecisionButtons({ application, busy, deciding, onState, onConfir
 
 export function RecruiterSelect({ application, busy, phone, onAssign }: { application: DetailedApplication; busy: boolean; phone?: boolean; onAssign: (id: string) => void }) {
     const recruiters = useApiQuery<Recruiter[]>(paths.recruiters);
-    if (recruiters.isPending || recruiters.isError) return <QueryNotice name="recruiters" pending={recruiters.isPending} error={recruiters.isError} retry={() => void recruiters.refetch()} />;
+    if (recruiters.isPending || recruiters.isError) return <QueryNotice name="recruiters" pending={recruiters.isPending} error={recruiters.isError} retry={() => recruiters.refetch()} />;
     const active = (recruiters.data ?? []).filter(item => item.active).map(item => ({ value: item.id, label: item.name }));
     const options = active.some(item => item.value === application.recruiterId) ? active : [{ value: application.recruiterId, label: application.recruiter }, ...active];
     const change = (value: string) => { if (!busy && value !== application.recruiterId) onAssign(value); };
