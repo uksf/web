@@ -2,7 +2,7 @@ import { useAuthState } from '../../../core/auth-context';
 import type { Permission } from '../../../core/permissions';
 import { useApiQuery } from '../../query';
 import { usePhone } from '../../shell/use-phone';
-import { CrestLoader } from '../../../ui/crest-loader';
+import { ContourLoader } from '../../../ui/contour-loader';
 import { useActionCounts, useFunding } from './home-actions';
 import { discordUrl, onlineCount, teamspeakGroups, teamspeakUrl, useDiscordOnline, useInstagram, useTeamspeakOnline } from './home-data';
 import type { Application, OnlineAccounts } from './home-data';
@@ -94,7 +94,7 @@ function chooseOp(scheduled: ScheduledOp | null, now: Date, running: RunningServ
 }
 
 function HeroLoading() {
-    return <section className="hero pn app-hero-loading" aria-busy="true" data-testid="hero"><CrestLoader className="app-hero-sand" /><p role="status">Loading operations</p></section>;
+    return <section className="hero pn app-hero-loading" aria-busy="true" data-testid="hero"><ContourLoader className="app-hero-sand" /><p role="status">Loading operations</p></section>;
 }
 
 function MemberHome({ phone }: { phone: boolean }) {

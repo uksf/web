@@ -59,7 +59,7 @@ test('the hero and Action needed show placeholders until their data arrives', as
     await open(page, homeNow, [...held, ...homeData()]);
     await expect(page.getByTestId('hero').getByRole('status')).toHaveText('Loading operations');
     await expect(page.getByTestId('hero')).not.toContainText('Next main op');
-    await expect(page.getByTestId('hero').locator('canvas[data-crest]')).toBeVisible();
+    await expect(page.getByTestId('hero').locator('canvas[data-loader=contours]')).toBeVisible();
     await expect(page.getByTestId('hero').locator('svg.app-ao')).toHaveCount(0);
     await expect(page.getByTestId('action-needed').locator('.skl')).toBeVisible();
     await expect(page.getByTestId('week')).toHaveCount(0);
