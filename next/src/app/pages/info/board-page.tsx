@@ -89,7 +89,7 @@ export function BoardPage() {
     const cardProps = { onOpen: openCard, onDrop: drop, onMore: doneCards.requestMore, more: doneCards.more };
     return <div className="info info-board" data-testid="board">
         <div className="ph kbh"><Link to="/information/boards" className="ib icb lg" aria-label="Back to boards"><i className="mi">arrow_back</i></Link>{phone ? <h1>{board.name}</h1> : <div><h1>{board.name}</h1></div>}<span className="f" />
-            {query.isError ? <RetryButton className="gb" onRetry={() => refetch(path)}><span>Board refresh failed</span> Retry</RetryButton> : null}
+            {query.isError ? <RetryButton className="gb" onRetry={() => refetch(path)}>Board refresh failed. Retry</RetryButton> : null}
             {phone ? null : <NewCard boardId={boardId} />}
             {admin ? <button type="button" className="ib icb lg" aria-label="Board settings" title="Board settings" onClick={() => setSettings(true)}><i className="mi">settings</i></button> : null}
         </div>

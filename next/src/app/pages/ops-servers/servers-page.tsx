@@ -1,3 +1,4 @@
+import { RetryButton } from '../../../ui/retry-button';
 import { BusyButton } from '../../../ui/busy-button';
 import { useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -16,10 +17,10 @@ import { PhoneServer, PhoneServers } from './servers-phone';
 
 const clock = (at: number) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
-function LiveStopped({ at, onReconnect }: { at: number; onReconnect: () => void }) {
+function LiveStopped({ at, onReconnect }: { at: number; onReconnect: () => unknown }) {
     return <div className="lu" role="status"><i className="mi">sync_problem</i>
         <span className="f">{`Live updates stopped at ${clock(at)}. Server states may be out of date`}</span>
-        <button type="button" className="bt s" onClick={onReconnect}>Reconnect</button></div>;
+        <RetryButton className="bt s" onRetry={onReconnect}>Reconnect</RetryButton></div>;
 }
 
 function hasFiles(event: DragEvent) {
@@ -102,7 +103,7 @@ export function ServersPage() {
     const now = useNow();
     const live = useLiveState(now);
     const [notStopped, setNotStopped] = useState<NotStopped | null>(null);
-    const strip = live.stoppedAt !== null && servers.data ? <LiveStopped at={live.stoppedAt} onReconnect={() => { live.reconnect(); refetch(); }} /> : undefined;
+    const strip = live.stoppedAt !== null && servers.data ? <LiveStopped at={live.stoppedAt} onReconnect={() => { live.reconnect(); return refetch(); }} /> : undefined;
     const content = servers.isPending ? <PageLoading label="Loading servers" />
         : servers.isError ? <PageFailed title="The servers did not load" detail={servers.error?.statusCode ? servers.error.error : undefined} onRetry={refetch} />
             : disabled.isError ? <PageFailed title="Server control state did not load" onRetry={refetch} />

@@ -6,6 +6,8 @@ import { account, called, ok, openApplication } from './application/fixtures';
 import { mockCommand } from './command-org/command-mock';
 import { infoState, mockInfo } from './info/info-mock';
 import { apiUrl } from './mock-api';
+import { fixedNow } from './ops-servers/servers-fixtures';
+import { openServers } from './ops-servers/setup';
 import { mockProfile, passkeys } from './profile/profile-mock';
 
 function gate() {
@@ -135,11 +137,11 @@ test('retrying the sign-in details keeps its button, busy, until they load', asy
     expect(requests).toBe(2);
 });
 
-test('refreshing the backups page spins Refresh until both lists arrive', async ({ page }) => {
+for (const list of ['runs', 'entries']) test(`refreshing the backups page spins Refresh until the ${list} arrive`, async ({ page }) => {
     const reload = gate();
     let hold = false;
     await adminApi(page, recorder => [
-        http.get(`${apiUrl}/backups/runs`, async () => { if (hold) await reload.held; return undefined; }),
+        http.get(`${apiUrl}/backups/${list}`, async () => { if (hold) await reload.held; return undefined; }),
         ...adminHandlers(recorder)
     ]);
     await page.goto('/admin/backups');
@@ -147,8 +149,50 @@ test('refreshing the backups page spins Refresh until both lists arrive', async 
     await expect(refresh).toBeEnabled();
     const box = (await refresh.boundingBox())!;
     hold = true;
+    const other = page.waitForResponse(response => response.url().endsWith(list === 'runs' ? '/backups/entries' : '/backups/runs'));
     await refresh.click();
+    await other;
     await expectOnlyBusy(page, refresh, box);
     reload.open();
     await expect(refresh).toBeEnabled();
+});
+
+test('retrying a failed board refresh keeps the button its size', async ({ page }) => {
+    const reload = gate();
+    const state = infoState();
+    const { hubs } = await mockInfo(page, 'admin', state);
+    await page.goto('/information/boards/unit-tasks');
+    await expect.poll(() => hubs.connected('board')).toBe(true);
+    state.boardStatus = 500;
+    hubs.send('board', 'ReceiveBoardUpdated', { boardId: 'unit-tasks' });
+    const retry = page.getByRole('button', { name: /Board refresh failed/ });
+    await expect(retry).toBeVisible();
+    const box = (await retry.boundingBox())!;
+    state.boardStatus = 200;
+    await page.route(`${apiUrl}/boards/unit-tasks`, async route => { await reload.held; return route.fallback(); });
+    await retry.click();
+    await expectOnlyBusy(page, retry, box);
+    reload.open();
+    await expect(retry).toHaveCount(0);
+});
+
+test('Reconnect on Servers spins while the servers load and sends one request', async ({ page }) => {
+    const reload = gate();
+    let reads = 0;
+    const { hubs } = await openServers(page);
+    await expect.poll(() => hubs.connected('servers')).toBe(true);
+    await page.route('**/hub/servers/negotiate*', route => route.abort());
+    hubs.drop('servers');
+    await page.clock.setFixedTime(new Date(new Date(fixedNow).getTime() + 5000));
+    await page.waitForTimeout(1200);
+    await page.clock.setFixedTime(new Date(new Date(fixedNow).getTime() + 15000));
+    const reconnect = page.getByRole('button', { name: 'Reconnect', exact: true });
+    await expect(reconnect).toBeVisible();
+    await page.route(`${apiUrl}/gameservers`, async route => { reads += 1; await reload.held; return route.fallback(); });
+    const box = (await reconnect.boundingBox())!;
+    await reconnect.click();
+    await expectOnlyBusy(page, reconnect, box);
+    expect(reads).toBe(1);
+    reload.open();
+    await expect(page.locator('button[aria-busy="true"]')).toHaveCount(0);
 });

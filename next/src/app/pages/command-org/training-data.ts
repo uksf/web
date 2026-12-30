@@ -34,12 +34,12 @@ export function useTrainingWrites() {
         deleting: (category: TrainingCategory) => running(category.id),
         addCategory: (name: string, done: () => void) => send(categoriesPath, () => api.request<TrainingCategory[]>('POST', categoriesPath, { name }), done),
         renameCategory: (category: TrainingCategory, name: string, done: () => void) => send(categoriesPath, () => api.request<TrainingCategory[]>('PATCH', `${categoriesPath}/${category.id}`, { name }), done),
-        deleteCategory: (category: TrainingCategory, done: () => void) => send(categoriesPath, async () => {
-            const next = await track(category.id, api.request<TrainingCategory[]>('DELETE', `${categoriesPath}/${category.id}`));
+        deleteCategory: (category: TrainingCategory, done: () => void) => send(categoriesPath, () => track(category.id, (async () => {
+            const next = await api.request<TrainingCategory[]>('DELETE', `${categoriesPath}/${category.id}`);
             const trainings = await api.request<Training[]>('GET', trainingsPath);
             setData<Training[]>(trainingsPath, () => trainings);
             return next;
-        }, done),
+        })()), done),
         assign: (training: Training, categoryId: string | null) => send(trainingsPath, () => assignRequest(training.id, categoryId)),
         addTraining: (draft: TrainingDraft, categoryId: string | null, done: () => void) => {
             setPending(true);
