@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from '../../../ui/button';
 import type { ApiClient } from '../../../core/api';
@@ -45,7 +46,7 @@ export function RankRowForm({ initial, editing, columns, mode, pending, onSubmit
         <Cell label="TeamSpeak group" value={draft.teamspeakGroup} error={errors.teamspeakGroup} placeholder={placeholders ? 'TeamSpeak group' : undefined} onChange={value => update('teamspeakGroup', value)} />
         <Cell label="Discord role ID" value={draft.discordRoleId} placeholder={placeholders ? 'Discord role ID' : undefined} onChange={value => update('discordRoleId', value)} />
         <span className="ac wd ctl">
-            <Button type="submit" disabled={!valid || pending}>{mode === 'edit' ? 'Save' : 'Add'}</Button>
+            <Button busy={pending} type="submit" disabled={!valid}>{mode === 'edit' ? 'Save' : 'Add'}</Button>
             <Button type="button" variant="quiet" onClick={onCancel}>Cancel</Button>
         </span>
     </form>;
@@ -54,7 +55,7 @@ export function RankRowForm({ initial, editing, columns, mode, pending, onSubmit
 export function RankSheet({ initial, editing, subtitle, pending, onSubmit, onCancel, onDelete }: { initial: RankDraft; editing?: Rank; subtitle?: string; pending: boolean; onSubmit: (draft: RankDraft) => void; onCancel: () => void; onDelete?: () => void }) {
     const { draft, update, errors, valid } = useRankDraft(initial, editing);
     const fields: [keyof RankDraft, string, boolean][] = [['name', 'Name', true], ['abbreviation', 'Abbreviation', true], ['teamspeakGroup', 'TeamSpeak group ID', false], ['discordRoleId', 'Discord role ID', false]];
-    return <Sheet title={editing ? 'Rank' : 'New rank'} onBack={onCancel} footer={<><button type="button" className={`gd wide${valid && !pending ? '' : ' off'}`} disabled={!valid || pending} onClick={() => onSubmit(draft)}>{editing ? 'Save' : 'Add rank'}</button><button type="button" className="gb wide" onClick={onCancel}>Cancel</button></>}>
+    return <Sheet title={editing ? 'Rank' : 'New rank'} onBack={onCancel} footer={<><BusyButton busy={pending} type="button" className={`gd wide${valid ? '' : ' off'}`} disabled={!valid} onClick={() => onSubmit(draft)}>{editing ? 'Save' : 'Add rank'}</BusyButton><button type="button" className="gb wide" onClick={onCancel}>Cancel</button></>}>
         <div className="u7q"><div className="u7p">
             <div className="r7h"><b>{editing ? editing.name : 'New rank'}</b>{subtitle ? <small>{subtitle}</small> : null}</div>
             <div style={{ marginTop: 16 }}><div className="u7g">{fields.map(([field, label, required]) => {

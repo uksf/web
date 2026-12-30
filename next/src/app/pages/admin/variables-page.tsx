@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useId, useState } from 'react';
 import { Select } from '../../../ui/select';
 import { useCore } from '../../core-context';
@@ -54,7 +55,7 @@ function AddForm() {
         if (!ready) return;
         add.mutate({ key: key.trim(), item }, { onSuccess: () => { setKey(''); setItem(''); } });
     };
-    return <form className="vf vs" onSubmit={event => { event.preventDefault(); submit(); }}><Field label="Key" value={key} onChange={setKey} error={check.state === 'taken' ? 'That key is already in use' : undefined} /><Field secret label="Item" value={item} onChange={setItem} error={add.error?.error} />{check.state === 'checking' ? <span role="status">Checking that key</span> : null}{check.state === 'failed' ? <p role="alert"><span data-feedback-secret>{check.reason}</span> <button type="button" onClick={() => setAttempt(value => value + 1)}>Retry</button></p> : null}<button type="submit" className="gb" disabled={!ready}>Add variable</button></form>;
+    return <form className="vf vs" onSubmit={event => { event.preventDefault(); submit(); }}><Field label="Key" value={key} onChange={setKey} error={check.state === 'taken' ? 'That key is already in use' : undefined} /><Field secret label="Item" value={item} onChange={setItem} error={add.error?.error} />{check.state === 'checking' ? <span role="status">Checking that key</span> : null}{check.state === 'failed' ? <p role="alert"><span data-feedback-secret>{check.reason}</span> <button type="button" onClick={() => setAttempt(value => value + 1)}>Retry</button></p> : null}<BusyButton busy={add.isPending} type="submit" className="gb" disabled={!ready}>Add variable</BusyButton></form>;
 }
 
 function Row({ variable, onSaved, onDelete }: { variable: VariableItem; onSaved: (list: VariableItem[]) => void; onDelete: () => void }) {
@@ -68,7 +69,7 @@ function Row({ variable, onSaved, onDelete }: { variable: VariableItem; onSaved:
         edit.mutate({ key: variable.key, item }, { onSuccess: list => { setEditing(undefined); onSaved(list); } });
     };
     if (editing !== undefined) {
-        return <form className="lrow s42 vr v3" onSubmit={event => { event.preventDefault(); save(); }}><span className="mono">{variable.key}</span><span className="inp2"><input data-feedback-secret className="val" aria-label={`Value of ${variable.key}`} value={editing} onChange={event => setEditing(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') setEditing(undefined); }} /></span><span className="rwas"><button type="submit" className="rwa" disabled={edit.isPending || !editing}>Save</button><button type="button" className="rwa" onClick={() => setEditing(undefined)}>Cancel</button></span></form>;
+        return <form className="lrow s42 vr v3" onSubmit={event => { event.preventDefault(); save(); }}><span className="mono">{variable.key}</span><span className="inp2"><input data-feedback-secret className="val" aria-label={`Value of ${variable.key}`} value={editing} onChange={event => setEditing(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') setEditing(undefined); }} /></span><span className="rwas"><BusyButton busy={edit.isPending} type="submit" className="rwa" disabled={!editing}>Save</BusyButton><button type="button" className="rwa" onClick={() => setEditing(undefined)}>Cancel</button></span></form>;
     }
     return <div className="lrow s42 vr v3"><span className="mono">{variable.key}</span><span data-feedback-secret className="v" title={display(variable.item)}>{display(variable.item)}</span><span className="rwas"><button type="button" className="rwa" aria-label={`Edit ${variable.key}`} onClick={() => setEditing(display(variable.item))}>Edit</button><button type="button" className="rwa del" aria-label={`Delete ${variable.key}`} onClick={onDelete}>Delete</button></span></div>;
 }

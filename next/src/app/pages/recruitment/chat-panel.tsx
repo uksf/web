@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { type FormEvent, type KeyboardEvent, useState } from 'react';
 import { useAuthState } from '../../../core/auth-context';
 import { commentAuthorName, commentThreadPath, useCommentThread, type CommentThreadData, type ThreadComment } from '../../comment-thread';
@@ -45,7 +46,7 @@ export function CommentThread({ id, hint, placeholder }: { id: string; hint: str
         {canPost.data ? <form className="rvi" onSubmit={send}>
             <textarea className="ta" aria-label="Message" placeholder={placeholder} maxLength={1000} disabled={post.isPending} value={text} onChange={event => setText(event.target.value)} onKeyDown={enter} />
             {text.length > 900 ? <small className="rvn">{`${text.length} / 1000`}</small> : null}
-            <button type="submit" className="gb" disabled={!text.trim() || post.isPending}>Send</button>
+            <BusyButton busy={post.isPending} type="submit" className="gb" disabled={!text.trim()}>Send</BusyButton>
         </form> : null}
     </>;
 }

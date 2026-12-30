@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -27,7 +28,7 @@ function NewCard({ boardId }: { boardId: string }) {
     };
     return <>
         <input size={1} className="inp2 nc" placeholder="New card title" aria-label="New card title" value={title} onChange={event => setTitle(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') add(); }} />
-        <button type="button" className={`gd${ready ? '' : ' off2'}`} disabled={!ready} onClick={add}>Add</button>
+        <BusyButton busy={create.isPending} type="button" className={`gd${ready ? '' : ' off2'}`} disabled={!ready} onClick={add}>Add</BusyButton>
     </>;
 }
 

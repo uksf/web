@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useState } from 'react';
 import { Checkbox, ModpackDialog } from './dialog';
 import type { WorkshopMod } from './workshop-model';
@@ -107,9 +108,9 @@ export function InterventionDialog({ mod, pending, onClose, onResolve }: { mod: 
                         Cancel
                     </button>
                     {last ? (
-                        <button type="button" className="qb p" disabled={!valid || pending} onClick={submit}>
+                        <BusyButton busy={pending} type="button" className="qb p" disabled={!valid} onClick={submit}>
                             Submit
-                        </button>
+                        </BusyButton>
                     ) : (
                         <button type="button" className="qb p" onClick={() => setOnExtensions(true)}>
                             Next

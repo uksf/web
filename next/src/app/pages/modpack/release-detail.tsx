@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCore } from '../../core-context';
@@ -67,23 +68,23 @@ function DraftActions({
                 <button type="button" className="gb" disabled={busy} onClick={onDiscard}>
                     Discard changes
                 </button>
-                <button type="button" className="gd" disabled={busy} onClick={onSave}>
+                <BusyButton busy={busy} type="button" className="gd" onClick={onSave}>
                     Save draft
-                </button>
+                </BusyButton>
             </>
         );
     }
     return (
         <>
-            <button type="button" className="gb" disabled={busy} onClick={onRegenerate}>
+            <BusyButton busy={busy} shared type="button" className="gb" onClick={onRegenerate}>
                 <i className="mi">autorenew</i>Regenerate changelog
-            </button>
+            </BusyButton>
             <button type="button" className="gb" disabled={busy} onClick={onEdit}>
                 <i className="mi">edit</i>Edit draft
             </button>
-            <button type="button" className="gd" disabled={busy} aria-label={`Release ${release.version}`} onClick={onRelease}>
+            <BusyButton busy={busy} shared type="button" className="gd" aria-label={`Release ${release.version}`} onClick={onRelease}>
                 <i className="mi">rocket_launch</i>Release
-            </button>
+            </BusyButton>
         </>
     );
 }

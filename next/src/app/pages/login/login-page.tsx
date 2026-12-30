@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../core/auth-context';
@@ -33,7 +34,7 @@ function RequestResetForm({ onDone, onBack }: { onDone: (email: string) => void;
         <div><h1 className="ttl">Reset your password</h1><p className="lead">We will email you a link to set a new password</p></div>
         <EmailField id="email" value={email} onChange={setEmail} />
         {error ? <div className="err" role="alert"><i className="mi">error_outline</i>{error}</div> : null}
-        <button type="submit" disabled={!ready} className={email ? 'btn lg wide' : 'btn q lg wide off'}>Send reset link</button>
+        <BusyButton busy={pending} type="submit" disabled={!ready} className={email ? 'btn lg wide' : 'btn q lg wide off'}>Send reset link</BusyButton>
         <p className="lead small"><button type="button" className="lk" onClick={onBack}>Return to sign in</button></p>
     </form>;
 }
@@ -78,7 +79,7 @@ function SetPasswordForm({ code, onNewLink }: { code: string; onNewLink: () => v
         <PasswordField id="confirm" label="Confirm new password" value={values.confirm} onChange={confirm => setValues({ ...values, confirm })} bad={mismatch} message={mismatch ? 'Passwords are not the same' : undefined} />
         {error ? <div className="err" role="alert"><i className="mi">error_outline</i>{error}</div> : null}
         <StaySignedIn checked={values.stay} onChange={stay => setValues({ ...values, stay })} />
-        <button type="submit" disabled={!ready} className={filled ? 'btn lg wide' : 'btn lg wide off'}>Set password and sign in</button>
+        <BusyButton busy={pending} type="submit" disabled={!ready} className={filled ? 'btn lg wide' : 'btn lg wide off'}>Set password and sign in</BusyButton>
         <p className="lead small"><Link className="lk" to="/login">Return to sign in</Link></p>
         <ConfirmHost confirmation={invalidLink ? invalidLinkDialog(onNewLink) : null} onClose={() => setInvalidLink(false)} />
     </form>;

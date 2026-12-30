@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -29,7 +30,7 @@ export function ConfirmDialog({ confirmation, pending, census, onConfirm, onClos
             </div>
             <div className="cft">
                 <button ref={cancel} type="button" className="gb" onClick={onClose}>Cancel</button>
-                <button type="button" className="gr2" disabled={pending || census?.isPending || census?.isError || Boolean(incomplete)} onClick={onConfirm}><i className="mi">delete_outline</i>{action}</button>
+                <BusyButton busy={pending} type="button" className="gr2" disabled={census?.isPending || census?.isError || Boolean(incomplete)} onClick={onConfirm}><i className="mi">delete_outline</i>{action}</BusyButton>
             </div>
         </div>
     </div>, document.body);

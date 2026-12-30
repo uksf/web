@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useEscape } from './dialogs';
@@ -44,8 +45,8 @@ function moodActions(mood: MoodView, source: boolean, actions: VoiceActions, upl
 function RowActions({ list, mood, busy }: { list: MoodAction[] | string; mood: MoodView; busy: boolean }) {
     if (typeof list === 'string') return <span className="acts3" style={{ gap: 8 }}>{list ? <span className="cnt4">{list}</span> : null}</span>;
     return <span className="acts3" style={{ gap: 8 }}>{list.map(action => action.label === 'Delete'
-        ? <button type="button" className="b3 icb" aria-label={`Delete ${moodLabel(mood.mood)}`} key={action.label} disabled={busy} onClick={action.run} data-tip="Delete"><i className="mi dlx">delete_outline</i></button>
-        : <button type="button" className="b2 sm" key={action.label} disabled={busy} onClick={action.run}><i className="mi">{action.icon}</i>{action.label}</button>)}</span>;
+        ? <BusyButton busy={busy} shared type="button" className="b3 icb" aria-label={`Delete ${moodLabel(mood.mood)}`} key={action.label} onClick={action.run} data-tip="Delete"><i className="mi dlx">delete_outline</i></BusyButton>
+        : <BusyButton busy={busy} shared type="button" className="b2 sm" key={action.label} onClick={action.run}><i className="mi">{action.icon}</i>{action.label}</BusyButton>)}</span>;
 }
 
 function RowMenu({ list, mood }: { list: MoodAction[] | string; mood: MoodView }) {
@@ -68,7 +69,7 @@ export function VoiceDetail({ group, actions, phone }: { group: VoiceGroup; acti
     const base = group.base;
     const ready = readyCount(group);
     const name = groupName(group);
-    const generate = needsGeneration(group) && actions.canManage ? <button type="button" className="b2" disabled={actions.busy} onClick={() => actions.onGenerate([])}><i className="mi">auto_awesome</i>Generate missing</button> : null;
+    const generate = needsGeneration(group) && actions.canManage ? <BusyButton busy={actions.busy} shared type="button" className="b2" onClick={() => actions.onGenerate([])}><i className="mi">auto_awesome</i>Generate missing</BusyButton> : null;
     const remove = base && actions.canManage ? phone
         ? <button type="button" className="b3 icb lg" style={{ flex: '0 0 auto' }} aria-label={`Delete ${name}`} onClick={actions.onDeleteVoice} data-tip="Delete"><i className="mi dlx">delete_outline</i></button>
         : <button type="button" className="b2 warn" onClick={actions.onDeleteVoice}><i className="mi">delete</i>Delete voice</button>

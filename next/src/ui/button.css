@@ -22,7 +22,7 @@ button.ui-btn {
     cursor: pointer;
 }
 
-button.ui-btn:disabled {
+button.ui-btn:disabled:not([aria-busy='true']) {
     background: var(--fill-quiet);
     color: var(--quiet);
     border-color: transparent;

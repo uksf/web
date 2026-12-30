@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../core/auth-context';
@@ -118,8 +119,8 @@ export function SignInForm({ onReset }: { onReset: () => void }) {
         <PasswordField id="password" label="Password" value={values.password} onChange={password => setValues({ ...values, password })} bad={passwordRejected} autoComplete="current-password" />
         {error ? <div className="err" role="alert"><i className="mi">error_outline</i>{error}</div> : null}
         <StaySignedIn checked={values.stay} onChange={value => setValues({ ...values, stay: value })} trailing={<><span className="sp" /><button type="button" className="lk" onClick={onReset}>Reset Password</button></>} />
-        <button type="submit" disabled={!filled || pending} className={filled ? 'btn lg wide' : 'btn q lg wide off'}>Sign in</button>
-        {typeof window.PublicKeyCredential === 'function' ? <button type="button" className="btn q lg wide" disabled={pending} onClick={() => void passkey()}><i className="mi">key</i>Sign in with a passkey</button> : null}
+        <BusyButton busy={pending} shared type="submit" disabled={!filled} className={filled ? 'btn lg wide' : 'btn q lg wide off'}>Sign in</BusyButton>
+        {typeof window.PublicKeyCredential === 'function' ? <BusyButton busy={pending} shared type="button" className="btn q lg wide" onClick={() => void passkey()}><i className="mi">key</i>Sign in with a passkey</BusyButton> : null}
         <p className="lead small">New to UKSF? <Link to="/application">Apply to join</Link></p>
     </form>;
 }

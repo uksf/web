@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useState, type KeyboardEvent } from 'react';
 import { isOp, isTraining, londonBoundary, parseUkDay, ukHour, ukToday, type Day } from './loa-dates';
 import { PersDialog } from './pers-dialog';
@@ -45,8 +46,8 @@ export function NewLoaDialog({ today, hour, sheet, busy, onClose, onSubmit }: { 
         if (body && !busy) onSubmit(body);
     };
     const footer = sheet
-        ? <button type="submit" className="gd wide" disabled={!ready}>Submit</button>
-        : <div className="dft2"><button type="button" className="gb" onClick={onClose}>Cancel</button><span className="f" /><button type="submit" className="gd" disabled={!ready}>Submit</button></div>;
+        ? <BusyButton type="submit" className="gd wide" busy={busy} disabled={!ready}>Submit</BusyButton>
+        : <div className="dft2"><button type="button" className="gb" onClick={onClose}>Cancel</button><span className="f" /><BusyButton type="submit" className="gd" busy={busy} disabled={!ready}>Submit</BusyButton></div>;
     return <PersDialog title="New LOA" sheet={sheet} onClose={onClose} onSubmit={submit} head={<div className="gmt">All dates are in GMT</div>} footer={footer}>
         <div className="dbd">
             <div className="cf"><label htmlFor="loa-reason">Reason</label><div className="inp2 ta"><textarea id="loa-reason" required placeholder="Why you will be away" value={values.reason} onChange={event => set({ reason: event.target.value })} /></div></div>

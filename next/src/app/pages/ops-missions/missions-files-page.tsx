@@ -54,7 +54,7 @@ function Toolbar({ view, counts, uploading, onView, onUpload, openAll }: Toolbar
         <span className="f" />
         {openAll ? <button type="button" className="b2" onClick={openAll.toggle}><Icon name={openAll.allOpen ? 'unfold_less' : 'unfold_more'} />{openAll.allOpen ? 'Close all' : 'Open all'}</button> : null}
         {uploading
-            ? <button type="button" className="b1 busy" aria-disabled="true"><Icon name="autorenew" className="spin" />{`Uploading ${uploading}`}</button>
+            ? <button type="button" className="b1" aria-disabled="true" aria-busy="true"><Icon name="upload" />{`Uploading ${uploading}`}</button>
             : <button type="button" className="b1" onClick={onUpload}><Icon name="upload" />Upload missions</button>}
     </div>;
 }

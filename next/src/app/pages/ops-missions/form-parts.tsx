@@ -9,8 +9,8 @@ export function EditForm({ title, cancel, submit, off = false, pending = false, 
     const send = (event: FormEvent) => { event.preventDefault(); if (!off && !pending) onSubmit(); };
     return <form className={wide ? 'pn trd full' : 'pn trd'} aria-label={title} onSubmit={send}>
         <div className="ehead"><span className="k2">{title}</span><span className="f" />{extra}
-            <Link className="b2" to={cancel}>Cancel</Link><button type="submit" className={off || pending ? 'b1 off' : 'b1'} aria-disabled={off || pending}>
-            <Icon name={pending ? 'autorenew' : 'check'} />{pending ? 'Saving' : submit}</button></div>
+            <Link className="b2" to={cancel}>Cancel</Link><button type="submit" className={off ? 'b1 off' : 'b1'} aria-disabled={off || pending} aria-busy={pending || undefined}>
+            <Icon name="check" />{submit}</button></div>
         {children}
     </form>;
 }

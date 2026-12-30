@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useRef, useState } from 'react';
 import { Change, TypeTag } from './request-bits';
 import { canOverride, canReview, reviewerName, reviewState, stamp, type RequestItem } from './requests-data';
@@ -13,7 +14,7 @@ export function Reviewers({ request, accountId }: { request: RequestItem; accoun
     })}</>;
 }
 
-function OverrideMenu({ onPick }: { onPick: (state: number) => void }) {
+function OverrideMenu({ busy, onPick }: { busy: boolean; onPick: (state: number) => void }) {
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLSpanElement>(null);
     useEffect(() => {
@@ -26,7 +27,7 @@ function OverrideMenu({ onPick }: { onPick: (state: number) => void }) {
     }, [open]);
     const pick = (state: number) => { setOpen(false); onPick(state); };
     return <span className="ovw" ref={ref}>
-        <button type="button" className="gb ovr" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}><i className="mi" aria-hidden="true">gavel</i>Override<i className="mi" aria-hidden="true">arrow_drop_down</i></button>
+        <BusyButton busy={busy} shared type="button" className="gb ovr" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}><i className="mi" aria-hidden="true">gavel</i>Override<i className="mi" aria-hidden="true">arrow_drop_down</i></BusyButton>
         {open ? <span className="cmdreq-menu" role="menu"><button type="button" role="menuitem" onClick={() => pick(reviewState.approved)}><i className="mi" aria-hidden="true">check_circle</i>Override approve</button><button type="button" role="menuitem" onClick={() => pick(reviewState.rejected)}><i className="mi" aria-hidden="true">cancel</i>Override reject</button></span> : null}
     </span>;
 }
@@ -38,8 +39,8 @@ export function RequestCard({ request, accountId, busy, onDecide }: { request: R
         <div className="rqh"><TypeTag colorKey={request.colorKey} displayType={request.displayType} /><b>{request.data.displayRecipient}</b><span className="f" /><span className="mt">{`${stamp(request.data.dateCreated)} · by ${request.data.displayRequester}`}</span></div>
         <div className="rqb"><Change request={request.data} /><div className="rsn">{request.reasonHidden ? 'Reason hidden' : request.displayReason}</div></div>
         <div className="rqf"><span className="rlb">Reviewers</span><Reviewers request={request} accountId={accountId} /><span className="f" />
-            {override ? <OverrideMenu onPick={state => onDecide(request, state, true)} /> : null}
-            {review ? <><button type="button" className="gb" disabled={busy} onClick={() => onDecide(request, reviewState.rejected, false)}><i className="mi" aria-hidden="true">close</i>Reject</button><button type="button" className="gd" disabled={busy} onClick={() => onDecide(request, reviewState.approved, false)}><i className="mi" aria-hidden="true">check</i>Approve</button></> : null}
+            {override ? <OverrideMenu busy={busy} onPick={state => onDecide(request, state, true)} /> : null}
+            {review ? <><BusyButton busy={busy} shared type="button" className="gb" onClick={() => onDecide(request, reviewState.rejected, false)}><i className="mi" aria-hidden="true">close</i>Reject</BusyButton><BusyButton busy={busy} shared type="button" className="gd" onClick={() => onDecide(request, reviewState.approved, false)}><i className="mi" aria-hidden="true">check</i>Approve</BusyButton></> : null}
         </div>
     </article>;
 }

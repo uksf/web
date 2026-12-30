@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import type { CSSProperties } from 'react';
 import { Chevron } from '../../../ui/expand';
 import { Link } from 'react-router-dom';
@@ -25,7 +26,7 @@ function Actions({ person, actions }: { person: DischargeCollection; actions: Ro
     const disabled = person.reinstated || actions.pending;
     return <div className="p1act">
         <Link to={`/profile/${person.accountId}`} className="gd">View profile</Link><span className="f" />
-        {direct ? <button type="button" className="gd" disabled={disabled || person.requestExists} title={`Reinstate ${person.name} as a member`} onClick={actions.onReinstate}>Reinstate</button> : null}
+        {direct ? <BusyButton type="button" className="gd" busy={actions.pending} disabled={disabled || person.requestExists} title={`Reinstate ${person.name} as a member`} onClick={actions.onReinstate}>Reinstate</BusyButton> : null}
         {request ? <button type="button" className="gd" disabled={disabled} title={`Request ${person.name} to be reinstated as a member`} onClick={actions.onRequest}>Request reinstate</button> : null}
     </div>;
 }

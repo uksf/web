@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useState, type KeyboardEvent } from 'react';
 import { missionLabel, type Mission } from './servers-model';
 
@@ -27,9 +28,9 @@ export function MissionPicker({ missions, value, disabled, pending, onChange, on
         else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setOpen(false); setQuery(''); }
     };
     const blocked = disabled || pending || open || !value;
-    const launch = <button type="button" className={blocked ? 'b1 off' : 'b1'} disabled={blocked} onClick={onLaunch}>
-        <i className={pending ? 'mi spin' : 'mi'}>{pending ? 'autorenew' : 'play_arrow'}</i>
-        {pending ? 'Launching' : 'Launch'}</button>;
+    const launch = <BusyButton busy={pending} shared type="button" className={blocked && !pending ? 'b1 off' : 'b1'} disabled={blocked} onClick={onLaunch}>
+        <i className="mi">play_arrow</i>
+        Launch</BusyButton>;
     if (!open) return <div className="launch-row">
         <button type="button" className="pick" role="combobox" aria-label="Mission" aria-expanded={false} aria-controls={listId} disabled={disabled || pending}
         onClick={() => { setActive(0); setOpen(true); }}>

@@ -70,6 +70,6 @@ export function ConfirmDelete({ title, summary, detail, names, action, pending, 
         return () => document.removeEventListener('keydown', key);
     }, [onCancel]);
     return <><div className="ovl" data-testid="scrim" onClick={onCancel} />
-        <DeleteDialog title={title} summary={summary} detail={detail} names={names} action={pending ? 'Deleting' : action}
-        onCancel={onCancel} onConfirm={pending ? undefined : onConfirm} /></>;
+        <DeleteDialog title={title} summary={summary} detail={detail} names={names} action={action} busy={pending}
+        onCancel={onCancel} onConfirm={onConfirm} /></>;
 }

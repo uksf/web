@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useState } from 'react';
 import { Icon } from '../../../ops-missions-bits';
 import type { MissionFile } from './data';
@@ -43,7 +44,7 @@ export function PhoneFiles({ files, usage, view, counts, uploading, onView, onUp
         <div className="row3">
             <FilesSwitch archived={view.archived} counts={counts} onView={onView} />
             <span className="f" />
-            <button type="button" className="b1" disabled={!!uploading} onClick={onUpload}><Icon name={uploading ? 'autorenew' : 'upload'} />{uploading ? 'Uploading' : 'Upload'}</button>
+            <BusyButton busy={!!uploading} type="button" className="b1" onClick={onUpload}><Icon name="upload" />{uploading ? 'Uploading' : 'Upload'}</BusyButton>
         </div>
         {files.length ? <div className="ml3">{files.map(file => <div className="lrow s74 p2 mr3" key={file.path} data-testid="file-row">
             <div><b className="nm">{file.name}</b><span className="mm3"><MapTag map={file.map} /><span>{`${shortDate(file.lastModified)} · ${fileSize(file.size)}`}</span></span><Last usage={usage.get(file.path)} /></div>

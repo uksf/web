@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useState } from 'react';
 import type { DischargeCollection } from './discharge-rows';
 import { PersDialog } from './pers-dialog';
@@ -14,7 +15,7 @@ export function reinstateLead(person: DischargeCollection): string {
 export function ReinstateDialog({ person, draft, busy, onClose, onSubmit }: { person: DischargeCollection; draft: string; busy: boolean; onClose: () => void; onSubmit: (reason: string) => void }) {
     const [reason, setReason] = useState(draft);
     const ready = !!reason.trim() && !busy;
-    const footer = <div className="dft2"><button type="button" className="gb" disabled={busy} onClick={onClose}>Cancel</button><span className="f" /><button type="submit" className="gd" disabled={!ready}>Submit</button></div>;
+    const footer = <div className="dft2"><button type="button" className="gb" disabled={busy} onClick={onClose}>Cancel</button><span className="f" /><BusyButton busy={busy} type="submit" className="gd" disabled={!ready}>Submit</BusyButton></div>;
     return <PersDialog title="Reinstate Request" onClose={onClose} onSubmit={() => { if (ready) onSubmit(reason.trim()); }} footer={footer}>
         <p className="lead">{reinstateLead(person)}</p>
         <div className="dbd">

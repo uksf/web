@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useId, useState } from 'react';
 import { Select } from '../../../ui/select';
 import { useCore } from '../../core-context';
@@ -72,7 +73,7 @@ export function TeamspeakConnect({ account, onConnected }: { account: ApplicantA
                         <i className="mi">expand_more</i>
                     </Select>}
             </div>
-            <button type="button" className={canRequest ? 'btn' : 'btn off'} disabled={!canRequest} onClick={request}>Request Code</button>
+            <BusyButton busy={pending} type="button" className={canRequest ? 'btn' : 'btn off'} disabled={!canRequest} onClick={request}>Request Code</BusyButton>
         </div>
     </section>;
 }

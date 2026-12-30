@@ -70,7 +70,7 @@ export function LoasPage() {
     const past = useLoaList(loasPath('past', filters, filters.filter, pastPage, pastPageSize, today));
     const create = useApiMutation<LoaBody>('POST', '/commandrequests/create/loa');
     const remove = useApiMutation<Loa>('DELETE', loa => `/loa/${loa.id}`);
-    const access: RowAccess = { canView: loa => canViewReason(loa, permissions), canDelete: loa => canDelete(loa, permissions) };
+    const access: RowAccess = { canView: loa => canViewReason(loa, permissions), canDelete: loa => canDelete(loa, permissions), removing: loa => remove.isPending && remove.variables.id === loa.id };
     const change = (patch: Partial<LoaFilters>) => { setPastPage(1); update(patch); };
     const clear = () => { setText(''); change({ filter: '' }); };
     const failed = [current, future, past].find(query => query.isError);

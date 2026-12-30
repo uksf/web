@@ -1,9 +1,10 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import { Expand } from '../../../ui/expand';
 import { requested } from './loa-dates';
 import type { Gantt, GanttBar, Loa, Strips, Tag } from './loa-timeline';
 
-export type RowAccess = { canView: (loa: Loa) => boolean; canDelete: (loa: Loa) => boolean };
+export type RowAccess = { canView: (loa: Loa) => boolean; canDelete: (loa: Loa) => boolean; removing: (loa: Loa) => boolean };
 type Selection = { open: string | null; onToggle: (id: string) => void; onDelete: (loa: Loa) => void; access: RowAccess };
 
 const percent = (value: number) => `${value.toFixed(3)}%`;
@@ -34,7 +35,7 @@ function Item({ loa, selection, children }: { loa: Loa; selection: Selection; ch
 }
 
 function LoaCard({ loa, selection }: { loa: Loa; selection: Selection }) {
-    return <div className="loa-detail chart" data-testid="loa-card"><dl><div><dt>Requested</dt><dd>{requested(loa.submitted)}</dd></div><div><dt>Reason</dt><dd>{loa.reason}</dd></div></dl>{selection.access.canDelete(loa) ? <button type="button" className="gb p4del" onClick={() => selection.onDelete(loa)}><i className="mi" aria-hidden="true">delete_outline</i>Delete</button> : null}</div>;
+    return <div className="loa-detail chart" data-testid="loa-card"><dl><div><dt>Requested</dt><dd>{requested(loa.submitted)}</dd></div><div><dt>Reason</dt><dd>{loa.reason}</dd></div></dl>{selection.access.canDelete(loa) ? <BusyButton busy={selection.access.removing(loa)} type="button" className="gb p4del" onClick={() => selection.onDelete(loa)}><i className="mi" aria-hidden="true">delete_outline</i>Delete</BusyButton> : null}</div>;
 }
 
 function Bar({ bar }: { bar: GanttBar }) {

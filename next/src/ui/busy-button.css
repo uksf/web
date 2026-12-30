@@ -1,0 +1,66 @@
+button[aria-busy='true'] {
+    --ring: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+    opacity: 1 !important;
+    cursor: default !important;
+}
+
+button[aria-busy='true']:not(:has(> :is(i, .mi):first-child)) {
+    gap: 0 !important;
+}
+
+button[aria-busy='true']:not(:has(> :is(i, .mi):first-child))::before {
+    content: '';
+    box-sizing: border-box;
+    flex: none;
+    width: 12px;
+    height: 12px;
+    margin: 0 4px 0 -8px;
+    border: var(--ring);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: busy-spin 0.8s linear infinite, busy-ring-in 0.2s ease-out;
+}
+
+button[aria-busy='true']:not(:has(> :is(i, .mi):first-child))::after {
+    content: '';
+    flex: none;
+    margin-left: -8px;
+    animation: busy-text-in 0.2s ease-out;
+}
+
+button.rwa[aria-busy='true']:not(:has(> :is(i, .mi):first-child))::before {
+    width: 10px;
+    height: 10px;
+    margin: 0 2px 0 -7px;
+}
+
+button.rwa[aria-busy='true']:not(:has(> :is(i, .mi):first-child))::after { margin-left: -5px; }
+
+button[aria-busy='true'] > :is(i, .mi):first-child {
+    position: relative !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+button[aria-busy='true'] > :is(i, .mi):first-child::after {
+    content: '';
+    box-sizing: border-box;
+    position: absolute;
+    inset: 0;
+    width: 14px;
+    height: 14px;
+    margin: auto;
+    border: var(--ring);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: busy-spin 0.8s linear infinite;
+}
+
+@keyframes busy-spin { to { transform: rotate(360deg); } }
+@keyframes busy-ring-in { from { width: 0; margin: 0; opacity: 0; } }
+@keyframes busy-text-in { from { margin-left: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+    button[aria-busy='true']::before,
+    button[aria-busy='true']::after,
+    button[aria-busy='true'] > :is(i, .mi):first-child::after { animation: none !important; }
+}

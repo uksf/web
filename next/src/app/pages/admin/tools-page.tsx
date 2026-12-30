@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -62,7 +63,7 @@ function Impersonate() {
     return <div className="pn imp"><div className="ar">Super admin only</div><b style={{ fontSize: 15 }}>Impersonate an account</b>{options.length
         ? <Select className="inp2" value={account || options[0].value} options={options} onChange={setAccount} label="Select account to impersonate">{name ? <span className="val">{name}</span> : <span className="ph">Select account to impersonate</span>}<span className="f" /><i className="mi">arrow_drop_down</i></Select>
         : <div className="inp2"><span className="ph">{accounts.isPending ? 'Loading accounts' : 'No accounts'}</span></div>}
-        <div className="impa"><button type="button" className="gb" disabled={!account || pending} onClick={impersonate}>Impersonate</button>{pending ? <RunningDots label="Impersonating" /> : null}</div></div>;
+        <div className="impa"><BusyButton busy={pending} type="button" className="gb" disabled={!account} onClick={impersonate}>Impersonate</BusyButton></div></div>;
 }
 
 export function ToolsPage() {

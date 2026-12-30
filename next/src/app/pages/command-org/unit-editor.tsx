@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import type { FormEvent, ReactNode } from 'react';
 import { Select } from '../../../ui/select';
 import { Sheet } from './sheet';
@@ -32,12 +33,12 @@ export function UnitEditor({ initial, units, editing, path, pending, phone, onSu
     </>;
     const remove = creating ? null : <div><button type="button" className="gx" disabled={!!deleteReason} onClick={onDelete}><i className="mi">delete_outline</i>Delete unit</button>{deleteReason ? <span>{deleteReason}</span> : null}</div>;
     const action = creating ? 'Add unit' : 'Save';
-    if (phone) return <Sheet title={creating ? 'New unit' : 'Unit'} onBack={onCancel} footer={<><button type="button" className={`gd wide${valid && !pending ? '' : ' off'}`} disabled={!valid || pending} onClick={() => onSubmit(draft)}>{action}</button><button type="button" className="gb wide" onClick={onCancel}>Cancel</button></>}>
+    if (phone) return <Sheet title={creating ? 'New unit' : 'Unit'} onBack={onCancel} footer={<><BusyButton busy={pending} type="button" className={`gd wide${valid ? '' : ' off'}`} disabled={!valid} onClick={() => onSubmit(draft)}>{action}</BusyButton><button type="button" className="gb wide" onClick={onCancel}>Cancel</button></>}>
         <div className="u7q"><div className="u7p">{body}</div>{remove ? <div style={{ marginTop: 18 }}>{remove}</div> : null}</div>
     </Sheet>;
     const submit = (event: FormEvent) => { event.preventDefault(); if (valid && !pending) onSubmit(draft); };
     return <form className="pn u7p" aria-label={creating ? 'New unit' : `Edit ${editing.name}`} onSubmit={submit}>
         {body}
-        <div className="u7f">{remove}<span className="f" /><button type="button" className="gb" onClick={onCancel}>Cancel</button><button type="submit" className={`gd${valid && !pending ? '' : ' off'}`} disabled={!valid || pending}>{action}</button></div>
+        <div className="u7f">{remove}<span className="f" /><button type="button" className="gb" onClick={onCancel}>Cancel</button><BusyButton busy={pending} type="submit" className={`gd${valid ? '' : ' off'}`} disabled={!valid}>{action}</BusyButton></div>
     </form>;
 }

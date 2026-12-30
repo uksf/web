@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
@@ -61,15 +62,15 @@ function ServersView({ data, disabled, isDisabled, layout, refetch, update, onNo
     const done = (id?: string) => { refetch(); navigate(id ? `?server=${encodeURIComponent(id)}` : '?'); };
     const editor = (server?: GameServer) => <ServerEditor key={server?.id ?? 'new'} server={server} admin={admin} canEditMods={canEditMods} phone={phone}
         onDone={done} onDelete={() => server && actions.setDialog({ kind: 'delete', server })} />;
-    const toolbar = <ServerToolbar admin={admin} canKillAll={superadmin} canStopAll={serversToStop(servers).length > 0} stopping={actions.pending.includes('stopAll')}
+    const toolbar = <ServerToolbar admin={admin} canKillAll={superadmin} canStopAll={serversToStop(servers).length > 0} stopping={actions.pending.includes('stopAll')} killing={actions.pending.includes('all')}
         disabled={disabled} instanceCount={data.instanceCount} uploading={actions.uploading} vertical={phone}
         onToggle={() => void actions.toggleControl(disabled)} onStopAll={actions.prepareStopAll} onKillAll={() => void actions.prepareKillAll()} onUpload={() => picker.current?.click()} />;
     const dialogs = <ServerDialogs dialog={actions.dialog} servers={servers} onCancel={() => actions.setDialog(null)} onConfirm={actions.confirm} />;
     const input = <input ref={picker} type="file" accept=".pbo" multiple className="ops-vh" tabIndex={-1} aria-label="Mission files"
         onChange={event => { const files = Array.from(event.target.files ?? []); event.target.value = ''; void actions.upload(files); }} />;
     const stop = (server: GameServer) => isLive(server) && !isStopping(server)
-        ? <button type="button" className={locked ? 'b2 off' : 'b2'} disabled={locked || actions.pending.includes(server.id)}
-        onClick={() => actions.stop(server)}>Stop</button> : null;
+        ? <BusyButton busy={actions.pending.includes(server.id)} type="button" className={locked ? 'b2 off' : 'b2'} disabled={locked}
+        onClick={() => actions.stop(server)}>Stop</BusyButton> : null;
     const dragProps = locked ? {} : {
         onDragEnter: (event: DragEvent) => { if (hasFiles(event)) setDropping(true); },
         onDragOver: (event: DragEvent) => { if (hasFiles(event)) event.preventDefault(); },

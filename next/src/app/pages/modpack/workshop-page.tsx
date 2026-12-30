@@ -75,6 +75,7 @@ export function WorkshopPage() {
         if (kind === 'Delete' && canDelete(mod)) call.mutate({ method: 'DELETE', path: `${workshopPath}/${mod.steamId}` }, { onError: fail });
         else post(mod, 'uninstall');
     };
+    const busyWith = (mod: WorkshopMod) => call.isPending && `${call.variables.path}/`.startsWith(`${workshopPath}/${mod.steamId}/`);
     const actionsFor = (mod: WorkshopMod): Action[] => {
         const errorActions: Action[] = hasError(mod)
             ? [
@@ -150,9 +151,9 @@ export function WorkshopPage() {
                                     <div className="pn mwp list-rows">
                                         {section.mods.map((mod) =>
                                             phone ? (
-                                                <PhoneRow key={mod.id} mod={mod} section={section.key} actions={actionsFor(mod)} datesFailed={datesFailed} />
+                                                <PhoneRow key={mod.id} mod={mod} section={section.key} actions={actionsFor(mod)} busy={busyWith(mod)} datesFailed={datesFailed} />
                                             ) : (
-                                                <Row key={mod.id} mod={mod} section={section.key} actions={actionsFor(mod)} datesFailed={datesFailed} />
+                                                <Row key={mod.id} mod={mod} section={section.key} actions={actionsFor(mod)} busy={busyWith(mod)} datesFailed={datesFailed} />
                                             )
                                         )}
                                     </div>

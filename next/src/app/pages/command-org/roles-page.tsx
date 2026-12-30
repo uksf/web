@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useState, type FormEvent } from 'react';
 import { Button } from '../../../ui/button';
 import type { ApiClient } from '../../../core/api';
@@ -32,13 +33,13 @@ function RoleRowForm({ initial, editing, pending, onSubmit, onCancel }: { initia
     const input = <span className={`ki${error ? ' bad' : ' on'}${!editing && !name ? ' ph' : ''}`}><span><input name="name" aria-label="Role name" aria-invalid={error ? true : undefined} placeholder={editing ? undefined : 'Role name'} value={name} autoFocus onChange={event => setName(event.target.value)} /></span></span>;
     return <form className="kr add top" style={{ gridTemplateColumns: columns }} onSubmit={submit} aria-label={editing ? `Edit ${editing.name}` : 'New role'} onKeyDown={event => { if (event.key === 'Escape') onCancel(); }}>
         {error ? <span className="kib">{input}<span className="ferr" role="alert"><i className="mi">error_outline</i>{error}</span></span> : input}
-        <span className="ac wd ctl"><Button type="submit" disabled={!valid || pending}>{editing ? 'Save' : 'Add'}</Button><Button type="button" variant="quiet" onClick={onCancel}>Cancel</Button></span>
+        <span className="ac wd ctl"><Button busy={pending} type="submit" disabled={!valid}>{editing ? 'Save' : 'Add'}</Button><Button type="button" variant="quiet" onClick={onCancel}>Cancel</Button></span>
     </form>;
 }
 
 function RoleSheet({ editing, subtitle, pending, onSubmit, onCancel, onDelete }: { editing?: Role; subtitle?: string; pending: boolean; onSubmit: (name: string) => void; onCancel: () => void; onDelete?: () => void }) {
     const { name, setName, error, valid } = useRoleName(editing?.name ?? '', editing);
-    return <Sheet title={editing ? 'Role' : 'New role'} onBack={onCancel} footer={<><button type="button" className={`gd wide${valid && !pending ? '' : ' off'}`} disabled={!valid || pending} onClick={() => onSubmit(name.trim())}>{editing ? 'Save' : 'Add role'}</button><button type="button" className="gb wide" onClick={onCancel}>Cancel</button></>}>
+    return <Sheet title={editing ? 'Role' : 'New role'} onBack={onCancel} footer={<><BusyButton busy={pending} type="button" className={`gd wide${valid ? '' : ' off'}`} disabled={!valid} onClick={() => onSubmit(name.trim())}>{editing ? 'Save' : 'Add role'}</BusyButton><button type="button" className="gb wide" onClick={onCancel}>Cancel</button></>}>
         <div className="u7q"><div className="u7p"><div className="r7h"><b>{editing ? editing.name : 'New role'}</b>{subtitle ? <small>{subtitle}</small> : null}</div>
             <div style={{ marginTop: 16 }}><div className="u7g"><div className="cf"><label htmlFor="role-name">Role name</label><div className={`inp2${error ? ' er' : ''}`}><input id="role-name" value={name} placeholder={editing ? undefined : 'Required'} aria-invalid={error ? true : undefined} onChange={event => setName(event.target.value)} /></div>{error ? <span className="u7e" role="alert">{error}</span> : null}</div></div></div>
         </div>{onDelete ? <div style={{ marginTop: 18 }}><button type="button" className="gx" onClick={onDelete}><i className="mi">delete_outline</i>Delete role</button></div> : null}</div>

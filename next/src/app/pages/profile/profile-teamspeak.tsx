@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import type { ApiError } from '../../../core/api';
@@ -68,6 +69,6 @@ export function TeamspeakDialog({ accountId, identities, onClose }: { accountId:
             <Select className="inp" listClassName="prof-list" label="TeamSpeak name" options={options} value={selected} onChange={setSelected}>{options.find(option => option.value === selected)?.label ?? <span className="ph">{list.length ? 'Select your TeamSpeak name' : clients.isPending ? 'Loading names' : 'TeamSpeak service not connected'}</span>}<i className="dd" aria-hidden="true">expand_more</i></Select>
         </div>
         {requestCode.error ? <p data-feedback-secret className="err" role="alert">{requestCode.error.error}</p> : null}
-        <DialogButtons><CancelButton onClick={onClose} /><button className="btn sm" type="submit" disabled={!canRequest}>Request Code</button></DialogButtons>
+        <DialogButtons><CancelButton onClick={onClose} /><BusyButton busy={requestCode.isPending} className="btn sm" type="submit" disabled={!canRequest}>Request Code</BusyButton></DialogButtons>
     </ProfileDialog>;
 }

@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useState } from 'react';
 import { useCore } from '../../core-context';
 import { useCall } from './call';
@@ -35,9 +36,9 @@ export function NewReleaseDialog({ previous, onClose, onCreated }: { previous: s
                     <button type="button" className="qb s" onClick={onClose}>
                         Cancel
                     </button>
-                    <button type="submit" className="qb p" disabled={create.isPending}>
+                    <BusyButton busy={create.isPending} type="submit" className="qb p">
                         Create
-                    </button>
+                    </BusyButton>
                 </div>
             }
         >

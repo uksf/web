@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useState } from 'react';
 import { useAuthState } from '../../../core/auth-context';
 import { Select } from '../../../ui/select';
@@ -51,6 +52,6 @@ export function DocDialog({ target, onClose, onSaved }: { target: DocTarget; onC
             <PermissionPanel title="Viewers" value={viewers} initial={target.permissions?.viewers} inherited={target.inherited?.viewers} options={options} open={target.kind === 'folder' && !viewers.inherit} onChange={setViewers} />
             <PermissionPanel title="Collaborators" value={collaborators} initial={target.permissions?.collaborators} inherited={target.inherited?.collaborators} options={options} open={false} onChange={setCollaborators} />
         </div>
-        <div className="dft2"><span className="f" /><button type="submit" disabled={!ready} className={`gd${ready ? '' : ' off2'}`}>{target.id ? 'Save' : 'Create'}</button></div>
+        <div className="dft2"><span className="f" /><BusyButton busy={save.isPending} type="submit" disabled={!ready} className={`gd${ready ? '' : ' off2'}`}>{target.id ? 'Save' : 'Create'}</BusyButton></div>
     </Modal>;
 }

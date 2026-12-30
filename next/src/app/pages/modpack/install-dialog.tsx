@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useState } from 'react';
 import { Checkbox, ModpackDialog } from './dialog';
 import { steamPrefix } from './workshop-model';
@@ -26,9 +27,9 @@ export function InstallDialog({ pending, onClose, onInstall }: { pending: boolea
                     <button type="button" className="qb s" onClick={onClose}>
                         Cancel
                     </button>
-                    <button type="submit" className="qb p" disabled={missing || pending}>
+                    <BusyButton busy={pending} type="submit" className="qb p" disabled={missing}>
                         Install
-                    </button>
+                    </BusyButton>
                 </div>
             }
         >

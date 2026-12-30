@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useCore } from '../../core-context';
@@ -114,7 +115,7 @@ export function ServerEditor({ server, admin, canEditMods, phone, onDone, onDele
         : available.isError ? <div className="ldg">The mods did not load</div>
         : <ModsTable mods={available.data} loads={loads} onChange={(path, load) => setLoads({ ...loads, [path]: load })} />;
     const blocked = saving || !valid || !changed;
-    const saveButton = <button type="button" className={blocked ? 'b1 off' : 'b1'} disabled={blocked} onClick={() => void save()}>{saving ? 'Saving' : server ? 'Save' : 'Add server'}</button>;
+    const saveButton = <BusyButton busy={saving} type="button" className={blocked && !saving ? 'b1 off' : 'b1'} disabled={blocked} onClick={() => void save()}>{server ? 'Save' : 'Add server'}</BusyButton>;
     const cancel = <button type="button" className="b2" onClick={() => onDone(server?.id)}>Cancel</button>;
     const title = server ? `Edit ${server.name}` : 'New server';
     const problem = failure ? <div data-feedback-secret className="fe4" role="alert">{failure}</div> : null;

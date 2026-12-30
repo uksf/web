@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useRef, useState } from 'react';
 import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
@@ -64,7 +65,7 @@ export function ServersPage() {
         setPending(true);
         api.request<Update>('GET', '/servers/infrastructure/update').then(result => { setPending(false); messages.done('Arma server updated', { body: `From ${before} to ${result.newVersion}`, detail: result.updateOutput }); reload(); }, (error: ApiError) => { setPending(false); messages.failed(error.error); reload(); });
     };
-    const button = <button type="button" className={blocked ? 'gd off' : 'gd'} disabled={!enabled} onClick={update}>{busy ? 'Updating…' : forced && !required ? 'Force update' : 'Update'}</button>;
+    const button = <BusyButton busy={busy} type="button" className={blocked ? 'gd off' : 'gd'} disabled={!enabled} onClick={update}>{busy ? 'Updating…' : forced && !required ? 'Force update' : 'Update'}</BusyButton>;
     return <AdminPage tab="Arma server"><div className="pn st">
         <div className={`sth ${tone(!required)}`}><i className="mi">{required ? 'error' : 'check_circle'}</i><div><b>{required ? 'Update needed' : 'Up to date'}</b><small>{required ? 'A newer Arma 3 server build is available' : 'The installed server build is the latest release'}</small></div></div>
         <div className="cmp"><span className="h" /><span className="h">Installed</span><span /><span className="h">Latest</span><span className="l">Build ID</span><span className={`mono ${tone(buildOk)}`}>{current.data.currentBuild}</span><i className="mi">chevron_right</i><span className="mono" style={{ color: '#f5f0e6' }}>{latest.data.latestBuild}</span><span className="l">Update date</span><span className={tone(dateOk)}>{dayDate(current.data.currentUpdated)}</span><i className="mi">chevron_right</i><span>{dayDate(latest.data.latestUpdate)}</span><span className="l">Arma version</span><span>{installed.data.installedVersion}</span><span /><span /></div>

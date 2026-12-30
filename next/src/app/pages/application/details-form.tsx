@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { Select } from '../../../ui/select';
 import type { ApplicantAccount } from './application-data';
@@ -70,6 +71,6 @@ export function DetailsForm({ initial, label, onSubmit, pending, requireChange =
             </Panel>
             <Panel title="Finally"><ReferenceField value={values.reference} onChange={set('reference')} /></Panel>
         </fieldset>
-        <div className="nav2">{actions}<span className="sp" /><button type="submit" className={ready ? 'btn' : 'btn off'} disabled={!ready}>{label}</button></div>
+        <div className="nav2">{actions}<span className="sp" /><BusyButton busy={pending} type="submit" className={ready ? 'btn' : 'btn off'} disabled={!ready}>{label}</BusyButton></div>
     </form>;
 }

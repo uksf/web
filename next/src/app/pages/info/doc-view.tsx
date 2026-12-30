@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useRef, useState } from 'react';
 import { useCore } from '../../core-context';
 import { useApiQuery, useSetApiData } from '../../query';
@@ -65,7 +66,7 @@ export function DocView({ metadata, crumb, toc }: { metadata: DocumentMetadata; 
         <div className="rc"><article className="art2" data-testid="document">
             <header className="dhd"><div className="dm"><div className="dt">{crumb ? <span className="crumb">{crumb}</span> : null}<h1>{metadata.name}</h1></div><span className="upd">{editing ? 'Editing' : saving ? 'Saving' : `Updated ${timeAgo(updated)}`}</span>
                 {metadata.canWrite && content.data ? editing
-                    ? <button type="button" className="gd" disabled={saving} onClick={save}>Save</button>
+                    ? <BusyButton busy={saving} type="button" className="gd" onClick={save}>Save</BusyButton>
                     : <button type="button" className="gb" disabled={saving} onClick={() => { draft.current = null; setOriginal(content.data); setEditing(true); }}><i className="mi">edit</i>Edit</button> : null}
             </div>
             {editing ? <div className="rich-text-toolbar" ref={toolbar} inert={saving}><ToolbarButtons /></div> : null}</header>

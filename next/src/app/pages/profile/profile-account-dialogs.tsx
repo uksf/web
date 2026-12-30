@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -33,7 +34,7 @@ export function NameDialog({ account, onClose }: { account: ProfileAccount; onCl
         <div className="fr">{field('firstName', 'first-name', 'First name')}{field('lastName', 'last-name', 'Last name')}</div>
         <p>Your new name will be <b>{displayName}</b></p>
         {change.error ? <p data-feedback-secret className="err" role="alert">{change.error.error}</p> : null}
-        <DialogButtons><CancelButton onClick={onClose} /><button className="btn sm" type="submit" disabled={!valid || !changed || change.isPending}>Change name</button></DialogButtons>
+        <DialogButtons><CancelButton onClick={onClose} /><BusyButton busy={change.isPending} className="btn sm" type="submit" disabled={!valid || !changed}>Change name</BusyButton></DialogButtons>
     </ProfileDialog>;
 }
 
@@ -70,6 +71,6 @@ export function PasswordDialog({ onClose }: { onClose: () => void }) {
             {key === 'confirmation' && values.confirmation ? matches ? <small className="okm"><i className="mi" aria-hidden="true">check</i>The passwords match</small> : <small className="erm">The passwords do not match</small> : null}
         </div>)}
         {change.error ? <p data-feedback-secret className="err" role="alert">{change.error.error}</p> : null}
-        <DialogButtons><CancelButton onClick={onClose} /><button className="btn sm" type="submit" disabled={!ready || change.isPending}>Change password</button></DialogButtons>
+        <DialogButtons><CancelButton onClick={onClose} /><BusyButton busy={change.isPending} className="btn sm" type="submit" disabled={!ready}>Change password</BusyButton></DialogButtons>
     </ProfileDialog>;
 }

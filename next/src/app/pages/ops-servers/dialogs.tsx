@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -57,7 +58,7 @@ export function ConfirmDialog({ confirm, pending = false, onCancel, onConfirm }:
             <span className="cic"><i className={danger ? 'mi dlx' : 'mi'}>{confirm.icon}</i></span><h3 id={title}>{confirm.title}</h3>
             <div className="dbd" id={`${title}-text`}><p className="cbd"><b>{confirm.lead}</b><br />{confirm.detail}</p></div>
             <div className="cft"><button type="button" className="b2" onClick={onCancel}>Cancel</button>
-                <button type="button" className="b1 red" disabled={pending} onClick={onConfirm}>{confirm.actionIcon ? <i className="mi" aria-hidden="true">{confirm.actionIcon}</i> : null}{confirm.action}</button>
+                <BusyButton busy={pending} type="button" className="b1 red" onClick={onConfirm}>{confirm.actionIcon ? <i className="mi" aria-hidden="true">{confirm.actionIcon}</i> : null}{confirm.action}</BusyButton>
             </div>
         </div></DialogLayer>
     </>;

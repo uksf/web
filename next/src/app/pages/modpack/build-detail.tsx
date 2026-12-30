@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageFailed } from '../../states';
@@ -38,9 +39,9 @@ export function AdminButtons({ build, controls }: { build: BuildSummary; control
                 </button>
             ) : null}
             {controls.canRebuild ? (
-                <button type="button" className="gb" disabled={controls.rebuilding} onClick={controls.onRebuild}>
+                <BusyButton busy={controls.rebuilding} type="button" className="gb" onClick={controls.onRebuild}>
                     <i className="mi">replay</i>Rebuild
-                </button>
+                </BusyButton>
             ) : null}
         </>
     );

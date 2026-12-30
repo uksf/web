@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
@@ -25,7 +26,7 @@ export function acceptableAge(application: DetailedApplication): boolean {
     return years >= application.acceptableAge || years === application.acceptableAge - 1 && months === 11;
 }
 
-export function DecisionButtons({ application, busy, onState, onConfirm }: { application: DetailedApplication; busy: boolean; onState: (state: ApplicationStateValue) => void; onConfirm: (confirm: Confirm) => void }) {
+export function DecisionButtons({ application, busy, deciding, onState, onConfirm }: { application: DetailedApplication; busy: boolean; deciding: boolean; onState: (state: ApplicationStateValue) => void; onConfirm: (confirm: Confirm) => void }) {
     const { permissions } = useAuthState();
     const override = useShift() && permissions.includes('SUPERADMIN');
     const { state } = application.account.application;
@@ -33,13 +34,13 @@ export function DecisionButtons({ application, busy, onState, onConfirm }: { app
     if (state === ApplicationState.Waiting) {
         const allowed = override || acceptableAge(application);
         return <>
-            <button type="button" className="gb" disabled={busy} onClick={() => onConfirm({ kind: 'reject', application })}>Reject</button>
-            <button type="button" className="gd" disabled={busy || !allowed} title={allowed ? undefined : 'Application cannot be accepted due to age requirements'} onClick={() => onState(ApplicationState.Accepted)}>Approve</button>
+            <BusyButton busy={deciding} shared type="button" className="gb" disabled={busy} onClick={() => onConfirm({ kind: 'reject', application })}>Reject</BusyButton>
+            <BusyButton busy={deciding} shared type="button" className="gd" disabled={busy || !allowed} title={allowed ? undefined : 'Application cannot be accepted due to age requirements'} onClick={() => onState(ApplicationState.Accepted)}>Approve</BusyButton>
         </>;
     }
-    if (state === ApplicationState.Accepted && membership === MembershipState.Member) return <button type="button" className="gb rvred" disabled={busy} onClick={() => onConfirm({ kind: 'reset', application })}>Reset to candidate</button>;
+    if (state === ApplicationState.Accepted && membership === MembershipState.Member) return <BusyButton busy={deciding} type="button" className="gb rvred" disabled={busy} onClick={() => onConfirm({ kind: 'reset', application })}>Reset to candidate</BusyButton>;
     if (membership === MembershipState.Discharged) return <Link className="gb" to={`/personnel/discharges?filter=${encodeURIComponent(application.account.lastname)}`}>View discharge</Link>;
-    if (membership !== MembershipState.Member) return <button type="button" className="gb" disabled={busy} onClick={() => onState(ApplicationState.Waiting)}>Reactivate</button>;
+    if (membership !== MembershipState.Member) return <BusyButton busy={deciding} type="button" className="gb" disabled={busy} onClick={() => onState(ApplicationState.Waiting)}>Reactivate</BusyButton>;
     return null;
 }
 

@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useApiQuery } from '../../query';
@@ -66,15 +67,15 @@ export function HeadActions({ server, admin, canEditMods, locked, pending, now, 
     const log = <Link className="b2" to={`?log=${encodeURIComponent(server.id)}`}><i className="mi">description</i>Server log</Link>;
     if (isOffline(server)) return <>{log}
         {admin || canEditMods ? <Link className="b2" to={`${serverLink(server.id)}&edit=1`}><i className="mi">edit</i>Edit</Link> : null}
-        {admin ? <button type="button" className="ib3 icb lg" aria-label={`Delete ${server.name}`} disabled={pending} onClick={actions.onDelete} data-tip="Delete"><i className="mi dlx">delete_outline</i></button> : null}</>;
+        {admin ? <BusyButton busy={pending} shared type="button" className="ib3 icb lg" aria-label={`Delete ${server.name}`} onClick={actions.onDelete} data-tip="Delete"><i className="mi dlx">delete_outline</i></BusyButton> : null}</>;
     if (isStopping(server)) {
         const allowed = killAllowed(server, now);
         return <>{admin && !allowed ? <span className="hint">Kill is available if the shutdown takes longer than normal</span> : null}
             {log}<button type="button" className="b2 off" disabled>Stop</button>
-            {admin ? <button type="button" className={allowed && !locked && !pending ? 'b2 warn' : 'b2 warn off'} disabled={!allowed || locked || pending}
-            onClick={actions.onKill}><i className="mi">dangerous</i>Kill</button> : null}</>;
+            {admin ? <BusyButton busy={pending} shared type="button" className={allowed && !locked ? 'b2 warn' : 'b2 warn off'} disabled={!allowed || locked}
+            onClick={actions.onKill}><i className="mi">dangerous</i>Kill</BusyButton> : null}</>;
     }
-    return <>{log}<button type="button" className={locked || pending ? 'b2 off' : 'b2'} disabled={locked || pending} onClick={actions.onStop}>Stop</button></>;
+    return <>{log}<BusyButton busy={pending} shared type="button" className={locked ? 'b2 off' : 'b2'} disabled={locked} onClick={actions.onStop}>Stop</BusyButton></>;
 }
 
 export function DetailBody({ server, missions, mission, result, locked, pending, now, phone = false, actions }: DetailProps) {

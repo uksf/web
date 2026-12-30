@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react';
 import type { DialogTone } from '../dialog-types';
+import { BusyButton } from './busy-button';
 
 export function useDialogFocus(active: boolean, onDismiss?: () => void) {
     const ref = useRef<HTMLDivElement>(null);
@@ -21,8 +22,8 @@ export function useDialogFocus(active: boolean, onDismiss?: () => void) {
     return ref;
 }
 
-export function DialogActions({ actions }: { actions: { label: string; tone: string; onClick?: () => void }[] }) {
-    return <div className="qft">{actions.map(action => <button type="button" className={`qb ${action.tone}`} key={action.label} onClick={action.onClick}>{action.label}</button>)}</div>;
+export function DialogActions({ actions }: { actions: { label: string; tone: string; busy?: boolean; onClick?: () => void }[] }) {
+    return <div className="qft">{actions.map(action => <BusyButton type="button" className={`qb ${action.tone}`} key={action.label} busy={!!action.busy} onClick={action.onClick}>{action.label}</BusyButton>)}</div>;
 }
 
 export function DialogFrame({ title, icon, tone, scrim = false, interactive = false, onDismiss, children }: {

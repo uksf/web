@@ -127,11 +127,11 @@ test('a failed stop settles a held impersonation without committing it or leavin
     await page.getByRole('combobox', { name: 'Select account to impersonate' }).click();
     await page.getByRole('option', { name: 'Pte.Gallagher.S' }).click();
     await page.getByRole('button', { name: 'Impersonate' }).click();
-    await expect(page.getByRole('status', { name: 'Impersonating' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Impersonate' })).toHaveAttribute('aria-busy', 'true');
     await page.getByRole('button', { name: 'Profile menu' }).click();
     await page.getByRole('menuitem', { name: /Stop viewing as James/ }).click();
     await expect(page.getByRole('dialog', { name: 'Stop failed' })).toBeVisible();
-    await expect(page.getByRole('status', { name: 'Impersonating' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Impersonate' })).not.toHaveAttribute('aria-busy');
     await expect(page.getByRole('button', { name: 'Impersonate' })).toBeEnabled();
     releaseImpersonate();
     await page.waitForTimeout(400);

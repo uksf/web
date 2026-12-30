@@ -117,7 +117,7 @@ test('A super admin impersonates an account and is sent home', async ({ page }) 
     expect(recorder.last('GET', '/auth/impersonate')?.query).toEqual({ accountId: 'acc-gallagher' });
 });
 
-test('Impersonate shows its running state beside the button, not inside it', async ({ page }) => {
+test('Impersonate shows the loading ring in the button while it runs', async ({ page }) => {
     let release = () => undefined as void;
     const held = new Promise<void>(resolve => { release = resolve; });
     await adminApi(page, recorder => [
@@ -130,8 +130,7 @@ test('Impersonate shows its running state beside the button, not inside it', asy
     const button = page.getByRole('button', { name: 'Impersonate', exact: true });
     await button.click();
     await expect(button).toBeDisabled();
-    await expect(button.getByRole('status')).toHaveCount(0);
-    await expectRunningDots(page.getByRole('status', { name: 'Impersonating' }));
+    await expect(button).toHaveAttribute('aria-busy', 'true');
     release();
     await expect(page).toHaveURL(/\/home$/);
 });

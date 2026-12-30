@@ -17,7 +17,7 @@ import './recruitment.css';
 
 const stateChip: Record<ApplicationStateValue, [string, string]> = { [ApplicationState.Waiting]: ['rvs', 'Waiting'], [ApplicationState.Accepted]: ['rvs ok', 'Accepted'], [ApplicationState.Rejected]: ['rvs no', 'Rejected'] };
 
-type Actions = { busy: boolean; lead: boolean; onState: (state: ApplicationStateValue) => void; onAssign: (id: string) => void; onConfirm: (confirm: Confirm) => void };
+type Actions = { busy: boolean; deciding: boolean; lead: boolean; onState: (state: ApplicationStateValue) => void; onAssign: (id: string) => void; onConfirm: (confirm: Confirm) => void };
 
 function useActions(id: string) {
     const { messages } = useCore();
@@ -29,6 +29,7 @@ function useActions(id: string) {
     const failed = (error: { error?: string }) => messages.failed(error.error || 'The change was not saved');
     return {
         busy: state.isPending || assign.isPending,
+        deciding: state.isPending,
         onState: (updatedState: ApplicationStateValue) => state.mutate({ updatedState }, { onError: failed }),
         onAssign: (newRecruiter: string) => assign.mutate({ newRecruiter }, { onError: failed })
     };
@@ -53,7 +54,7 @@ function Header({ application, actions }: { application: DetailedApplication; ac
         <div className="who"><h1>{fullName(application.account)}<span className={chip}>{label}</span></h1>{actions.lead ? null : <small>SR1 <b>{application.recruiter}</b></small>}</div>
         <span className="f" />
         {actions.lead ? <RecruiterSelect application={application} busy={actions.busy} onAssign={actions.onAssign} /> : null}
-        <DecisionButtons application={application} busy={actions.busy} onState={actions.onState} onConfirm={actions.onConfirm} />
+        <DecisionButtons application={application} busy={actions.busy} deciding={actions.deciding} onState={actions.onState} onConfirm={actions.onConfirm} />
     </div>;
 }
 
@@ -76,7 +77,7 @@ function PhoneApplication({ application, actions }: { application: DetailedAppli
     const item = (id: typeof tab, text: string, count?: number) => <button type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : undefined} onClick={() => setTab(id)}>{text}{count === undefined ? null : <small>{count}</small>}</button>;
     return <div className="p1body pq">
         <div className="pah"><Link to="/recruitment" className="bk icb lg" aria-label="Back to recruitment"><i className="mi">arrow_back</i></Link><h1>{fullName(application.account)}</h1><span className={chip}>{label}</span></div>
-        <div className="pact"><DecisionButtons application={application} busy={actions.busy} onState={actions.onState} onConfirm={actions.onConfirm} /></div>
+        <div className="pact"><DecisionButtons application={application} busy={actions.busy} deciding={actions.deciding} onState={actions.onState} onConfirm={actions.onConfirm} /></div>
         {actions.lead ? <RecruiterSelect application={application} busy={actions.busy} onAssign={actions.onAssign} phone /> : null}
         <nav className="pseg" role="tablist" aria-label="Application views">{item('details', 'Details')}{item('chat', 'Chat', counts.chat)}{item('recruiter', 'SR1 chat', counts.recruiter)}</nav>
         {tab === 'details' ? <><ApplicationPanel application={application} columns={2} /><ContactsPanel application={application} /><CandidatePanel application={application} columns={2} /><ExperiencePanel application={application} /></>

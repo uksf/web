@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { useDismiss } from './use-dismiss';
@@ -15,7 +16,7 @@ function Form({ kind, memberIds, onDone, phone, footer }: { kind: RequestKind; m
         : <RequestForm key={kind} kind={kind} memberIds={memberIds} onDone={onDone} footer={footer} />;
 }
 
-const submitButton = (state: FooterState, wide: boolean) => <button type="submit" form={state.formId} className={`${state.danger ? 'gred' : 'gd'}${wide ? ' wide' : ''}`} disabled={state.disabled}>{state.pending ? <i className="app-spin sm" aria-hidden="true" /> : null}{state.label}</button>;
+const submitButton = (state: FooterState, wide: boolean) => <BusyButton busy={state.pending} type="submit" form={state.formId} className={`${state.danger ? 'gred' : 'gd'}${wide ? ' wide' : ''}`} disabled={state.disabled}>{state.label}</BusyButton>;
 
 function DesktopDialog({ kind: initial, memberIds, onClose, onDone }: { kind: RequestKind; memberIds: string[]; onClose: () => void; onDone: () => void }) {
     const [kind, setKind] = useState(initial);

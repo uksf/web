@@ -29,12 +29,12 @@ export function LaunchButton({ dto, campaignId, small = false, label = 'Launch' 
         if (off) return;
         if (automatic) setConfirming(true); else start();
     };
-    const name = [small ? 'b1 sm' : 'b1', off ? 'off' : ''].filter(Boolean).join(' ');
+    const name = [small ? 'b1 sm' : 'b1', missing ? 'off' : ''].filter(Boolean).join(' ');
     const confirm = confirming
         ? <ConfirmDialog title={`Launch ${mission.title} now?`} body={`It launches by itself at ${at}`} confirmLabel="Launch" scrim interactive onCancel={() => setConfirming(false)} onConfirm={start} />
         : null;
     return <>
-        <button type="button" className={name} title={title} aria-disabled={off} onClick={launch}><Icon name={pending ? 'autorenew' : 'play_arrow'} />{pending ? 'Launching' : label}</button>
+        <button type="button" className={name} title={title} aria-disabled={off} aria-busy={pending || undefined} onClick={launch}><Icon name="play_arrow" />{label}</button>
         {confirm}
     </>;
 }

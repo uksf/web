@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useRef, useState } from 'react';
 import { createPasskey, forgetDevicePasskey, isPasskeyCancelled, rememberDevicePasskey, signalUnknownCredential } from '../../../core/passkey';
 import { useCore } from '../../core-context';
@@ -83,7 +84,7 @@ export function SignInCard({ onChangePassword }: { onChangePassword: () => void 
         {query.isError && !query.data ? <><div className="ke eic"><i className="mi" aria-hidden="true">cloud_off</i>Your sign-in details did not load</div><button type="button" className="btn q sm wide" disabled={query.isFetching} onClick={() => void query.refetch()}><i className="mi" aria-hidden="true">refresh</i>Try again</button></> : null}
         {query.data && !passkeys.length ? <div className="ke eic"><i className="mi" aria-hidden="true">key</i>No passkeys yet</div> : null}
         {passkeys.map(passkey => <div className="kr" key={passkey.id}><span className="ki"><i className="mi" aria-hidden="true">{passkeyIcon(passkey.name)}</i></span><div className="tx"><b>{passkey.name}</b><span>{`Added ${longDate(passkey.created)}`}</span></div>{usedLabel(passkey.lastUsed, now) ? <em className="ku">{usedLabel(passkey.lastUsed, now)}</em> : null}<PasskeyMenu passkey={passkey} disabled={removing.includes(passkey.id)} onRemove={() => setAsking(passkey.id)} /></div>)}
-        {supported ? <button type="button" className="btn q sm wide" disabled={pending} onClick={() => void add()}><i className="mi" aria-hidden="true">add</i>Add a passkey</button> : <div className="ke eic"><i className="mi" aria-hidden="true">block</i>This browser does not support passkeys</div>}
+        {supported ? <BusyButton busy={pending} type="button" className="btn q sm wide" onClick={() => void add()}><i className="mi" aria-hidden="true">add</i>Add a passkey</BusyButton> : <div className="ke eic"><i className="mi" aria-hidden="true">block</i>This browser does not support passkeys</div>}
         {asked ? <ConfirmProfileDialog destructive icon="delete_outline" title={`Remove the passkey '${asked.name}'?`} body="It will no longer sign you in. If it still shows in your device or password manager, delete it there too" confirmLabel="Remove passkey" onConfirm={() => remove(asked)} onClose={() => setAsking(null)} /> : null}
     </section>;
 }

@@ -12,15 +12,15 @@ export type ConfirmDialogProps = {
     destructive?: boolean;
     open?: boolean;
     scrim?: boolean;
-    interactive?: boolean;
+    interactive?: boolean; busy?: boolean;
     onConfirm?: () => void;
     onCancel?: () => void;
 };
 
-export function ConfirmDialog({ title, body, icon, tone, cancelLabel = 'Cancel', confirmLabel, confirmTone, destructive = false, open = true, scrim = false, interactive = false, onConfirm, onCancel }: ConfirmDialogProps) {
+export function ConfirmDialog({ title, body, icon, tone, cancelLabel = 'Cancel', confirmLabel, confirmTone, destructive = false, open = true, scrim = false, interactive = false, busy = false, onConfirm, onCancel }: ConfirmDialogProps) {
     if (!open) return null;
     return <DialogFrame title={title} icon={icon ?? (destructive ? 'delete_outline' : 'help_outline')} tone={tone ?? (destructive ? 'red' : 'gold')} scrim={scrim} interactive={interactive} onDismiss={onCancel}>
         <p>{body}</p>
-        <DialogActions actions={[{ label: cancelLabel, tone: 's', onClick: onCancel }, { label: confirmLabel, tone: confirmTone ?? (destructive ? 'r' : 'p'), onClick: onConfirm }]} />
+        <DialogActions actions={[{ label: cancelLabel, tone: 's', onClick: onCancel }, { label: confirmLabel, tone: confirmTone ?? (destructive ? 'r' : 'p'), busy, onClick: onConfirm }]} />
     </DialogFrame>;
 }

@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useState } from 'react';
 import { Select } from '../../../ui/select';
 import { Checkbox, ModpackDialog } from './dialog';
@@ -44,9 +45,9 @@ export function NewBuildDialog({
                     <button type="button" className="qb s" onClick={onClose}>
                         Cancel
                     </button>
-                    <button type="submit" className="qb p" disabled={!valid || pending}>
+                    <BusyButton busy={pending} type="submit" className="qb p" disabled={!valid}>
                         Run
-                    </button>
+                    </BusyButton>
                 </div>
             }
         >

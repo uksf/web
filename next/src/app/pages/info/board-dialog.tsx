@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useRef, useState } from 'react';
 import { useCore } from '../../core-context';
 import { useApiMutation, useApiQuery } from '../../query';
@@ -72,6 +73,6 @@ export function BoardDialog({ boardId, onClose, onSaved }: { boardId: string | n
             </div>
         </div>
                 <div className="dft2"><button type="button" className="gb" onClick={onClose}>Cancel</button><span className="f" />
-            <button type="submit" disabled={!ready || busy} className={`gd${ready && !busy ? '' : ' off2'}`}>{boardId ? 'Save' : 'Create'}</button></div>
+            <BusyButton busy={busy} type="submit" disabled={!ready} className={`gd${ready ? '' : ' off2'}`}>{boardId ? 'Save' : 'Create'}</BusyButton></div>
     </Modal>;
 }

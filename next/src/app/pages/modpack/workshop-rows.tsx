@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { Expand } from '../../../ui/expand';
 import { useState } from 'react';
 import { steamPath } from './steam-path';
@@ -84,7 +85,7 @@ function Detail({ mod, section, datesFailed }: { mod: WorkshopMod; section: Sect
     return hasError(mod) ? <span className="er">{text}</span> : <>{text}</>;
 }
 
-export function Row({ mod, section, actions, datesFailed }: { mod: WorkshopMod; section: SectionKey; actions: Action[]; datesFailed: boolean }) {
+export function Row({ mod, section, actions, busy, datesFailed }: { mod: WorkshopMod; section: SectionKey; actions: Action[]; busy: boolean; datesFailed: boolean }) {
     const [info, setInfo] = useState(false);
     return (
         <div className="lrow s42 p4 mwr" data-testid="workshop-mod">
@@ -99,11 +100,11 @@ export function Row({ mod, section, actions, datesFailed }: { mod: WorkshopMod; 
             <span className="acts">
                 {actions.map((action) =>
                     (action.tone === 'gold' && action.key !== 'update') || action.text ? (
-                        <button type="button" className={action.text ? 'gb' : 'gd'} aria-label={action.text ? `${action.label} ${mod.name}` : undefined} key={action.key} onClick={action.run}>
+                        <BusyButton busy={busy} shared type="button" className={action.text ? 'gb' : 'gd'} aria-label={action.text ? `${action.label} ${mod.name}` : undefined} key={action.key} onClick={action.run}>
                             {action.label}
-                        </button>
+                        </BusyButton>
                     ) : (
-                        <button
+                        <BusyButton busy={busy} shared
                             type="button"
                             className={`ibn${action.tone ? ` ${action.tone}` : ''} icb`}
                             title={action.label}
@@ -112,7 +113,7 @@ export function Row({ mod, section, actions, datesFailed }: { mod: WorkshopMod; 
                             onClick={action.run}
                         >
                             <i className="mi">{action.icon}</i>
-                        </button>
+                        </BusyButton>
                     )
                 )}
             </span>
@@ -131,7 +132,7 @@ export function Row({ mod, section, actions, datesFailed }: { mod: WorkshopMod; 
     );
 }
 
-export function PhoneRow({ mod, section, actions, datesFailed }: { mod: WorkshopMod; section: SectionKey; actions: Action[]; datesFailed: boolean }) {
+export function PhoneRow({ mod, section, actions, busy, datesFailed }: { mod: WorkshopMod; section: SectionKey; actions: Action[]; busy: boolean; datesFailed: boolean }) {
     const items: MenuItem[] = [
         ...actions.map((action) => ({ key: action.key, label: action.label, icon: action.icon, tone: action.tone === 'del' ? 'del' : undefined, onSelect: action.run })),
         ...infoLinks(mod)
@@ -152,9 +153,9 @@ export function PhoneRow({ mod, section, actions, datesFailed }: { mod: Workshop
             {inline.length ? (
                 <span className="acts">
                     {inline.map((action) => (
-                        <button type="button" className={action.tone === 'gold' ? 'gd' : action.tone === 'del' ? 'gb gx' : 'gb'} key={action.key} onClick={action.run}>
+                        <BusyButton busy={busy} shared type="button" className={action.tone === 'gold' ? 'gd' : action.tone === 'del' ? 'gb gx' : 'gb'} key={action.key} onClick={action.run}>
                             {action.short ?? action.label}
-                        </button>
+                        </BusyButton>
                     ))}
                 </span>
             ) : null}

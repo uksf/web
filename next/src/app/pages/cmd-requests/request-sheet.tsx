@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { createPortal } from 'react-dom';
 import { useDismiss } from './use-dismiss';
 import { Change, TypeTag } from './request-bits';
@@ -26,8 +27,8 @@ export function RequestSheet({ request, accountId, busy, onDecide, onClose }: { 
     const override = !review && canOverride(request, accountId);
     return <Sheet label={`${request.displayType} for ${request.data.displayRecipient}`} onClose={onClose}>
         <div className="o6n"><div className="t1"><TypeTag colorKey={request.colorKey} displayType={request.displayType} /></div><div className="o6w">{request.data.displayRecipient}</div><Change request={request.data} /><div className="rsn">{request.reasonHidden ? 'Reason hidden' : request.displayReason}</div><div className="mt">{`Asked by ${request.data.displayRequester}, ${stamp(request.data.dateCreated)}`}</div><ReviewList reviews={request.reviews} accountId={accountId} /></div>
-        {review ? <div className="o6a"><button type="button" className="gb" disabled={busy} onClick={() => onDecide(request, reviewState.rejected, false)}>Reject</button><button type="button" className="gd" disabled={busy} onClick={() => onDecide(request, reviewState.approved, false)}>Approve</button></div> : null}
-        {override ? <><div className="o6a"><button type="button" className="gb" disabled={busy} onClick={() => onDecide(request, reviewState.rejected, true)}>Override reject</button><button type="button" className="gb" disabled={busy} onClick={() => onDecide(request, reviewState.approved, true)}>Override approve</button></div><p>Override decides the request for every reviewer</p></> : null}
+        {review ? <div className="o6a"><BusyButton busy={busy} shared type="button" className="gb" onClick={() => onDecide(request, reviewState.rejected, false)}>Reject</BusyButton><BusyButton busy={busy} shared type="button" className="gd" onClick={() => onDecide(request, reviewState.approved, false)}>Approve</BusyButton></div> : null}
+        {override ? <><div className="o6a"><BusyButton busy={busy} shared type="button" className="gb" onClick={() => onDecide(request, reviewState.rejected, true)}>Override reject</BusyButton><BusyButton busy={busy} shared type="button" className="gb" onClick={() => onDecide(request, reviewState.approved, true)}>Override approve</BusyButton></div><p>Override decides the request for every reviewer</p></> : null}
     </Sheet>;
 }
 

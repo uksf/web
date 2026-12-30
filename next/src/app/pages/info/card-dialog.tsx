@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Select } from '../../../ui/select';
 import { useCore } from '../../core-context';
@@ -125,8 +126,8 @@ export function CardDialog({ board, card, column, phone, onClose, onChanged }: {
                         {tab === 'comments' ? <Comments threadId={threadId} comments={comments} failed={threadFailed} onRetry={ensure} /> : <div className="cms">{activity.length ? activity.map(entry => <div className="act"
                             key={`${entry.timestamp}${entry.description}`}>
                 <b>{entry.userName}</b><span>{entry.description}</span><em title={new Date(entry.timestamp).toLocaleString()}>{timeAgo(entry.timestamp)}</em></div>) : <span className="emp3">No activity</span>}</div>}
-                        <div className="dft"><button className="dl" type="button" disabled={busy} onClick={() => setConfirming(true)}><i className="mi" aria-hidden="true">delete</i>Delete</button><span className="f" />
-                <button className={`gd${ready ? '' : ' off2'}`} type="button" disabled={!ready} onClick={save}>Save</button></div>
+                        <div className="dft"><BusyButton busy={busy} shared className="dl" type="button" onClick={() => setConfirming(true)}><i className="mi" aria-hidden="true">delete</i>Delete</BusyButton><span className="f" />
+                <BusyButton busy={busy} shared className={`gd${ready ? '' : ' off2'}`} type="button" disabled={!ready} onClick={save}>Save</BusyButton></div>
         </Modal>
         {confirming ? <Confirm title={`Delete the card ${card.title}?`} body="This cannot be undone" confirm="Delete card" onCancel={() => setConfirming(false)} onConfirm={remove} /> : null}
     </>;

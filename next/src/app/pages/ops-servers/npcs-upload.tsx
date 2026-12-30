@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useState, type CSSProperties, type DragEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { toggleKeys } from './servers-list';
@@ -78,7 +79,7 @@ export function UploadVoice({ takenIds, phone, onDone }: UploadProps) {
                 <i className="mi">{generate ? 'check_box' : 'check_box_outline_blank'}</i>Generate all five moods after upload</span>
             {failure ? <span data-feedback-secret className="err4" role="alert">{failure}</span> : null}
             <div className="ft4"><span className="f" /><button type="button" className="b2" onClick={() => onDone(null, false)}>Cancel</button>
-                <button type="button" className={valid ? 'b1' : 'b1 off'} disabled={!valid} onClick={() => void submit()}><i className="mi">upload</i>{pending ? 'Uploading' : 'Upload'}</button></div>
+                <BusyButton busy={pending} type="button" className={valid || pending ? 'b1' : 'b1 off'} disabled={!valid} onClick={() => void submit()}><i className="mi">upload</i>Upload</BusyButton></div>
         </div>
     </div>;
     if (phone) return <div className="pd4"><Link className="bk4" to="?"><i className="mi">arrow_back</i>NPC voices</Link>{form}</div>;

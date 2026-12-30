@@ -1,3 +1,4 @@
+import { BusyButton } from '../../../ui/busy-button';
 import { useId, useState } from 'react';
 import { Select } from '../../../ui/select';
 import type { ApiError } from '../../../core/api';
@@ -52,7 +53,7 @@ function Editor({ channel, onSaved }: { channel: ChannelContent; onSaved: (saved
         <Input label="Name" value={name} onChange={setName} />
         <div className="pv"><div className="csec"><span className="pvh">Content</span><textarea className="ta" style={{ minHeight: 304 }} aria-label="Content" value={content} onChange={event => setContent(event.target.value)} /></div><Preview content={content} /></div>
         {hint}
-        <div className="btns"><button type="button" className="gb" disabled={pending || !name} onClick={() => void save()}>Save</button><button type="button" className="gd" disabled={pending || !name} onClick={() => void publish()}>Save and publish</button><span className="f" /></div>
+        <div className="btns"><BusyButton busy={pending} shared type="button" className="gb" disabled={!name} onClick={() => void save()}>Save</BusyButton><BusyButton busy={pending} shared type="button" className="gd" disabled={!name} onClick={() => void publish()}>Save and publish</BusyButton><span className="f" /></div>
     </div>;
 }
 
@@ -61,7 +62,7 @@ function AddChannel({ onAdded, onCancel }: { onAdded: (added: ChannelContent) =>
     const { api, pending, send } = useSend();
     const ready = !!form.channelId && !!form.name && !!form.content && !pending;
     const add = () => send(async () => onAdded(await api.request<ChannelContent>('POST', path, form)));
-    return <div className="pn cp"><div className="csec"><h4>Add channel</h4><div className="crow"><Input label="Channel ID" value={form.channelId} onChange={channelId => setForm({ ...form, channelId })} /><Input label="Name" value={form.name} onChange={name => setForm({ ...form, name })} /></div><textarea className={form.content ? 'ta' : 'ta ph3'} placeholder="Content" aria-label="Content" value={form.content} onChange={event => setForm({ ...form, content: event.target.value })} /><div className="btns"><button type="button" className="gd" disabled={!ready} onClick={() => void add()}>Add</button><button type="button" onClick={onCancel}>Cancel</button></div></div>{hint}</div>;
+    return <div className="pn cp"><div className="csec"><h4>Add channel</h4><div className="crow"><Input label="Channel ID" value={form.channelId} onChange={channelId => setForm({ ...form, channelId })} /><Input label="Name" value={form.name} onChange={name => setForm({ ...form, name })} /></div><textarea className={form.content ? 'ta' : 'ta ph3'} placeholder="Content" aria-label="Content" value={form.content} onChange={event => setForm({ ...form, content: event.target.value })} /><div className="btns"><BusyButton busy={pending} type="button" className="gd" disabled={!ready} onClick={() => void add()}>Add</BusyButton><button type="button" onClick={onCancel}>Cancel</button></div></div>{hint}</div>;
 }
 
 const status = (channel: ChannelContent) => channel.publishedAt ? `Published ${longDate(channel.publishedAt)}` : 'Not published';
