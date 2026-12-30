@@ -10,9 +10,12 @@ import { barWidth, holders, useCensus, useDelete, useIsAdmin, useShowError } fro
 import { emptyRank, RankRowForm, RankSheet, type RankDraft } from './rank-form';
 import { moveItem, useReorder } from './reorder';
 import type { Rank } from './types';
+import { useOwnedForm } from './use-owned-form';
 
 const columns = '28px minmax(0,1.4fr) minmax(0,.75fr) minmax(0,.65fr) minmax(0,1.3fr) 120px 64px';
 type Form = { mode: 'add' } | { mode: 'insert'; index: number } | { mode: 'edit'; rank: Rank };
+
+const slotOf = (form: Form) => form.mode === 'edit' ? form.rank.id : form.mode === 'insert' ? `insert:${form.index}` : 'add';
 
 export function RanksPage() {
     const query = useApiQuery<Rank[]>('/ranks');
@@ -30,26 +33,26 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
     const setData = useSetApiData();
     const showError = useShowError();
     const { api, messages } = useCore();
-    const [form, setForm] = useState<Form | null>(null);
+    const owned = useOwnedForm<Form>(slotOf);
+    const { value: form, show: setForm, sending: busy, spin } = owned;
     const [deleting, setDeleting] = useState<Rank | null>(null);
-    const [busy, setBusy] = useState(false);
     const add = useApiMutation<RankDraft>('POST', '/ranks');
     const edit = useApiMutation<Rank, Rank[]>('PATCH', '/ranks');
     const remove = useDelete<Rank[]>(id => `/ranks/${id}`);
     const order = useApiMutation<Rank[], Rank[]>('POST', '/ranks/order');
     const store = (next: Rank[]) => setData<Rank[]>('/ranks', () => next);
-    const fail = (error: unknown) => { setBusy(false); showError(error); };
     const [moving, setMoving] = useState('');
-    const saveOrder = (next: Rank[], key = '') => { setMoving(key); order.mutate(next, { onSuccess: store, onError: fail }); };
+    const saveOrder = (next: Rank[], key = '') => { setMoving(key); order.mutate(next, { onSuccess: store, onError: showError }); };
     const reorder = useReorder(ranks, next => saveOrder(next), order.isPending);
     const count = (rank: Rank) => census.data?.data.filter(member => member.rankObject?.name === rank.name).length ?? 0;
     const most = Math.max(0, ...ranks.map(count));
 
     const submit = (draft: RankDraft) => {
         if (!form) return;
-        setBusy(true);
+        const request = owned.begin();
+        const fail = (error: unknown) => { request.end(); showError(error); };
         if (form.mode === 'edit') {
-            edit.mutate({ ...form.rank, ...draft }, { onSuccess: next => { store(next); setBusy(false); setForm(null); }, onError: fail });
+            edit.mutate({ ...form.rank, ...draft }, { onSuccess: next => { store(next); request.end(); request.close(); }, onError: fail });
             return;
         }
         add.mutate(draft, {
@@ -64,11 +67,11 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
                         const placed = [...others.slice(0, form.index), created, ...others.slice(form.index)];
                         store(await api.request<Rank[]>('POST', '/ranks/order', placed));
                     } else store(fresh);
-                    setBusy(false);
-                    setForm(null);
+                    request.end();
+                    request.close();
                 } catch (error) {
-                    setBusy(false);
-                    setForm(null);
+                    request.end();
+                    request.close();
                     messages.failed(`${draft.name} was created, but its list or order could not be updated: ${isApiError(error) && error.error ? error.error : error instanceof Error ? error.message : 'Request failed'}. Refresh before retrying.`);
                 }
             },
@@ -78,7 +81,7 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
     const confirmDelete = () => {
         if (!deleting) return;
         const close = () => setDeleting(current => current?.id === deleting.id ? null : current);
-        remove.mutate(deleting.id, { onSuccess: next => { store(next); close(); setForm(null); }, onError: error => { close(); showError(error); } });
+        remove.mutate(deleting.id, { onSuccess: next => { store(next); close(); owned.closeWhere(value => value.mode === 'edit' && value.rank.id === deleting.id); }, onError: error => { close(); showError(error); } });
     };
     const confirmation = deleting ? (() => {
         const names = holders(census.data, member => member.rankObject?.name === deleting.name);
@@ -99,14 +102,14 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
                     <button type="button" className="r7r" onClick={() => setForm({ mode: 'edit', rank })}>{body}</button>
                 </div> : <div key={rank.id} className="r7r">{body}</div>;
             })}</div>
-            {form ? <RankSheet key={editing?.id ?? 'new'} initial={editing ? draftOf(editing) : emptyRank} editing={editing} subtitle={editing ? `${editing.abbreviation} · ${count(editing)} members` : undefined} pending={busy} onSubmit={submit} onCancel={() => setForm(null)} onDelete={editing ? () => setDeleting(editing) : undefined} /> : null}
+            {form ? <RankSheet key={editing?.id ?? 'new'} initial={editing ? draftOf(editing) : emptyRank} editing={editing} subtitle={editing ? `${editing.abbreviation} · ${count(editing)} members` : undefined} pending={busy} spin={spin} onSubmit={submit} onCancel={() => setForm(null)} onDelete={editing ? () => setDeleting(editing) : undefined} /> : null}
             {dialog}
         </div>;
     }
 
     if (!admin) return <div className="k5" data-testid="ranks"><div className="pn kt" style={{ maxWidth: 760 }}><div className="kr kh" style={{ gridTemplateColumns: 'minmax(0,1fr) 160px' }}><span>Name</span><span>Abbreviation</span></div>{ranks.map(rank => <div className="kr" key={rank.id} style={{ gridTemplateColumns: 'minmax(0,1fr) 160px' }}><span className="nm">{rank.name}</span><span className="mo">{rank.abbreviation}</span></div>)}</div></div>;
 
-    const rowForm = (mode: 'add' | 'insert', key: string) => <RankRowForm key={key} initial={emptyRank} columns={columns} mode={mode} pending={busy} onSubmit={submit} onCancel={() => setForm(null)} />;
+    const rowForm = (mode: 'add' | 'insert', key: string) => <RankRowForm key={key} initial={emptyRank} columns={columns} mode={mode} pending={busy} spin={spin} onSubmit={submit} onCancel={() => setForm(null)} />;
     return <div className="k5" data-testid="ranks">
         <div className="bar"><button type="button" className="gd" onClick={() => setForm({ mode: 'add' })}><i className="mi">add</i>Add rank</button></div>
         <div className="pn kt gut scroll" style={{ maxWidth: 1180 }}>
@@ -118,7 +121,7 @@ function Ranks({ ranks }: { ranks: Rank[] }) {
                 const drag = reorder.row(rank, index);
                 return <Fragment key={rank.id}>
                     {form?.mode === 'insert' && form.index === index ? rowForm('insert', 'insert') : null}
-                    {form?.mode === 'edit' && form.rank.id === rank.id ? <RankRowForm initial={draftOf(rank)} editing={rank} columns={columns} mode="edit" pending={busy} onSubmit={submit} onCancel={() => setForm(null)} />
+                    {form?.mode === 'edit' && form.rank.id === rank.id ? <RankRowForm initial={draftOf(rank)} editing={rank} columns={columns} mode="edit" pending={busy} spin={spin} onSubmit={submit} onCancel={() => setForm(null)} />
                         : <div className={`kr${drag.dragging ? ' dragging' : ''}${drag.over ? ' drop' : ''}`} style={{ gridTemplateColumns: columns }} onDragOver={drag.onDragOver} onDrop={drag.onDrop} data-testid="rank-row">
                             <button className="hd" {...reorder.handle(rank, index, rank.name)}><i className="mi">drag_indicator</i></button>
                             <span className="nm">{rank.name}</span>

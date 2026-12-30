@@ -81,7 +81,9 @@ export function ServerToolbar({ admin, canKillAll, canStopAll, stopping, killing
         onClick={onUpload}><i className="mi">upload</i>
         Upload missions</BusyButton>;
     const stop = canStopAll ? <BusyButton busy={stopping} type="button" className={locked ? 'b2 off' : 'b2'} disabled={locked} onClick={onStopAll}><i className="mi" aria-hidden="true">stop_circle</i>Stop all</BusyButton> : null;
-    const kill = canKillAll && instanceCount > 0 ? <BusyButton busy={killing} type="button" className="b2 warn" onClick={onKillAll}><i className="mi">dangerous</i>{`Kill ${instanceCount} Arma instance${instanceCount === 1 ? '' : 's'}`}</BusyButton> : null;
+    const kill = canKillAll && instanceCount > 0
+        ? <BusyButton busy={killing} type="button" className="b2 warn" onClick={onKillAll}><i className="mi">dangerous</i>{`Kill ${instanceCount} Arma instance${instanceCount === 1 ? '' : 's'}`}</BusyButton>
+        : null;
     const control = admin ? <Switch on={!disabled} label="Server control" onToggle={onToggle}>Server control</Switch> : disabled ? <span className="ctl"><i className="mi">lock</i>Server control has been disabled by an admin</span> : null;
     if (vertical) return <><div className="mtb">{control}</div>{stop || kill || !locked ? <div className="ctl2">{stop}{kill}{upload}</div> : null}</>;
     return <div className="mtb server-tools">{control}<span className="f" />{stop}{kill}{upload}</div>;

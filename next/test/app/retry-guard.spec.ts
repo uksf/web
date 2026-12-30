@@ -19,7 +19,7 @@ test('the guard sees a plain button wired to a refetch', () => {
     expect(plainRetryButtons('<RetryButton onRetry={() => query.refetch()}>Retry</RetryButton>')).toEqual([]);
 });
 
-test('every retry, refresh and reconnect button shows its own ring', () => {
+test('no plain button calls a refetch, retry, reconnect or reload directly', () => {
     const files = readdirSync('src/app', { recursive: true, encoding: 'utf8' }).filter(name => name.endsWith('.tsx')).map(name => join('src/app', name).replaceAll('\\', '/'));
     expect(files.length).toBeGreaterThan(50);
     expect(files.flatMap(file => plainRetryButtons(readFileSync(file, 'utf8')).map(found => `${file}: ${found}`)).sort()).toEqual(allowed);

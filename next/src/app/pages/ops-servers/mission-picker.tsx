@@ -13,7 +13,9 @@ function Option({ mission, index, active, onChoose }: { mission: Mission; index:
         <b>{mission.name}</b><span className="f" /><small>{`${mission.map} · ${played(mission)}`}</small></div>;
 }
 
-export function MissionPicker({ missions, value, disabled, pending, launching, onChange, onLaunch }: { missions: Mission[]; value: Mission | null; disabled: boolean; pending: boolean; launching: boolean; onChange: (mission: Mission) => void; onLaunch: () => void }) {
+export function MissionPicker({ missions, value, disabled, pending, launching, onChange, onLaunch }: {
+    missions: Mission[]; value: Mission | null; disabled: boolean; pending: boolean; launching: boolean; onChange: (mission: Mission) => void; onLaunch: () => void
+}) {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState('');
     const [active, setActive] = useState(0);

@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { http, HttpResponse } from 'msw';
+import { gate } from './busy-gate';
 import { adminApi } from './admin/admin-mocks';
 import { adminHandlers } from './admin/admin-handlers';
 import { account, called, ok, openApplication } from './application/fixtures';
@@ -9,12 +10,6 @@ import { apiUrl } from './mock-api';
 import { fixedNow } from './ops-servers/servers-fixtures';
 import { openServers } from './ops-servers/setup';
 import { mockProfile, passkeys } from './profile/profile-mock';
-
-function gate() {
-    let open = () => undefined as void;
-    const held = new Promise<void>(resolve => { open = resolve; });
-    return { open: () => open(), held };
-}
 
 const down = () => new HttpResponse(null, { status: 503 });
 const refusal = (error: string) => HttpResponse.json({ error, statusCode: 400 }, { status: 400 });

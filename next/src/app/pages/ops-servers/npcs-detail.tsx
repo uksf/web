@@ -5,15 +5,16 @@ import { Link } from 'react-router-dom';
 import { useEscape } from './dialogs';
 import { groupName, moodCounts, moodLabel, needsGeneration, readyCount, sampleKey, seconds, sourceText, type Mood, type MoodView, type NpcVoice, type VoiceGroup } from './npcs-model';
 
-export type VoiceActions = { canManage: boolean; busy: boolean; running: (action: VoiceVerb, mood?: Mood) => boolean; playing: string | null;
+export type VoiceActions = { canManage: boolean; busy: boolean; running: (action: VoiceVerb, mood?: Mood) => boolean; playing: string | null; loading: string | null;
     onPlay: (voice: NpcVoice) => void; onGenerate: (moods: Mood[]) => void; onUploadMood: (mood: Mood, file: File) => void;
     onDeleteVoice: () => void; onDeleteMood: (mood: MoodView) => void };
 type MoodAction = { verb: VoiceVerb; label: string; icon: string; run: () => void };
 
-export function Play({ voice, label, playing, onPlay }: { voice: NpcVoice; label: string; playing: string | null; onPlay: (voice: NpcVoice) => void }) {
+export function Play({ voice, label, playing, loading, onPlay }: { voice: NpcVoice; label: string; playing: string | null; loading: string | null; onPlay: (voice: NpcVoice) => void }) {
     const on = playing === sampleKey(voice);
     const verb = on ? 'Stop' : 'Play';
-    return <button type="button" className={on ? 'pl on' : 'pl'} aria-label={`${verb} ${label}`} data-tip={verb} aria-pressed={on} onClick={() => onPlay(voice)}><i className="mi">{on ? 'stop' : 'play_arrow'}</i></button>;
+    return <button type="button" className={on ? 'pl on' : 'pl'} aria-label={`${verb} ${label}`} data-tip={verb}
+        aria-pressed={on} aria-busy={loading === sampleKey(voice) || undefined} onClick={() => onPlay(voice)}><i className="mi">{on ? 'stop' : 'play_arrow'}</i></button>;
 }
 
 export function MoodSummary({ group }: { group: VoiceGroup }) {
@@ -46,7 +47,8 @@ function moodActions(mood: MoodView, source: boolean, actions: VoiceActions, upl
 function RowActions({ list, mood, actions }: { list: MoodAction[] | string; mood: MoodView; actions: VoiceActions }) {
     if (typeof list === 'string') return <span className="acts3" style={{ gap: 8 }}>{list ? <span className="cnt4">{list}</span> : null}</span>;
     return <span className="acts3" style={{ gap: 8 }}>{list.map(action => action.label === 'Delete'
-        ? <BusyButton busy={actions.busy} spin={actions.running(action.verb, mood.mood)} type="button" className="b3 icb" aria-label={`Delete ${moodLabel(mood.mood)}`} key={action.label} onClick={action.run} data-tip="Delete"><i className="mi dlx">delete_outline</i></BusyButton>
+        ? <BusyButton busy={actions.busy} spin={actions.running(action.verb, mood.mood)} type="button" className="b3 icb" aria-label={`Delete ${moodLabel(mood.mood)}`}
+            key={action.label} onClick={action.run} data-tip="Delete"><i className="mi dlx">delete_outline</i></BusyButton>
         : <BusyButton busy={actions.busy} spin={actions.running(action.verb, mood.mood)} type="button" className="b2 sm" key={action.label} onClick={action.run}><i className="mi">{action.icon}</i>{action.label}</BusyButton>)}</span>;
 }
 
@@ -73,18 +75,21 @@ export function VoiceDetail({ group, actions, phone }: { group: VoiceGroup; acti
     const base = group.base;
     const ready = readyCount(group);
     const name = groupName(group);
-    const generate = needsGeneration(group) && actions.canManage ? <BusyButton busy={actions.busy} spin={actions.running('generate')} type="button" className="b2" onClick={() => actions.onGenerate([])}><i className="mi">auto_awesome</i>Generate missing</BusyButton> : null;
+    const generate = needsGeneration(group) && actions.canManage
+        ? <BusyButton busy={actions.busy} spin={actions.running('generate')} type="button" className="b2" onClick={() => actions.onGenerate([])}><i className="mi">auto_awesome</i>Generate missing</BusyButton>
+        : null;
     const remove = base && actions.canManage ? phone
-        ? <BusyButton busy={actions.busy} spin={actions.running('delete')} type="button" className="b3 icb lg" style={{ flex: '0 0 auto' }} aria-label={`Delete ${name}`} onClick={actions.onDeleteVoice} data-tip="Delete"><i className="mi dlx">delete_outline</i></BusyButton>
+        ? <BusyButton busy={actions.busy} spin={actions.running('delete')} type="button" className="b3 icb lg" style={{ flex: '0 0 auto' }}
+            aria-label={`Delete ${name}`} onClick={actions.onDeleteVoice} data-tip="Delete"><i className="mi dlx">delete_outline</i></BusyButton>
         : <BusyButton busy={actions.busy} spin={actions.running('delete')} type="button" className="b2 warn" onClick={actions.onDeleteVoice}><i className="mi">delete</i>Delete voice</BusyButton>
         : null;
     const source = base
-        ? <div className="src4"><Play voice={base} label="source sample" playing={actions.playing} onPlay={actions.onPlay} />{phone ? null : <span>Source sample</span>}
+        ? <div className="src4"><Play voice={base} label="source sample" playing={actions.playing} loading={actions.loading} onPlay={actions.onPlay} />{phone ? null : <span>Source sample</span>}
             <span className="wave" /><small>{phone ? seconds(base) : sourceText(base)}</small></div>
         : <div className="src4 nsrc"><span className="nsw"><i className="mi">warning</i>No source sample</span><small>It was deleted. Delete these moods or upload the voice again</small></div>;
     const input = <input ref={picker} type="file" accept="audio/wav,.wav" className="ops-vh" tabIndex={-1} aria-label="Mood recording"
         onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file && target) actions.onUploadMood(target, file); setTarget(null); }} />;
-    const play = (mood: MoodView): ReactNode => mood.state === 'ready' && mood.variant ? <Play voice={mood.variant} label={moodLabel(mood.mood)} playing={actions.playing} onPlay={actions.onPlay} /> : <span />;
+    const play = (mood: MoodView): ReactNode => mood.state === 'ready' && mood.variant ? <Play voice={mood.variant} label={moodLabel(mood.mood)} playing={actions.playing} loading={actions.loading} onPlay={actions.onPlay} /> : <span />;
     if (phone) return <div className="pd4" data-testid="voice-detail"><Link className="bk4" to="?"><i className="mi">arrow_back</i>NPC voices</Link>
         <div className="hd"><b>{name}</b><VoiceId id={group.voiceId} /></div>
         {source}{generate || remove ? <div className="acts">{generate}{remove}</div> : null}

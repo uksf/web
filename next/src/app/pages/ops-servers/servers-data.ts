@@ -79,7 +79,7 @@ function connectionState(hub: Hub | null): string {
     return 'state' in connection ? String(connection.state) : 'Connected';
 }
 
-export function useLiveState(now: number): { stoppedAt: number | null; reconnect: () => void } {
+export function useLiveState(now: number): { stoppedAt: number | null; reconnect: () => Promise<void> } {
     const hub = useAcquiredHub('servers');
     const [downSince, setDownSince] = useState<number | null>(null);
     const state = connectionState(hub);
@@ -87,10 +87,8 @@ export function useLiveState(now: number): { stoppedAt: number | null; reconnect
         if (state === 'Connected') setDownSince(null);
         else setDownSince(current => current ?? now);
     }, [state, now]);
-    const reconnect = () => {
-        if (!hub) return;
-        const connection = hub.connection;
-        if (state === 'Disconnected') void connection.start().catch(() => undefined);
+    const reconnect = async () => {
+        if (hub && state === 'Disconnected') await hub.connection.start().catch(() => undefined);
     };
     return { stoppedAt: downSince !== null && now - downSince >= 3000 ? downSince : null, reconnect };
 }

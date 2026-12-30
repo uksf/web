@@ -61,7 +61,7 @@ function NpcsView({ groups, layout, refetch }: { groups: VoiceGroup[]; layout: O
     const actions = useVoiceActions(refetch);
     const manage = (target: VoiceGroup) => admin || (!!account && (target.base ?? target.moods.find(mood => mood.variant)?.variant)?.ownerId === account.id);
     const voiceActions = (target: VoiceGroup): VoiceActions => ({
-        canManage: manage(target), busy: actions.running(target.voiceId), running: (action, mood) => actions.running(target.voiceId, action, mood), playing: player.playing, onPlay: player.toggle,
+        canManage: manage(target), busy: actions.running(target.voiceId), running: (action, mood) => actions.running(target.voiceId, action, mood), playing: player.playing, loading: player.loading, onPlay: player.toggle,
         onGenerate: list => void actions.generate(target.voiceId, list), onUploadMood: (mood, file) => void actions.uploadMood(target, mood, file),
         onDeleteVoice: () => target.base && setDeleting({ voice: target.base, ...deleteVoiceText(target), action: 'Delete voice' }),
         onDeleteMood: mood => mood.variant && setDeleting({ voice: mood.variant, title: `Delete the ${moodLabel(mood.mood)} mood of ${groupName(target)}?`,
@@ -76,7 +76,7 @@ function NpcsView({ groups, layout, refetch }: { groups: VoiceGroup[]; layout: O
     const upload = <UploadVoice takenIds={groups.map(item => item.voiceId)} phone={phone} onDone={uploaded} />;
     const confirmDelete = (voice: NpcVoice) => {
         setDeleting(null);
-        void actions.remove(voice).then(removed => { if (removed && !voice.moodOf) navigate('?', { replace: true }); });
+        void actions.remove(voice).then(removed => { if (removed && new URLSearchParams(window.location.search).get('voice') === voice.voiceId) navigate('?', { replace: true }); });
     };
     const confirm = deleting ? { icon: 'delete_outline', title: deleting.title, lead: deleting.lead, detail: deleting.detail, action: deleting.action, actionIcon: 'delete_outline' } : null;
     const dialog = deleting && confirm ? <ConfirmDialog confirm={confirm} onCancel={() => setDeleting(null)} onConfirm={() => confirmDelete(deleting.voice)} /> : null;

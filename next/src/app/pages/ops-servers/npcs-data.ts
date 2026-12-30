@@ -41,6 +41,7 @@ export function useSamplePlayer(listed: NpcVoice[]) {
     const transfer = useTransfer();
     const { messages } = useCore();
     const [playing, setPlaying] = useState<string | null>(null);
+    const [loading, setLoading] = useState<string | null>(null);
     const audio = useRef<{ element: HTMLAudioElement; url: string } | null>(null);
     const request = useRef(0);
     const stop = () => {
@@ -49,6 +50,7 @@ export function useSamplePlayer(listed: NpcVoice[]) {
         if (audio.current) URL.revokeObjectURL(audio.current.url);
         audio.current = null;
         setPlaying(null);
+        setLoading(null);
     };
     const listedKeys = listed.map(sampleKey).join('|');
     useEffect(() => {
@@ -59,10 +61,12 @@ export function useSamplePlayer(listed: NpcVoice[]) {
         if (playing === sampleKey(voice)) { stop(); return; }
         stop();
         setPlaying(sampleKey(voice));
+        setLoading(sampleKey(voice));
         const ticket = request.current;
         const current = () => ticket === request.current;
         transfer.blob(`/npcvoices/${encodeURIComponent(voice.id)}/sample`).then(blob => {
             if (!current()) return;
+            setLoading(null);
             const url = URL.createObjectURL(blob);
             const element = new Audio(url);
             audio.current = { element, url };
@@ -70,7 +74,7 @@ export function useSamplePlayer(listed: NpcVoice[]) {
             element.play().catch(() => { if (current()) stop(); });
         }).catch(() => { if (!current()) return; stop(); messages.failed('The sample could not be loaded'); });
     };
-    return { playing, toggle };
+    return { playing, loading, toggle };
 }
 
 export type VoiceVerb = 'generate' | 'upload' | 'delete';

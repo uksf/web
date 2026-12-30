@@ -50,13 +50,13 @@ export function CampaignBody({ children, dialog, flat = false }: { children: Rea
 
 const dialogPlace: CSSProperties = { width: 460, marginLeft: -188 };
 
-export function DeleteDialog({ title, summary, detail, names, action, busy = false, onCancel, onConfirm }: { title: string; summary: string; detail?: string; names?: string[]; action: string; busy?: boolean; onCancel?: () => void; onConfirm?: () => void }) {
+export function DeleteDialog({ title, summary, detail, names, action, busy = false, spin = busy, onCancel, onConfirm }: { title: string; summary: string; detail?: string; names?: string[]; action: string; busy?: boolean; spin?: boolean; onCancel?: () => void; onConfirm?: () => void }) {
     return (
         <div className="dlg3 cc" style={dialogPlace} role="dialog" aria-modal="true" aria-labelledby="ops-delete-title">
             <span className="cic"><Icon name="delete_outline" className="dlx" /></span>
             <h3 id="ops-delete-title">{title}</h3>
             <div className="dbd"><p className="cbd"><b>{summary}</b>{detail ? <><br />{detail}</> : null}</p>{names ? <div className="who">{names.map(name => <span key={name}>{name}</span>)}</div> : null}</div>
-            <div className="cft"><button type="button" className="b2" onClick={onCancel}>Cancel</button><BusyButton type="button" className="b1 red" busy={busy} onClick={onConfirm}><Icon name="delete_outline" />{action}</BusyButton></div>
+            <div className="cft"><button type="button" className="b2" onClick={onCancel}>Cancel</button><BusyButton type="button" className="b1 red" busy={busy} spin={spin} onClick={onConfirm}><Icon name="delete_outline" />{action}</BusyButton></div>
         </div>
     );
 }

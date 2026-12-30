@@ -5,7 +5,7 @@ import { steamPrefix } from './workshop-model';
 
 export type InstallRequest = { steamId: string; rootMod: boolean; folderName?: string };
 
-export function InstallDialog({ pending, onClose, onInstall }: { pending: boolean; onClose: () => void; onInstall: (request: InstallRequest) => void }) {
+export function InstallDialog({ pending, spin, onClose, onInstall }: { pending: boolean; spin: boolean; onClose: () => void; onInstall: (request: InstallRequest) => void }) {
     const [source, setSource] = useState('');
     const [root, setRoot] = useState(false);
     const [folder, setFolder] = useState('');
@@ -27,7 +27,7 @@ export function InstallDialog({ pending, onClose, onInstall }: { pending: boolea
                     <button type="button" className="qb s" onClick={onClose}>
                         Cancel
                     </button>
-                    <BusyButton busy={pending} type="submit" className="qb p" disabled={missing}>
+                    <BusyButton busy={pending} spin={spin} type="submit" className="qb p" disabled={missing}>
                         Install
                     </BusyButton>
                 </div>

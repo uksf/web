@@ -1,23 +1,12 @@
-import { expect, test, type Page } from '@playwright/test';
-import { http, HttpResponse } from 'msw';
+import { expect, test } from '@playwright/test';
+import { http } from 'msw';
+import { gate, spinning } from './busy-gate';
 import { openRequests } from './cmd-requests/handlers';
 import { apiUrl, mockApi } from './mock-api';
 import { mockModpack } from './modpack/mock-modpack';
 import { opsData, opsHandlers } from './ops-missions/handlers';
 import { offlineServers, serversHandlers, fixedNow } from './ops-servers/servers-fixtures';
 import { now } from './modpack/fixtures';
-
-const spinning = (page: Page) => page.locator('button[aria-busy="true"]').evaluateAll(nodes => nodes.map(node => {
-    const copy = node.cloneNode(true) as HTMLElement;
-    copy.querySelectorAll('.mi').forEach(icon => icon.remove());
-    return node.getAttribute('aria-label') ?? copy.textContent!.trim();
-}));
-
-function gate() {
-    let open = () => undefined as void;
-    const held = new Promise<void>(resolve => { open = resolve; });
-    return { open: () => open(), ok: async () => { await held; return new HttpResponse(null, { status: 200 }); } };
-}
 
 test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1440, height: 1000 }); });
 

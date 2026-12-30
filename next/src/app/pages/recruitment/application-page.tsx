@@ -112,6 +112,6 @@ export function ApplicationPage() {
     const phone = usePhone();
     const query = useApiQuery<DetailedApplication>(paths.application(id));
     return <div className={phone ? 'app-rec phone' : 'app-rec'} data-testid="application">
-        <QueryView query={query} failed="This application failed to load" notFound={missing}>{application => application?.account?.application ? <Application application={application} /> : <PageNotFound {...missing} />}</QueryView>
+        <QueryView query={query} failed="This application failed to load" notFound={missing}>{application => application?.account?.application ? <Application key={application.account.id} application={application} /> : <PageNotFound {...missing} />}</QueryView>
     </div>;
 }

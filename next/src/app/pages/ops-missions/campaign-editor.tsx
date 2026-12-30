@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Icon, Section } from '../../../ops-missions-bits';
 import { SelectField } from '../../../ops-missions-form-bits';
-import { CampaignStatus, campaignPath, campaignsPath, counted, errorText, recount, useCampaign, useCampaignMissions, useCan, useIntel, useOperations, useSend, type Campaign } from './data';
+import { CampaignStatus, campaignPath, campaignsPath, countFailure, counted, errorText, recount, useCampaign, useCampaignMissions, useCan, useIntel, useOperations, useSend, type Campaign } from './data';
 import { plural } from './format';
 import { OperationTile } from './campaign-page';
 import { Brief, EditForm, Field, fromDateInput, toDateInput } from './form-parts';
@@ -48,9 +48,9 @@ function CampaignForm({ campaign }: { campaign?: Campaign }) {
     const counts = [operationQuery, missionQuery];
     const cascade = counted(counts)
         ? `This deletes ${plural(operations.length, 'operation')}, their ${plural(missions.length, 'mission')} with WARNOs, and all descendant intel pages`
-        : 'Operations and missions could not be counted. This also deletes their WARNOs and all descendant intel pages.';
+        : `${countFailure(counts, 'Operations and missions could not be counted.')} This also deletes their WARNOs and all descendant intel pages.`;
     const dialog = deleting && campaign ? <ConfirmDelete title={`Delete ${campaign.name}?`} summary={cascade}
-        names={operations.map(operation => operation.title)} action="Delete campaign" pending={pending}
+        names={operations.map(operation => operation.title)} action="Delete campaign" pending={pending} spin={removing}
         onCancel={() => setDeleting(false)} onConfirm={confirmDelete} /> : undefined;
     return <Body flat dialog={dialog}>
         {campaign ? <Pickers place={{ campaignId: campaign.id }} /> : <AllCampaignsBar />}

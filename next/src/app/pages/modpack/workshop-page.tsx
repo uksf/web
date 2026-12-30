@@ -1,5 +1,5 @@
 import { useRunning } from '../../../ui/use-running';
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ConfirmDialog } from '../../../ui/confirm-dialog';
 import { useCore } from '../../core-context';
@@ -25,7 +25,8 @@ export function WorkshopPage() {
     const call = useCall();
     const { track, running, any } = useRunning();
     const send = (key: string, request: Call) => track(key, call.mutateAsync(request));
-    const [installing, setInstalling] = useState(false);
+    const [installing, setInstalling] = useState<number | null>(null);
+    const installForms = useRef(0);
     const [resolving, setResolving] = useState<WorkshopMod | null>(null);
     const [confirm, setConfirm] = useState<Confirm | null>(null);
     const fail = (error: { error: string }) => messages.failed(error.error);
@@ -39,10 +40,10 @@ export function WorkshopPage() {
             },
             { replace: true }
         );
-    const install = (request: InstallRequest) =>
-        void send('install', { method: 'POST', path: workshopPath, body: request })
+    const install = (form: number, request: InstallRequest) =>
+        void send(`install:${form}`, { method: 'POST', path: workshopPath, body: request })
             .catch(fail)
-            .finally(() => setInstalling(false));
+            .finally(() => setInstalling((current) => (current === form ? null : current)));
     const resolve = (mod: WorkshopMod, resolution: Resolution) =>
         void send(`${mod.id}:resolve`, { method: 'POST', path: `${workshopPath}/${mod.steamId}/resolve`, body: resolution })
             .catch(fail)
@@ -94,7 +95,7 @@ export function WorkshopPage() {
         </div>
     );
     const installButton = admin ? (
-        <button type="button" className="gd" onClick={() => setInstalling(true)}>
+        <button type="button" className="gd" onClick={() => setInstalling(++installForms.current)}>
             <i className="mi">add</i>
             {phone ? 'Install' : 'Install mod'}
         </button>
@@ -154,7 +155,9 @@ export function WorkshopPage() {
                     )
                 }
             </QueryView>
-            {installing ? <InstallDialog pending={running('install')} onClose={() => setInstalling(false)} onInstall={install} /> : null}
+            {installing ? (
+                <InstallDialog key={installing} pending={any('install:')} spin={running(`install:${installing}`)} onClose={() => setInstalling(null)} onInstall={(request) => install(installing, request)} />
+            ) : null}
             {resolving ? <InterventionDialog mod={resolving} pending={running(`${resolving.id}:resolve`)} onClose={() => setResolving(null)} onResolve={(resolution) => resolve(resolving, resolution)} /> : null}
             {confirm ? (
                 <div className="dialogs">

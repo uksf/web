@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useRunning } from '../../../ui/use-running';
 import { useCore } from '../../core-context';
 import { isApiError, useSetApiData } from '../../query';
@@ -22,29 +21,24 @@ export function useTrainingWrites() {
     const { api, messages } = useCore();
     const setData = useSetApiData();
     const showError = useShowError();
-    const [pending, setPending] = useState(false);
-    const { track, running } = useRunning();
-    const send = <T>(path: string, request: () => Promise<T>, done?: () => void) => {
-        setPending(true);
-        request().then(next => { setData<T>(path, () => next); done?.(); }, showError).finally(() => setPending(false));
-    };
+    const { track, running, any } = useRunning();
+    const send = <T>(key: string, path: string, request: Promise<T>): Promise<boolean> => track(key, request.then(next => { setData<T>(path, () => next); return true; }, error => { showError(error); return false; }));
     const assignRequest = (trainingId: string, categoryId: string | null) => api.request<Training[]>('PUT', `/trainings/${trainingId}/category`, { categoryId });
     return {
-        pending,
+        pending: any(),
         deleting: (category: TrainingCategory) => running(category.id),
-        addCategory: (name: string, done: () => void) => send(categoriesPath, () => api.request<TrainingCategory[]>('POST', categoriesPath, { name }), done),
-        renameCategory: (category: TrainingCategory, name: string, done: () => void) => send(categoriesPath, () => api.request<TrainingCategory[]>('PATCH', `${categoriesPath}/${category.id}`, { name }), done),
-        deleteCategory: (category: TrainingCategory, done: () => void) => send(categoriesPath, () => track(category.id, (async () => {
+        addCategory: (name: string) => send('add', categoriesPath, api.request<TrainingCategory[]>('POST', categoriesPath, { name })),
+        renameCategory: (category: TrainingCategory, name: string) => send(`rename:${category.id}`, categoriesPath, api.request<TrainingCategory[]>('PATCH', `${categoriesPath}/${category.id}`, { name })),
+        deleteCategory: (category: TrainingCategory) => send(category.id, categoriesPath, (async () => {
             const next = await api.request<TrainingCategory[]>('DELETE', `${categoriesPath}/${category.id}`);
             const trainings = await api.request<Training[]>('GET', trainingsPath);
             setData<Training[]>(trainingsPath, () => trainings);
             return next;
-        })()), done),
-        assign: (training: Training, categoryId: string | null) => send(trainingsPath, () => assignRequest(training.id, categoryId)),
-        addTraining: (draft: TrainingDraft, categoryId: string | null, done: () => void) => {
-            setPending(true);
+        })()),
+        assign: (training: Training, categoryId: string | null) => send(`assign:${training.id}`, trainingsPath, assignRequest(training.id, categoryId)),
+        addTraining: (draft: TrainingDraft, categoryId: string | null): Promise<boolean> => {
             let created = false;
-            void (async () => {
+            return track('training', (async () => {
                 try {
                     await api.request('POST', trainingsPath, draft);
                     created = true;
@@ -56,16 +50,15 @@ export function useTrainingWrites() {
                         const updated = await assignRequest(training.id, categoryId);
                         setData<Training[]>(trainingsPath, () => updated);
                     }
-                    done();
                 } catch (error) {
                     if (!created) showError(error);
                     else {
-                        done();
                         const reason = isApiError(error) && error.error ? error.error : error instanceof Error ? error.message : 'Request failed';
                         messages.failed(`${draft.name} was created, but its list or category could not be updated: ${reason}. Refresh before retrying.`);
                     }
-                } finally { setPending(false); }
-            })();
+                }
+                return created;
+            })());
         }
     };
 }

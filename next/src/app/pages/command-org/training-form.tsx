@@ -28,7 +28,7 @@ export function useTrainingDraft(initial: TrainingDraft, editing?: Training) {
     return { draft, update, errors, valid };
 }
 
-export function TrainingRowForm({ initial, editing, columns, pending, onSubmit, onCancel }: { initial: TrainingDraft; editing?: Training; columns: string; pending: boolean; onSubmit: (draft: TrainingDraft) => void; onCancel: () => void }) {
+export function TrainingRowForm({ initial, editing, columns, pending, spin, onSubmit, onCancel }: { initial: TrainingDraft; editing?: Training; columns: string; pending: boolean; spin: boolean; onSubmit: (draft: TrainingDraft) => void; onCancel: () => void }) {
     const { draft, update, errors, valid } = useTrainingDraft(initial, editing);
     const submit = (event: FormEvent) => { event.preventDefault(); if (valid && !pending) onSubmit(draft); };
     return <form className="kr add top" style={{ gridTemplateColumns: columns }} onSubmit={submit} aria-label={editing ? `Edit ${editing.name}` : 'New training'} onKeyDown={event => { if (event.key === 'Escape') onCancel(); }}>
@@ -37,13 +37,13 @@ export function TrainingRowForm({ initial, editing, columns, pending, onSubmit, 
             const input = <span className={`ki${error ? ' bad' : index === 0 ? ' on' : ''}${!editing && !draft[field] ? ' ph' : ''}`}><span><input aria-label={label} aria-invalid={error ? true : undefined} placeholder={editing ? undefined : label} value={draft[field]} autoFocus={index === 0} onChange={event => update(field, event.target.value)} /></span></span>;
             return error ? <span className="kib" key={field}>{input}<span className="ferr" role="alert"><i className="mi">error_outline</i>{error}</span></span> : <span key={field} style={{ display: 'contents' }}>{input}</span>;
         })}
-        <span className="ac wd ctl"><Button busy={pending} type="submit" disabled={!valid}>{editing ? 'Save' : 'Add'}</Button><Button type="button" variant="quiet" onClick={onCancel}>Cancel</Button></span>
+        <span className="ac wd ctl"><Button busy={pending} spin={spin} type="submit" disabled={!valid}>{editing ? 'Save' : 'Add'}</Button><Button type="button" variant="quiet" onClick={onCancel}>Cancel</Button></span>
     </form>;
 }
 
-export function TrainingSheet({ initial, editing, subtitle, pending, onSubmit, onCancel, onDelete, children }: { initial: TrainingDraft; editing?: Training; subtitle?: string; pending: boolean; onSubmit: (draft: TrainingDraft) => void; onCancel: () => void; onDelete?: () => void; children?: ReactNode }) {
+export function TrainingSheet({ initial, editing, subtitle, pending, spin, onSubmit, onCancel, onDelete, children }: { initial: TrainingDraft; editing?: Training; subtitle?: string; pending: boolean; spin: boolean; onSubmit: (draft: TrainingDraft) => void; onCancel: () => void; onDelete?: () => void; children?: ReactNode }) {
     const { draft, update, errors, valid } = useTrainingDraft(initial, editing);
-    return <Sheet title={editing ? 'Training' : 'New training'} onBack={onCancel} footer={<><BusyButton busy={pending} type="button" className={`gd wide${valid ? '' : ' off'}`} disabled={!valid} onClick={() => onSubmit(draft)}>{editing ? 'Save' : 'Add training'}</BusyButton><button type="button" className="gb wide" onClick={onCancel}>Cancel</button></>}>
+    return <Sheet title={editing ? 'Training' : 'New training'} onBack={onCancel} footer={<><BusyButton busy={pending} spin={spin} type="button" className={`gd wide${valid ? '' : ' off'}`} disabled={!valid} onClick={() => onSubmit(draft)}>{editing ? 'Save' : 'Add training'}</BusyButton><button type="button" className="gb wide" onClick={onCancel}>Cancel</button></>}>
         <div className="u7q"><div className="u7p"><div className="r7h"><b>{editing ? editing.name : 'New training'}</b>{subtitle ? <small>{subtitle}</small> : null}</div>
             <div style={{ marginTop: 16 }}><div className="u7g">{fields.map(([field], index) => <Fragment key={field}>{field === 'teamspeakGroup' ? children : null}<div className="cf"><label htmlFor={`training-${field}`}>{sheetLabels[field]}</label><div className={`inp2${errors[field] ? ' er' : ''}`}><input id={`training-${field}`} value={draft[field]} placeholder={editing ? undefined : index === 0 ? 'Required' : 'Optional'} aria-invalid={errors[field] ? true : undefined} onChange={event => update(field, event.target.value)} /></div>{errors[field] ? <span className="u7e" role="alert">{errors[field]}</span> : null}</div></Fragment>)}</div></div>
         </div>{onDelete ? <div style={{ marginTop: 18 }}><button type="button" className="gx" onClick={onDelete}><i className="mi">delete_outline</i>Delete training</button></div> : null}</div>

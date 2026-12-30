@@ -54,7 +54,7 @@ test('mission delete says the intel count is unknown when the request fails', as
     await expect(dialog).not.toContainText('0 intel');
 });
 
-test('mission delete says the intel count is unknown while the request is loading', async ({ page }) => {
+test('mission delete says the intel is being counted while the request is loading', async ({ page }) => {
     await mockApi(page, { role: 'admin', extra: [
         http.get(`${apiUrl}/intelpages`, async () => { await delay(8000); return HttpResponse.json([]); }),
         ...opsHandlers(opsData())
@@ -62,7 +62,7 @@ test('mission delete says the intel count is unknown while the request is loadin
     await page.goto(iw3);
     await page.getByRole('button', { name: 'Delete mission' }).click();
     const dialog = page.getByRole('dialog');
-    await expect(dialog).toContainText('could not be counted');
+    await expect(dialog).toContainText('Counting what this deletes.');
     await expect(dialog).not.toContainText('0 intel');
 });
 
@@ -84,7 +84,7 @@ test('mission delete opened right after adding intel waits for the new intel cou
     await expect(page).toHaveURL(/m-iw3$/);
     await page.getByRole('button', { name: 'Delete mission' }).click();
     const dialog = page.getByRole('dialog');
-    await expect(dialog).toContainText('could not be counted');
+    await expect(dialog).toContainText('Counting what this deletes.');
     await expect(dialog).not.toContainText('2 intel');
     release();
     await expect(dialog).toContainText('This deletes the WARNO and 3 intel pages');

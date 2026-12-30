@@ -35,7 +35,7 @@ function Cell({ label, value, error, placeholder, focus, onChange }: { label: st
     return <span className="kib">{input}<span className="ferr" role="alert"><i className="mi">error_outline</i>{error}</span></span>;
 }
 
-export function RankRowForm({ initial, editing, columns, mode, pending, onSubmit, onCancel }: { initial: RankDraft; editing?: Rank; columns: string; mode: RankFormMode; pending: boolean; onSubmit: (draft: RankDraft) => void; onCancel: () => void }) {
+export function RankRowForm({ initial, editing, columns, mode, pending, spin, onSubmit, onCancel }: { initial: RankDraft; editing?: Rank; columns: string; mode: RankFormMode; pending: boolean; spin: boolean; onSubmit: (draft: RankDraft) => void; onCancel: () => void }) {
     const { draft, update, errors, valid } = useRankDraft(initial, editing);
     const submit = (event: FormEvent) => { event.preventDefault(); if (valid && !pending) onSubmit(draft); };
     const placeholders = mode === 'add';
@@ -46,16 +46,16 @@ export function RankRowForm({ initial, editing, columns, mode, pending, onSubmit
         <Cell label="TeamSpeak group" value={draft.teamspeakGroup} error={errors.teamspeakGroup} placeholder={placeholders ? 'TeamSpeak group' : undefined} onChange={value => update('teamspeakGroup', value)} />
         <Cell label="Discord role ID" value={draft.discordRoleId} placeholder={placeholders ? 'Discord role ID' : undefined} onChange={value => update('discordRoleId', value)} />
         <span className="ac wd ctl">
-            <Button busy={pending} type="submit" disabled={!valid}>{mode === 'edit' ? 'Save' : 'Add'}</Button>
+            <Button busy={pending} spin={spin} type="submit" disabled={!valid}>{mode === 'edit' ? 'Save' : 'Add'}</Button>
             <Button type="button" variant="quiet" onClick={onCancel}>Cancel</Button>
         </span>
     </form>;
 }
 
-export function RankSheet({ initial, editing, subtitle, pending, onSubmit, onCancel, onDelete }: { initial: RankDraft; editing?: Rank; subtitle?: string; pending: boolean; onSubmit: (draft: RankDraft) => void; onCancel: () => void; onDelete?: () => void }) {
+export function RankSheet({ initial, editing, subtitle, pending, spin, onSubmit, onCancel, onDelete }: { initial: RankDraft; editing?: Rank; subtitle?: string; pending: boolean; spin: boolean; onSubmit: (draft: RankDraft) => void; onCancel: () => void; onDelete?: () => void }) {
     const { draft, update, errors, valid } = useRankDraft(initial, editing);
     const fields: [keyof RankDraft, string, boolean][] = [['name', 'Name', true], ['abbreviation', 'Abbreviation', true], ['teamspeakGroup', 'TeamSpeak group ID', false], ['discordRoleId', 'Discord role ID', false]];
-    return <Sheet title={editing ? 'Rank' : 'New rank'} onBack={onCancel} footer={<><BusyButton busy={pending} type="button" className={`gd wide${valid ? '' : ' off'}`} disabled={!valid} onClick={() => onSubmit(draft)}>{editing ? 'Save' : 'Add rank'}</BusyButton><button type="button" className="gb wide" onClick={onCancel}>Cancel</button></>}>
+    return <Sheet title={editing ? 'Rank' : 'New rank'} onBack={onCancel} footer={<><BusyButton busy={pending} spin={spin} type="button" className={`gd wide${valid ? '' : ' off'}`} disabled={!valid} onClick={() => onSubmit(draft)}>{editing ? 'Save' : 'Add rank'}</BusyButton><button type="button" className="gb wide" onClick={onCancel}>Cancel</button></>}>
         <div className="u7q"><div className="u7p">
             <div className="r7h"><b>{editing ? editing.name : 'New rank'}</b>{subtitle ? <small>{subtitle}</small> : null}</div>
             <div style={{ marginTop: 16 }}><div className="u7g">{fields.map(([field, label, required]) => {

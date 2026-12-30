@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Facts, Icon, Pill, Section } from '../../../ops-missions-bits';
-import { MissionStatus, counted, errorText, missionPath, operationPath, recount, useCan, useIntel, useMissions, useMission, useSend, type MissionDto, type Place } from './data';
+import { MissionStatus, countFailure, counted, errorText, missionPath, operationPath, recount, useCan, useIntel, useMissions, useMission, useSend, type MissionDto, type Place } from './data';
 import { clock, fileMissing, launchesByItself, mapLabel, mapOfFile, missingFile, missionStatus, nextMission, plural, when } from './format';
 import { LaunchButton } from './launch';
 import { OpsLayout } from './ops-layout';
@@ -59,7 +59,7 @@ function MissionDetail({ place, dto, next }: { place: Required<Place>; dto: Miss
     const [failed, setFailed] = useState('');
     const intelSummary = counted([intelQuery])
         ? `This deletes the WARNO and ${plural(intel.length, 'intel page')}`
-        : 'Intel pages could not be counted. This also deletes the WARNO and its intel pages.';
+        : `${countFailure([intelQuery], 'Intel pages could not be counted.')} This also deletes the WARNO and its intel pages.`;
     const state = missionStatus(dto, next);
     const base = missionPath(campaignId, operationId, mission.id);
     const played = mission.status === MissionStatus.Complete;

@@ -103,7 +103,7 @@ export function ServersPage() {
     const now = useNow();
     const live = useLiveState(now);
     const [notStopped, setNotStopped] = useState<NotStopped | null>(null);
-    const strip = live.stoppedAt !== null && servers.data ? <LiveStopped at={live.stoppedAt} onReconnect={() => { live.reconnect(); return refetch(); }} /> : undefined;
+    const strip = live.stoppedAt !== null && servers.data ? <LiveStopped at={live.stoppedAt} onReconnect={() => Promise.all([live.reconnect(), refetch()])} /> : undefined;
     const content = servers.isPending ? <PageLoading label="Loading servers" />
         : servers.isError ? <PageFailed title="The servers did not load" detail={servers.error?.statusCode ? servers.error.error : undefined} onRetry={refetch} />
             : disabled.isError ? <PageFailed title="Server control state did not load" onRetry={refetch} />

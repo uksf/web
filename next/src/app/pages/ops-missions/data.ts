@@ -74,6 +74,7 @@ export function useCan() {
 
 type Counted = { isSuccess: boolean; isFetching: boolean; refetch: () => unknown };
 export const counted = (queries: Counted[]) => queries.every(query => query.isSuccess && !query.isFetching);
+export const countFailure = (queries: Counted[], failed: string) => queries.some(query => query.isFetching) ? 'Counting what this deletes.' : failed;
 export const recount = (queries: Counted[]) => { for (const query of queries) void query.refetch(); };
 
 export function errorText(error: unknown, fallback: string): string {

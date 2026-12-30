@@ -110,12 +110,11 @@ export function MissionsFilesPage() {
     const { usage } = fileUsage;
     const connectionId = useServersHub(() => reload(), reload);
     const requests = useFileRequests(connectionId);
-    const { track, running } = useRunning();
+    const { track, running, any } = useRunning();
     const [uploading, setUploading] = useState('');
     const [reports, setReports] = useState<MissionReport[]>([]);
     const [dragging, setDragging] = useState(false);
     const [deleting, setDeleting] = useState<MissionFile | null>(null);
-    const [busy, setBusy] = useState(false);
     const [mixed, setMixed] = useState<{ files: File[]; skipped: number } | null>(null);
     const [open, setOpen] = useState<string[]>([]);
     const phone = usePhone();
@@ -144,8 +143,9 @@ export function MissionsFilesPage() {
     };
     const confirmDelete = () => {
         if (!deleting) return;
-        setBusy(true);
-        requests.remove(deleting.path).then(() => { setDeleting(null); reload(); }, error => { setDeleting(null); fail(error); }).finally(() => setBusy(false));
+        const { path } = deleting;
+        const close = () => setDeleting(current => current?.path === path ? null : current);
+        void track(`delete:${path}`, requests.remove(path)).then(() => { close(); reload(); }, error => { close(); fail(error); });
     };
     const onSort = (sort: SortField) => setView({ sort, dir: view.sort === sort ? (view.dir === 'asc' ? 'desc' : 'asc') : sort === 'date' ? 'desc' : 'asc', page: 1 });
     const source = (view.archived ? archived.data : active.data) ?? [];
@@ -166,7 +166,8 @@ export function MissionsFilesPage() {
     const summary = using ? `${using.mission.title} uses this file` : 'This deletes the mission file from the server';
     const detail = using ? `It is scheduled for ${weekday(new Date(using.mission.scheduledTime))} and cannot launch without a mission file` : 'This cannot be undone';
     const dialog = deleting
-        ? <ConfirmDelete title={`Delete ${deleting.path}?`} summary={summary} detail={detail} action="Delete mission file" pending={busy} onCancel={() => setDeleting(null)} onConfirm={confirmDelete} />
+        ? <ConfirmDelete title={`Delete ${deleting.path}?`} summary={summary} detail={detail} action="Delete mission file"
+            pending={any('delete:')} spin={running(`delete:${deleting.path}`)} onCancel={() => setDeleting(null)} onConfirm={confirmDelete} />
         : null;
     const drop = (event: DragEvent) => { event.preventDefault(); setDragging(false); upload([...event.dataTransfer.files]); };
     const mixedText = mixed && mixedUploadMessage(mixed.files, mixed.skipped);

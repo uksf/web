@@ -61,15 +61,15 @@ export function IntelList({ pages, base, tag }: { pages: IntelPage[]; base: stri
         {tag ? <span className="tg">{tag}</span> : <Icon name="chevron_right" />}</Link>)}</div>;
 }
 
-export function ConfirmDelete({ title, summary, detail, names, action, pending, onCancel, onConfirm }:
+export function ConfirmDelete({ title, summary, detail, names, action, pending, spin, onCancel, onConfirm }:
     { title: string; summary: string; detail?: string; names?: string[]; action: string;
-    pending?: boolean; onCancel: () => void; onConfirm: () => void }) {
+    pending?: boolean; spin?: boolean; onCancel: () => void; onConfirm: () => void }) {
     useEffect(() => {
         const key = (event: KeyboardEvent) => { if (event.key === 'Escape') onCancel(); };
         document.addEventListener('keydown', key);
         return () => document.removeEventListener('keydown', key);
     }, [onCancel]);
     return <><div className="ovl" data-testid="scrim" onClick={onCancel} />
-        <DeleteDialog title={title} summary={summary} detail={detail} names={names} action={action} busy={pending}
+        <DeleteDialog title={title} summary={summary} detail={detail} names={names} action={action} busy={pending} spin={spin}
         onCancel={onCancel} onConfirm={onConfirm} /></>;
 }
