@@ -63,31 +63,49 @@ for (const displayName of [long, 'SqnLdr.Montgomerywellington-Featherstonehaugh.
     expect(await label.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
 });
 
-const headerParts = ['.img-logo', '.app-brand .t', '.qtag .qmi', '.qtag span', '.app-update', '.bell', '.app-profile > button'];
+const compound = 'SqnLdr.Montgomerywellington-Featherstonehaugh.J';
+const headerParts = ['.img-logo', '.app-brand .t', '.qtag .qmi', '.qtag span', '.app-update', 'a.btn', 'a.btn + a.btn', '.bell', '.app-profile > button'];
+const visitors = [
+    { who: 'a guest', role: 'guest', fields: {}, viewing: false, shown: ['a.btn', 'a.btn + a.btn'] },
+    { who: 'an applicant', role: 'applicant', fields: {}, viewing: false, shown: ['a.btn', '.bell', '.app-profile > button'] },
+    { who: 'a member', role: 'member', fields: {}, viewing: false, shown: ['.bell', '.app-profile > button'] },
+    { who: 'an admin viewing as an applicant', role: 'applicant', fields: {}, viewing: true, shown: ['.qtag .qmi', '.qtag span', '.bell', '.app-profile > button'] },
+    { who: 'an admin viewing as a member', role: 'member', fields: {}, viewing: true, shown: ['.qtag .qmi', '.qtag span', '.bell', '.app-profile > button'] },
+    { who: `an admin viewing as ${long}`, role: 'member', fields: { displayName: long }, viewing: true, shown: ['.qtag .qmi', '.qtag span', '.bell', '.app-profile > button'] },
+    { who: `an admin viewing as ${compound}`, role: 'member', fields: { displayName: compound }, viewing: true, shown: ['.qtag .qmi', '.qtag span', '.bell', '.app-profile > button'] },
+] as const;
 
-for (const width of [320, 359, 360, 390, 639, 640, 1440]) {
-    for (const displayName of ['SqnLdr.Hartley.J', long, 'SqnLdr.Montgomerywellington-Featherstonehaugh.J']) {
+for (const width of [320, 359, 360, 375, 390, 639, 640, 1440]) {
+    for (const { who, role, fields, viewing, shown } of visitors) {
         for (const update of [false, true]) {
-            test(`viewing as ${displayName} fits the header at ${width}px${update ? ' with an update waiting' : ''}`, async ({ page }) => {
+            test(`the header fits ${who} at ${width}px${update ? ' with an update waiting' : ''}`, async ({ page }) => {
                 await page.setViewportSize({ width, height: 844 });
-                const { hubs } = await mockApi(page, { role: 'member', claims: { impersonator: 'admin-1' }, extra: [withAccount({ displayName })] });
+                const account = role === 'guest' ? [] : [http.get(`${apiUrl}/accounts`, () => HttpResponse.json({ ...accounts[role], ...fields }))];
+                const { hubs } = await mockApi(page, { role, claims: viewing ? { impersonator: 'admin-1' } : {}, extra: account });
                 await page.goto('/home');
-                const profile = page.getByRole('button', { name: 'Profile menu' });
-                await expect(profile).toBeVisible();
+                const header = page.getByTestId('header');
+                await expect(header.locator(role === 'guest' ? 'a.btn' : '.app-profile > button').first()).toBeVisible();
                 if (update) {
                     await expect.poll(() => hubs.connected('utility')).toBe(true);
                     hubs.send('utility', 'ReceiveFrontendUpdate', '13');
                     await expect(page.getByRole('button', { name: 'New version' })).toBeVisible();
                 }
-                const parts = await page.getByTestId('header').evaluate((header, selectors) => selectors.flatMap(selector => {
-                    const box = header.querySelector(selector)?.getBoundingClientRect();
-                    return box && box.width > 0 ? [{ selector, left: box.left, right: box.right, width: box.width }] : [];
+                const parts = await header.evaluate((node, selectors) => selectors.flatMap(selector => {
+                    const part = node.querySelector(selector);
+                    if (!part) return [];
+                    const box = part.getBoundingClientRect();
+                    const painted = box.width > 0 && box.top < part.parentElement!.getBoundingClientRect().bottom;
+                    return painted ? [{ selector, left: box.left, right: box.right, width: box.width }] : [];
                 }), headerParts);
-                expect(parts.map(part => part.selector)).toEqual(expect.arrayContaining(['.img-logo', '.qtag .qmi', '.bell', '.app-profile > button']));
+                expect(parts.map(part => part.selector)).toEqual(expect.arrayContaining(['.img-logo', ...shown, ...(update ? ['.app-update'] : [])]));
                 for (const [index, part] of parts.entries()) expect(part.right, `${part.selector} against ${parts[index + 1]?.selector ?? 'the edge'}`).toBeLessThanOrEqual((parts[index + 1]?.left ?? width) + 0.5);
-                expect(parts.find(part => part.selector === '.qtag span')?.width).toBeGreaterThan(40);
-                await profile.click();
-                await expect(page.getByRole('menu').locator('b')).toHaveText(displayName);
+                if (viewing) expect(parts.find(part => part.selector === '.qtag span')?.width).toBeGreaterThan(40);
+                if (width === 390 && !update && role !== 'guest' && !viewing) expect(parts.map(part => part.selector)).toContain('.app-brand .t');
+                if (process.env.ICON_SHOTS) await header.screenshot({ path: `${process.env.ICON_SHOTS}/h-${width}-${visitors.findIndex(visitor => visitor.who === who)}-${Number(update)}.png` });
+                if (viewing) {
+                    await page.getByRole('button', { name: 'Profile menu' }).click();
+                    await expect(page.getByRole('menu').locator('b')).toHaveText(String({ ...accounts[role], ...fields }.displayName));
+                }
             });
         }
     }

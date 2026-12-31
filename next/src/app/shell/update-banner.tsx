@@ -26,5 +26,5 @@ export function useNewVersion(): boolean {
 export function UpdateBanner({ compact }: { compact: boolean }) {
     const newVersion = useNewVersion();
     if (!newVersion) return null;
-    return <button type="button" aria-label="New version" className={compact ? 'qb p sm app-update compact' : 'qb p sm app-update'} title="Click to update to latest version" onClick={() => window.location.reload()}><i className="qmi">system_update</i><span>New version</span></button>;
+    return <button type="button" aria-label="New version" className={compact ? 'qb p sm app-update compact' : 'qb p sm app-update'} title="Click to update to latest version" onClick={() => window.location.reload()}><i className="qmi">system_update</i>{compact ? null : 'New version'}</button>;
 }

@@ -93,6 +93,7 @@ test('editing a variable keeps its row height and stays inside the panel', async
     await page.goto('/admin/variables');
     const row = page.locator('.lt .vr').first();
     await expect(row).toBeVisible();
+    await expect(page.locator('.sk')).toHaveCount(0);
     const before = await height(row);
     await row.getByRole('button', { name: /Edit/ }).click();
     const input = row.getByRole('textbox');

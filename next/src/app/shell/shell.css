@@ -37,10 +37,11 @@ a { text-decoration: none; color: inherit; }
 .vh-h .app-brand .t { overflow: hidden; text-overflow: ellipsis; }
 .vh-h .img-logo { display: inline-block; width: 36px; height: 36px; background-size: contain; background-repeat: no-repeat; background-position: center; flex: none; }
 .vp-h .img-logo { display: inline-block; width: 30px; height: 30px; background-size: contain; background-repeat: no-repeat; background-position: center; flex: none; }
-.vh-h .app-brand { min-width: 36px; }
-.vp-h .app-brand { gap: 8px; flex: none; }
-.vp-h:has(.qtag):has(.app-update) :is(.app-brand .t, .app-update span) { display: none; }
-@media (max-width: 359px) { .vp-h:has(.qtag, .app-update) .app-brand .t { display: none; } }
+.vh-h .app-brand { min-width: 36px; flex-shrink: 1000; }
+.vp-h .app-brand { gap: 8px; flex: 0 1000 auto; min-width: 30px; height: 30px; flex-wrap: wrap; overflow: hidden; }
+.vp-h .app-brand .t { line-height: 30px; }
+.vp-h :is(.btn, .app-update, .app-bell, .app-profile) { flex: none; }
+.vp-h:has(.qtag) .btn { display: none; }
 .app-shell .vh-h, .app-shell .vp-h { flex: none; z-index: 7; position: relative; }
 .app-shell .vh-h { min-width: 0; }
 @media (max-width: 1023px) { .app-shell .vh-h { padding: 0 16px; gap: 10px; } }
@@ -92,7 +93,8 @@ a { text-decoration: none; color: inherit; }
 .app-shell .qmn .qmi { font-size: 20px; color: var(--dust); }
 .app-shell .qtag .qmi { font-size: 15px; }
 .app-update .qmi { font-size: 16px; }
-.app-update.compact { height: 30px; padding: 0 10px; margin-right: 4px; font-size: 12px; }
+.app-update.compact { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 10px; }
+.app-update.compact .qmi { font-size: 22px; }
 .vh-h .app-update { margin-right: 6px; }
 
 .app-shell .tb { position: fixed; z-index: 6; }
