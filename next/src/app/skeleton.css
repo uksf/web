@@ -42,6 +42,7 @@
     box-shadow: none !important;
     animation: sk-sweep 1.8s linear infinite;
 }
+.sk .dmn i { background: none !important; }
 .sk .gd { background: #2c2822 !important; border-color: transparent !important; }
 .sk .mi, .sk img, .sk svg, .sk canvas { visibility: hidden; }
 @keyframes sk-sweep { from { background-position: 200vw 0; } to { background-position: 0 0; } }

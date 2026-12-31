@@ -1,5 +1,4 @@
 import { createContext, useContext, type ReactNode } from 'react';
-import './skeleton.css';
 
 const SkeletonContext = createContext(false);
 

@@ -5,6 +5,7 @@ import { CrestLoader } from '../ui/crest-loader';
 import { RetryButton } from '../ui/retry-button';
 import { Skeleton, SkeletonOf, type SkeletonShape } from './skeleton';
 import './states.css';
+import './skeleton.css';
 
 export function PageLoading({ label = 'Loading', shape = 'list' }: { label?: string; shape?: SkeletonShape }) {
     return <SkeletonOf shape={shape} label={label} />;
