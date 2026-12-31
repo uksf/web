@@ -1,3 +1,5 @@
+import { words } from '../../skeleton';
+
 export type ServiceRecordEntry = { occurence: string; notes?: string | null; timestamp: string };
 export type AccountSettings = { notificationsEmail: boolean; notificationsTeamspeak: boolean; sr1Enabled: boolean };
 export type ProfileAccount = {
@@ -28,6 +30,11 @@ export type DischargeCollection = { accountId: string; discharges: Discharge[]; 
 export type Rank = { name: string; abbreviation: string };
 
 export const membership = { unconfirmed: 0, confirmed: 1, member: 2, discharged: 3 } as const;
+
+export const sampleAccount: ProfileAccount = {
+    id: '', membershipState: membership.member, displayName: words(14), firstname: words(6), lastname: words(8), email: words(18), nation: '', rank: words(8), unitAssignment: words(12), roleAssignment: words(10), serviceRecord: [],
+    settings: { notificationsEmail: false, notificationsTeamspeak: false, sr1Enabled: false }
+};
 
 
 const london = 'Europe/London';

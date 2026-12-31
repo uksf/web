@@ -1,3 +1,4 @@
+import { SkeletonOf } from '../../skeleton';
 import { RetryButton } from '../../../ui/retry-button';
 import { BusyButton } from '../../../ui/busy-button';
 import { useState } from 'react';
@@ -23,7 +24,7 @@ export function Comments({ threadId, comments, failed, onRetry }: { threadId: st
     const [busy, setBusy] = useState(false);
     if (!threadId) {
         if (failed && onRetry) return <CommentFailure onRetry={onRetry} />;
-        return <span className="emp3">Loading comments</span>;
+        return <SkeletonOf shape="lines" label="Loading comments" />;
     }
     if (comments.thread.isError && !comments.thread.isFetching) return <CommentFailure onRetry={() => comments.thread.refetch()} />;
     const list = comments.thread.data?.comments;
@@ -40,7 +41,7 @@ export function Comments({ threadId, comments, failed, onRetry }: { threadId: st
             .catch((error: { error?: string }) => messages.failed(error.error ?? 'Comment was not deleted'));
     };
     return <>
-                <div className="cms">{!list ? <span className="emp3">Loading comments</span> : list.length === 0 ? <span className="emp3">No comments yet</span> : list.map(comment => <div className="cm" key={comment.id}>
+                <div className="cms">{!list ? <SkeletonOf shape="lines" label="Loading comments" /> : list.length === 0 ? <span className="emp3">No comments yet</span> : list.map(comment => <div className="cm" key={comment.id}>
             <span className="avs">{initials(commentAuthorName(comment.displayName))}</span><div><div className="cmh"><b>{commentAuthorName(comment.displayName)}</b>
             <span title={new Date(comment.timestamp).toLocaleString()}>{timeAgo(comment.timestamp)}</span></div><p>{comment.content}</p>
             </div>{comment.author === account?.id ? <BusyButton busy={comments.removing(comment.id)} type="button" className="ib sm icb" aria-label="Delete comment" title="Delete" onClick={() => remove(comment)}><i className="mi">delete</i>

@@ -129,7 +129,7 @@ export function ReleasesPage() {
         ) : null;
     return (
         <ModpackFrame actions={tabletAction} detail={detailHeader}>
-            <QueryView query={query} failed="Releases did not load">
+            <QueryView shape="split" query={query} failed="Releases did not load">
                 {() =>
                     phone ? (
                         selected ? (

@@ -80,7 +80,7 @@ export function DocsPage() {
             .finally(() => { setDeleting(current => current?.path === target.path ? null : current); reload(); });
     };
     const toggle = (id: string) => setExpanded(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
-        const tree = folders.isPending ? <PageLoading panel label="Loading docs" /> : folders.isError ? <PageFailed title="Docs did not load" onRetry={() => refetch(foldersPath)} /> : <DocTree folders={all} selected={{ folder,
+        const tree = folders.isPending ? <PageLoading shape="lines" label="Loading docs" /> : folders.isError ? <PageFailed title="Docs did not load" onRetry={() => refetch(foldersPath)} /> : <DocTree folders={all} selected={{ folder,
         document: documentId }} expanded={expanded} onToggle={toggle} actions={actions} className={phone ? 'ptree' : undefined} />;
     const createRoot = () => setDialog({ kind: 'folder', parent: rootFolder });
     const view = metadata.data ? <DocView key={metadata.data.id} metadata={metadata.data} crumb={crumbOf(all, metadata.data)} toc={treeHidden && !phone} /> : null;
@@ -103,7 +103,7 @@ export function DocsPage() {
                         : <aside className="tr"><div className="trh"><Link className="ib icb lg" to="/information" aria-label="Back to Information"><i className="mi">arrow_back</i></Link><span className="k2">Docs</span><span className="f" />
                 <button type="button" className="ib icb lg" aria-label="Create new folder" title="Create new folder" onClick={createRoot}><i className="mi">create_new_folder</i></button>
                 <button type="button" className="ib icb lg" aria-label="Hide docs" title="Hide docs" onClick={() => setTreeHidden(true)}><i className="mi">first_page</i></button></div>{tree}</aside>}
-                <div className="rd">{view ?? (metadata.isPending && folder && documentId ? <PageLoading label="Loading document" /> : <div className="rc"><div className="emp" data-state="empty">
+                <div className="rd">{view ?? (metadata.isPending && folder && documentId ? <PageLoading shape="lines" label="Loading document" /> : <div className="rc"><div className="emp" data-state="empty">
             <i className="mi">menu_book</i><b>Select a document from the left</b></div></div>)}</div>
         {overlays}
     </div>;

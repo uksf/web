@@ -11,7 +11,7 @@ import { CommandHeader } from './request-bits';
 import { RequestCard, type Decide } from './request-card';
 import { PhoneRequests } from './request-rows';
 import { HistorySheet, RequestSheet } from './request-sheet';
-import { useRequests, type HistoryItem, type RequestItem } from './requests-data';
+import { sampleRequests, useRequests, type HistoryItem, type RequestItem } from './requests-data';
 import './cmd-requests.css';
 
 function useDecide() {
@@ -54,7 +54,7 @@ export function RequestsPage() {
     const cards = (items: RequestItem[]) => items.map(item => <RequestCard key={item.data.id} request={item} accountId={accountId} busy={busy} decision={decisionOn(item)} onDecide={decide} />);
     return <div className={`app-cmdreq${phone ? ' phone' : ''}`} data-testid="command-requests">
         <CommandHeader />
-        <QueryView query={query} failed="Requests failed to load">{data => phone
+        <QueryView query={query} failed="Requests failed to load" sample={sampleRequests}>{data => phone
             ? <div className="pq"><button type="button" className="gd new" onClick={() => setCreating(true)}><i className="mi" aria-hidden="true">add</i>New request</button>
                 <PhoneRequests title="Waiting on you" empty="Nothing is waiting on you" items={data.myRequests} onOpen={item => setOpen(item.data.id)} />
                 <PhoneRequests title="Other requests" empty="No other requests" items={data.otherRequests} onOpen={item => setOpen(item.data.id)} />

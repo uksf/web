@@ -1,3 +1,4 @@
+import { Skeleton, words } from '../../skeleton';
 import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -46,7 +47,8 @@ export function DecisionButtons({ application, busy, deciding, onState, onConfir
 
 export function RecruiterSelect({ application, busy, phone, onAssign }: { application: DetailedApplication; busy: boolean; phone?: boolean; onAssign: (id: string) => void }) {
     const recruiters = useApiQuery<Recruiter[]>(paths.recruiters);
-    if (recruiters.isPending || recruiters.isError) return <QueryNotice name="recruiters" pending={recruiters.isPending} error={recruiters.isError} retry={() => recruiters.refetch()} />;
+    if (recruiters.isPending) return <Skeleton label="Loading recruiters"><span>{words(18)}</span></Skeleton>;
+    if (recruiters.isError) return <QueryNotice name="recruiters" pending={false} error={recruiters.isError} retry={() => recruiters.refetch()} />;
     const active = (recruiters.data ?? []).filter(item => item.active).map(item => ({ value: item.id, label: item.name }));
     const options = active.some(item => item.value === application.recruiterId) ? active : [{ value: application.recruiterId, label: application.recruiter }, ...active];
     const change = (value: string) => { if (!busy && value !== application.recruiterId) onAssign(value); };

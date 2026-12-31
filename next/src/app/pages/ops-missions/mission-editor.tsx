@@ -68,7 +68,7 @@ function MissionForm({ place, mission }: { place: { campaignId: string; operatio
         const request = mission ? send('PUT', `/campaigns/${campaignId}/operations/${operationId}/missions/${mission.id}`, body) : send('POST', `/campaigns/${campaignId}/operations/${operationId}/missions`, body);
         request.then(() => navigate(back), error => setFailed(errorText(error, 'Save failed')));
     };
-    const choicesState = queryState([serverQuery, fileQuery], 'Mission editor choices failed to load');
+    const choicesState = queryState([serverQuery, fileQuery], 'Mission editor choices failed to load', undefined, 'form');
     if (choicesState) return <Body>{choicesState}</Body>;
     return <Body flat>
         <Pickers place={{ campaignId, operationId, missionId: mission?.id }} missionLabel={mission ? undefined : 'New mission'} />
@@ -114,7 +114,7 @@ export function EditMissionPage({ warno = false }: { warno?: boolean }) {
     const missions = useMissions(campaignId, operationId);
     const status = queryState([mission], 'Mission failed to load',
         { title: 'Mission not found', detail: 'The mission may have been deleted, or the link is wrong',
-        back: { label: 'Back to the operation', to: operationPath(campaignId, operationId) } });
+        back: { label: 'Back to the operation', to: operationPath(campaignId, operationId) } }, 'form');
     if (status || !mission.data) return <OpsLayout tab="Campaigns" variant="c4" status={status} />;
     if (!can.command) {
         if (warno) return <OpsLayout tab="Campaigns" variant="c5"><ReadWarno place={{ campaignId, operationId, missionId }} dto={mission.data} next={nextMission(missions.data ?? [])} /></OpsLayout>;

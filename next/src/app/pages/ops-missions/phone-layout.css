@@ -56,9 +56,12 @@
     #ops-root.opc.ops-app .gallery-dots button { width: 7px; height: 7px; border-radius: 4px; background: var(--quiet); }
     #ops-root.opc.ops-app .gallery-dots button[aria-current] { width: 16px; background: var(--brass); }
     #ops-root.opc.ops-app .cq .oc, #ops-root.opc.ops-app .cq .mc { padding: 14px; }
+    #ops-root.opc.ops-app .ehead { flex-wrap: wrap; }
+    #ops-root.opc.ops-app .ehead .k2 { flex: 1 0 100%; }
     #ops-root.opc.ops-app .ef.g2 { grid-template-columns: minmax(0, 1fr); }
     #ops-root.opc.ops-app .ef.g3 { grid-template-columns: minmax(0, 1fr) 96px; }
-    #ops-root.opc.ops-app .ef.g3 > :first-child { grid-column: 1 / -1; }
+    #ops-root.opc.ops-app .ef.g3c { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #ops-root.opc.ops-app .ef:is(.g3, .g3c) > :first-child { grid-column: 1 / -1; }
     #ops-root.opc.ops-app .trd > :is(.sec2, .wd, .ilist) { width: 100%; max-width: 100%; }
     #ops-root.opc.ops-app .wd { min-width: 0; overflow-x: auto; }
 }

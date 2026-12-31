@@ -1,3 +1,4 @@
+import { SkeletonOf } from '../../skeleton';
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
@@ -22,7 +23,7 @@ function RecentDocs() {
     const query = useFolders();
     const documents = recentDocuments(query.data ?? []);
     return <section className="pn hp" aria-label="Recently updated docs"><div className="hh"><span className="k2">Recently updated docs</span><Link to="/information/docs" className="lk">All docs</Link></div>
-        {query.isPending ? <div className="rr"><span>Loading docs</span></div> : query.isError ? <div className="rr"><span>Docs did not load</span></div> : documents.length === 0 ? <div className="rr"><span>No docs yet</span></div>
+        {query.isPending ? <SkeletonOf shape="lines" label="Loading docs" /> : query.isError ? <div className="rr"><span>Docs did not load</span></div> : documents.length === 0 ? <div className="rr"><span>No docs yet</span></div>
                         : documents.map(document => <Link to={`/information/docs?folder=${document.folder}&document=${document.id}`} className="lrow s74 rr" key={document.id}><i className="mi">description</i><div>
                 <b>{document.name}</b><span>{document.folderName}</span></div><em>{timeAgo(document.lastUpdated)}</em></Link>)}
     </section>;
@@ -32,7 +33,7 @@ function YourBoards() {
     const query = useBoards();
     const boards = (query.data ?? []).slice(0, 5);
     return <section className="pn hp" aria-label="Your boards"><div className="hh"><span className="k2">Your boards</span><Link to="/information/boards" className="lk">All boards</Link></div>
-                {query.isPending ? <div className="rr"><span>Loading boards</span></div> : query.isError ? <div className="rr"><span>Boards did not load</span></div> : boards.length === 0 ? <div className="rr">
+                {query.isPending ? <SkeletonOf shape="lines" label="Loading boards" /> : query.isError ? <div className="rr"><span>Boards did not load</span></div> : boards.length === 0 ? <div className="rr">
             <span>No boards available</span></div>
                         : boards.map(board => <Link to={`/information/boards/${board.id}`} className="lrow s74 rr" key={board.id}><i className="dot" style={{ background: board.color } as CSSProperties} /><div><b>{board.name}</b>
                 <span>{`${board.memberCount} members`}</span></div><i className="mi">chevron_right</i></Link>)}

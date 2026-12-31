@@ -76,7 +76,7 @@ export function BoardPage() {
         setParams(previous => { const next = new URLSearchParams(previous); next.delete('card'); return next; });
     };
 
-    if (query.isPending) return <div className="info info-board"><PageLoading label="Loading board" /></div>;
+    if (query.isPending) return <div className="info info-board"><PageLoading shape="board" label="Loading board" /></div>;
     const status = query.error?.statusCode;
     if (!query.data || (status && status < 500)) {
         if (status === 403) return <div className="info info-board"><section className="emp board-denied" role="alert"><i className="mi">lock</i><b>You don't have access to this board</b>

@@ -135,7 +135,7 @@ function BuildsPage({ kind }: { kind: BuildsKind }) {
         phone && selected ? (
             <Back to={backToList} label={kind === 'dev' ? 'Back to dev builds' : 'Back to RC builds'} title={title(kind, selected, true)} status={<StatusPill build={selected} />} />
         ) : undefined;
-    const headerAction = canCreate && !phone && (tablet || !builds.length) && !logOpen ? newButton : null;
+    const headerAction = canCreate && !phone && (tablet || (query.data && !builds.length)) && !logOpen ? newButton : null;
     const empty =
         kind === 'dev' ? (
             <Empty icon="construction" title="No dev builds yet" detail={canCreate ? 'Start one with New build' : undefined} />
@@ -202,7 +202,7 @@ function BuildsPage({ kind }: { kind: BuildsKind }) {
     };
     return (
         <ModpackFrame actions={headerAction} detail={logOpen ? <></> : phoneDetail}>
-            <QueryView query={query} failed={kind === 'dev' ? 'Dev builds did not load' : 'RC builds did not load'}>
+            <QueryView shape="split" query={query} failed={kind === 'dev' ? 'Dev builds did not load' : 'RC builds did not load'}>
                 {body}
             </QueryView>
             {creating ? (

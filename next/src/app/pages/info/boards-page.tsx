@@ -5,6 +5,7 @@ import type { ApiError } from '../../../core/api';
 import { useRunning } from '../../../ui/use-running';
 import { useCore } from '../../core-context';
 import { useApiMutation } from '../../query';
+import { rows, words } from '../../skeleton';
 import { QueryView } from '../../states';
 import { BoardDialog } from './board-dialog';
 import { useBoards, type BoardListItem } from './info-api';
@@ -23,6 +24,8 @@ function BoardTile({ board, admin, onSettings, onDelete }: { board: BoardListIte
     </div>;
 }
 
+const sampleBoards: BoardListItem[] = rows(6, index => ({ id: String(index), name: words(12, index), color: '#2c2822', memberCount: 1 }));
+
 export function BoardsPage() {
     const query = useBoards();
     const { permissions } = useAuthState();
@@ -40,7 +43,7 @@ export function BoardsPage() {
     return <div className="info info-boards" data-testid="boards">
                 <div className="ph"><div><h1>Boards</h1><div className="sub">Task boards you can see. Open one to add or move cards</div></div>
             <span className="f" />{admin ? <button type="button" className="gd" onClick={() => setDialog({ mode: 'create' })}><i className="mi">add</i>Create board</button> : null}</div>
-        <QueryView query={query} failed="Boards did not load">{boards => boards.length === 0
+        <QueryView query={query} failed="Boards did not load" sample={sampleBoards}>{boards => boards.length === 0
             ? <div className="pn emp" data-state="empty"><i className="mi">view_kanban</i><b>No boards available</b></div>
             : <div className="bgr">{boards.map(board => <BoardTile key={board.id} board={board} admin={admin} onSettings={() => setDialog({ mode: 'edit', id: board.id })} onDelete={() => setDeleting(board)} />)}</div>}</QueryView>
         {dialog ? <BoardDialog boardId={dialog.mode === 'edit' ? dialog.id : null} onClose={() => setDialog(null)} onSaved={() => setDialog(null)} /> : null}

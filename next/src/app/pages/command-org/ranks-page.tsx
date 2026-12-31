@@ -3,6 +3,7 @@ import { Fragment, useState } from 'react';
 import { useCore } from '../../core-context';
 import { isApiError, useApiMutation, useApiQuery, useSetApiData } from '../../query';
 import { usePhone } from '../../shell/use-phone';
+import { rows, words } from '../../skeleton';
 import { QueryView } from '../../states';
 import { CommandFrame } from './command-frame';
 import { ConfirmDialog, holdersSummary } from './confirm-dialog';
@@ -17,9 +18,11 @@ type Form = { mode: 'add' } | { mode: 'insert'; index: number } | { mode: 'edit'
 
 const slotOf = (form: Form) => form.mode === 'edit' ? form.rank.id : form.mode === 'insert' ? `insert:${form.index}` : 'add';
 
+const sampleRanks: Rank[] = rows(12, index => ({ id: String(index), name: words(12, index), abbreviation: words(4, index), teamspeakGroup: '000', discordRoleId: words(18), order: index }));
+
 export function RanksPage() {
     const query = useApiQuery<Rank[]>('/ranks');
-    return <CommandFrame><QueryView query={query} failed="Ranks did not load">{ranks => <Ranks ranks={ranks} />}</QueryView></CommandFrame>;
+    return <CommandFrame><QueryView query={query} failed="Ranks did not load" sample={sampleRanks}>{ranks => <Ranks ranks={ranks} />}</QueryView></CommandFrame>;
 }
 
 function draftOf(rank: Rank): RankDraft {

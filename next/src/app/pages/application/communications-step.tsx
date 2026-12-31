@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../core/auth-context';
-import { PageLoading } from '../../states';
+import { PageChecking } from '../../states';
 import { useCore } from '../../core-context';
 import { connectionDone, connectionFailed, useRetry } from '../../messages';
 import { startSteamConnection } from '../../steam-connection';
@@ -77,7 +77,7 @@ export function CommunicationsStep({ account, pending, setConfirmation }: { acco
     const head = pending || !platform ? { step: 'Step 4 of 5', next: 'Next: Steam', bar: '70%', title: 'Communications' } : heads[platform];
     return <div className="fc">
         <StepHead {...head} lead={lead} />
-        {pending || !platform ? <PageLoading panel label="Checking your TeamSpeak, Discord and Steam links" />
+        {pending || !platform ? <PageChecking label="Checking your TeamSpeak, Discord and Steam links" />
             : platform === 'teamspeak' ? <TeamspeakConnect account={account} onConnected={() => void auth.refresh()} />
                 : <ConnectPlatform platform={platform} onConnect={() => connect(platform)} />}
         <Help />

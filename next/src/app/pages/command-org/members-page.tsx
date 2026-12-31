@@ -64,7 +64,7 @@ function Members({ state, path, query }: { state: ReturnType<typeof useMembersSt
     </>;
     if (phone) return <div className="m6 mFp" data-testid="members">
         <div className="m6tb">{searchBox}{hint}{views}<button type="button" className={`ib gb${grouped ? ' sel2' : ''} icb lg`} aria-label={grouped ? 'Ungroup' : 'Group by unit'} onClick={toggleGroup}><i className="mi">account_tree</i></button>{grouped ? collapse : null}</div>
-        <QueryView query={query} failed="Members did not load">{() => <>{listPanel}{grouped ? null : pager}</>}</QueryView>
+        <QueryView query={query} failed="Members did not load" shape="split">{() => <>{listPanel}{grouped ? null : pager}</>}</QueryView>
         {overlays}
     </div>;
     return <div className="m6" data-testid="members">
@@ -77,7 +77,7 @@ function Members({ state, path, query }: { state: ReturnType<typeof useMembersSt
             {grouped ? collapse : pager}
         </div>
         {hint}
-        <QueryView query={query} failed="Members did not load">{() => <div className="m6split">{tablet ? picker : listPanel}{current ? <div className="pn m6sp mFd" data-testid="member-detail">{detail(current)}</div> : null}</div>}</QueryView>
+        <QueryView query={query} failed="Members did not load" shape="split">{() => <div className="m6split">{tablet ? picker : listPanel}{current ? <div className="pn m6sp mFd" data-testid="member-detail">{detail(current)}</div> : null}</div>}</QueryView>
         {overlays}
     </div>;
 }

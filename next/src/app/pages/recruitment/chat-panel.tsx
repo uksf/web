@@ -1,3 +1,4 @@
+import { SkeletonOf } from '../../skeleton';
 import { BusyButton } from '../../../ui/busy-button';
 import { type FormEvent, type KeyboardEvent, useState } from 'react';
 import { useAuthState } from '../../../core/auth-context';
@@ -36,7 +37,7 @@ export function CommentThread({ id, hint, placeholder }: { id: string; hint: str
     return <>
         <span className="rvn"><i className="mi" aria-hidden="true">visibility</i>{hint}</span>
         <div className="rvm" data-testid="comments">
-            {thread.isPending ? <span className="rvn">Loading messages</span> : thread.isError ? <span className="rvn">Messages failed to load</span> : !comments.length ? <span className="rvn">No messages yet</span> : null}
+            {thread.isPending ? <SkeletonOf shape="lines" label="Loading messages" /> : thread.isError ? <span className="rvn">Messages failed to load</span> : !comments.length ? <span className="rvn">No messages yet</span> : null}
             {comments.map(comment => <div className="m" key={comment.id}>
                 <b>{commentAuthorName(comment.displayName)}</b><em title={new Date(comment.timestamp).toLocaleString('en-GB')}>{timeAgo(comment.timestamp)}</em>
                 {comment.author === account?.id ? <BusyButton busy={removing(comment.id)} type="button" className="rvdel mi icb" aria-label="Delete message" onClick={() => void remove(comment.id)} data-tip="Delete">delete</BusyButton> : null}

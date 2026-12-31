@@ -53,7 +53,7 @@ export function TrainingCard({ accountId }: { accountId: string }) {
     return <section className="pn rs" aria-labelledby="training-title">
         <h2 id="training-title">Training and qualifications{pending || failed ? null : <em className="cnt">{`${count} held`}</em>}</h2>
         {failed ? <PageFailed title="Training did not load" onRetry={() => Promise.all([held.refetch(), catalogue.refetch(), categories.refetch()])} />
-            : pending ? <PageLoading panel label="Loading training" />
+            : pending ? <PageLoading shape="lines" label="Loading training" />
                 : ids.length && groups.length ? <div className="tgs">{groups.map(item => <div className="tg" key={item.name}>
                     <div className="tgl"><span>{item.name}</span><em>{`${item.held}/${item.total}`}</em></div>
                     {item.ladder
@@ -61,7 +61,7 @@ export function TrainingCard({ accountId }: { accountId: string }) {
                         : <div className="chw">{item.items.map(step => <span className="tch" key={step.label}>{step.label}</span>)}</div>}
                 </div>)}</div>
                     : <p className="emp">No training recorded</p>}
-        <QueryView query={qualifications} failed="Qualifications did not load">{data => {
+        <QueryView query={qualifications} failed="Qualifications did not load" shape="lines">{data => {
             const names = [data.medic ? 'Medic' : null, data.engineer ? 'Engineer' : null].filter(Boolean);
             return names.length ? <div className="qrow"><span className="ql">Qualifications</span><div className="chw">{names.map(name => <span className="tch" key={name}>{name}</span>)}</div></div> : null;
         }}</QueryView>

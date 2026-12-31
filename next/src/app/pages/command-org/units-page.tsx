@@ -5,6 +5,7 @@ import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
 import { apiKey, settleAccountWrite, useApiMutation, useApiQuery } from '../../query';
 import { usePhone } from '../../shell/use-phone';
+import { rows, words } from '../../skeleton';
 import { PageFailed, PageLoading, QueryView } from '../../states';
 import { CommandFrame } from './command-frame';
 import { ConfirmDialog } from './confirm-dialog';
@@ -17,11 +18,15 @@ import { UnitTreeView } from './unit-tree-view';
 
 const tabs = [['combat', 'Combat', 'combatNodes'], ['auxiliary', 'Auxiliary', 'auxiliaryNodes'], ['secondary', 'Secondary', 'secondaryNodes']] as const;
 
+const sampleNodes = rows(10, index => ({ id: String(index), name: words(12, index), children: [] }));
+const sampleTree: UnitTree = { combatNodes: sampleNodes, auxiliaryNodes: sampleNodes, secondaryNodes: sampleNodes };
+const sampleUnits: Unit[] = [{ id: '', name: '', shortname: '', branch: 0, parent: '', callsign: '', icon: '', teamspeakGroup: '', discordRoleId: '', preferShortname: false }];
+
 export function UnitsPage() {
     const tree = useApiQuery<UnitTree>('/units/tree');
     const all = useApiQuery<Unit[]>('/units');
-    return <CommandFrame><QueryView query={tree} failed="Units did not load">{data =>
-        <QueryView query={all} failed="Unit list did not load">{units => units.length
+    return <CommandFrame><QueryView query={tree} failed="Units did not load" sample={sampleTree}>{data =>
+        <QueryView query={all} failed="Unit list did not load" sample={sampleUnits}>{units => units.length
             ? <Units tree={data} units={units} refetch={() => { void tree.refetch(); void all.refetch(); }} />
             : <PageFailed title="No units are available" detail="The unit list is empty" onRetry={() => all.refetch()} />}
         </QueryView>}
@@ -103,7 +108,7 @@ function Units({ tree, units, refetch }: { tree: UnitTree; units: Unit[]; refetc
     const path = flat.find(unit => unit.node.id === selectedId)?.path ?? [];
     const editor = () => {
         if (creating) return <UnitEditor key={`new-${tab[0]}`} initial={newDraft} units={units} path={[]} pending={pending} saving={saving} phone={phone} onSubmit={submit} onCancel={close} onDelete={close} />;
-        if (!unit && !detail.isError) return <div className="pn u7p"><PageLoading panel /></div>;
+        if (!unit && !detail.isError) return <div className="pn u7p"><PageLoading shape="lines" /></div>;
         if (!unit) return <div className="pn u7p"><PageFailed title="That unit did not load" onRetry={() => detail.refetch()} /></div>;
         return <UnitEditor key={unit.id} initial={draftOf(unit)} units={units} editing={unit} path={path} pending={pending} saving={saving} phone={phone} onSubmit={submit} onCancel={close} onDelete={() => setDeleting(unit)} />;
     };

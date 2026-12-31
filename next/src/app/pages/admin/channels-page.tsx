@@ -4,6 +4,7 @@ import { Select } from '../../../ui/select';
 import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
 import { useApiQuery, useSetApiData } from '../../query';
+import { rows, words } from '../../skeleton';
 import { QueryView } from '../../states';
 import { AdminPage, useLayout } from './admin-layout';
 import { messages, type Block } from './channel-markup';
@@ -84,7 +85,9 @@ function Channels({ channels }: { channels: ChannelContent[] }) {
     return <div className="cl">{list}{adding || !current ? <AddChannel onAdded={added} onCancel={() => setAdding(false)} /> : <Editor channel={current} onSaved={saved} key={current.id} />}</div>;
 }
 
+const sampleChannels: ChannelContent[] = rows(5, index => ({ id: String(index), channelId: words(18), name: words(10, index), content: words(60), messageIds: [], publishedAt: null }));
+
 export function ChannelsPage() {
     const query = useApiQuery<ChannelContent[]>(path);
-    return <AdminPage tab="Channels" body="ch"><QueryView query={query} failed="The channels did not load">{channels => <Channels channels={channels} />}</QueryView></AdminPage>;
+    return <AdminPage tab="Channels" body="ch"><QueryView query={query} failed="The channels did not load" sample={sampleChannels}>{channels => <Channels channels={channels} />}</QueryView></AdminPage>;
 }

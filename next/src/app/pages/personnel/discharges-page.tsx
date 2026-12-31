@@ -8,6 +8,7 @@ import { useCore } from '../../core-context';
 import { askAdmin, serverSaid, useRetry } from '../../messages';
 import { settleAccountWrite, useApiMutation, useApiQuery, useSetApiData } from '../../query';
 import { usePhone } from '../../shell/use-phone';
+import { rows, words } from '../../skeleton';
 import { QueryView } from '../../states';
 import { DischargeHistory, DischargeRow, type DischargeCollection } from './discharge-rows';
 import { Expand } from '../../../ui/expand';
@@ -91,11 +92,11 @@ function DischargeList({ people, initialFilter, refresh }: { people: DischargeCo
         setParams(values, { replace: true });
     };
     const go = (target: number) => { setOpen(null); write({ page: target }); };
-    const rows = filtered.slice(page * size, page * size + size);
+    const shown = filtered.slice(page * size, page * size + size);
     return <>
         <div className="p1bar">{refresh}<SearchField label="Filter discharges" placeholder="Filter by name" value={filter} onChange={value => { setFilter(value); setOpen(null); write({ filter: value, page: 0 }); }} /><span className="f" /><Pager page={page} size={size} total={filtered.length} onPage={go} /></div>
         <div className="pn p1dl list-rows">
-            {rows.length ? rows.map(person => <div className="row-box" key={person.id}>
+            {shown.length ? shown.map(person => <div className="row-box" key={person.id}>
                 <DischargeRow person={person} open={open === person.id} phone={phone} onToggle={() => setOpen(open === person.id ? null : person.id)} />
                 <Expand open={open === person.id}><DischargeHistory person={person} phone={phone} actions={{ personnel: permissions.includes('PERSONNEL'), pending: actions.pending.includes(person.id), onReinstate: () => actions.reinstate(person), onRequest: () => actions.startRequest(person) }} /></Expand>
             </div>) : <div className="est sm"><i className="mi">filter_alt_off</i><b>{needle ? `No discharges match ${filter.trim()}` : 'No discharges'}</b>{needle ? <button type="button" className="b2c" onClick={() => { setFilter(''); write({ filter: '', page: 0 }); }}>Clear filter</button> : null}</div>}
@@ -104,11 +105,13 @@ function DischargeList({ people, initialFilter, refresh }: { people: DischargeCo
     </>;
 }
 
+const samplePeople: DischargeCollection[] = rows(15, index => ({ id: String(index), accountId: '', name: words(12, index), reinstated: false, requestExists: false, discharges: [{ id: '', timestamp: '2020-01-01T00:00:00Z', rank: words(8, index), unit: words(10, index), role: words(8, index), dischargedBy: '', reason: '' }] }));
+
 export function DischargesPage() {
     const [params] = useSearchParams();
     const { filter: routeFilter } = useParams();
     const query = useApiQuery<DischargeCollection[]>('/discharges', { staleTime: 0 });
     const initialFilter = params.get('filter') ?? routeFilter ?? '';
     const refresh = <RetryButton className="ib gb rf icb lg" label="Refresh" onRetry={() => query.refetch()}><i className="mi">refresh</i></RetryButton>;
-    return <PersonnelFrame tab="discharges"><QueryView query={query} failed="Discharges did not load">{people => <DischargeList people={people} initialFilter={initialFilter} refresh={refresh} />}</QueryView></PersonnelFrame>;
+    return <PersonnelFrame tab="discharges"><QueryView query={query} failed="Discharges did not load" sample={samplePeople}>{people => <DischargeList people={people} initialFilter={initialFilter} refresh={refresh} />}</QueryView></PersonnelFrame>;
 }

@@ -2,6 +2,7 @@ import { QueryClient, skipToken, useMutation, useQuery, useQueryClient, type Use
 import type { ApiClient, ApiError } from '../core/api';
 import type { Auth } from '../core/auth';
 import { useCore } from './core-context';
+import { useInSkeleton } from './skeleton';
 
 export function isApiError(error: unknown): error is ApiError {
     return typeof error === 'object' && error !== null && 'statusCode' in error;
@@ -50,7 +51,8 @@ export function apiQueryOptions<T>(api: ApiClient, path: string | null, options:
 
 export function useApiQuery<T>(path: string | null, options: QueryOptions<T> = {}) {
     const { api } = useCore();
-    return useQuery<T, ApiError, T, readonly unknown[]>(apiQueryOptions(api, path, options));
+    const placeholder = useInSkeleton();
+    return useQuery<T, ApiError, T, readonly unknown[]>(apiQueryOptions(api, path, placeholder ? { ...options, enabled: false } : options));
 }
 
 export function useApiMutation<TBody, TResult = unknown>(method: string, path: string | ((body: TBody) => string)) {

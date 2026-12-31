@@ -1,3 +1,4 @@
+import { SkeletonOf } from '../../skeleton';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApiQuery } from '../../query';
@@ -47,7 +48,7 @@ export function HistoryRows({ accountId, onOpen }: { accountId: string; onOpen: 
     return <section className="pq" aria-label="History">
         <h2 className="sh">History</h2>
         {items.length ? <div className="pn pqr">{items.map(item => <button type="button" className="lrow s74 p1 stack" key={item.data.id} onClick={() => onOpen(item)}><span className="t1"><TypeTag colorKey={item.colorKey} displayType={item.displayType} /><b>{item.data.displayRecipient}</b><span className="f" /><ResultIcon item={item} accountId={accountId} /></span><Change request={item.data} /><small>{detail(item, accountId)}</small></button>)}</div>
-            : <div className="pn emp2">{query.isError ? 'History is unavailable' : query.isPending ? 'Loading history' : 'No decided requests yet'}</div>}
+            : query.isPending ? <div className="pn"><SkeletonOf shape="lines" label="Loading history" /></div> : <div className="pn emp2">{query.isError ? 'History is unavailable' : 'No decided requests yet'}</div>}
         <Link to="/command/requests/history" className="hmore">All history</Link>
     </section>;
 }

@@ -1,3 +1,4 @@
+import { SkeletonOf } from '../../skeleton';
 import { Chevron, Expand } from '../../../ui/expand';
 import { useEffect, useRef, useState } from 'react';
 import { useHub } from '../../hubs';
@@ -120,7 +121,7 @@ export function LifecyclePage() {
     return <AdminPage tab="Lifecycle" body="lc-page">
         {query.isError ? <div className="lc-err" role="alert"><i className="mi" aria-hidden="true">error</i><span>Failed to load lifecycle</span></div> : null}
         <Updated at={query.dataUpdatedAt} cards={cards} />
-        {!rows ? <div className="pn lc-panel"><div className="lc-load" role="status">Loading…</div></div>
+        {!rows ? <SkeletonOf shape="list" />
             : !rows.length ? <div className="pn lc-panel"><div className="lc-load">No servers</div></div>
             : cards ? <div className="lc-cards">{rows.map(row => <Card row={row} key={row.id} />)}</div> : <Table rows={rows} />}
     </AdminPage>;

@@ -11,7 +11,7 @@ import { PageNotFound, QueryView } from '../../states';
 import { type Confirm, ConfirmDialog, DecisionButtons, RecruiterSelect } from './application-actions';
 import { ApplicationPanel, CandidatePanel, ContactsPanel, ContactStrip, ExperiencePanel } from './application-panels';
 import { type ChatTab, ChatTabs, CommentThread, useThreadCount } from './chat-panel';
-import { ApplicationState, type ApplicationStateValue, type DetailedApplication, fullName, paths, refreshRecruitment } from './recruitment-data';
+import { ApplicationState, type ApplicationStateValue, type DetailedApplication, fullName, paths, refreshRecruitment, sampleApplication } from './recruitment-data';
 import '../../../ui/select.css';
 import './recruitment.css';
 
@@ -112,6 +112,6 @@ export function ApplicationPage() {
     const phone = usePhone();
     const query = useApiQuery<DetailedApplication>(paths.application(id));
     return <div className={phone ? 'app-rec phone' : 'app-rec'} data-testid="application">
-        <QueryView query={query} failed="This application failed to load" notFound={missing}>{application => application?.account?.application ? <Application key={application.account.id} application={application} /> : <PageNotFound {...missing} />}</QueryView>
+        <QueryView query={query} failed="This application failed to load" sample={sampleApplication} notFound={missing}>{application => application?.account?.application ? <Application key={application.account.id} application={application} /> : <PageNotFound {...missing} />}</QueryView>
     </div>;
 }

@@ -85,7 +85,7 @@ export function EditCampaignPage() {
     const { campaignId = '' } = useParams();
     const can = useCan();
     const campaign = useCampaign(campaignId);
-    const status = queryState([campaign], 'Campaign failed to load', { title: 'Campaign not found', detail: 'The campaign may have been deleted, or the link is wrong', back: { label: 'All campaigns', to: campaignsPath } });
+    const status = queryState([campaign], 'Campaign failed to load', { title: 'Campaign not found', detail: 'The campaign may have been deleted, or the link is wrong', back: { label: 'All campaigns', to: campaignsPath } }, 'form');
     if (status || !campaign.data) return <OpsLayout tab="Campaigns" variant="c4" status={status} />;
     return <OpsLayout tab="Campaigns" variant="c1">{can.command ? <CampaignForm campaign={campaign.data} key={campaign.data.id} /> : <Body><Pickers place={{ campaignId }} /><NoAccess /></Body>}</OpsLayout>;
 }

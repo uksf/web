@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useOwnedForm } from './use-owned-form';
 import { useApiMutation, useApiQuery, useSetApiData } from '../../query';
 import { usePhone } from '../../shell/use-phone';
+import { rows, words } from '../../skeleton';
 import { QueryView } from '../../states';
 import { CommandFrame } from './command-frame';
 import { ConfirmDialog, holdersSummary } from './confirm-dialog';
@@ -12,10 +13,13 @@ import { TrainingPhone } from './training-phone';
 import { TrainingTable, type CategoryEdit, type TrainingForm } from './training-table';
 import type { Training, TrainingCategory } from './types';
 
+const sampleCategories: TrainingCategory[] = rows(3, index => ({ id: `c${index}`, name: words(10, index) }));
+const sampleTrainings: Training[] = rows(12, index => ({ id: String(index), name: words(16, index), shortName: words(5, index), categoryId: `c${index % 3}` }));
+
 export function TrainingPage() {
     const trainings = useApiQuery<Training[]>(trainingsPath);
     const categories = useApiQuery<TrainingCategory[]>(categoriesPath);
-    return <CommandFrame><QueryView query={trainings} failed="Training did not load" size={{ width: 1000 }}>{list => <QueryView size={{ width: 1000 }} query={categories} failed="Training categories did not load">{groups => <TrainingList trainings={list} categories={groups} />}</QueryView>}</QueryView></CommandFrame>;
+    return <CommandFrame><QueryView query={trainings} failed="Training did not load" sample={sampleTrainings}>{list => <QueryView query={categories} failed="Training categories did not load" sample={sampleCategories}>{groups => <TrainingList trainings={list} categories={groups} />}</QueryView>}</QueryView></CommandFrame>;
 }
 
 function TrainingList({ trainings, categories }: { trainings: Training[]; categories: TrainingCategory[] }) {

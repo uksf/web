@@ -104,10 +104,10 @@ export function ServersPage() {
     const live = useLiveState(now);
     const [notStopped, setNotStopped] = useState<NotStopped | null>(null);
     const strip = live.stoppedAt !== null && servers.data ? <LiveStopped at={live.stoppedAt} onReconnect={() => Promise.all([live.reconnect(), refetch()])} /> : undefined;
-    const content = servers.isPending ? <PageLoading label="Loading servers" />
+    const content = servers.isPending ? <div className="p1body"><PageLoading shape="split" label="Loading servers" /></div>
         : servers.isError ? <PageFailed title="The servers did not load" detail={servers.error?.statusCode ? servers.error.error : undefined} onRetry={refetch} />
             : disabled.isError ? <PageFailed title="Server control state did not load" onRetry={refetch} />
-                : disabled.isPending ? <PageLoading label="Loading server control state" />
+                : disabled.isPending ? <div className="p1body"><PageLoading shape="split" label="Loading server control state" /></div>
                     : <ServersView data={servers.data} disabled={disabled.data !== false} isDisabled={isDisabled} layout={layout} refetch={refetch} update={update} onNotStopped={setNotStopped} />;
     return <OpsFrame page="servers" layout={layout} strip={strip}>{content}{notStopped ? <NotStoppedDialog result={notStopped} onClose={() => setNotStopped(null)} /> : null}</OpsFrame>;
 }

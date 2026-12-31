@@ -1,5 +1,6 @@
 import { useQuery, type QueryClient } from '@tanstack/react-query';
 import type { ApiError } from '../../../core/api';
+import { rows, useInSkeleton, words } from '../../skeleton';
 import { useCore } from '../../core-context';
 import { apiKey } from '../../query';
 
@@ -41,6 +42,15 @@ export type FunnelResponse = { lastMonth: FunnelData; total: FunnelData };
 export type OnlineState = { online: boolean; nickname: string };
 export type DetailedApplication = { account: ApplicantAccount; displayName: string; age: { years: number; months: number }; acceptableAge: number; daysProcessing: number; daysProcessed: number; nextCandidateOp: string; averageProcessingTime: number; steamProfile: string; recruiter: string; recruiterId: string };
 
+const sampleDate = '2020-01-01T00:00:00Z';
+const sampleApplicant = (index: number): ApplicantAccount => ({
+    id: String(index), firstname: words(6, index), lastname: words(8, index), email: words(18), membershipState: MembershipState.Confirmed, nation: '', dob: sampleDate, reference: words(10), background: words(60), armaExperience: words(60), unitsExperience: words(40), militaryExperience: false, rolePreferences: [words(6)],
+    application: { state: ApplicationState.Waiting, dateCreated: sampleDate, dateAccepted: sampleDate, recruiter: '', applicationCommentThread: '', recruiterCommentThread: '' }
+});
+
+export const sampleApplications: ActiveApplication[] = rows(3, index => ({ account: sampleApplicant(index), steamProfile: '', daysProcessing: 1, processingDifference: 0, recruiter: words(10) }));
+export const sampleApplication: DetailedApplication = { account: sampleApplicant(0), displayName: words(12), age: { years: 20, months: 1 }, acceptableAge: 16, daysProcessing: 1, daysProcessed: 1, nextCandidateOp: sampleDate, averageProcessingTime: 1, steamProfile: '', recruiter: words(10), recruiterId: '' };
+
 export const paths = {
     active: '/recruitment/applications/active',
     recruiters: '/recruitment/recruiters',
@@ -60,7 +70,7 @@ export function refreshRecruitment(client: QueryClient) {
 
 export function useOnline(path: string) {
     const { api } = useCore();
-    return useQuery<OnlineState | null, ApiError>({ queryKey: apiKey(path), queryFn: async () => await api.request<OnlineState | undefined>('GET', path) ?? null });
+    return useQuery<OnlineState | null, ApiError>({ enabled: !useInSkeleton(), queryKey: apiKey(path), queryFn: async () => await api.request<OnlineState | undefined>('GET', path) ?? null });
 }
 
 export const useTeamspeak = (id: string) => useOnline(paths.teamspeak(id));

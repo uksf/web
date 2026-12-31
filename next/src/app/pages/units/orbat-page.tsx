@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { PageHeader } from '../../../ui/page-header';
 import { QueryView } from '../../states';
 import { usePhone } from '../../shell/use-phone';
-import { stacks, unitHref, useChart, type ChartNode, type ChartType, type UnitMember } from './units-data';
+import { sampleChart, stacks, unitHref, useChart, type ChartNode, type ChartType, type UnitMember } from './units-data';
 import './units.css';
 
 const views: { type: ChartType; label: string; to: string }[] = [
@@ -67,7 +67,7 @@ export function OrbatPage({ type }: { type: ChartType }) {
     const medics = type === 'combat';
     return <div className={phone ? 'app-units phone' : 'app-units'} data-testid="orbat">
         <PageHeader title="Units" tabs={<OrbatTabs type={type} />} />
-        <QueryView query={query} failed="The ORBAT failed to load">{root => phone
+        <QueryView query={query} failed="The ORBAT failed to load" sample={sampleChart}>{root => phone
             ? <div className="u8v u8-cols"><ul><PhoneBranch node={root} medics={medics} /></ul></div>
             : <div className="u6oc u8t u8-cols" role="region" tabIndex={0} aria-label="Organisation chart"><ul><DeskBranch node={root} medics={medics} /></ul></div>}
         </QueryView>

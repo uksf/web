@@ -5,8 +5,7 @@
 .app-state b { font-size: 18px; color: var(--text); }
 .app-state span { font-size: 14px; color: var(--dust); max-width: 520px; }
 .app-state .r { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
-.app-state.loading { position: relative; justify-content: flex-end; box-sizing: border-box; width: 100%; min-height: max(280px, calc(100dvh - 260px)); padding: 0 0 18px; overflow: hidden; }
-.app-state.loading.panel { min-height: 280px; }
+.app-state.loading { position: relative; justify-content: flex-end; box-sizing: border-box; width: 100%; min-height: 280px; padding: 0 0 18px; overflow: hidden; }
 .app-state.loading .app-crest { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .app-state.loading p { position: relative; margin: 0; font-size: 14px; color: var(--dust); }
 .app-bt { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: 6px; border: 0; font: 600 14px var(--font); cursor: pointer; white-space: nowrap; }

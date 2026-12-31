@@ -5,6 +5,7 @@ import { Select } from '../../../ui/select';
 import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
 import { useApiMutation, useApiQuery, useSetApiData } from '../../query';
+import { rows, words } from '../../skeleton';
 import { QueryView } from '../../states';
 import { AdminDialog, type Confirm } from './admin-dialog';
 import { AdminPage, useLayout } from './admin-layout';
@@ -102,7 +103,9 @@ function Variables({ variables, refetch }: { variables: VariableItem[]; refetch:
     </>;
 }
 
+const sampleVariables: VariableItem[] = rows(20, index => ({ key: `${words(8 + index % 10)}_${words(6, index)}`, item: words(14, index) }));
+
 export function VariablesPage() {
     const query = useApiQuery<VariableItem[]>('/variables');
-    return <AdminPage tab="Variables"><QueryView query={query} failed="The variables did not load">{variables => <Variables variables={variables} refetch={() => void query.refetch()} />}</QueryView></AdminPage>;
+    return <AdminPage tab="Variables"><QueryView query={query} failed="The variables did not load" sample={sampleVariables}>{variables => <Variables variables={variables} refetch={() => void query.refetch()} />}</QueryView></AdminPage>;
 }

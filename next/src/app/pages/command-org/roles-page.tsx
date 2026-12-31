@@ -4,6 +4,7 @@ import { Button } from '../../../ui/button';
 import type { ApiClient } from '../../../core/api';
 import { useApiMutation, useApiQuery, useSetApiData } from '../../query';
 import { usePhone } from '../../shell/use-phone';
+import { rows, words } from '../../skeleton';
 import { QueryView } from '../../states';
 import { CommandFrame } from './command-frame';
 import { ConfirmDialog, holdersSummary } from './confirm-dialog';
@@ -16,9 +17,11 @@ import { useOwnedForm } from './use-owned-form';
 const columns = 'minmax(0,1fr) 150px 64px';
 const checkRole = (body: Partial<Role>) => (api: ApiClient, value: string) => api.request<Role | null>('POST', `/roles/${encodeURIComponent(value)}`, body);
 
+const sampleRoles: RolesDataset = { roles: rows(12, index => ({ id: String(index), name: words(14, index), order: index })) };
+
 export function RolesPage() {
     const query = useApiQuery<RolesDataset>('/roles');
-    return <CommandFrame><QueryView query={query} failed="Roles did not load" size={{ width: 1000 }}>{data => <Roles roles={data.roles} />}</QueryView></CommandFrame>;
+    return <CommandFrame><QueryView query={query} failed="Roles did not load" sample={sampleRoles}>{data => <Roles roles={data.roles} />}</QueryView></CommandFrame>;
 }
 
 function useRoleName(initial: string, editing?: Role) {

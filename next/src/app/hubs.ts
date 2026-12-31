@@ -1,6 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { Hub } from '../core/hub';
 import { useCore } from './core-context';
+import { useInSkeleton } from './skeleton';
 
 type Entry = { hub: Hub; count: number };
 
@@ -51,8 +52,9 @@ export class HubRegistry {
 
 export type HubHandlers = { [event: string]: (...args: unknown[]) => void };
 
-export function useHub(endpoint: string | null, handlers: HubHandlers, onReconnect?: () => void): void {
+export function useHub(wanted: string | null, handlers: HubHandlers, onReconnect?: () => void): void {
     const { hubs } = useCore();
+    const endpoint = useInSkeleton() ? null : wanted;
     const latest = useRef({ handlers, onReconnect });
     latest.current = { handlers, onReconnect };
     const events = Object.keys(handlers).sort().join('|');

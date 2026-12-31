@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Flag } from '../../../ui/flag';
 import { useApiQuery } from '../../query';
 import { usePhone } from '../../shell/use-phone';
+import { rows, words } from '../../skeleton';
 import { QueryView } from '../../states';
 import { PersonnelFrame } from './personnel-frame';
 
@@ -16,8 +17,10 @@ function Roster({ members, phone }: { members: RosterAccount[]; phone: boolean }
     </div>;
 }
 
+const sampleMembers: RosterAccount[] = rows(14, index => ({ id: String(index), name: words(14, index), nation: '', rank: words(14, index + 1), roleAssignment: words(12, index + 2), unitAssignment: words(16, index + 3) }));
+
 export function RosterPage() {
     const phone = usePhone();
     const query = useApiQuery<RosterAccount[]>('/accounts/roster');
-    return <PersonnelFrame tab="roster"><QueryView query={query} failed="The roster did not load">{members => <Roster members={members} phone={phone} />}</QueryView></PersonnelFrame>;
+    return <PersonnelFrame tab="roster"><QueryView query={query} failed="The roster did not load" sample={sampleMembers}>{members => <Roster members={members} phone={phone} />}</QueryView></PersonnelFrame>;
 }

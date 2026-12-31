@@ -135,10 +135,11 @@ test('an icon button shows its name on hover, and a text button does not', async
     await expect(page.getByRole('tooltip')).toHaveCount(0);
 });
 
-test('Admin Servers shows the sand crest while it loads', async ({ page }) => {
+test('Admin Servers shows a skeleton in its panel while it loads', async ({ page }) => {
     await adminApi(page, recorder => [route(recorder, 'get', '/servers/infrastructure/installed', () => new Promise(() => undefined)), ...adminHandlers(recorder)]);
     await page.goto('/admin/servers');
-    await expect(page.locator('[data-state="loading"] canvas')).toBeVisible();
+    await expect(page.locator('.pn.st .sk-lines')).toBeVisible();
+    await expect(page.locator('canvas[data-loader]')).toHaveCount(0);
 });
 
 for (const [layout, width] of [['desktop', 1440], ['tablet', 800]] as const) {

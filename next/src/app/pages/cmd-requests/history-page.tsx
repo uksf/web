@@ -6,7 +6,7 @@ import { Pager } from '../../../ui/pager';
 import { useApiQuery } from '../../query';
 import { QueryView } from '../../states';
 import { Change, CommandHeader, TypeTag } from './request-bits';
-import { historyPath, historyResult, longDate, shortDate, type HistoryPage as Page } from './requests-data';
+import { historyPath, historyResult, longDate, sampleHistory, shortDate, type HistoryPage as Page } from './requests-data';
 import './cmd-requests.css';
 
 const pageSize = 50;
@@ -31,7 +31,7 @@ export function HistoryPage() {
         <CommandHeader />
         <div className="cq">
             <div className="cqt"><Link to="/command/requests" className="gb"><i className="mi" aria-hidden="true">arrow_back</i>Requests</Link><label className="inp2"><i className="mi" aria-hidden="true">search</i><input aria-label="Filter by member or type" placeholder="Filter by member or type" value={text} onChange={event => setText(event.target.value)} /></label></div>
-            <QueryView query={query} failed="History failed to load">{data => <>
+            <QueryView query={query} failed="History failed to load" sample={sampleHistory}>{data => <>
                 <h2 className="sh">History<small>{count.format(data.totalCount)}</small></h2>
                 {data.data.length ? <div className="pn hist">{data.data.map(item => {
                     const result = historyResult(item, accountId);

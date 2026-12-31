@@ -60,7 +60,7 @@ function Moment({ at, onClose }: { at: number; onClose: () => void }) {
     const sample = query.data;
     const red = sample?.alerts.filter(alert => alert.level === 'red').length ?? 0;
     return <div className="pn" style={{ padding: 0 }} aria-label="Selected moment" role="region"><div className="ph3"><b>{`At ${dayTime(sample ? Date.parse(sample.at) : at, true)}`}</b>{red ? <span className="pl red">{`${red} ${red === 1 ? 'alert' : 'alerts'} active`}</span> : null}<span className="f" /><button type="button" className="lk" onClick={onClose}><i className="mi">close</i>Close</button></div>
-        <div className="pk" style={{ padding: '0 6px 6px' }}>{query.isPending ? <PageLoading panel /> : query.isError ? <PageFailed title="That moment did not load" detail={query.error.error} onRetry={() => query.refetch()} /> : !sample ? <div className="mu" style={{ padding: '8px 10px' }}>No sample at that moment</div> : <>
+        <div className="pk" style={{ padding: '0 6px 6px' }}>{query.isPending ? <PageLoading shape="lines" /> : query.isError ? <PageFailed title="That moment did not load" detail={query.error.error} onRetry={() => query.refetch()} /> : !sample ? <div className="mu" style={{ padding: '8px 10px' }}>No sample at that moment</div> : <>
             {sample.arma.length ? <ResourceTable columns={armaColumns} rows={orderedArma(sample.arma)} rowKey={row => row.series} level={row => sample.alerts.some(alert => alert.target === row.series && alert.level === 'red') ? 'red' : ''} /> : null}
             <ResourceTable columns={processColumns(sample)} rows={sample.processes} rowKey={row => String(row.pid)} limit={15} />
         </>}</div></div>;
@@ -72,7 +72,7 @@ export function HistoryView({ range, runs, layout, onZoom }: { range: Range; run
     const events = useApiQuery<ResourceEvent[]>(`/resources/events?${params}`);
     const [hover, setHover] = useState<number>();
     const [picked, setPicked] = useState<number>();
-    if (history.isPending || events.isPending) return <PageLoading />;
+    if (history.isPending || events.isPending) return <PageLoading shape="cards" />;
     if (history.isError || events.isError) return <PageFailed title="Resource history did not load" detail={(history.error ?? events.error)?.error} onRetry={() => Promise.all([history.refetch(), events.refetch()])} />;
     const now = Date.now();
     const data = history.data;

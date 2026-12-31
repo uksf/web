@@ -183,7 +183,7 @@ export function BuildLog({
                 ) : loadError ? (
                     <PageFailed title="This build did not load" detail={loadError} onRetry={onRetry} />
                 ) : (
-                    <PageLoading panel label="Loading the log" />
+                    <PageLoading shape="lines" label="Loading the log" />
                 )}
             </>
         );
@@ -241,7 +241,7 @@ export function BuildLog({
             ) : loadError ? (
                 <PageFailed title="This build did not load" detail={loadError} onRetry={onRetry} />
             ) : (
-                <PageLoading panel label="Loading the log" />
+                <PageLoading shape="lines" label="Loading the log" />
             )}
         </div>
     );

@@ -8,7 +8,7 @@ import { NameDialog, PasswordDialog } from './profile-account-dialogs';
 import { ProfileBand } from './profile-band';
 import { useRetry } from '../../messages';
 import { ConnectRedirectDialog, useConnectionCallback } from './profile-connect';
-import { membership, type DischargeCollection, type ProfileAccount } from './profile-data';
+import { membership, sampleAccount, type DischargeCollection, type ProfileAccount } from './profile-data';
 import { CurrentPosting, RankCard, ServiceHistory } from './profile-service';
 import { TrainingCard } from './profile-training';
 import { DeploymentsCard } from './profile-deployments';
@@ -66,7 +66,7 @@ export function ProfilePage() {
     }, [query, mine, auth]);
     const prompt = useConnectionCallback(refresh);
     return <>
-        <QueryView query={query} failed="The profile did not load" notFound={notFound}>{account => <Profile account={account} viewer={{ mine, permissions }} refresh={refresh} />}</QueryView>
+        <QueryView query={query} failed="The profile did not load" sample={sampleAccount} notFound={notFound}>{account => <Profile account={account} viewer={{ mine, permissions }} refresh={refresh} />}</QueryView>
         {prompt}
     </>;
 }

@@ -3,13 +3,15 @@ import { Link } from 'react-router-dom';
 import type { ApiError } from '../core/api';
 import { CrestLoader } from '../ui/crest-loader';
 import { RetryButton } from '../ui/retry-button';
+import { Skeleton, SkeletonOf, type SkeletonShape } from './skeleton';
 import './states.css';
 
-export type LoadingSize = { width?: number; height?: number };
+export function PageLoading({ label = 'Loading', shape = 'list' }: { label?: string; shape?: SkeletonShape }) {
+    return <SkeletonOf shape={shape} label={label} />;
+}
 
-export function PageLoading({ label = 'Loading', panel = false, size }: { label?: string; panel?: boolean; size?: LoadingSize }) {
-    const style = size ? { maxWidth: size.width, minHeight: size.height } : undefined;
-    return <section className={panel ? 'app-state loading panel' : 'app-state loading'} style={style} aria-busy="true" data-state="loading"><CrestLoader className="app-crest" /><p role="status" aria-label={label}>{label}</p></section>;
+export function PageChecking({ label }: { label: string }) {
+    return <section className="app-state loading" aria-busy="true" data-state="loading"><CrestLoader className="app-crest" /><p role="status" aria-label={label}>{label}</p></section>;
 }
 
 export function PageFailed({ title, detail = 'Your connection or the API did not answer', onRetry }: { title: string; detail?: string; onRetry?: () => unknown }) {
@@ -29,8 +31,8 @@ export function PageNotFound({ title, detail, back }: { title: string; detail: s
 
 type QueryLike<T> = { data: T | undefined; isPending: boolean; isError: boolean; error: ApiError | null; refetch: () => unknown };
 
-export function QueryView<T>({ query, failed, notFound, size, children }: { size?: LoadingSize; query: QueryLike<T>; failed: string; notFound?: { title: string; detail: string; back?: { label: string; to: string } }; children: (data: T) => ReactNode }) {
-    if (query.isPending) return <PageLoading size={size} />;
+export function QueryView<T>({ query, failed, notFound, shape, sample, children }: { shape?: SkeletonShape; sample?: T; query: QueryLike<T>; failed: string; notFound?: { title: string; detail: string; back?: { label: string; to: string } }; children: (data: T) => ReactNode }) {
+    if (query.isPending) return sample === undefined ? <PageLoading shape={shape} /> : <Skeleton>{children(sample)}</Skeleton>;
     if (query.isError) {
         if (notFound && query.error?.statusCode === 404) return <PageNotFound {...notFound} />;
         return <PageFailed title={failed} detail={query.error?.statusCode ? query.error.error : undefined} onRetry={() => query.refetch()} />;

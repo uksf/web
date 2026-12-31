@@ -15,7 +15,7 @@ function RouteFailed() {
 }
 
 function lazyElement(node: ReactNode) {
-    return <Suspense fallback={<PageLoading />}>{node}</Suspense>;
+    return <Suspense fallback={<PageLoading shape="page" />}>{node}</Suspense>;
 }
 
 export function appRoutes(): RouteObject[] {

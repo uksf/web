@@ -1,3 +1,4 @@
+import { SkeletonOf } from '../../skeleton';
 import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useRef, useState } from 'react';
 import { useCore } from '../../core-context';
@@ -70,7 +71,7 @@ export function DocView({ metadata, crumb, toc }: { metadata: DocumentMetadata; 
                     : <button type="button" className="gb" disabled={saving} onClick={() => { draft.current = null; setOriginal(content.data); setEditing(true); }}><i className="mi">edit</i>Edit</button> : null}
             </div>
             {editing ? <div className="rich-text-toolbar" ref={toolbar} inert={saving}><ToolbarButtons /></div> : null}</header>
-            <div className="doc-body">{content.isPending ? <span className="emp3" role="status">Loading document</span>
+            <div className="doc-body">{content.isPending ? <SkeletonOf shape="lines" label="Loading document" />
                 : content.isError ? <span className="emp3">The document did not load</span>
                 : <DocEditor toolbar={toolbar} text={editing && original ? original.text : content.data.text}
                             editing={editing} saving={saving} onChange={text => { draft.current = text; }} />}</div>

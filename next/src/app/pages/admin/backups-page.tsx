@@ -4,6 +4,7 @@ import type { ApiError } from '../../../core/api';
 import { RunningDots } from '../../../ui/running-dots';
 import { useCore } from '../../core-context';
 import { useApiQuery } from '../../query';
+import { rows, SkeletonOf, words } from '../../skeleton';
 import { PageFailed, QueryView } from '../../states';
 import { AdminDialog, type Confirm } from './admin-dialog';
 import { AdminPage } from './admin-layout';
@@ -89,14 +90,16 @@ function Backups({ entries, refetch }: { entries: BackupEntry[]; refetch: () => 
     } });
     return <>
         <div className="bh">{active ? <><button type="button" className="gd" disabled>Running</button><RunningDots label="Backup running" /></> : <button type="button" className="gd" disabled={!runsKnown} onClick={runNow}>Run backup now</button>}<RetryButton className="ib icb lg" label="Refresh" onRetry={() => Promise.all([refetch(), runsQuery.refetch()])}><i className="mi">refresh</i></RetryButton></div>
-        <div className="ar">Recent runs</div>{runsQuery.isPending ? <div className="pn lt rt"><div className="est"><span className="spin2" role="status" aria-label="Loading runs" /></div></div> : runsQuery.isError ? <PageFailed title="Backup runs did not load" detail={runsQuery.error?.error} onRetry={() => runsQuery.refetch()} /> : <Runs runs={runs} />}
+        <div className="ar">Recent runs</div>{runsQuery.isPending ? <div className="pn lt rt"><SkeletonOf shape="lines" label="Loading runs" /></div> : runsQuery.isError ? <PageFailed title="Backup runs did not load" detail={runsQuery.error?.error} onRetry={() => runsQuery.refetch()} /> : <Runs runs={runs} />}
         <div className="ar">What is backed up</div>
         <div className="bc"><BackupTree actions={actions} /><BackupEntries entries={entries} onUpdate={update} onDelete={entry => remove([entry], entry.path)} /></div>
         {confirm ? <AdminDialog confirm={confirm} onClose={() => setConfirm(undefined)} /> : null}
     </>;
 }
 
+const sampleEntries: BackupEntry[] = rows(4, index => ({ id: String(index), path: words(24, index), entryType: 0, recursive: true, includePatterns: [], excludes: [], enabled: true }));
+
 export function BackupsPage() {
     const query = useApiQuery<BackupEntry[]>('/backups/entries');
-    return <AdminPage tab="Backups" body="bk"><QueryView query={query} failed="Could not load the backup selection">{entries => <Backups entries={entries} refetch={() => query.refetch()} />}</QueryView></AdminPage>;
+    return <AdminPage tab="Backups" body="bk"><QueryView query={query} failed="Could not load the backup selection" sample={sampleEntries}>{entries => <Backups entries={entries} refetch={() => query.refetch()} />}</QueryView></AdminPage>;
 }

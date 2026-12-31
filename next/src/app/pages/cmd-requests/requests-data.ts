@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCore } from '../../core-context';
 import { useHub } from '../../hubs';
+import { rows, words } from '../../skeleton';
 import { settleAccountWrite, useApiQuery } from '../../query';
 import { dayName, dayOf } from '../personnel/loa-dates';
 
@@ -31,6 +32,12 @@ export type RequestsResponse = { myRequests: RequestItem[]; otherRequests: Reque
 export type HistoryItem = { data: CommandRequest; displayReason: string; displayType: string; colorKey: string; state: number | null; overridden: boolean; overriddenBy?: string; reviews: Review[] };
 
 export type HistoryPage = { data: HistoryItem[]; totalCount: number };
+
+const sampleRequest = (index: number): CommandRequest => ({ id: String(index), type: '', displayValue: words(10, index), displayFrom: words(8, index), displayRequester: words(12), displayRecipient: words(12, index), dateCreated: '2020-01-01T00:00:00Z' });
+const sampleItem = (index: number): RequestItem => ({ data: sampleRequest(index), displayReason: words(50, index), displayType: words(8), colorKey: '', canOverride: false, reviews: rows(2, review => ({ id: String(review), name: words(12, review), state: reviewState.pending })) });
+
+export const sampleRequests: RequestsResponse = { myRequests: rows(2, sampleItem), otherRequests: rows(2, sampleItem) };
+export const sampleHistory: HistoryPage = { data: rows(12, index => ({ data: sampleRequest(index), displayReason: '', displayType: words(8, index), colorKey: '', state: reviewState.approved, overridden: false, reviews: [] })), totalCount: 0 };
 
 export const requestsPath = '/commandrequests';
 

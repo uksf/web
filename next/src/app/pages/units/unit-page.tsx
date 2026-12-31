@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { PageNotFound, QueryView } from '../../states';
 import { usePhone } from '../../shell/use-phone';
-import { attachmentLabel, chartTypes, nodePath, unitHref, useChart, useUnit, type Unit } from './units-data';
+import { attachmentLabel, chartTypes, nodePath, sampleUnit, unitHref, useChart, useUnit, type Unit } from './units-data';
 import './units.css';
 
 const orbatPaths = ['/units/orbat', '/units/auxiliary', '/units/secondary'];
@@ -52,6 +52,6 @@ export function UnitPage() {
     const { id = '' } = useParams();
     const query = useUnit(id);
     return <div className="app-units" data-testid="unit">
-        <QueryView query={query} failed="This unit failed to load" notFound={missing}>{unit => unit ? <UnitDetail unit={unit} /> : <PageNotFound {...missing} />}</QueryView>
+        <QueryView query={query} failed="This unit failed to load" sample={sampleUnit} notFound={missing}>{unit => unit ? <UnitDetail unit={unit} /> : <PageNotFound {...missing} />}</QueryView>
     </div>;
 }
