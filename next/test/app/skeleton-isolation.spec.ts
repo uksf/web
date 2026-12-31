@@ -80,3 +80,15 @@ test('a page with loaded data keeps it on screen during a refresh', async ({ pag
     expect(await list.innerText()).toBe(before);
     release();
 });
+
+test('a loading application shows no recruiters remembered from the list', async ({ page }) => {
+    await mockApi(page, { role: 'admin', extra: sweepHandlers() });
+    await page.goto('/recruitment');
+    await expect(page.getByRole('combobox', { name: 'SR1' })).toBeVisible();
+    const release = await hold(page, /^\/recruitment\/applications\/tom$/);
+    await page.locator('#main a[href="/recruitment/tom"]').first().click();
+    await expect(page.locator('.sk .rvh')).toBeAttached();
+    await expect(page.locator('.sk .rvd')).toHaveCount(0);
+    release();
+    await expect(page.locator('.rvh .rvd')).toBeVisible();
+});

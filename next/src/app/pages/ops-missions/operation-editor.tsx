@@ -71,11 +71,13 @@ function Blocked({ campaignId, operationId, title, detail }: { campaignId: strin
     return <Body><Pickers place={{ campaignId, operationId }} /><StateCard icon="lock" title={title} detail={detail} action={<LinkButton kind="b2" icon="arrow_back" label="Back to the campaign" to={campaignPath(campaignId)} />} /></Body>;
 }
 
+const CAMPAIGN_MISSING = { title: 'Campaign not found', detail: 'The campaign may have been deleted, or the link is wrong', back: { label: 'All campaigns', to: '/operations/campaigns' } };
+
 export function NewOperationPage() {
     const { campaignId = '' } = useParams();
     const can = useCan();
     const campaign = useCampaign(campaignId);
-    const status = queryState([campaign], 'Campaign failed to load', { title: 'Campaign not found', detail: 'The campaign may have been deleted, or the link is wrong', back: { label: 'All campaigns', to: '/operations/campaigns' } }, 'form');
+    const status = queryState([campaign], 'Campaign failed to load', CAMPAIGN_MISSING, 'form');
     if (status || !campaign.data) return <OpsLayout tab="Campaigns" variant="c4" status={status} />;
     if (!can.command) return <OpsLayout tab="Campaigns" variant="c4"><Blocked campaignId={campaignId} title="Command only" detail="Only Command can create operations" /></OpsLayout>;
     if (campaign.data.status === CampaignStatus.Past) return <OpsLayout tab="Campaigns" variant="c4"><Blocked campaignId={campaignId} title="This campaign is over" detail="You cannot add operations to a past campaign" /></OpsLayout>;
