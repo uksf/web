@@ -33,12 +33,12 @@ a { text-decoration: none; color: inherit; }
 .app-shell .btn { cursor: pointer; white-space: nowrap; }
 .app-shell .btn.q { border: 1px solid var(--line-strong); background: var(--fill-quiet); }
 
-.app-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.app-brand { display: flex; align-items: center; gap: 14px; flex: 1000 1 0; max-width: max-content; }
 .vh-h .app-brand .t { overflow: hidden; text-overflow: ellipsis; }
 .vh-h .img-logo { display: inline-block; width: 36px; height: 36px; background-size: contain; background-repeat: no-repeat; background-position: center; flex: none; }
 .vp-h .img-logo { display: inline-block; width: 30px; height: 30px; background-size: contain; background-repeat: no-repeat; background-position: center; flex: none; }
-.vh-h .app-brand { min-width: 36px; flex-shrink: 1000; }
-.vp-h .app-brand { gap: 8px; flex: 0 1000 auto; min-width: 30px; height: 30px; flex-wrap: wrap; overflow: hidden; }
+.vh-h .app-brand { min-width: 36px; }
+.vp-h .app-brand { gap: 8px; min-width: 30px; height: 30px; flex-wrap: wrap; overflow: hidden; }
 .vp-h .app-brand .t { line-height: 30px; }
 .vp-h :is(.btn, .app-update, .app-bell, .app-profile) { flex: none; }
 .vp-h:has(.qtag) .btn { display: none; }
