@@ -11,7 +11,12 @@ type Named = { displayName?: string; email?: string; firstname?: string; lastnam
 
 export function initials(account: Named): string {
     const letters = [account.firstname, account.lastname].map(part => part?.trim()[0] ?? '').join('');
-    return (letters || account.displayName?.[0] || '').toUpperCase();
+    return (letters || memberName(account)[0]).toUpperCase();
+}
+
+function memberName(account: Named): string {
+    const personal = [account.firstname, account.lastname].map(part => part?.trim()).filter(Boolean).join(' ');
+    return account.displayName?.trim() || personal || 'Account';
 }
 
 function useSignOut() {
@@ -50,7 +55,7 @@ export function ProfileMenu({ phone }: { phone: boolean }) {
     useEffect(() => () => turn.current.abort(), []);
     if (!account) return null;
     const me = account as Named & typeof account;
-    const name = me.displayName ?? '';
+    const name = memberName(me);
     const stop = () => {
         setOpen(false);
         const signal = turn.current.signal;
@@ -78,6 +83,6 @@ export function ProfileMenu({ phone }: { phone: boolean }) {
 export function ViewingTag({ phone }: { phone: boolean }) {
     const { account, impersonated } = useAuthState();
     if (!impersonated || !account) return null;
-    const name = (account as Named).displayName ?? '';
-    return <span className="qtag"><i className="qmi">visibility</i>{phone ? name : `Viewing as ${name}`}</span>;
+    const name = memberName(account as Named);
+    return <span className="qtag"><i className="qmi">visibility</i><span>{phone ? name : `Viewing as ${name}`}</span></span>;
 }
