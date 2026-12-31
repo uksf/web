@@ -39,5 +39,6 @@ test('/command/units name buttons are at least 24px high', async ({ page }) => {
     await page.goto('/command/units');
     const button = page.locator('.u7n > .nb').first();
     await expect(button).toBeVisible();
+    await expect(page.locator('.sk')).toHaveCount(0);
     expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(24);
 });
