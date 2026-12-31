@@ -50,7 +50,7 @@ function useHistoryState() {
     return [state, update] as const;
 }
 
-export function History({ recruiters }: { recruiters: Recruiter[] }) {
+export function History({ recruiters, loading }: { recruiters: Recruiter[]; loading: boolean }) {
     const [state, update] = useHistoryState();
     const [text, setText] = useState(state.filter);
     useEffect(() => {
@@ -66,7 +66,7 @@ export function History({ recruiters }: { recruiters: Recruiter[] }) {
     return <>
         <div className="rcbar">
             <div className="inp2"><i className="mi" aria-hidden="true">search</i><input aria-label="Search history" title="Use AND or OR to combine filters" placeholder="Name, rank, role or unit" value={text} onChange={event => setText(event.target.value)} /></div>
-            <Select className="gb" label="SR1" value={state.recruiter} options={filters} onChange={recruiter => update({ recruiter, page: 0 })}>{option => <><i className="mi">filter_list</i>{option.label}<i className="mi">arrow_drop_down</i></>}</Select>
+            {loading ? <button type="button" className="gb" disabled><i className="mi" aria-hidden="true">filter_list</i>Loading SR1s</button> : <Select className="gb" label="SR1" value={state.recruiter} options={filters} onChange={recruiter => update({ recruiter, page: 0 })}>{option => <><i className="mi">filter_list</i>{option.label}<i className="mi">arrow_drop_down</i></>}</Select>}
             <Select className="gb" label="Sort" value={state.sort} options={sorts} onChange={sort => update({ sort, page: 0 })}>{option => <><i className="mi">sort</i>{option.label}<i className="mi">arrow_drop_down</i></>}</Select>
             <span className="f" />
             <Pager page={state.page} size={state.size} total={total} onPage={page => update({ page })} />

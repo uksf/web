@@ -1,4 +1,5 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const SkeletonContext = createContext(false);
 
@@ -10,11 +11,28 @@ const lengths = [0, 3, 1, 5, 2, 4];
 export const words = (length: number, index = 0) => filler.slice(0, length + lengths[index % lengths.length]);
 export const rows = <T,>(count: number, make: (index: number) => T) => Array.from({ length: count }, (_, index) => make(index));
 
+let waiting: symbol[] = [];
+const listeners = new Set<() => void>();
+const setWaiting = (next: symbol[]) => { waiting = next; listeners.forEach(listener => listener()); };
+const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
+
+function useAnnounces(nested: boolean) {
+    const [id] = useState(() => Symbol('skeleton'));
+    useLayoutEffect(() => {
+        if (nested) return;
+        setWaiting([...waiting, id]);
+        return () => setWaiting(waiting.filter(item => item !== id));
+    }, [id, nested]);
+    return useSyncExternalStore(subscribe, () => waiting[0] === id);
+}
+
 export function Skeleton({ label = 'Loading', children }: { label?: string; children: ReactNode }) {
-    return <SkeletonContext.Provider value>
-        <p role="status" aria-label={label} className="sk-label">{label}</p>
+    const announces = useAnnounces(useInSkeleton());
+    const [emptyCache] = useState(() => new QueryClient());
+    return <SkeletonContext.Provider value><QueryClientProvider client={emptyCache}>
+        <p {...(announces ? { role: 'status', 'aria-label': label } : {})} className="sk-label">{label}</p>
         <div className="sk" data-state="loading" aria-busy="true" aria-hidden="true" inert>{children}</div>
-    </SkeletonContext.Provider>;
+    </QueryClientProvider></SkeletonContext.Provider>;
 }
 
 export type SkeletonShape = 'list' | 'split' | 'cards' | 'form' | 'lines' | 'board' | 'page';

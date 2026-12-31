@@ -53,7 +53,7 @@ export function RecruitmentPage() {
     const list: ReactNode = active.isPending ? <Skeleton label="Loading applications"><ActiveList applications={sampleApplications} me="" Card={phone ? PhoneCard : ApplicantCard} /></Skeleton>
         : active.isError ? <PageFailed title="Active applications failed to load" onRetry={() => active.refetch()} />
             : <ActiveList applications={active.data} me={me} Card={phone ? PhoneCard : ApplicantCard} />;
-    const history = <><QueryNotice name="recruiters" pending={false} error={recruiters.isError} retry={() => recruiters.refetch()} /><History recruiters={recruiters.data ?? []} /></>;
+    const history = <><QueryNotice name="recruiters" pending={false} error={recruiters.isError} retry={() => recruiters.refetch()} /><History recruiters={recruiters.data ?? []} loading={recruiters.isPending} /></>;
     const statsNotice = <QueryNotice name="statistics" pending={stats.isPending} error={stats.isError} retry={() => stats.refetch()} />;
     if (phone) return <div className="app-rec phone" data-testid="recruitment">
         <div className="ph"><div><h1>Recruitment</h1></div></div>

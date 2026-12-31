@@ -4,7 +4,14 @@ import { apiUrl, mockApi } from './mock-api';
 import { sweepHandlers } from './sweep-fixtures';
 import { sweepRoutes } from './sweep-routes';
 
+const aarOrigin = 'https://aar.uk-sf.co.uk';
 const shellPaths = /^\/(auth|accounts$|notifications|hub|version)/;
+const withoutSkeleton = [
+    '/admin/tools', '/home', '/information/about', '/modpack/guide', '/operations/aar', '/operations/campaigns/new',
+    '/operations/campaigns/:campaignId/intel/new',
+    '/operations/campaigns/:campaignId/operations/:operationId/intel/new',
+    '/operations/campaigns/:campaignId/operations/:operationId/missions/:missionId/intel/new'
+];
 const pages = sweepRoutes().filter(route => route.path === route.expectPath && route.role === 'admin');
 
 test('the skeleton sweep covers the signed-in pages', () => {
@@ -24,10 +31,13 @@ for (const { pattern, path, text } of pages) {
             if (!shellPaths.test(new URL(route.request().url()).pathname)) await released;
             await route.fallback();
         });
+        await page.route(`${aarOrigin}/**`, route => route.fulfill({ contentType: 'text/html', body: '<p>Replays</p>' }));
         await page.goto(path);
         const main = page.locator('#main');
         await expect(main).toBeVisible();
         await expect.poll(() => main.evaluate(element => element.textContent?.trim().length ?? 0)).toBeGreaterThan(0);
+        if (withoutSkeleton.includes(pattern)) await expect(page.locator('.sk')).toHaveCount(0);
+        else await expect(page.locator('.sk').first()).toBeAttached();
         for (const width of [1440, 375]) {
             await page.setViewportSize({ width, height: 900 });
             await expect(page.locator('canvas[data-loader=crest]')).toHaveCount(0);
@@ -36,8 +46,8 @@ for (const { pattern, path, text } of pages) {
         }
         await page.setViewportSize({ width: 1440, height: 900 });
         release();
-        await expect(page.getByText(text).or(page.getByTitle(text)).first()).toBeAttached();
         await expect(page.locator('.sk')).toHaveCount(0);
+        await expect(page.getByText(text).or(page.getByTitle(text)).first()).toBeAttached();
         expect(errors).toEqual([]);
     });
 }
