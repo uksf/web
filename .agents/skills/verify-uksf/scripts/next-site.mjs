@@ -17,6 +17,7 @@ export function buildNext(evidence) {
     env: { ...process.env, NODE_ENV: "development", VITE_API_URL: API, NO_COLOR: "1" },
     stdio: ["ignore", log, log],
     timeout: 180_000,
+    killSignal: "SIGKILL",
   });
   if (build.status !== 0) throw new Error(`the React build ended with ${build.error?.message ?? build.status ?? build.signal}; read ${logPath}`);
   return outDir;

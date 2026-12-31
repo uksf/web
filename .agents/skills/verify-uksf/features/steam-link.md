@@ -1,6 +1,6 @@
 # Steam linking
 
-A signed-in member starts a Steam connection from their profile. The browser reaches Steam's sign-in page. An invalid return shows "Steam failed to connect". The drive does not complete a Steam login.
+A signed-in member starts a Steam connection from their profile. The browser reaches Steam's sign-in page. A return with `steamid=fail` shows "Steam failed to connect". The drive does not complete a Steam login.
 
 ## Sub-features
 
