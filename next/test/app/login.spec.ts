@@ -208,7 +208,7 @@ test('signing out of a temporary session does not restore another remembered acc
         http.get(`${apiUrl}/accounts`, ({ request }) => HttpResponse.json(request.headers.get('authorization') === `Bearer ${bob}` ? bobAccount : aliceAccount))
     ] });
     await page.goto('/home');
-    await expect(page.getByRole('button', { name: 'Profile menu' })).toHaveText('AA');
+    await expect(page.getByRole('button', { name: 'Profile menu' })).toContainText('Cpl.Alice.A');
     await expect.poll(() => hubs.connected('account')).toBe(true);
     hubs.send('account', 'ReceiveAccountUpdate');
     await expect.poll(() => refreshes).toBe(2);

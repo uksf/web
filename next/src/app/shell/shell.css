@@ -72,7 +72,12 @@ a { text-decoration: none; color: inherit; }
 .app-shell .nca { cursor: pointer; }
 
 .app-shell .av { cursor: pointer; font: 700 13px var(--font); }
-.app-shell .vh-h .av.qimp, .app-shell .vp-h .av.qimp { box-shadow: 0 0 0 3px var(--impersonate); border-color: var(--impersonate); color: var(--impersonate-text); }
+.app-shell .vp-h .av { width: 40px; height: 40px; border: 0; border-radius: 10px; background: var(--fill-bell); color: var(--text); }
+.app-shell .app-name { display: flex; align-items: center; gap: 6px; height: 36px; max-width: 220px; padding: 0 6px 0 10px; border-radius: 8px; color: var(--text); font: 700 14px var(--font); }
+.app-shell .app-name:hover, .app-shell .app-name[aria-expanded="true"] { background: var(--fill-bell); }
+.app-shell .app-name b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell .app-name .qmi { font-size: 20px; color: var(--dust); }
+.app-shell .app-name.qimp, .app-shell .vp-h .av.qimp { box-shadow: 0 0 0 3px var(--impersonate); border-color: var(--impersonate); color: var(--impersonate-text); }
 .app-shell .qmn { max-width: calc(100vw - 24px); }
 .app-shell .vp .qmn, .app-shell.vp .qmn { position: absolute; top: 56px; right: 12px; }
 .app-shell .qmn a, .app-shell .qmn button { display: flex; width: 100%; align-items: center; gap: 12px; height: 40px; padding: 0 12px; border-radius: 8px; font-size: 14px; color: var(--menu-text); text-align: left; }
@@ -90,7 +95,7 @@ a { text-decoration: none; color: inherit; }
 .app-more { position: fixed; z-index: 6; left: 0; right: 0; bottom: 72px; display: flex; flex-direction: column; padding: 8px; background: var(--panel); border-top: 1px solid var(--line); }
 .app-more a { display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 14px; border-radius: 8px; color: var(--dust); }
 .app-more a.on { color: var(--on-gold); background: var(--gold); font-weight: 700; }
-.app-more .i { font-family: var(--icon); font-size: 20px; }
+.nav-icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .app-dialogs { position: fixed; inset: 0; z-index: 20; }
 .app-page-title { margin: 0; font-size: 40px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; }

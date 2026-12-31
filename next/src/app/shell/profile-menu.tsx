@@ -25,7 +25,7 @@ function useSignOut() {
     };
 }
 
-export function ProfileMenu() {
+export function ProfileMenu({ phone }: { phone: boolean }) {
     const auth = useAuth();
     const { account, permissions, impersonated } = useAuthState();
     const { session, messages } = useCore();
@@ -63,7 +63,7 @@ export function ProfileMenu() {
         });
     };
     return <div className="app-profile" ref={ref}>
-        <button type="button" className={impersonated ? 'av qimp' : 'av'} aria-label="Profile menu" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>{initials(me)}</button>
+        <button type="button" className={`${phone ? 'av' : 'app-name'}${impersonated ? ' qimp' : ''}`} aria-label={`Profile menu, ${name}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>{phone ? initials(me) : <><b>{name}</b><i className="qmi" aria-hidden="true">expand_more</i></>}</button>
         {open ? <div className="qmn" role="menu">
             <div className="qwho"><b>{name}</b><span>{impersonated ? `Viewed by ${viewer.data?.displayName ?? 'an admin'}` : me.email ?? ''}</span></div>
             {impersonated ? <button type="button" role="menuitem" onClick={stop}><i className="qmi">visibility_off</i>{`Stop viewing as ${me.firstname ?? name}`}</button> : null}

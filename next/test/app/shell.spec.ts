@@ -48,7 +48,7 @@ test('a guest is sent to sign in and returned to the page after signing in', asy
     await page.keyboard.type('secret-password');
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page).toHaveURL(/\/profile$/);
-    await expect(page.getByRole('button', { name: 'Profile menu' })).toHaveText('JH');
+    await expect(page.getByRole('button', { name: 'Profile menu' })).toContainText('SqnLdr.Hartley.J');
     expect(await page.evaluate(() => window.localStorage.getItem('access_token'))).toBe(token('member'));
 });
 

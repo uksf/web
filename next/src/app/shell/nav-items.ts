@@ -1,28 +1,32 @@
 import type { Account } from '../../core/auth';
 import type { Permission } from '../../core/permissions';
+import type { NavIconName } from './nav-icons';
 
-export type NavItem = { label: string; to: string; icon: string };
+export type NavItem = { label: string; to: string; icon: NavIconName };
 
 const home: NavItem = { label: 'Home', to: '/home', icon: 'home' };
-const units: NavItem = { label: 'Units', to: '/units', icon: 'memory' };
-const application: NavItem = { label: 'Application', to: '/application', icon: 'assignment' };
-const about: NavItem = { label: 'About', to: '/information/about', icon: 'info' };
-const memberStart: NavItem[] = [home, units, { label: 'Operations', to: '/operations', icon: 'public' }, { label: 'Personnel', to: '/personnel', icon: 'people' }];
-const memberEnd: NavItem[] = [{ label: 'Modpack', to: '/modpack', icon: 'build' }, { label: 'Information', to: '/information', icon: 'layers' }];
+const units: NavItem = { label: 'Units', to: '/units', icon: 'units' };
+const application: NavItem = { label: 'Application', to: '/application', icon: 'application' };
+const about: NavItem = { label: 'About', to: '/information/about', icon: 'about' };
+const memberStart: NavItem[] = [home, units, { label: 'Operations', to: '/operations', icon: 'operations' }, { label: 'Personnel', to: '/personnel', icon: 'personnel' }];
+const memberEnd: NavItem[] = [{ label: 'Modpack', to: '/modpack', icon: 'modpack' }, { label: 'Information', to: '/information', icon: 'information' }];
+const recruitment: NavItem = { label: 'Recruitment', to: '/recruitment', icon: 'recruitment' };
+const command: NavItem = { label: 'Command', to: '/command', icon: 'command' };
+const admin: NavItem = { label: 'Admin', to: '/admin', icon: 'admin' };
 const applicationWaiting = 2;
 
 export function navItems(permissions: readonly Permission[], account: Account | null): NavItem[] {
     if (permissions.includes('UNLOGGED')) return [home, about, application];
     if (permissions.includes('CONFIRMED') || permissions.includes('UNCONFIRMED')) {
         const waiting = (account?.application as { state?: number } | undefined)?.state === applicationWaiting;
-        return waiting ? [home, units, application, { label: 'Modpack', to: '/modpack/guide', icon: 'build' }] : [home, units, application];
+        return waiting ? [home, units, application, { label: 'Modpack', to: '/modpack/guide', icon: 'modpack' }] : [home, units, application];
     }
     if (!permissions.includes('MEMBER')) return [];
     return [
         ...memberStart,
-        ...(permissions.includes('RECRUITER') ? [{ label: 'Recruitment', to: '/recruitment', icon: 'person_add' }] : []),
-        ...(permissions.includes('COMMAND') ? [{ label: 'Command', to: '/command', icon: 'call_split' }] : []),
-        ...(permissions.includes('ADMIN') ? [{ label: 'Admin', to: '/admin', icon: 'settings' }] : []),
+        ...(permissions.includes('RECRUITER') ? [recruitment] : []),
+        ...(permissions.includes('COMMAND') ? [command] : []),
+        ...(permissions.includes('ADMIN') ? [admin] : []),
         ...memberEnd
     ];
 }

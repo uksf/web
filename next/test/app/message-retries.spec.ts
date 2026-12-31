@@ -172,7 +172,7 @@ async function toolsWithAccountSwitch(page: Page, reply: () => Promise<Response>
         await expect.poll(() => hubs.connected('account')).toBe(true);
         account = { ...accounts.admin, id: 'admin-2', displayName: 'Cpl.Whitlock.S', firstname: 'Sam', lastname: 'Whitlock' };
         hubs.send('account', 'ReceiveAccountUpdate');
-        await expect(page.locator('.app-profile .av')).toHaveText('SW');
+        await expect(page.locator('.app-profile .app-name')).toContainText('Cpl.Whitlock.S');
         await expect(page).toHaveURL(/\/admin\/tools$/);
     };
 }
