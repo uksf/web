@@ -52,7 +52,7 @@ test('a name change still updates Profile after the dialog closes', async ({ pag
     await expect(dialog).toHaveCount(0);
     lock.release();
     await expect(page.getByTestId('profile').getByRole('heading', { level: 1 })).toHaveText('Alice Newton');
-    await expect(page.getByRole('button', { name: 'Profile menu' })).toContainText('Newton.A');
+    await expect(page.getByRole('button', { name: 'Profile menu' })).toContainText('SqnLdr.Newton.A');
 });
 
 test('a password change still logs out after the dialog closes', async ({ page }) => {

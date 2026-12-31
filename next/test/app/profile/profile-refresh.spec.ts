@@ -19,7 +19,7 @@ test('explicit own profile name change refreshes the shell snapshot', async ({ p
     await dialog.getByLabel('Last name').fill('Newton');
     await dialog.getByRole('button', { name: 'Change name' }).click();
     await expect(page.getByTestId('profile').getByRole('heading', { level: 1 })).toHaveText('Alice Newton');
-    await expect(page.getByRole('button', { name: 'Profile menu' })).toContainText('Newton.A');
+    await expect(page.getByRole('button', { name: 'Profile menu' })).toContainText('SqnLdr.Newton.A');
     await page.getByRole('dialog', { name: 'Name changed' }).getByRole('button', { name: 'Close' }).click();
     await page.getByRole('button', { name: 'Profile menu' }).click();
     await expect(page.getByRole('menu')).toContainText('SqnLdr.Newton.A');
