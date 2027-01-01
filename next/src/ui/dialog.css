@@ -46,7 +46,7 @@
 }
 
 .dialogs .qscr{position:absolute;inset:0;z-index:7;background:rgba(6,5,4,.66)}
-.dialogs .qdl{position:absolute;z-index:8;left:50%;top:230px;transform:translateX(-50%);width:460px;background:var(--menu);border-radius:14px;box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.65);padding:22px 24px 18px;display:flex;flex-direction:column;gap:14px;color:var(--text);font-family:var(--font);font-size:var(--page-size);line-height:1.5}
+.dialogs .qdl{position:absolute;z-index:8;left:50%;top:230px;transform:translateX(-50%);width:min(460px,calc(100vw - 32px));background:var(--menu);border-radius:14px;box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.65);padding:22px 24px 18px;display:flex;flex-direction:column;gap:14px;color:var(--text);font-family:var(--font);font-size:var(--page-size);line-height:1.5}
 .dialogs .qdl .qic{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;align-self:center}
 .dialogs .qdl .qic.red{background:rgba(208,68,68,.14);color:#ef8a80}
 .dialogs .qdl .qic.gold{background:rgba(254,196,0,.12);color:var(--gold)}
@@ -66,7 +66,7 @@
 .dialogs .qelse{margin:0;padding:0 0 0 18px;font-size:14px;line-height:1.8;color:var(--dust)}
 .dialogs.vp .qdl,.vp.dialogs .qdl{width:auto;left:16px;right:16px;transform:none;top:190px}
 .qdl .qft > .qb{height:var(--button-height)}
-.dialogs .qdl button.qb{appearance:none;border:0;margin:0;font-family:inherit;line-height:inherit;letter-spacing:inherit;text-align:inherit;cursor:pointer;justify-content:normal}
+.dialogs .qdl button.qb{appearance:none;border:0;margin:0;padding:0 16px;border-radius:8px;font-weight:600;font-family:inherit;line-height:inherit;letter-spacing:inherit;text-align:inherit;cursor:pointer;justify-content:normal}
 .dialogs .qdl button.qb.p{background:var(--gold);color:var(--on-gold)}
 .dialogs .qdl button.qb.r{background:var(--danger);color:var(--on-danger)}
 .dialogs .qdl button.qb.s{background:transparent;color:var(--menu-text);box-shadow:inset 0 0 0 1px rgba(255,240,210,.24)}

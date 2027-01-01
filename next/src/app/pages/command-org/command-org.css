@@ -164,3 +164,4 @@
 .app-command .u7h .ttl { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; line-height: 1.25; }
 .app-command .u7f > div { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--quiet); }
 .app-command .u7f .gx { padding-left: 0; }
+.app-command-layer .o6f:focus { outline: none; }

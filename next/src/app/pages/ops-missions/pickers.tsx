@@ -30,7 +30,7 @@ function OperationMenu({ campaignId, operationId, left, onPick }: { campaignId: 
         const own = missions.filter(dto => dto.mission.operationId === id);
         return own.length ? `${missionSpan(own)} · ${plural(own.length, 'mission')}` : 'No missions';
     };
-    return <div className="menu" style={{ left }} role="menu" aria-label="Operations">
+    return <div className="menu" style={{ left: `max(0px, min(${left}px, 100% - 380px))` }} role="menu" aria-label="Operations">
         <Link className="al" to={campaignPath(campaignId)} role="menuitem" onClick={onPick}><Icon name="view_list" /><b>All operations</b><Icon name="chevron_right" className="r" /></Link>
         <hr />
         <span className="k">{`${campaign.data?.name ?? 'Campaign'} operations`}</span>
@@ -45,7 +45,7 @@ function MissionMenu({ campaignId, operationId, missionId, left, onPick }: { cam
     const operation = useOperation(campaignId, operationId);
     const missions = [...(useMissions(campaignId, operationId).data ?? [])].sort((a, b) => Date.parse(b.mission.scheduledTime) - Date.parse(a.mission.scheduledTime));
     const next = nextMission(missions);
-    return <div className="menu" style={{ left }} role="menu" aria-label="Missions">
+    return <div className="menu" style={{ left: `max(0px, min(${left}px, 100% - 380px))` }} role="menu" aria-label="Missions">
         <Link className="al" to={operationPath(campaignId, operationId)} role="menuitem" onClick={onPick}><Icon name="view_list" /><b>All missions</b><Icon name="chevron_right" className="r" /></Link>
         <hr />
         <span className="k">{`${operation.data?.title ?? 'Operation'} missions`}</span>

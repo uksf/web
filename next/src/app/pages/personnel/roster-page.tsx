@@ -10,7 +10,7 @@ export type RosterAccount = { id: string; name: string; nation: string; rank: st
 
 function Roster({ members, phone }: { members: RosterAccount[]; phone: boolean }) {
     if (!members.length) return <div className="pn"><div className="est sm"><i className="mi">people_outline</i><b>No members on the roster</b></div></div>;
-    if (phone) return <div className="pn p1pl">{members.map(member => <Link to={`/profile/${member.id}`} className="lrow p1pr" key={member.id}><Flag nation={member.nation} /><span className="p1pn"><b>{member.name}</b><span>{`${member.rank} · ${member.roleAssignment}`}</span><span>{member.unitAssignment}</span></span></Link>)}</div>;
+    if (phone) return <div className="pn p1pl">{members.map(member => <Link to={`/profile/${member.id}`} className="lrow p1pr" key={member.id}><Flag nation={member.nation} /><span className="p1pn"><b>{member.name}</b><span>{[member.rank, member.roleAssignment].filter(Boolean).join(' · ')}</span><span>{member.unitAssignment}</span></span></Link>)}</div>;
     return <div className="pn p1tb">
         <div className="p1tr p1th"><span>Name</span><span>Rank</span><span>Role</span><span>Unit</span></div>
         {members.map(member => <Link to={`/profile/${member.id}`} className="lrow s42 t74 p1tr" key={member.id}><span className="p1n"><Flag nation={member.nation} /><b>{member.name}</b></span><span>{member.rank}</span><span>{member.roleAssignment}</span><span className="p1s">{member.unitAssignment}</span></Link>)}

@@ -1,11 +1,18 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useInSkeleton } from '../../skeleton';
 
 export function Sheet({ title, onBack, footer, children }: { title: string; onBack: () => void; footer?: ReactNode; children: ReactNode }) {
-    if (useInSkeleton()) return null;
+    const sample = useInSkeleton();
+    const sheet = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const previous = document.activeElement;
+        if (!sheet.current?.contains(previous)) sheet.current?.focus();
+        return () => { if (previous instanceof HTMLElement) previous.focus(); };
+    }, []);
+    if (sample) return null;
     return createPortal(<div className="command-org command-org-phone app-command app-command-layer">
-        <div className="o6f" role="dialog" aria-modal="true" aria-label={title} onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) onBack(); }}>
+        <div className="o6f" ref={sheet} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) onBack(); }}>
             <div className="o6h"><button type="button" className="ib icb lg" aria-label="Back" onClick={onBack}><i className="mi">arrow_back</i></button>{title}</div>
             <div className="o6b">{children}</div>
             {footer ? <div className="o6t">{footer}</div> : null}

@@ -81,7 +81,7 @@
 }
 @media (min-width: 640px) {
     .cmdreq-layer .ovl { top: 64px; }
-    .cmdreq-layer .dlg3 { top: 160px; left: calc(50% + 42px); max-height: calc(100vh - 192px); }
+    .cmdreq-layer .dlg3 { top: 160px; left: calc(50% + 42px); width: min(860px, calc(100vw - 116px)); max-height: calc(100vh - 192px); }
 }
 
 .cmdreq-layer .grd .wait { width: 48px; height: 10px; border-radius: 5px; background: var(--fill-quiet); }

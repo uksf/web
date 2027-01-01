@@ -115,3 +115,4 @@
 .app-units .u6tr{flex-wrap:wrap;padding:8px 12px;row-gap:0}
 .app-units .u6tr .u6r{flex-basis:auto}
 }
+.app-units.phone .u8v { overflow-x: auto; }
