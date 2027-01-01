@@ -49,12 +49,12 @@
 }
 
 @media (hover: hover) {
-    .icb:hover:not(:disabled) {
+    :is(.icb, .app-bell > button):hover:not(:disabled) {
         background-image: linear-gradient(var(--hover-control), var(--hover-control)) !important;
         color: var(--text);
     }
 
-    :is(.gb, .b2, .b3, .rwa, .vid, .tgl, .sty, .btn.q, .ui-btn.quiet, .ui-btn.danger, .pager > button, .arr > button, .bell, .qbt):hover:not(:disabled, .icb),
+    :is(.gb, .b2, .b3, .rwa, .vid, .tgl, .sty, .btn.q, .ui-btn.quiet, .ui-btn.danger, .pager > button, .arr > button, .qbt):hover:not(:disabled, .icb),
     :is(.add10 > *, .pk, .mFc, .osb, .chip, .m6seg button, .chs button, .st3 button, .tb button, .end button, .pl):is(button, a):hover:not(:disabled, .on, .off) {
         background-image: linear-gradient(var(--hover-wash), var(--hover-wash)) !important;
         color: #fff;

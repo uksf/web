@@ -60,6 +60,7 @@ a { text-decoration: none; color: inherit; }
 
 .app-bell, .app-profile { position: static; display: flex; }
 .app-shell .ic { cursor: pointer; }
+.app-bell > button { border-radius: 10px; }
 .app-shell .vp-h .ic { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
 .app-shell .vh-h .ic.bell, .app-shell .vp-h .ic.bell { position: relative; color: var(--text); border-radius: 10px; background: var(--fill-bell); }
 .app-shell .vp-h .ic.bell .bdg { position: absolute; top: 4px; right: 3px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--gold); color: var(--bg); font: 700 10px/16px 'Archivo', sans-serif; text-align: center; }
