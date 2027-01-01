@@ -97,10 +97,41 @@ test('the mission menu stays on a tablet screen', async ({ page }) => {
     expect(await outsideWindow(page, '[role=menu]')).toEqual(inside);
 });
 
-test('Escape closes a rank on a phone', async ({ page }) => {
-    await openPage(page, '/command/ranks', sizes[0]);
-    await page.getByRole('button', { name: 'Brigadier Brig' }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog')).toHaveCount(0);
+for (const [kind, path, item] of [['rank', '/command/ranks', 'Brigadier Brig'], ['role', '/command/roles', ''], ['training', '/command/training', ''], ['unit', '/command/units', '']] as const) {
+    test(`Escape closes the delete question, then the ${kind}, and returns to the list on a phone`, async ({ page }) => {
+        await openPage(page, path, sizes[0]);
+        const row = item ? page.getByRole('button', { name: item }) : page.locator('#main button:has-text("chevron_right")').last();
+        await row.click();
+        await expect(page.getByRole('dialog')).toHaveCount(1);
+        await page.getByRole('button', { name: `Delete ${kind}` }).click();
+        await expect(page.getByRole('dialog')).toHaveCount(2);
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('dialog')).toHaveCount(1);
+        await expect(page.getByRole('button', { name: `Delete ${kind}` })).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        await expect(row).toBeFocused();
+    });
+}
+
+test('the delete question for a mission file fits a phone', async ({ page }) => {
+    await openPage(page, '/operations/missions', sizes[0]);
+    await page.getByRole('button', { name: /^Actions for/ }).first().click();
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    expect(await outsideWindow(page, '[role=dialog]')).toEqual(inside);
+    await expect(dialog.getByRole('button', { name: 'Delete mission file' })).toHaveCSS('background-color', 'rgb(201, 74, 64)');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
+});
+
+test('the tablet mission table header sticks below both toolbar rows', async ({ page }) => {
+    await openPage(page, '/operations/missions', [768, 500]);
+    await expect(page.getByText('kr_iron_wake_3')).toBeVisible();
+    await page.locator('#main').evaluate(main => main.scrollTo({ top: 260 }));
+    await expect(page.locator('.mission-files-page.is-scrolled')).toBeVisible();
+    const gap = await page.evaluate(() => document.querySelector('.tr.th')!.getBoundingClientRect().top - Math.max(...[...document.querySelectorAll('.mtb > *')].map(item => item.getBoundingClientRect().bottom)));
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThanOrEqual(16);
 });

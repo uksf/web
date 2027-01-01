@@ -94,3 +94,57 @@ for (const width of [1440, 375]) {
         await expect(editor.locator('h3')).toHaveText('Cross the lake');
     });
 }
+
+const editors = [['Docs', editDocument, 'Treat the casualty'], ['brief', writeBrief, 'Cross the lake']] as const;
+for (const [name, open, words] of editors) {
+    test(`the ${name} link button adds, changes and removes a link without a browser prompt`, async ({ page }) => {
+        const prompts: string[] = [];
+        page.on('dialog', dialog => { prompts.push(dialog.message()); void dialog.dismiss(); });
+        await open(page);
+        const text = page.locator('.ql-editor').first();
+        const button = page.getByRole('button', { name: 'Link', exact: true }).first();
+        const address = page.getByLabel('Link address');
+        await button.click();
+        await expect(address).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(address).toHaveCount(0);
+        await expect(text.locator('a')).toHaveCount(0);
+        await button.click();
+        await address.fill('uk-sf.co.uk/rules');
+        await page.keyboard.press('Enter');
+        await expect(text.locator('a')).toHaveText(words);
+        await expect(text.locator('a')).toHaveAttribute('href', 'https://uk-sf.co.uk/rules');
+        await page.keyboard.press('End');
+        await page.keyboard.press('ArrowLeft');
+        await button.click();
+        await expect(address).toHaveValue('https://uk-sf.co.uk/rules');
+        await address.fill('https://example.com/a');
+        await page.getByRole('button', { name: 'Save link' }).click();
+        await expect(text.locator('a')).toHaveAttribute('href', 'https://example.com/a');
+        await expect(text.locator('a')).toHaveText(words);
+        await button.click();
+        await page.getByRole('button', { name: 'Remove link' }).click();
+        await expect(text.locator('a')).toHaveCount(0);
+        await expect(text).toContainText(words);
+        await page.keyboard.press('End');
+        await button.click();
+        await address.fill('https://example.com/b');
+        await page.getByRole('button', { name: 'Add link' }).click();
+        await expect(text.locator('a')).toHaveText('https://example.com/b');
+        await page.keyboard.press('ControlOrMeta+a');
+        await button.click();
+        await address.fill('javascript:alert(1)');
+        await page.keyboard.press('Enter');
+        await expect(text.locator('a').first()).toHaveAttribute('href', 'about:blank');
+        expect(prompts).toEqual([]);
+    });
+}
+
+test('the full brief editor takes focus from another field and closes with Escape', async ({ page }) => {
+    await writeBrief(page);
+    await page.locator('#main input').first().focus();
+    await page.getByRole('button', { name: 'Open full editor' }).first().click();
+    await expect(page.locator('.dx.full .ql-editor')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.dx.full')).toHaveCount(0);
+});

@@ -2,6 +2,7 @@ import { RetryButton } from '../../../ui/retry-button';
 import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { returnFocus } from './return-focus';
 
 export type Confirmation = { title: string; summary: string; detail?: string; members: string[]; secondarySummary?: string; secondaryMembers?: string[]; action: string };
 
@@ -10,7 +11,11 @@ type CensusState = { isPending: boolean; isError: boolean; data?: { data: unknow
 export function ConfirmDialog({ confirmation, pending, spin = pending, census, onConfirm, onClose }: { confirmation: Confirmation; pending: boolean; spin?: boolean; census?: CensusState; onConfirm: () => void; onClose: () => void }) {
     const cancel = useRef<HTMLButtonElement>(null);
     useEffect(() => {
+        const previous = document.activeElement;
         cancel.current?.focus();
+        return () => returnFocus(previous);
+    }, []);
+    useEffect(() => {
         const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
         document.addEventListener('keydown', onKey);
         return () => document.removeEventListener('keydown', onKey);

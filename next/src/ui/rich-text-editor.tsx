@@ -4,6 +4,7 @@ import 'quill/dist/quill.core.css';
 import 'quill-table-up/index.css';
 import './rich-text-editor.css';
 import { OpsRichTextEditor, type OpsEditorProps } from './rich-text-ops';
+import { applyLink, LinkButton } from './rich-text-link';
 import { Select } from './select';
 
 export type { RichText } from './rich-text-ops';
@@ -38,9 +39,21 @@ function ToolbarMenu({ format, icon, label }: { format: string; icon: string; la
         <select hidden ref={native} className={`ql-${format}`}>{choices.map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></>;
 }
 
+function ToolbarLink() {
+    const native = useRef<HTMLSelectElement>(null);
+    const apply = (href: string | false) => {
+        if (!native.current) return;
+        native.current.replaceChildren(new Option('', href || ''));
+        native.current.selectedIndex = 0;
+        native.current.dispatchEvent(new Event('change'));
+    };
+    return <><LinkButton onApply={apply} /><select hidden ref={native} className="ql-link" /></>;
+}
+
 export function ToolbarButtons() {
     return <>{toolbarGroups.map((group, index) => <span key={index}>{group.map(([format, icon, label]) => {
         if (toolbarMenus[format]) return <ToolbarMenu key={format} format={format} icon={icon} label={label} />;
+        if (format === 'link') return <ToolbarLink key={format} />;
         const [name, setting] = format.split(':');
         return <button key={format} type="button" className={`ql-${name}`} value={setting} aria-label={label}><i className="mi" aria-hidden="true">{icon}</i></button>;
     })}</span>)}</>;
@@ -51,7 +64,7 @@ export async function mountRichTextEditor(host: HTMLDivElement, toolbar: HTMLDiv
     if (cancelled()) return;
     Quill.register({ [`modules/${TableUp.moduleName}`]: TableUp }, true);
     const editor = new Quill(host, { modules: {
-        toolbar: { container: toolbar, handlers: { table: () => (editor.getModule(TableUp.moduleName) as InstanceType<typeof TableUp>).insertTable(3, 3, 'user') } },
+        toolbar: { container: toolbar, handlers: { link: (href: string | false) => applyLink(editor, href), table: () => (editor.getModule(TableUp.moduleName) as InstanceType<typeof TableUp>).insertTable(3, 3, 'user') } },
         [TableUp.moduleName]: { full: true, modules: [{ module: TableSelection }, { module: TableMenuContextmenu }] },
     } });
     editor.setContents(value);

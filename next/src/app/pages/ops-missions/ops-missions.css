@@ -80,6 +80,7 @@
     #ops-root.opc.ops-app:is(.c1, .c2, .c3, .c4, .c5, .c6, .c7, .c8, .c9, .c10, .c11, .c12) .cl > .mu2:nth-child(4) { grid-column: 2 / -1; text-align: right; }
     #ops-root.opm.ops-app .mission-files-page .mtb { flex-wrap: wrap; }
     #ops-root.opm.ops-app .mission-files-page .mtb .inp3 { flex: 1 0 100%; }
+    .app-shell #ops-root.opm.ops-app .mission-files-page .tr.th { top: 106px; }
     #ops-root.opm.ops-app .mission-files-page .mtb button { white-space: nowrap; }
     #ops-root.opm.ops-app .mission-files-page .tr { grid-template-columns: 86px minmax(0, 1fr) 98px 168px 76px !important; gap: 8px; }
     #ops-root.opm.ops-app .mission-files-page .gp3 .tr { grid-template-columns: minmax(0, 1fr) 98px 168px 76px !important; }
@@ -88,3 +89,6 @@
     #ops-root.opm.ops-app .mission-files-page .tr .lp .stp { max-width: 100%; height: auto; padding: 2px 6px; white-space: normal; }
     #ops-root.opm.ops-app .mission-files-page .tr > span:not(:last-child) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 }
+#ops-root.opp.ops-app .ovl { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.62); }
+#ops-root.opp.ops-app .dlg3.cc { position: fixed; z-index: 61; left: 50%; top: 96px; max-height: calc(100vh - 160px); overflow: auto; display: flex; flex-direction: column; padding: 22px 24px; box-shadow: var(--line) 0 0 0 1px, rgba(0, 0, 0, 0.6) 0 24px 60px; }
+#ops-root.ops-app .dlg3.cc .b1.red { background: var(--danger); color: var(--on-danger); }

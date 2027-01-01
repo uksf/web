@@ -1,6 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type Quill from 'quill';
 import type { Op } from 'quill';
+import { applyLink } from '../../../ui/rich-text-link';
 
 type Ops = { ops: Op[] };
 
@@ -24,7 +25,7 @@ async function mount(host: HTMLDivElement, toolbar: HTMLDivElement | null, text:
     Quill.register({ [`modules/${TableUp.moduleName}`]: TableUp }, true);
     const table = { full: true, fullSwitch: false };
     const editor: InstanceType<typeof Quill> = new Quill(host, toolbar
-                ? { modules: { toolbar: { container: toolbar, handlers: { table: () => (editor.getModule(TableUp.moduleName) as InstanceType<typeof TableUp>).insertTable(3, 3, 'user') } },
+                ? { modules: { toolbar: { container: toolbar, handlers: { link: (href: string | false) => applyLink(editor, href), table: () => (editor.getModule(TableUp.moduleName) as InstanceType<typeof TableUp>).insertTable(3, 3, 'user') } },
             [TableUp.moduleName]: { ...table, modules: [{ module: TableSelection }, { module: TableMenuContextmenu }] } } }
         : { readOnly: true, modules: { toolbar: false, [TableUp.moduleName]: table } });
     editor.setContents(parseDocument(text).ops);

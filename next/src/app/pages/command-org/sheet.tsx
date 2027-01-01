@@ -1,14 +1,16 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useInSkeleton } from '../../skeleton';
+import { returnFocus } from './return-focus';
 
 export function Sheet({ title, onBack, footer, children }: { title: string; onBack: () => void; footer?: ReactNode; children: ReactNode }) {
     const sample = useInSkeleton();
     const sheet = useRef<HTMLDivElement>(null);
     useEffect(() => {
         const previous = document.activeElement;
-        if (!sheet.current?.contains(previous)) sheet.current?.focus();
-        return () => { if (previous instanceof HTMLElement) previous.focus(); };
+        if (!sheet.current) return;
+        if (!sheet.current.contains(previous)) sheet.current.focus();
+        return () => returnFocus(previous);
     }, []);
     if (sample) return null;
     return createPortal(<div className="command-org command-org-phone app-command app-command-layer">
