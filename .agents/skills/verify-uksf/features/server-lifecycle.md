@@ -4,7 +4,8 @@ An admin watches each game server's process, phase, save, session, and telemetry
 
 ## Sub-features
 
-- The page lists every server that `GET /gameservers/lifecycle` returns, in that order.
+- The page lists every server that `GET /gameservers/lifecycle` returns, in that order. With an empty reply it shows "No servers".
+- When the first load fails, the page shows "Lifecycle did not load" with the API's error text and a "Try again" button. When a later refresh fails, it keeps the last rows and shows "Failed to load lifecycle" above them. Run `v20270101123131-e8d3aba6a1104c6c` saw these states and the empty one by answering the request in the browser (`<run>/evidence/probe-editor/result.json`). The driver does not reach them.
 - From 1280px the page is a table, and a click on a row opens or closes it. Below 1280px each server is a card, and a card does not open.
 - An open row shows Run, Phase history, and Producers. It adds Departed for producers that left, and "Uploads, not reported present" for uploads that no reported producer owns. Run and Phase history show "not reported" when the server has none. A card shows no run, phase history, or departed producer. A closed row and a card show uploads that no reported producer owns only for a server with a process and no reported run.
 - A server with a process, no reported run, and no telemetry uploads shows "Producers not reported by this modpack" and "Run and phase history: not reported" in a closed row. An open row shows "not reported" under Producers. A card shows "Producers: not reported".

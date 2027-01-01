@@ -13,7 +13,7 @@ The recruitment page has an SR1 State card with an Enable or Disable button. Ena
   - A recruiter with no activity row and no `RECRUITER_LEAD` gets no switch at all, only read-only statuses.
   - The run account has `RECRUITER_LEAD` and no activity row. In run `v20261225212119-b2886aa63c38a331` a probe saw no personal switch and one editable switch for each of the 5 existing rows. Those rows are real recruiters. Never click one in a verify run. The driver does not open this page, and [unmapped.md](unmapped.md) claims its route.
 - Adding the run account to the recruiter unit would change a shared record. The drive does not click Enable or Disable.
-- `recruiter-availability.spec.ts` asserts the client sends only the availability field. `RecruitmentSr1AvailabilityTests` asserts the API rejects a caller who is not a recruiter and does not change another recruiter's settings.
+- `recruiter-availability.spec.ts` asserts the client sends only the availability field. `RecruitmentSr1AvailabilityTests` asserts that a recruiter can change their own setting and gets 403 for another recruiter's, that a `RECRUITER_LEAD` caller can change another recruiter's, that a member with no recruiter role gets 403, and that a target who is not a recruiter gets 400. A refused write changes neither account.
 
 ## Entry points
 

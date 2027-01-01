@@ -1,6 +1,6 @@
 # Verification transcript
 
-Generated 2026-12-31T12:53:52Z on the Linux host by the verify-uksf maintainer pass, from the web worktree root. Each `$` line is the exact command the script ran through `eval`, followed by its output and exit status. The variables are:
+Generated 2027-01-01T12:34:36Z on the Linux host by the verify-uksf maintainer pass, from the web worktree root. Each `$` line is the exact command the script ran through `eval`, followed by its output and exit status. The variables are:
 
 - `A`: the uksf/api checkout.
 - `CHK`: `~/.pi/agent/skills/maintain-verification-skill/scripts/surface-check.mjs`, the checker that SKILL.md names under Entry-point coverage.
@@ -10,16 +10,14 @@ Generated 2026-12-31T12:53:52Z on the Linux host by the verify-uksf maintainer p
 ```text
 ## Web revisions
 $ git rev-parse origin/main
-21f05fa8f0c7adb125047e97d3146c8e3808e326
+1972937481494819e6e6b60f91905b89d93f66f4
 [exit 0]
 
 $ git merge-base HEAD origin/main
-21f05fa8f0c7adb125047e97d3146c8e3808e326
+1972937481494819e6e6b60f91905b89d93f66f4
 [exit 0]
 
 $ git diff --stat $(git merge-base HEAD origin/main) -- $S
- .agents/skills/verify-uksf/scripts/next-site.mjs | 1 +
- 1 file changed, 1 insertion(+)
 [exit 0]
 
 ## API revision
@@ -112,34 +110,31 @@ $ (node --test $S/uksf-verify-dotnet.test.mjs 2>&1 | grep -E '^# (tests|pass|fai
 
 ## Live drives
 
-This table lists each `result.json` that the drives wrote on 2026-12-31, in run order. Web base `21f05fa8`, API `aa974189`, database `devLocal`. Each drive ran as `node $S/drive-<name>.mjs "$R" "$ID" "$S"`, and `signup` and `application-details` ran as `drive-signup.mjs` with `--details`. The first run used the base scripts. The later runs used the committed scripts, which differ only in the signal that ends a stalled React build (`next-site.mjs`).
+This table lists each `result.json` that the drives wrote on 2027-01-01, in run order. Web base `19729374`, API `aa974189`, database `devLocal`. Each drive ran as `node $S/drive-<name>.mjs "$R" "$ID" "$S"`, and `signup` and `application-details` ran as `drive-signup.mjs` with `--details`. All runs used the committed scripts, which this pass did not change.
 
 | Drive | Run | Result |
 |---|---|---|
-| application-details | `v20261231121814-a668a4be30e4919e` | pass |
-| signup | `v20261231121814-a668a4be30e4919e` | pass |
-| mission | `v20261231121814-a668a4be30e4919e` | pass |
-| reinstatement | `v20261231121814-a668a4be30e4919e` | stops before its write, control visible |
-| availability | `v20261231121814-a668a4be30e4919e` | stops before its write, control visible |
-| server | `v20261231121814-a668a4be30e4919e` | fail: page load timeout |
-| unit | `v20261231121814-a668a4be30e4919e` | fail: page load timeout |
-| build | `v20261231121814-a668a4be30e4919e` | pass |
-| feedback | `v20261231121814-a668a4be30e4919e` | fail: the React build did not finish, and the pass killed it by hand |
-| server | `v20261231124144-920416cb91752f1f` | pass |
-| unit | `v20261231124144-920416cb91752f1f` | pass |
-| lifecycle | `v20261231124216-c5c41b4c230c7879` | pass |
-| feedback | `v20261231124216-c5c41b4c230c7879` | pass |
-| steam | `v20261231124615-7556f161233ae89e` | pass |
+| application-details | `v20270101121851-ea3acc23c20306e0` | pass |
+| signup | `v20270101121851-ea3acc23c20306e0` | pass |
+| mission | `v20270101121851-ea3acc23c20306e0` | pass |
+| reinstatement | `v20270101122127-b3763360282eb719` | stops before its write, control visible |
+| availability | `v20270101122127-b3763360282eb719` | stops before its write, control visible |
+| server | `v20270101122158-b7e0efa1a2b6da7b` | pass |
+| unit | `v20270101122158-b7e0efa1a2b6da7b` | pass |
+| build | `v20270101122230-3bd6eb3118ab5965` | pass |
+| lifecycle | `v20270101122401-83405d53ecd50f30` | pass |
+| feedback | `v20270101122802-2ac2117b034d66d7` | pass |
+| steam | `v20270101122834-2332b9b11fb6cb84` | pass |
 
-Two more runs carried a hand-written probe that is not part of this skill. It checked statements that the drivers do not reach:
+Six probes that are not part of this skill checked statements that the drivers do not reach. The first ran after the mission drive, and the others had their own runs:
 
 | Run | Observed |
 |---|---|
-| `v20261231124641-b89a0b23c5cbe974` | On the seeded game server: a `mission_started` enqueued before the process, one without `map`, a complete one for the session that was then current, `mission_ended` with `saved` true, and a complete `mission_started` after the end. |
-| `v20261231124719-113f913124d3992f` | On the seeded game server: a complete `mission_started`, then `mission_ended` with `saved` false, and the React lifecycle page after each. |
+| `v20270101121851-ea3acc23c20306e0` | The malformed event bodies with no protocol header, 2, and 3: the codes and texts in game-server-mission-events.md. `GET /accounts/exists` with the run email: `false` unencoded, `true` encoded. |
+| `v20270101122254-a7190ae2f2d6c350` | A wrong confirmation code, a resend, the React application sign-in link, the React header at 640px and 639px, and the React Steam failure message on Communications. |
+| `v20270101122323-d99fbbe07e2a06e1` | On React pages: Reinstate enabled and not clicked, 5 SR1 activity rows with 5 switches and no personal switch, the unit editor's Save on two untouched units, a taken name, and a free name, and the Steam failure message on `/profile` and `/application`. |
+| `v20270101122945-6368cf911dd2adb3` | The same probe as run `v20270101122254-a7190ae2f2d6c350`, with the wrong-code dialog read 2 seconds after it opened: still no message. |
+| `v20270101123015-7b23dfc626b44d5c` | The React server editor. The probe stopped when its click on "Show Server password" timed out. |
+| `v20270101123131-e8d3aba6a1104c6c` | The React server editor again with that button measured, and the lifecycle page's failed, refresh-failed, and empty states. |
 
-Both probe runs also opened three React pages with the run account. Reinstate was enabled for the seeded discharge and was not clicked. The recruitment page had a switch in each SR1 activity row and no personal switch. The unit editor kept Save disabled on two untouched units and on a taken name, and enabled Save on a free name.
-
-In run `v20261231121814-a668a4be30e4919e` the server, unit, and feedback drives failed while every doctor was healthy. SKILL.md gives the memory measurements under Doctor. In run `v20261231124615-7556f161233ae89e` the doctor after the Steam drive failed only the connection check, on one connection to `2.16.194.156:443`. No drive followed it. After each `down`, `cleanup.json` counted 0 remaining records.
-
-A stand-in build that handles SIGTERM and exits by itself after 230 seconds tested the build time limit. With the base `next-site.mjs`, `buildNext` returned only when that build exited. With the committed one, it returned after 180 seconds.
+In run `v20270101122834-2332b9b11fb6cb84` the doctor after the Steam drive failed only the connection check, on one connection to `23.220.112.216:443`, which was an address of `steamcommunity.com` that day. No drive followed it. Every other doctor was healthy. After each `down`, `cleanup.json` counted 0 remaining records.
