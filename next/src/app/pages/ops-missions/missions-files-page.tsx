@@ -71,8 +71,10 @@ function scrollContent(top: number) {
 }
 
 function fadeRowsUnderBar() {
-    const page = document.querySelector('.mission-files-page');
+    const page = document.querySelector<HTMLElement>('.mission-files-page');
     if (!page) return;
+    const toolbar = page.querySelector<HTMLElement>('.mtb');
+    if (toolbar) page.style.setProperty('--toolbar-height', `${toolbar.offsetHeight}px`);
     const bars = [...page.querySelectorAll('.mtb, :not(.gp3) > .pn.tbl > .tr.th')];
     const barBottom = Math.max(0, ...bars.map(bar => bar.getBoundingClientRect().bottom));
     page.querySelectorAll<HTMLElement>('.rows3').forEach(rows => {
@@ -82,7 +84,14 @@ function fadeRowsUnderBar() {
 
 function useScrolled() {
     const [scrolled, setScrolled] = useState(false);
-    useEffect(fadeRowsUnderBar);
+    useEffect(() => {
+        fadeRowsUnderBar();
+        const toolbar = document.querySelector('.mission-files-page .mtb');
+        if (!toolbar) return;
+        const observer = new ResizeObserver(fadeRowsUnderBar);
+        observer.observe(toolbar);
+        return () => observer.disconnect();
+    });
     useEffect(() => {
         const scroller = contentScroller();
         const update = () => {

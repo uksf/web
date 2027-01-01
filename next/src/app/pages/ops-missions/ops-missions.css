@@ -80,7 +80,7 @@
     #ops-root.opc.ops-app:is(.c1, .c2, .c3, .c4, .c5, .c6, .c7, .c8, .c9, .c10, .c11, .c12) .cl > .mu2:nth-child(4) { grid-column: 2 / -1; text-align: right; }
     #ops-root.opm.ops-app .mission-files-page .mtb { flex-wrap: wrap; }
     #ops-root.opm.ops-app .mission-files-page .mtb .inp3 { flex: 1 0 100%; }
-    .app-shell #ops-root.opm.ops-app .mission-files-page .tr.th { top: 106px; }
+    .app-shell #ops-root.opm.ops-app .mission-files-page .tr.th { top: calc(var(--toolbar-height, 86px) + 20px); }
     #ops-root.opm.ops-app .mission-files-page .mtb button { white-space: nowrap; }
     #ops-root.opm.ops-app .mission-files-page .tr { grid-template-columns: 86px minmax(0, 1fr) 98px 168px 76px !important; gap: 8px; }
     #ops-root.opm.ops-app .mission-files-page .gp3 .tr { grid-template-columns: minmax(0, 1fr) 98px 168px 76px !important; }

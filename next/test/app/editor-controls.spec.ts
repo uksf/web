@@ -1,34 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mockApi } from './mock-api';
-import { mockInfo } from './info/info-mock';
-import { now } from './ops-missions/fixtures';
-import { opsData, opsHandlers } from './ops-missions/handlers';
+import { editDocument, writeBrief } from './editor-pages';
 
 async function choose(page: Page, menu: string, option: string) {
     await page.getByRole('combobox', { name: menu, exact: true }).first().click();
     await page.getByRole('option', { name: option, exact: true }).click();
 }
 
-async function editDocument(page: Page) {
-    const { state } = await mockInfo(page, 'member');
-    state.docs.content['d-sop'].text = JSON.stringify({ ops: [{ insert: 'Treat the casualty\n' }] });
-    await page.goto('/information/docs?folder=f-medical&document=d-sop');
-    await page.getByRole('button', { name: 'Edit' }).click();
-    const line = page.locator('.ql-editor[contenteditable="true"] p');
-    await line.click({ clickCount: 3 });
-    return line;
-}
 
-async function writeBrief(page: Page) {
-    await page.clock.setFixedTime(now);
-    await mockApi(page, { role: 'admin', notifications: [], extra: opsHandlers(opsData(), []) });
-    await page.goto('/operations/campaigns/new');
-    const editor = page.locator('.ql-editor').first();
-    await editor.click();
-    await page.keyboard.type('Cross the lake');
-    await page.keyboard.press('ControlOrMeta+a');
-    return editor;
-}
 
 test('Docs text colour, highlight and alignment change the selected text and can be undone', async ({ page }) => {
     const line = await editDocument(page);
@@ -148,3 +126,4 @@ test('the full brief editor takes focus from another field and closes with Escap
     await page.keyboard.press('Escape');
     await expect(page.locator('.dx.full')).toHaveCount(0);
 });
+

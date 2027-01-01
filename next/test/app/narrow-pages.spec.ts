@@ -126,12 +126,37 @@ test('the delete question for a mission file fits a phone', async ({ page }) => 
     await expect(dialog).toHaveCount(0);
 });
 
-test('the tablet mission table header sticks below both toolbar rows', async ({ page }) => {
-    await openPage(page, '/operations/missions', [768, 500]);
-    await expect(page.getByText('kr_iron_wake_3')).toBeVisible();
-    await page.locator('#main').evaluate(main => main.scrollTo({ top: 260 }));
-    await expect(page.locator('.mission-files-page.is-scrolled')).toBeVisible();
-    const gap = await page.evaluate(() => document.querySelector('.tr.th')!.getBoundingClientRect().top - Math.max(...[...document.querySelectorAll('.mtb > *')].map(item => item.getBoundingClientRect().bottom)));
-    expect(gap).toBeGreaterThanOrEqual(0);
-    expect(gap).toBeLessThanOrEqual(16);
+for (const [width, grouped] of [[768, false], [640, false], [768, true], [640, true]] as const) {
+    test(`the ${grouped ? 'grouped' : 'plain'} mission table header sticks below the toolbar at ${width}px`, async ({ page }) => {
+        await openPage(page, '/operations/missions', [width, 500]);
+        await expect(page.getByText('kr_iron_wake_3')).toBeVisible();
+        if (grouped) {
+            await page.getByRole('switch', { name: 'Group by map' }).click();
+            await page.getByRole('button', { name: 'Open all' }).click();
+        }
+        const tallest = () => page.evaluate(() => {
+            const headers = [...document.querySelectorAll('.mission-files-page .tr.th')];
+            const header = headers.sort((a, b) => b.parentElement!.offsetHeight - a.parentElement!.offsetHeight)[0];
+            const bar = Math.max(...[...document.querySelectorAll('.mtb > *')].map(item => item.getBoundingClientRect().bottom));
+            return { gap: header.getBoundingClientRect().top - bar, panelTop: header.parentElement!.getBoundingClientRect().top - document.querySelector('#main')!.getBoundingClientRect().top };
+        });
+        const scroll = (await tallest()).panelTop;
+        await page.locator('#main').evaluate((main, top) => main.scrollTo({ top }), scroll);
+        await expect(page.locator('.mission-files-page.is-scrolled')).toBeVisible();
+        await expect.poll(async () => (await tallest()).panelTop).toBeLessThan(40);
+        await expect.poll(async () => (await tallest()).gap).toBeGreaterThanOrEqual(0);
+        expect((await tallest()).gap).toBeLessThanOrEqual(16);
+        await page.addStyleTag({ content: '.mission-files-page .mtb button { padding-inline: 90px !important; }' });
+        await expect.poll(async () => (await tallest()).gap).toBeGreaterThanOrEqual(0);
+        expect((await tallest()).gap).toBeLessThanOrEqual(16);
+    });
+}
+
+test('deleting a training on a phone leaves the keyboard on the page', async ({ page }) => {
+    await openPage(page, '/command/training', sizes[0], 'admin', [http.delete(`${apiUrl}/trainings/:id`, () => HttpResponse.json([]))]);
+    await page.locator('#main button:has-text("chevron_right")').last().click();
+    await page.getByRole('button', { name: 'Delete training' }).click();
+    await page.getByRole('dialog').last().getByRole('button', { name: 'Delete training' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.locator('#main')).toBeFocused();
 });

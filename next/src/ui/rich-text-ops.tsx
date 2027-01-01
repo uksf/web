@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Op } from 'quill';
-import { applyLink, LinkButton, type LinkEditor } from './rich-text-link';
+import { AddressButton, applyLink, type LinkEditor } from './rich-text-link';
 import { Select, type SelectOption } from './select';
 
 export type RichText = { ops: Op[] };
 
 type Editor = LinkEditor & {
     root: HTMLElement;
+    history: { clear: () => void };
     on: (event: string, handler: () => void) => void;
     off: (event: string) => void;
     removeFormat: (index: number, length: number, source: string) => void;
@@ -116,6 +117,7 @@ export async function mountOpsEditor(host: HTMLElement, value: RichText | undefi
     editor.root.setAttribute('role', 'textbox');
     editor.root.setAttribute('aria-multiline', 'true');
     if (value?.ops?.length) editor.setContents(value, 'silent');
+    editor.history.clear();
     editor.on('text-change', () => onChange({ ops: editor.getContents().ops }));
     host.dataset.ready = 'true';
     return editor;
@@ -163,7 +165,7 @@ export function OpsRichTextEditor({ label, value, placeholder, prose, onChange }
         <div className="tb" role="toolbar" aria-label={`${label} formatting`}>
             <Select label="Text style" className="sty" value={style} options={styles} onChange={applyStyle}>{styles.find(item => item.value === style)?.label}<span className="f" /><i className="mi">arrow_drop_down</i></Select>
             {groups.map(group => [group.map(([icon, format, on]) => <button key={icon} type="button" className={formats[format] === on ? 'mi on' : 'mi'} aria-label={icon.replace('format_', '').replace('_', ' ')} aria-pressed={formats[format] === on} onMouseDown={keep} onClick={() => toggle(format, on)}>{icon}</button>), <span className="sp" key={`${group[0][0]}-sp`} />])}
-            <LinkButton onApply={href => { if (quill.current) applyLink(quill.current, href); }} />
+            <AddressButton kind="link" onApply={href => { if (quill.current) applyLink(quill.current, href); }} />
             <span className="sp" />
             <Select label="More formatting" className="mi" value="unset" options={moreFormats} onChange={applyMore}>more_horiz</Select>
             <span className="end"><button type="button" className="mi" aria-label={full ? 'Close full editor' : 'Open full editor'} onMouseDown={keep} onClick={() => { setFull(!full); quill.current?.getSelection(true); }}>{full ? 'close_fullscreen' : 'open_in_full'}</button></span>
