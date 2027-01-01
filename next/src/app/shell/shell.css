@@ -78,14 +78,13 @@ a { text-decoration: none; color: inherit; }
 
 .app-shell .av { cursor: pointer; font: 700 13px var(--font); }
 .app-shell .vp-h .av { width: 40px; height: 40px; border: 0; border-radius: 10px; background: var(--fill-bell); color: var(--text); }
-.app-shell .app-name { display: flex; align-items: center; gap: 10px; height: 40px; min-width: 0; padding: 0 0 0 12px; border-radius: 10px; color: var(--text); font: 700 14px var(--font); }
-.app-shell .app-profile:has(.app-name) { min-width: 100px; }
+.app-shell .app-name { display: flex; align-items: center; gap: 8px; height: 40px; min-width: 0; padding: 0 9px 0 12px; border-radius: 10px; background: var(--fill-bell); color: var(--text); font: 700 14px var(--font); }
+.app-shell .app-profile:has(.app-name) { min-width: 90px; }
 .app-shell .qtag { min-width: 0; flex-shrink: 1; }
 .app-shell .qtag span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app-shell .qwho b { overflow-wrap: anywhere; }
-.app-shell .app-name:hover, .app-shell .app-name[aria-expanded="true"] { background: var(--fill-bell); }
 .app-shell .app-name b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.app-shell .app-initials { display: flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--fill-bell); font-size: 13px; }
+.app-shell .app-name .qmi { flex: none; font-size: 22px; }
 .app-shell .app-name.qimp, .app-shell .vp-h .av.qimp { box-shadow: 0 0 0 3px var(--impersonate); border-color: var(--impersonate); color: var(--impersonate-text); }
 .app-shell .qmn { max-width: calc(100vw - 24px); }
 .app-shell .vp .qmn, .app-shell.vp .qmn { position: absolute; top: 56px; right: 12px; }

@@ -18,3 +18,21 @@ for (const width of [1440, 640]) for (const unread of [true, false]) {
         if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/bell-${width}-${unread}.png`, clip: { x: width - 320, y: 0, width: 320, height: 60 } });
     });
 }
+
+for (const width of [1440, 640]) {
+    test(`the profile button lights once as a whole on hover at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await mockApi(page, { role: 'member' });
+        await page.goto('/home');
+        const profile = page.getByRole('button', { name: /^Profile menu/ });
+        await expect(profile).toHaveCSS('background-color', 'rgba(255, 240, 210, 0.08)');
+        await expect(profile).toHaveCSS('background-image', 'none');
+        await profile.hover();
+        await expect(profile).toHaveCSS('background-image', 'linear-gradient(rgba(255, 240, 210, 0.1), rgba(255, 240, 210, 0.1))');
+        for (const part of ['b', '.qmi']) {
+            await expect(profile.locator(part)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+            await expect(profile.locator(part)).toHaveCSS('background-image', 'none');
+        }
+        if (process.env.ICON_SHOTS) await page.screenshot({ path: `${process.env.ICON_SHOTS}/hover-${width}.png`, clip: { x: width - 640, y: 0, width: 640, height: 64 } });
+    });
+}
