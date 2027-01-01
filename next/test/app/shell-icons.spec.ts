@@ -15,7 +15,7 @@ for (const width of [1440, 640]) {
         for (const box of await icons.evaluateAll(all => all.map(icon => { const { width: w, height: h } = icon.getBoundingClientRect(); return [w, h]; }))) expect(box).toEqual([24, 24]);
         expect(new Set(await icons.locator('path').evaluateAll(all => all.map(path => path.getAttribute('d')))).size).toBe(sections.length);
         const profile = page.getByRole('button', { name: 'Profile menu' });
-        await expect(profile.locator('.qmi')).toBeVisible();
+        await expect(profile.locator('.app-initials')).toHaveText('JH');
         await expect(profile.locator('b')).toHaveText('SqnLdr.Hartley.J');
         expect(await profile.locator('b').evaluate(label => label.scrollWidth <= label.clientWidth)).toBe(true);
         const header = (await page.getByTestId('header').boundingBox())!;
