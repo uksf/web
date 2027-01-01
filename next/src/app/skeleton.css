@@ -29,21 +29,22 @@
 .sk *, .sk *::placeholder {
     color: transparent !important;
     -webkit-text-fill-color: transparent !important;
-    text-decoration: line-through .72em #2c2822 !important;
-    text-decoration-skip-ink: none !important;
+    text-decoration: none !important;
     pointer-events: none;
 }
-.sk :not(:has(*)):not(.mi, input, textarea, img, svg, svg *, i) {
-    background: linear-gradient(100deg, #2c2822 40%, #453e33 50%, #2c2822 60%) fixed 0 0 / 200vw 100vh !important;
-    -webkit-background-clip: text !important;
-    background-clip: text !important;
-    text-decoration-color: transparent !important;
+.sk :is([data-bars], .gd, .sk-form i) {
+    background-color: transparent !important;
+    background-image: linear-gradient(100deg, #2c2822 35%, #5c5344 50%, #2c2822 65%) !important;
+    background-attachment: fixed !important;
+    background-size: 200vw 100vh !important;
+    background-repeat: repeat !important;
+    background-clip: border-box !important;
     border-color: transparent !important;
     box-shadow: none !important;
     animation: sk-sweep 1.8s linear infinite;
 }
 .sk .dmn i { background: none !important; }
-.sk .gd { background: #2c2822 !important; border-color: transparent !important; }
-.sk .mi, .sk img, .sk svg, .sk canvas { visibility: hidden; }
-@keyframes sk-sweep { from { background-position: 200vw 0; } to { background-position: 0 0; } }
-@media (prefers-reduced-motion: reduce) { .sk :not(:has(*)) { animation: none !important; } }
+.sk [data-bars] * { background: none !important; border-color: transparent !important; box-shadow: none !important; }
+.sk .gd > *, .sk .mi, .sk img, .sk svg, .sk canvas { visibility: hidden; }
+@keyframes sk-sweep { from { background-position: -200vw 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .sk * { animation: none !important; } }

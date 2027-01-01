@@ -1,5 +1,6 @@
-import { createContext, useContext, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { drawBars } from './skeleton-bars';
 
 const SkeletonContext = createContext(false);
 
@@ -27,11 +28,14 @@ function useAnnounces(nested: boolean) {
 }
 
 export function Skeleton({ label = 'Loading', children }: { label?: string; children: ReactNode }) {
-    const announces = useAnnounces(useInSkeleton());
+    const nested = useInSkeleton();
+    const announces = useAnnounces(nested);
+    const root = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => nested ? undefined : drawBars(root.current!), [nested]);
     const [emptyCache] = useState(() => new QueryClient());
     return <SkeletonContext.Provider value><QueryClientProvider client={emptyCache}>
         <p {...(announces ? { role: 'status', 'aria-label': label } : {})} className="sk-label">{label}</p>
-        <div className="sk" data-state="loading" aria-busy="true" aria-hidden="true" inert>{children}</div>
+        <div className="sk" ref={root} data-state="loading" aria-busy="true" aria-hidden="true" inert>{children}</div>
     </QueryClientProvider></SkeletonContext.Provider>;
 }
 
