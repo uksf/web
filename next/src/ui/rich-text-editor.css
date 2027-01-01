@@ -39,3 +39,8 @@
 #ops-root .dx .ql-editor .wmap{display:flex}
 #ops-root .dx .ql-editor .cur{display:inline-block;position:relative;top:-3px}
 #ops-root .dx .ql-editor .cur > span{display:none}
+#ops-root .dx .ar.ql-container{position:static;font-family:inherit}
+.swatch{display:flex;align-items:center;gap:10px}
+.swatch i{width:14px;height:14px;border-radius:3px;box-shadow:inset 0 0 0 1px var(--hairline)}
+:is(.vh-b,#main,#ops-root .pg):has(.dx.full){z-index:900}
+#ops-root.ops-app .dx.eon.full{position:fixed;inset:0;z-index:900;margin:0;overflow:auto;background:var(--panel)}

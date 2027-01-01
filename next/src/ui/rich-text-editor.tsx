@@ -4,6 +4,7 @@ import 'quill/dist/quill.core.css';
 import 'quill-table-up/index.css';
 import './rich-text-editor.css';
 import { OpsRichTextEditor, type OpsEditorProps } from './rich-text-ops';
+import { Select } from './select';
 
 export type { RichText } from './rich-text-ops';
 export { plainRichText, caretDelta, intelBlankDelta } from './rich-text-ops';
@@ -18,8 +19,28 @@ const toolbarGroups = [
     [['link', 'link', 'Link'], ['image', 'image', 'Image'], ['table', 'table_chart', 'Table'], ['clean', 'format_clear', 'Clear formatting']],
 ];
 
+const toolbarMenus: Record<string, [string, string][]> = {
+    color: [['', 'Default'], ['#fec400', 'Gold'], ['#e0736a', 'Red'], ['#6fb87a', 'Green'], ['#7fb0e0', 'Blue']],
+    background: [['', 'None'], ['#5c4a10', 'Gold'], ['#5a2622', 'Red'], ['#264a2c', 'Green'], ['#22405c', 'Blue']],
+    align: [['', 'Left'], ['center', 'Centre'], ['right', 'Right'], ['justify', 'Justify']],
+};
+
+function ToolbarMenu({ format, icon, label }: { format: string; icon: string; label: string }) {
+    const native = useRef<HTMLSelectElement>(null);
+    const choices = toolbarMenus[format];
+    const options = choices.map(([value, name]) => ({ value, label: name, content: value.startsWith('#') ? <span className="swatch"><i style={{ background: value }} />{name}</span> : name }));
+    const apply = (value: string) => setTimeout(() => {
+        if (!native.current) return;
+        native.current.value = value;
+        native.current.dispatchEvent(new Event('change'));
+    });
+    return <><Select label={label} options={options} value="unset" onChange={apply}><i className="mi" aria-hidden="true">{icon}</i></Select>
+        <select hidden ref={native} className={`ql-${format}`}>{choices.map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></>;
+}
+
 export function ToolbarButtons() {
     return <>{toolbarGroups.map((group, index) => <span key={index}>{group.map(([format, icon, label]) => {
+        if (toolbarMenus[format]) return <ToolbarMenu key={format} format={format} icon={icon} label={label} />;
         const [name, setting] = format.split(':');
         return <button key={format} type="button" className={`ql-${name}`} value={setting} aria-label={label}><i className="mi" aria-hidden="true">{icon}</i></button>;
     })}</span>)}</>;

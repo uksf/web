@@ -8,7 +8,8 @@ type Editor = {
     root: HTMLElement;
     on: (event: string, handler: () => void) => void;
     off: (event: string) => void;
-    getSelection: () => unknown;
+    getSelection: (focus?: boolean) => { index: number; length: number } | null;
+    removeFormat: (index: number, length: number, source: string) => void;
     getFormat: () => Record<string, unknown>;
     format: (name: string, value: unknown, source: string) => void;
     getContents: () => { ops: Op[] };
@@ -19,6 +20,13 @@ const styles: SelectOption[] = [
     { value: 'normal', label: 'Normal text' },
     { value: '3', label: 'Heading' },
     { value: '5', label: 'Subheading' },
+];
+
+const moreFormats: SelectOption[] = [
+    { value: 'underline', label: 'Underline' },
+    { value: 'strike', label: 'Strikethrough' },
+    { value: 'blockquote', label: 'Quote' },
+    { value: 'clear', label: 'Clear formatting' },
 ];
 
 const groups: [string, string, unknown][][] = [
@@ -102,7 +110,6 @@ export async function mountOpsEditor(host: HTMLElement, value: RichText | undefi
     if (cancelled()) return;
     registerOpsBlots(Quill as unknown as { import: (path: string) => unknown; register: (blot: unknown, overwrite?: boolean) => void });
     const editor = new Quill(host, { placeholder, modules: { toolbar: false } }) as unknown as Editor;
-    host.classList.remove('ql-container');
     (host as HTMLElement & { quill?: Editor }).quill = editor;
     editor.root.classList.toggle('wd', prose);
     editor.root.setAttribute('aria-label', host.dataset.label ?? '');
@@ -123,6 +130,7 @@ export function OpsRichTextEditor({ label, value, placeholder, prose, onChange }
     const initial = useRef(value);
     const [formats, setFormats] = useState<Record<string, unknown>>({ bold: true });
     const [style, setStyle] = useState('normal');
+    const [full, setFull] = useState(false);
     change.current = onChange;
     useEffect(() => {
         const node = host.current;
@@ -131,7 +139,11 @@ export function OpsRichTextEditor({ label, value, placeholder, prose, onChange }
         void mountOpsEditor(node, initial.current, Boolean(prose), placeholder, next => change.current?.(next), () => dead).then(editor => {
             if (dead || !editor) return;
             quill.current = editor;
-            editor.on('editor-change', () => setFormats(editor.getSelection() ? editor.getFormat() : { bold: true }));
+            editor.on('editor-change', () => {
+                const current = editor.getSelection() ? editor.getFormat() : undefined;
+                setFormats(current ?? { bold: true });
+                if (current) setStyle(styles.find(item => item.value === String(current.header))?.value ?? 'normal');
+            });
         });
         return () => { dead = true; };
     }, [placeholder, prose]);
@@ -141,15 +153,21 @@ export function OpsRichTextEditor({ label, value, placeholder, prose, onChange }
         if (!editor) return;
         editor.format(format, editor.getFormat()[format] === on ? false : on, 'user');
     };
-    return <div className="dx eon">
+    const applyStyle = (next: string) => setTimeout(() => quill.current?.format('header', next === 'normal' ? false : Number(next), 'user'));
+    const applyMore = (format: string) => setTimeout(() => {
+        if (format !== 'clear') { toggle(format, true); return; }
+        const range = quill.current?.getSelection(true);
+        if (range) quill.current?.removeFormat(range.index, range.length, 'user');
+    });
+    return <div className={full ? 'dx eon full' : 'dx eon'} onKeyDown={event => { if (full && event.key === 'Escape' && !event.defaultPrevented) setFull(false); }}>
         <div className="tb" role="toolbar" aria-label={`${label} formatting`}>
-            <Select label="Text style" className="sty" value={style} options={styles} onChange={setStyle}>{styles.find(item => item.value === style)?.label}<span className="f" /><i className="mi">arrow_drop_down</i></Select>
+            <Select label="Text style" className="sty" value={style} options={styles} onChange={applyStyle}>{styles.find(item => item.value === style)?.label}<span className="f" /><i className="mi">arrow_drop_down</i></Select>
             {groups.map(group => [group.map(([icon, format, on]) => <button key={icon} type="button" className={formats[format] === on ? 'mi on' : 'mi'} aria-label={icon.replace('format_', '').replace('_', ' ')} aria-pressed={formats[format] === on} onMouseDown={keep} onClick={() => toggle(format, on)}>{icon}</button>), <span className="sp" key={`${group[0][0]}-sp`} />])}
             <button type="button" className="mi" aria-label="link" onMouseDown={keep} onClick={() => { const href = window.prompt('Link address'); if (href) toggle('link', href); }}>link</button>
             <span className="sp" />
-            <button type="button" className="mi" aria-label="More formatting" onMouseDown={keep}>more_horiz</button>
-            <span className="end"><button type="button" className="mi" aria-label="Open full editor" onMouseDown={keep}>open_in_full</button></span>
+            <Select label="More formatting" className="mi" value="unset" options={moreFormats} onChange={applyMore}>more_horiz</Select>
+            <span className="end"><button type="button" className="mi" aria-label={full ? 'Close full editor' : 'Open full editor'} onMouseDown={keep} onClick={() => setFull(!full)}>{full ? 'close_fullscreen' : 'open_in_full'}</button></span>
         </div>
-        <div className={value?.ops?.length ? 'ar' : 'ar empty'} data-rich-text data-label={label} data-prose={prose ? 'true' : undefined} data-placeholder={placeholder} data-delta={value ? JSON.stringify(value) : undefined} ref={host} />
+        <div className={value?.ops?.length ? 'ar ql-container' : 'ar ql-container empty'} data-rich-text data-label={label} data-prose={prose ? 'true' : undefined} data-placeholder={placeholder} data-delta={value ? JSON.stringify(value) : undefined} ref={host} />
     </div>;
 }
