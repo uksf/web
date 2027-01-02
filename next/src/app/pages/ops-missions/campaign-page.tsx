@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { Facts, Icon, Pill, Section } from '../../../ops-missions-bits';
-import { CampaignStatus, MissionStatus, campaignPath, missionPath, operationPath, useCampaign, useCampaignMissions, useCan, useIntel, useOperations, type Campaign, type MissionDto, type Operation } from './data';
+import { CampaignStatus, MissionStatus, campaignPath, missionPath, operationPath, useCampaign, useCampaignMissions, useCan, useIntel, useOperations, type Campaign, type MissionSummary, type Operation } from './data';
 import { campaignDates, campaignMaps, campaignStatus, missionSpan, nextMission, nextMissionFacts, operationStatus, playedSummary, plural, weekday } from './format';
 import { usePhone } from '../../shell/use-phone';
 import { OpsLayout } from './ops-layout';
@@ -10,7 +10,7 @@ import { BriefView } from './brief-view';
 import { richTextPlain } from './rich-view';
 import { queryState } from './states';
 
-export function OperationTile({ campaignId, operation, missions }: { campaignId: string; operation: Operation; missions: MissionDto[] }) {
+export function OperationTile({ campaignId, operation, missions }: { campaignId: string; operation: Operation; missions: MissionSummary[] }) {
     const own = missions.filter(dto => dto.mission.operationId === operation.id).sort((a, b) => Date.parse(b.mission.scheduledTime) - Date.parse(a.mission.scheduledTime));
     const brief = richTextPlain(operation.brief);
     return <div className={operation.status === 1 ? 'pn oc cur' : 'pn oc'} data-testid="operation-tile">
@@ -26,7 +26,7 @@ export function OperationTile({ campaignId, operation, missions }: { campaignId:
     </div>;
 }
 
-function NextMission({ campaign, operations, next }: { campaign: Campaign; operations: Operation[]; next: MissionDto }) {
+function NextMission({ campaign, operations, next }: { campaign: Campaign; operations: Operation[]; next: MissionSummary }) {
     const operation = operations.find(item => item.id === next.mission.operationId);
     const phone = usePhone();
     const path = missionPath(campaign.id, next.mission.operationId, next.mission.id);
@@ -37,7 +37,7 @@ function NextMission({ campaign, operations, next }: { campaign: Campaign; opera
     </div>;
 }
 
-function CampaignDetail({ campaign, operations, missions }: { campaign: Campaign; operations: Operation[]; missions: MissionDto[] }) {
+function CampaignDetail({ campaign, operations, missions }: { campaign: Campaign; operations: Operation[]; missions: MissionSummary[] }) {
     const can = useCan();
     const intel = useIntel({ campaignId: campaign.id });
     const past = campaign.status === CampaignStatus.Past;

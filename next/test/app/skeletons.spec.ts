@@ -7,7 +7,7 @@ import { sweepRoutes } from './sweep-routes';
 const aarOrigin = 'https://aar.uk-sf.co.uk';
 const shellPaths = /^\/(auth|accounts$|notifications|hub|version)/;
 const withoutSkeleton = [
-    '/admin/tools', '/home', '/information/about', '/modpack/guide', '/operations/aar', '/operations/campaigns/new',
+    '/admin/tools', '/information/about', '/modpack/guide', '/operations/aar', '/operations/campaigns/new',
     '/operations/campaigns/:campaignId/intel/new',
     '/operations/campaigns/:campaignId/operations/:operationId/intel/new',
     '/operations/campaigns/:campaignId/operations/:operationId/missions/:missionId/intel/new'

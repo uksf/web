@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Sand, toneColours, type SandTone } from '../../../ui/sand';
 import type { MissionAo } from './home-schedule';
+import { Skeleton, words } from '../../skeleton';
 import { zonedTime } from '../../time';
 import { applicationStates, type Application } from './home-data';
 
@@ -57,6 +58,18 @@ function LocalTime({ noOp }: { noOp: boolean }) {
         {noOp ? <div className="cta"><Link className="btn q" to="/operations/campaigns">Past campaigns</Link></div> : null}
     </>;
 }
+
+function OpPlaceholder({ phone }: { phone: boolean }) {
+    return <Skeleton label="Loading operations">
+        <div className="k">{words(18)}</div>
+        <h1>{words(8)}</h1>
+        <div className="meta"><span>{words(14)}</span><span>{words(12)}</span></div>
+        {phone ? <div className="meta app-meta-line"><span>{words(16)}</span></div> : null}
+        <div className="cta"><span className="btn gd">{words(12)}</span></div>
+    </Skeleton>;
+}
+
+export const loadingHero = (phone: boolean): HeroFrameProps => ({ phone, tone: null, children: <OpPlaceholder phone={phone} /> });
 
 export const memberHero = (phone: boolean, noOp = false): HeroFrameProps => ({ phone, tone: null, children: <LocalTime noOp={noOp} /> });
 

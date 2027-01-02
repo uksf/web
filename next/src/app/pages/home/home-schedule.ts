@@ -2,12 +2,13 @@ import { useQuery } from '@tanstack/react-query';
 import type { ApiError } from '../../../core/api';
 import { useCore } from '../../core-context';
 import { apiKey } from '../../query';
+import { missionSummariesPath } from '../ops-missions/data';
 
 type Campaign = { id: string; name: string; status: number };
 type Operation = { id: string; title: string };
 export type MissionAo = { name: string; x: number; y: number; radius: number | null; terrain: string; worldSize: number | null; source: number; grid?: string | null };
-type Mission = { id: string; operationId: string; title: string; scheduledTime: string; missionName?: string; launchedMission?: string | null; warno?: string; status: number; launchedAt?: string | null; launchedServerId?: string | null; ao?: MissionAo | null };
-type MissionDto = { mission: Mission; serverName?: string };
+type Mission = { id: string; operationId: string; title: string; scheduledTime: string; missionName?: string; launchedMission?: string | null; status: number; launchedAt?: string | null; launchedServerId?: string | null; ao?: MissionAo | null };
+type MissionDto = { mission: Mission; serverName?: string; hasWarno: boolean };
 
 export type ScheduledOp = {
     title: string;
@@ -42,7 +43,7 @@ function toOp(campaignId: string, operations: Operation[], dto: MissionDto): Sch
         launchedAt: mission.status === missionStatus.scheduled && mission.launchedAt ? new Date(mission.launchedAt) : null,
         map: mapName(mission.missionName),
         server: dto.serverName ?? '',
-        hasWarno: !!mission.warno?.trim(),
+        hasWarno: dto.hasWarno,
         warnoPath: `/operations/campaigns/${campaignId}/operations/${mission.operationId}/missions/${mission.id}/warno`,
         ao: mission.ao ?? null,
         launchedServerId: mission.launchedServerId ?? null,
@@ -64,7 +65,7 @@ export function useSchedule() {
             const lists = await Promise.all(campaigns.filter(campaign => campaign.status !== campaignStatus.past).map(async campaign => {
                 const [operations, missions] = await Promise.all([
                     api.request<Operation[]>('GET', `/campaigns/${campaign.id}/operations`),
-                    api.request<MissionDto[]>('GET', `/campaigns/${campaign.id}/missions`)
+                    api.request<MissionDto[]>('GET', missionSummariesPath(campaign.id))
                 ]);
                 return missions.map(dto => toOp(campaign.id, operations, dto));
             }));

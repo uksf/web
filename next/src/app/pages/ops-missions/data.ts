@@ -14,6 +14,7 @@ export type Campaign = { id: string; name: string; summary: string; status: numb
 export type Operation = { id: string; campaignId: string; title: string; brief: string; status: number };
 export type CampaignMission = { id: string; operationId: string; title: string; scheduledTime: string; serverId: string; missionName: string; warno: string; status: number; autoLaunch: boolean; sessionId?: string | null; launchedServerId?: string | null; launchedMission?: string | null; launchedAt?: string | null };
 export type MissionDto = { mission: CampaignMission; missionFileState: number; serverName: string };
+export type MissionSummary = Omit<MissionDto, 'mission'> & { mission: Omit<CampaignMission, 'warno'> };
 export type IntelPage = { id: string; scope: number; ownerId: string; title: string; body: string };
 export type MissionFile = { map: string; name: string; path: string; size: number; lastModified: string };
 export type ValidationReport = { title: string; detail: string; error: boolean };
@@ -24,6 +25,7 @@ export type GameServer = { id: string; name: string; serverOption: number };
 export type Place = { campaignId: string; operationId?: string; missionId?: string };
 
 export const campaignsPath = '/operations/campaigns';
+export const missionSummariesPath = (campaignId: string) => `/campaigns/${campaignId}/missions?summary=true`;
 export const campaignPath = (campaignId: string) => `${campaignsPath}/${campaignId}`;
 export const operationPath = (campaignId: string, operationId: string) => `${campaignPath(campaignId)}/operations/${operationId}`;
 export const missionPath = (campaignId: string, operationId: string, missionId: string) => `${operationPath(campaignId, operationId)}/missions/${missionId}`;
@@ -49,7 +51,7 @@ export const useCampaigns = () => useApiQuery<Campaign[]>('/campaigns');
 export const useCampaign = (campaignId: string) => useApiQuery<Campaign>(`/campaigns/${campaignId}`);
 export const useOperations = (campaignId: string) => useApiQuery<Operation[]>(campaignId ? `/campaigns/${campaignId}/operations` : null);
 export const useOperation = (campaignId: string, operationId: string | undefined) => useApiQuery<Operation>(operationId ? `/campaigns/${campaignId}/operations/${operationId}` : null);
-export const useCampaignMissions = (campaignId: string) => useApiQuery<MissionDto[]>(campaignId ? `/campaigns/${campaignId}/missions` : null);
+export const useCampaignMissions = (campaignId: string) => useApiQuery<MissionSummary[]>(campaignId ? missionSummariesPath(campaignId) : null);
 export const useMissions = (campaignId: string, operationId: string | undefined) => useApiQuery<MissionDto[]>(operationId ? `/campaigns/${campaignId}/operations/${operationId}/missions` : null);
 export const useMission = (campaignId: string, operationId: string | undefined, missionId: string | undefined) => useApiQuery<MissionDto>(operationId && missionId ? `/campaigns/${campaignId}/operations/${operationId}/missions/${missionId}` : null);
 export const useIntel = (place: Place) => useApiQuery<IntelPage[]>(intelOwner(place).ownerId ? intelListPath(place) : null);

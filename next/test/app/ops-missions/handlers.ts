@@ -39,7 +39,7 @@ export function opsHandlers(state: OpsData, sent: Sent[] = []): RequestHandler[]
         http.post(`${apiUrl}/campaigns/:id/operations`, ok),
         http.put(`${apiUrl}/campaigns/:id/operations/:operationId`, ok),
         http.delete(`${apiUrl}/campaigns/:id/operations/:operationId`, ok),
-        http.get(`${apiUrl}/campaigns/:id/missions`, ({ params }) => { const ids = state.operations.filter(item => item.campaignId === params.id).map(item => item.id); return HttpResponse.json(state.missions.filter(dto => ids.includes(dto.mission.operationId))); }),
+        http.get(`${apiUrl}/campaigns/:id/missions`, ({ params, request }) => { const ids = state.operations.filter(item => item.campaignId === params.id).map(item => item.id); const found = state.missions.filter(dto => ids.includes(dto.mission.operationId)); return HttpResponse.json(new URL(request.url).searchParams.get('summary') === 'true' ? found.map(dto => ({ ...dto, hasWarno: !!dto.mission.warno, mission: { ...dto.mission, warno: null } })) : found); }),
         http.get(`${apiUrl}/campaigns/:id/operations/:operationId/missions`, ({ params }) => HttpResponse.json(state.missions.filter(dto => dto.mission.operationId === params.operationId))),
         http.get(`${apiUrl}/campaigns/:id/operations/:operationId/missions/:missionId`, ({ params }) => { const found = state.missions.find(dto => dto.mission.id === params.missionId); return found ? HttpResponse.json(found) : missing('Mission not found'); }),
         http.post(`${apiUrl}/campaigns/:id/operations/:operationId/missions/:missionId/launch`, async ({ request }) => { await record(request); return HttpResponse.json([]); }),

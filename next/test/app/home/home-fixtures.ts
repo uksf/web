@@ -16,7 +16,7 @@ export function scheduleHandlers(missions: MissionFixture[], campaignStatus = 0)
     return [
         http.get(`${apiUrl}/campaigns`, () => HttpResponse.json([{ id: 'c1', name: 'Iron Wake', status: campaignStatus }, { id: 'c0', name: 'Old Hand', status: 1 }])),
         http.get(`${apiUrl}/campaigns/c1/operations`, () => HttpResponse.json([{ id: 'o1', campaignId: 'c1', title: 'Iron Wake', status: 1 }])),
-        http.get(`${apiUrl}/campaigns/c1/missions`, () => HttpResponse.json(missions.map(({ serverName, ...mission }) => ({ mission: { operationId: 'o1', status: 0, launchedAt: null, ...mission }, missionFileState: 1, serverName }))))
+        http.get(`${apiUrl}/campaigns/c1/missions`, () => HttpResponse.json(missions.map(({ serverName, warno, ...mission }) => ({ mission: { operationId: 'o1', status: 0, launchedAt: null, ...mission }, missionFileState: 1, serverName, hasWarno: !!warno }))))
     ];
 }
 

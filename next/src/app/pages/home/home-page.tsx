@@ -2,11 +2,11 @@ import { useAuthState } from '../../../core/auth-context';
 import type { Permission } from '../../../core/permissions';
 import { useApiQuery } from '../../query';
 import { usePhone } from '../../shell/use-phone';
-import { ContourLoader } from '../../../ui/contour-loader';
+import { Skeleton } from '../../skeleton';
 import { useActionCounts, useFunding } from './home-actions';
 import { discordUrl, onlineCount, teamspeakGroups, teamspeakUrl, useDiscordOnline, useInstagram, useTeamspeakOnline } from './home-data';
 import type { Application, OnlineAccounts } from './home-data';
-import { ApplicantHero, GuestHero, HeroFrame, memberHero } from './home-hero';
+import { ApplicantHero, GuestHero, HeroFrame, loadingHero, memberHero } from './home-hero';
 import { LiveBanner, opHero } from './home-op-hero';
 import { awaitsServerState, isLive, nextMainOp, useSchedule, type MissionAo, type RunningServers, type ScheduledOp } from './home-schedule';
 import { ActionNeeded, Funding, Week } from './home-side';
@@ -93,10 +93,6 @@ function chooseOp(scheduled: ScheduledOp | null, now: Date, running: RunningServ
     return standaloneOp(servers[0]) ?? (scheduled ? { ...scheduled, launchedAt: null } : null);
 }
 
-function HeroLoading() {
-    return <section className="hero pn app-hero-loading" aria-busy="true" data-testid="hero"><ContourLoader className="app-hero-sand" /><p role="status">Loading operations</p></section>;
-}
-
 function MemberHome({ phone }: { phone: boolean }) {
     const { account, permissions } = useAuthState();
     const schedule = useSchedule();
@@ -110,10 +106,11 @@ function MemberHome({ phone }: { phone: boolean }) {
     const scheduled = schedule.data ? nextMainOp(schedule.data, now, running, missions) : null;
     const op = chooseOp(scheduled, now, running, servers);
     const waiting = firstLoad(schedule) || (scheduled && awaitsServerState(scheduled, now, running));
-    const hero = waiting ? <HeroLoading /> : <HeroFrame {...(op ? opHero(op, phone) : memberHero(phone, schedule.isSuccess))} />;
+    const hero = <HeroFrame {...(waiting ? loadingHero(phone) : op ? opHero(op, phone) : memberHero(phone, schedule.isSuccess))} />;
     const live = op?.launchedAt ? <LiveBanner title={op.title} launchedAt={op.launchedAt} online={online.data ? onlineCount(online.data) : null} /> : null;
     const action = reviewer ? <ActionNeeded counts={counts} /> : null;
-    const week = schedule.data ? <Week ops={schedule.data} now={now} phone={phone} running={running} servers={missions} /> : null;
+    const week = schedule.data ? <Week ops={schedule.data} now={now} phone={phone} running={running} servers={missions} />
+        : firstLoad(schedule) ? <Skeleton label="Loading the week ahead"><Week ops={[]} now={now} phone={phone} running={running} /></Skeleton> : null;
     const fund = funding.data ? <Funding month={funding.data} /> : null;
     if (phone) return <div className="app-home phone" data-testid="home">{action}{live}{hero}{week}{fund}<Discord /><Teamspeak /></div>;
     return <div className="vh-m app-home" data-testid="home">

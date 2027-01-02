@@ -1,9 +1,8 @@
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { ContourLoader } from '../../src/ui/contour-loader';
 import { CrestLoader } from '../../src/ui/crest-loader';
 
-const loaders = { crest: CrestLoader, contours: ContourLoader };
+const loaders = { crest: CrestLoader };
 
 export type LoaderName = keyof typeof loaders;
 

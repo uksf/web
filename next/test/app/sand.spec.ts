@@ -181,7 +181,7 @@ test('unmount removes the sand listeners', async ({ page }) => {
     expect(errors).toEqual([]);
 });
 
-test('the hero waits for the op data, then starts its sand in the op colour, with new terrain on each load', async ({ page }) => {
+test('the hero keeps one terrain from loading to loaded, and draws new terrain on each load', async ({ page }) => {
     let release = () => undefined as void;
     const held = new Promise<void>(resolve => { release = resolve; });
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -189,12 +189,14 @@ test('the hero waits for the op data, then starts its sand in the op colour, wit
     await page.clock.setFixedTime(homeNow);
     await page.goto('/home');
     await expect(page.getByTestId('hero').getByRole('status')).toHaveText('Loading operations');
-    await expect(page.locator(hero)).toHaveCount(0);
-    await expect(page.getByTestId('hero')).not.toContainText('Next main op');
+    await expect(page.locator(hero)).toHaveAttribute('data-ready', '1');
+    const loading = await page.locator(hero).elementHandle();
+    await expect(page.getByTestId('countdown')).toHaveCount(0);
     release();
     await expect(page.getByTestId('countdown')).toBeVisible();
     await expect(page.locator(hero)).toHaveAttribute('data-ready', '1');
     await expect(page.locator(hero)).toHaveAttribute('data-tone', 'main');
+    expect(await page.locator(hero).evaluate((canvas, earlier) => canvas === earlier, loading)).toBe(true);
     const alphas = () => page.locator(hero).evaluate((canvas: HTMLCanvasElement) => {
         const data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
         let hash = 0;

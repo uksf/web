@@ -4,12 +4,12 @@ import type { Hub } from '../../../core/hub';
 import { useCore } from '../../core-context';
 import { apiKey, loadFailed, useApiQuery } from '../../query';
 import { saveBlob } from '../ops-servers/transfer';
-import { MissionStatus, errorText, useCampaigns, type MissionDto, type MissionFile, type UploadResponse } from './data';
+import { MissionStatus, errorText, useCampaigns, type MissionSummary, missionSummariesPath, type MissionFile, type UploadResponse } from './data';
 import { missionOpen } from './format';
 
 export type SortField = 'name' | 'date' | 'map';
 export type FilesView = { filter: string; archived: boolean; grouped: boolean; sort: SortField; dir: 'asc' | 'desc'; page: number };
-export type Usage = { played?: MissionDto; scheduled?: MissionDto };
+export type Usage = { played?: MissionSummary; scheduled?: MissionSummary };
 
 export const pageSize = 50;
 
@@ -53,8 +53,8 @@ export function useFileUsage() {
     const campaignQuery = useCampaigns();
     const campaigns = campaignQuery.data ?? [];
     const results = useQueries({ queries: campaigns.map(campaign => {
-        const path = `/campaigns/${campaign.id}/missions`;
-        return { queryKey: apiKey(path), queryFn: () => api.request<MissionDto[]>('GET', path) };
+        const path = missionSummariesPath(campaign.id);
+        return { queryKey: apiKey(path), queryFn: () => api.request<MissionSummary[]>('GET', path) };
     }) });
     const usage = new Map<string, Usage>();
     for (const dto of results.flatMap(result => result.data ?? [])) {

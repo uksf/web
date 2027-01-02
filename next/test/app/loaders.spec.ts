@@ -3,7 +3,7 @@ import type { LoaderName } from './loader-harness';
 
 type LoaderWindow = Window & { loader?: { unmount: () => void }; loaderDraws?: number };
 
-const names: LoaderName[] = ['crest', 'contours'];
+const names: LoaderName[] = ['crest'];
 const canvas = (page: Page, name: LoaderName) => page.locator(`canvas[data-loader=${name}]`);
 
 const problems = new WeakMap<Page, string[]>();
@@ -101,11 +101,4 @@ test('the crest holds, becomes a round orb, then forms the crest again without c
     expect(stages, seen).toEqual(['crest', 'orb', 'crest']);
     expect(Math.min(...readings), seen).toBeGreaterThan(0.9);
     expect(Math.max(...readings), seen).toBeLessThan(2.05);
-});
-
-test('the contours reach across the whole panel', async ({ page }) => {
-    await mount(page, 'contours', 'reduce');
-    const { width, height } = await drawn(page, 'contours');
-    expect(width).toBeGreaterThan(480);
-    expect(height).toBeGreaterThan(220);
 });

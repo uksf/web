@@ -1,5 +1,5 @@
 import type { Status } from '../../../ops-missions-bits';
-import { CampaignStatus, FileState, MissionStatus, OperationStatus, type Campaign, type MissionDto } from './data';
+import { CampaignStatus, FileState, MissionStatus, OperationStatus, type Campaign, type MissionSummary } from './data';
 
 const knownMaps: Record<string, string> = {
     altis: '#c2a878', stratis: '#9eb56b', malden: '#7cb0d4', tanoa: '#2d9d5f', livonia: '#4a7c42', vr: '#06b6d4', chernarus: '#7a9153', takistan: '#d4a574', sahrani: '#14b8a6',
@@ -61,7 +61,7 @@ export function campaignDates(campaign: Campaign): string {
     return 'No dates yet';
 }
 
-export function missionSpan(missions: MissionDto[]): string {
+export function missionSpan(missions: MissionSummary[]): string {
     const times = missions.map(dto => new Date(dto.mission.scheduledTime)).sort((a, b) => a.getTime() - b.getTime());
     if (!times.length) return 'No missions yet';
     const first = times[0];
@@ -80,7 +80,7 @@ export function autoLaunchPending(mission: { autoLaunch: boolean; launchedAt?: s
     return mission.autoLaunch && !mission.launchedAt;
 }
 
-export function playedSummary(missions: MissionDto[], now = new Date()): string {
+export function playedSummary(missions: MissionSummary[], now = new Date()): string {
     const played = missions.filter(dto => dto.mission.status === MissionStatus.Complete).length;
     const left = missions.filter(dto => missionOpen(dto.mission, now)).length;
     const missed = missions.length - played - left;
@@ -92,28 +92,28 @@ export const plural = (count: number, word: string) => `${count} ${word}${count 
 export const campaignStatus = (status: number): Status => status === CampaignStatus.Current ? 'Current' : status === CampaignStatus.Upcoming ? 'Upcoming' : 'Past';
 export const operationStatus = (status: number): Status => status === OperationStatus.Current ? 'Current' : status === OperationStatus.Upcoming ? 'Upcoming' : 'Past';
 
-export function nextMission(missions: MissionDto[], now = new Date()): MissionDto | undefined {
+export function nextMission<T extends MissionSummary>(missions: T[], now = new Date()): T | undefined {
     return missions.filter(dto => missionOpen(dto.mission, now)).sort((a, b) => Date.parse(a.mission.scheduledTime) - Date.parse(b.mission.scheduledTime))[0];
 }
 
-export function missionStatus(dto: MissionDto, next?: MissionDto, now = new Date()): { status: Status; tone?: Status } {
+export function missionStatus(dto: MissionSummary, next?: MissionSummary, now = new Date()): { status: Status; tone?: Status } {
     if (dto.mission.status === MissionStatus.Complete) return { status: 'Complete' };
     if (!missionOpen(dto.mission, now)) return { status: 'Past' };
     return next && next.mission.id === dto.mission.id ? { status: 'Scheduled', tone: 'Next' } : { status: 'Scheduled' };
 }
 
-export const fileMissing = (dto: MissionDto) => !dto.mission.missionName || (dto.missionFileState === FileState.Missing && dto.mission.status === MissionStatus.Scheduled);
+export const fileMissing = (dto: MissionSummary) => !dto.mission.missionName || (dto.missionFileState === FileState.Missing && dto.mission.status === MissionStatus.Scheduled);
 
 export type LaunchState = 'launched' | 'inProgress' | 'fileMissing' | 'scheduled';
 
-export function launchState(dto: MissionDto, now = new Date()): LaunchState {
+export function launchState(dto: MissionSummary, now = new Date()): LaunchState {
     if (dto.mission.launchedAt) return new Date(dto.mission.launchedAt).toDateString() === now.toDateString() ? 'inProgress' : 'launched';
     return fileMissing(dto) ? 'fileMissing' : 'scheduled';
 }
 
-export const launchesByItself = (dto: MissionDto, now = new Date()) => dto.mission.autoLaunch && missionOpen(dto.mission, now) && launchState(dto, now) === 'scheduled';
+export const launchesByItself = (dto: MissionSummary, now = new Date()) => dto.mission.autoLaunch && missionOpen(dto.mission, now) && launchState(dto, now) === 'scheduled';
 
-export function nextMissionFacts(dto: MissionDto, withMap: boolean, now = new Date()): [string, string, { color: string }?][] {
+export function nextMissionFacts(dto: MissionSummary, withMap: boolean, now = new Date()): [string, string, { color: string }?][] {
     const { mission } = dto;
     const state = launchState(dto, now);
     const timing = state === 'inProgress' ? 'in progress' : state === 'launched' ? '' : untilText(mission.scheduledTime, now);
@@ -126,7 +126,7 @@ export function nextMissionFacts(dto: MissionDto, withMap: boolean, now = new Da
     return facts;
 }
 
-export function campaignMaps(missions: MissionDto[]): string {
+export function campaignMaps(missions: MissionSummary[]): string {
     const maps: string[] = [];
     for (const dto of missions) {
         const map = mapLabel(mapOfFile(dto.mission.missionName));
