@@ -78,7 +78,7 @@ const teamspeak = (secret: () => string) => [
 ];
 const failCode = async (page: Page) => {
     await page.getByRole('button', { name: /TeamSpeak$/ }).click();
-    await page.getByRole('combobox', { name: 'TeamSpeak name' }).click();
+    await page.getByText('Select your TeamSpeak name').click();
     await page.getByRole('option', { name: 'Hartley laptop' }).click();
     await click('Request Code')(page);
     await page.getByLabel('Enter confirmation code').fill('abcdefghijklmnopqrstuvwx');

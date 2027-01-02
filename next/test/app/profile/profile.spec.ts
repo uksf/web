@@ -79,7 +79,7 @@ test('connecting TeamSpeak requests a code for the chosen client and submits it'
     const { calls } = await mockProfile(page);
     await page.goto('/profile');
     await page.getByRole('button', { name: 'Reconnect TeamSpeak' }).click();
-    await page.getByRole('combobox', { name: 'TeamSpeak name' }).click();
+    await page.getByText('Select your TeamSpeak name').click();
     await page.getByRole('option', { name: 'Hartley laptop' }).click();
     await page.getByRole('button', { name: 'Request Code' }).click();
     await page.getByLabel('Enter confirmation code').fill('abcdefghijklmnopqrstuvwx');
@@ -92,7 +92,7 @@ test('a failed TeamSpeak code shows the failure state', async ({ page }) => {
     await mockProfile(page, { extra: [http.post(`${apiUrl}/accounts/:id/teamspeak/:ts`, () => HttpResponse.json({ error: 'The code was wrong or has expired', statusCode: 400 }, { status: 400 }))] });
     await page.goto('/profile');
     await page.getByRole('button', { name: 'Reconnect TeamSpeak' }).click();
-    await page.getByRole('combobox', { name: 'TeamSpeak name' }).click();
+    await page.getByText('Select your TeamSpeak name').click();
     await page.getByRole('option', { name: 'Hartley laptop' }).click();
     await page.getByRole('button', { name: 'Request Code' }).click();
     await page.getByLabel('Enter confirmation code').fill('abcdefghijklmnopqrstuvwx');

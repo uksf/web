@@ -15,7 +15,7 @@ type Pair = { board: string; width: number; height: number; path?: string; role?
 const reconnect = (page: Page) => page.getByRole('button', { name: 'Reconnect TeamSpeak' }).click();
 const chooseName = async (page: Page) => {
     await reconnect(page);
-    await page.getByRole('combobox', { name: 'TeamSpeak name' }).click();
+    await page.getByText('Select your TeamSpeak name').click();
     await page.getByRole('option', { name: 'Hartley laptop' }).click();
 };
 const requestCode = async (page: Page) => { await chooseName(page); await page.getByRole('button', { name: 'Request Code' }).click(); await page.getByLabel('Enter confirmation code').waitFor(); };

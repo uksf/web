@@ -101,6 +101,7 @@ test('/admin/variables keeps every row and its actions on screen at 375px', asyn
     await openPhone(page, '/admin/variables');
     const rows = page.locator('.lt .vr');
     await expect(rows.first()).toBeVisible();
+    await expect(page.locator('.sk')).toHaveCount(0);
     for (const row of await rows.all()) {
         const label = await row.locator('.mono').textContent();
         for (const text of [row.locator('.mono'), row.locator('.v'), row.getByRole('button', { name: 'Edit' }), row.getByRole('button', { name: 'Delete' })]) {

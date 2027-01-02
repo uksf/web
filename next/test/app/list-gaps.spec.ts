@@ -25,6 +25,8 @@ for (const width of [1440, 375]) {
         await page.setViewportSize({ width, height: 900 });
         await mockApi(page, recruiterOptions().mock);
         await page.goto('/recruitment/tom');
+        await expect(page.getByTestId('experience')).toBeVisible();
+        await expect(page.locator('.sk')).toHaveCount(0);
         expect(await panelGaps(page.getByTestId('candidate')), 'Candidate').toEqual({ heading: 14, facts: 14, rows: [] });
         expect(await panelGaps(page.getByTestId('experience')), 'Experience').toEqual({ heading: 14, facts: null, rows: [0, 0] });
     });
