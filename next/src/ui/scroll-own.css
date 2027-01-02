@@ -7,7 +7,6 @@
 @media (min-width: 1024px) {
     .app-shell .pn.gl,
     .app-shell .pn.kt.scroll:not(.gut),
-    .app-shell .pn.mwp,
     .app-shell .mods,
     .app-shell .tlh,
     .app-shell .deployment-weeks {
@@ -22,7 +21,6 @@
 
     .app-shell .pn.gl { --own-top: 180px; }
     .app-shell .pn.kt.scroll { --own-top: 210px; }
-    .app-shell .pn.mwp { --own-top: 240px; }
     .app-shell .mods { --own-top: 260px; }
     .app-shell .tlh,
     .app-shell .deployment-weeks { --own-top: 280px; }

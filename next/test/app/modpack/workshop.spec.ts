@@ -166,3 +166,19 @@ test('phone rows keep uninstall in the actions menu', async ({ page }) => {
     await page.getByRole('dialog', { name: 'Uninstall @CBA_A3?' }).getByRole('button', { name: 'Uninstall' }).click();
     await expect.poll(() => sent).toEqual([{ method: 'POST', path: '/workshop/450815000/uninstall', body: {} }]);
 });
+
+for (const width of [1440, 768, 375]) {
+    test(`every section shows all its mods and only the page scrolls at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 500 });
+        await mockModpack(page, 'admin');
+        await page.goto('/modpack/workshop');
+        await expect(section(page, 'Installed').getByTestId('workshop-mod').first()).toBeVisible();
+        const hidden = await page.locator('.mwp').evaluateAll(elements => elements.map(element => element.scrollHeight - element.clientHeight));
+        expect(hidden.length).toBeGreaterThan(0);
+        expect(hidden).toEqual(hidden.map(() => 0));
+        expect(await page.locator('#main').evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
+        const last = page.getByTestId('workshop-mod').last();
+        await last.scrollIntoViewIfNeeded();
+        await expect(last).toBeInViewport({ ratio: 1 });
+    });
+}
