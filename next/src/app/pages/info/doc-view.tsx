@@ -2,7 +2,7 @@ import { SkeletonOf } from '../../skeleton';
 import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useRef, useState } from 'react';
 import { useCore } from '../../core-context';
-import { useApiQuery, useSetApiData } from '../../query';
+import { loadFailed, useApiQuery, useSetApiData } from '../../query';
 import { ToolbarButtons } from '../../../ui/rich-text-editor';
 import { timeAgo } from '../../time';
 import { DocEditor, parseDocument } from './doc-editor';
@@ -60,7 +60,8 @@ export function DocView({ metadata, crumb, toc }: { metadata: DocumentMetadata; 
             .catch((error: { error?: string }) => messages.failed(error.error ?? 'The document was not saved'))
             .finally(() => setSaving(false));
     };
-    const failure = content.isError && content.error?.statusCode ? content.error.error : null;
+    const failed = loadFailed(content) && !editing;
+    const failure = failed && content.error?.statusCode ? content.error.error : null;
     useEffect(() => { if (failure) messages.failed(failure); }, [failure, messages]);
     const updated = content.data?.lastUpdated ?? metadata.lastUpdated;
     return <>
@@ -72,7 +73,7 @@ export function DocView({ metadata, crumb, toc }: { metadata: DocumentMetadata; 
             </div>
             {editing ? <div className="rich-text-toolbar" ref={toolbar} inert={saving}><ToolbarButtons /></div> : null}</header>
             <div className="doc-body">{content.isPending ? <SkeletonOf shape="lines" label="Loading document" />
-                : content.isError ? <span className="emp3">The document did not load</span>
+                : failed || !content.data ? <span className="emp3">The document did not load</span>
                 : <DocEditor toolbar={toolbar} text={editing && original ? original.text : content.data.text}
                             editing={editing} saving={saving} onChange={text => { draft.current = text; }} />}</div>
         </article></div>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { ApiError } from '../core/api';
 import { CrestLoader } from '../ui/crest-loader';
 import { RetryButton } from '../ui/retry-button';
+import { loadFailed } from './query';
 import { Skeleton, SkeletonOf, type SkeletonShape } from './skeleton';
 import './states.css';
 import './skeleton.css';
@@ -34,7 +35,7 @@ type QueryLike<T> = { data: T | undefined; isPending: boolean; isError: boolean;
 
 export function QueryView<T>({ query, failed, notFound, shape, sample, children }: { shape?: SkeletonShape; sample?: T; query: QueryLike<T>; failed: string; notFound?: { title: string; detail: string; back?: { label: string; to: string } }; children: (data: T) => ReactNode }) {
     if (query.isPending) return sample === undefined ? <PageLoading shape={shape} /> : <Skeleton>{children(sample)}</Skeleton>;
-    if (query.isError) {
+    if (loadFailed(query)) {
         if (notFound && query.error?.statusCode === 404) return <PageNotFound {...notFound} />;
         return <PageFailed title={failed} detail={query.error?.statusCode ? query.error.error : undefined} onRetry={() => query.refetch()} />;
     }

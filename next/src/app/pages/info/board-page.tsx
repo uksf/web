@@ -40,7 +40,7 @@ export function BoardPage() {
     const admin = permissions.includes('ADMIN');
     const phone = usePhone();
     const path = boardPath(boardId);
-    const { api } = useCore();
+    const { api, messages } = useCore();
     const query = useQuery<Board, ApiError>({ queryKey: apiKey(path), queryFn: () => api.request('GET', path, undefined, { handleForbidden: false }), staleTime: 0 });
     const setData = useSetApiData();
     const refetch = useRefetch();
@@ -68,7 +68,10 @@ export function BoardPage() {
         const currentIndex = source?.cards.findIndex(card => card.id === target.cardId) ?? -1;
         if (target.from === target.to && currentIndex === target.index) return;
         setData<Board>(path, current => current ? moveCard(current, target) : board);
-        void api.request('PUT', `/boards/${boardId}/cards/${target.cardId}/move`, { targetColumn: target.to, targetIndex: target.index }).catch(reload);
+        void api.request('PUT', `/boards/${boardId}/cards/${target.cardId}/move`, { targetColumn: target.to, targetIndex: target.index }).catch((error: { error?: string }) => {
+            messages.failed(error.error || 'The card was not moved');
+            reload();
+        });
     };
     const openCard = (card: BoardCard) => setParams(previous => { const next = new URLSearchParams(previous); next.set('card', card.id); return next; });
     const closeCard = () => {

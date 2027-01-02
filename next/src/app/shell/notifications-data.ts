@@ -22,7 +22,7 @@ export function removeNotifications(list: AppNotification[], ids: string[]): App
 }
 
 export function useNotifications() {
-    const { api } = useCore();
+    const { api, messages } = useCore();
     const { account } = useAuthState();
     const location = useLocation();
     const navigate = useNavigate();
@@ -41,11 +41,13 @@ export function useNotifications() {
         ReceiveClear: ids => update(list => removeNotifications(list, ids as string[]))
     }, () => void query.refetch());
 
-    const clear = (targets: AppNotification[]) => {
+    const clear = (targets: AppNotification[], onFailed?: () => void) => {
         if (!targets.length) return;
         const ids = targets.map(item => item.id);
-        api.request('POST', '/notifications/clear', { notifications: targets }).then(() => update(list => removeNotifications(list, ids)), () => undefined);
+        api.request('POST', '/notifications/clear', { notifications: targets }).then(() => update(list => removeNotifications(list, ids)), onFailed);
     };
+
+    const dismiss = (targets: AppNotification[]) => clear(targets, () => messages.failed(targets.length === 1 ? 'The notification was not cleared' : 'The notifications were not cleared'));
 
     useEffect(() => { setOpen(false); }, [location.pathname, location.search]);
 
@@ -74,5 +76,5 @@ export function useNotifications() {
         navigate(notification.link);
     };
 
-    return { enabled: !!account, query, notifications, unread, open, setOpen, toggle, clear, openNotification };
+    return { enabled: !!account, query, notifications, unread, open, setOpen, toggle, dismiss, openNotification };
 }

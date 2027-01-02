@@ -3,6 +3,7 @@ import { BusyButton } from '../../../ui/busy-button';
 import { useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
+import { loadFailed } from '../../query';
 import { PageFailed, PageLoading } from '../../states';
 import { OpsFrame, useOpsLayout, type OpsLayout } from './ops-frame';
 import { ServerDetail, type DetailProps } from './server-detail';
@@ -105,8 +106,8 @@ export function ServersPage() {
     const [notStopped, setNotStopped] = useState<NotStopped | null>(null);
     const strip = live.stoppedAt !== null && servers.data ? <LiveStopped at={live.stoppedAt} onReconnect={() => Promise.all([live.reconnect(), refetch()])} /> : undefined;
     const content = servers.isPending ? <div className="p1body"><PageLoading shape="split" label="Loading servers" /></div>
-        : servers.isError ? <PageFailed title="The servers did not load" detail={servers.error?.statusCode ? servers.error.error : undefined} onRetry={refetch} />
-            : disabled.isError ? <PageFailed title="Server control state did not load" onRetry={refetch} />
+        : !servers.data || loadFailed(servers) ? <PageFailed title="The servers did not load" detail={servers.error?.statusCode ? servers.error.error : undefined} onRetry={refetch} />
+            : loadFailed(disabled) ? <PageFailed title="Server control state did not load" onRetry={refetch} />
                 : disabled.isPending ? <div className="p1body"><PageLoading shape="split" label="Loading server control state" /></div>
                     : <ServersView data={servers.data} disabled={disabled.data !== false} isDisabled={isDisabled} layout={layout} refetch={refetch} update={update} onNotStopped={setNotStopped} />;
     return <OpsFrame page="servers" layout={layout} strip={strip}>{content}{notStopped ? <NotStoppedDialog result={notStopped} onClose={() => setNotStopped(null)} /> : null}</OpsFrame>;

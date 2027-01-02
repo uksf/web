@@ -2,7 +2,7 @@ import { useRunning } from '../../../ui/use-running';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useCore } from '../../core-context';
-import { useApiQuery } from '../../query';
+import { loadFailed, useApiQuery } from '../../query';
 import { usePhone } from '../../shell/use-phone';
 import { PageFailed, PageLoading } from '../../states';
 import { DocDialog, type DocTarget } from './doc-dialog';
@@ -45,11 +45,12 @@ export function DocsPage() {
     const all = folders.data ?? [];
     const reload = () => void refetch(foldersPath);
 
+    const closed = loadFailed(metadata);
     useEffect(() => {
-        if (!metadata.isError) return;
+        if (!closed) return;
         messages.failed(metadata.error?.error ?? 'The document did not load');
         setParams({}, { replace: true });
-    }, [metadata.isError, metadata.error, messages, setParams]);
+    }, [closed, metadata.error, messages, setParams]);
     const selectedFolder = metadata.data?.folder ?? null;
     useEffect(() => {
         if (!selectedFolder || !folders.data) return;

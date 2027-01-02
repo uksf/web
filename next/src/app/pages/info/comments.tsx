@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useAuthState } from '../../../core/auth-context';
 import { commentAuthorName, commentThreadPath, useCommentThread } from '../../comment-thread';
 import { useCore } from '../../core-context';
+import { loadFailed } from '../../query';
 import { timeAgo } from '../../time';
 import { initials, type Comment } from './info-api';
 
@@ -26,7 +27,7 @@ export function Comments({ threadId, comments, failed, onRetry }: { threadId: st
         if (failed && onRetry) return <CommentFailure onRetry={onRetry} />;
         return <SkeletonOf shape="lines" label="Loading comments" />;
     }
-    if (comments.thread.isError && !comments.thread.isFetching) return <CommentFailure onRetry={() => comments.thread.refetch()} />;
+    if (loadFailed(comments.thread) && !comments.thread.isFetching) return <CommentFailure onRetry={() => comments.thread.refetch()} />;
     const list = comments.thread.data?.comments;
     const post = () => {
         if (!text.trim() || busy) return;

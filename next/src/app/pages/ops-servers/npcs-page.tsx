@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthState } from '../../../core/auth-context';
+import { loadFailed } from '../../query';
 import { PageFailed, PageLoading } from '../../states';
 import { ConfirmDialog } from './dialogs';
 import { groupsOf, useSamplePlayer, useVoiceActions, useVoices } from './npcs-data';
@@ -106,7 +107,7 @@ export function NpcsPage() {
     const voices = useVoices();
     const refetch = () => voices.refetch();
     const content = voices.isPending ? <div className="p1body"><PageLoading shape="split" label="Loading NPC voices" /></div>
-        : voices.isError ? <PageFailed title="The NPC voices did not load" detail={voices.error.statusCode ? voices.error.error : undefined} onRetry={refetch} />
+        : !voices.data || loadFailed(voices) ? <PageFailed title="The NPC voices did not load" detail={voices.error?.statusCode ? voices.error.error : undefined} onRetry={refetch} />
             : <NpcsView groups={groupsOf(voices.data)} layout={layout} refetch={refetch} />;
     return <OpsFrame page="npcs" layout={layout}>{content}</OpsFrame>;
 }

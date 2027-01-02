@@ -21,6 +21,7 @@ export function ServerEditor({ server, admin, canEditMods, phone, deleting, onDo
     const [touched, setTouched] = useState(false);
     const [saving, setSaving] = useState(false);
     const [failure, setFailure] = useState('');
+    const [secretsFailed, setSecretsFailed] = useState(false);
     const editedSecrets = useRef({ password: false, adminPassword: false });
     const available = useAvailableMods(server);
     const add = useApiMutation<object>('PUT', '/gameservers');
@@ -41,7 +42,8 @@ export function ServerEditor({ server, admin, canEditMods, phone, deleting, onDo
                 password: editedSecrets.current.password ? current.password : secrets.password,
                 adminPassword: editedSecrets.current.adminPassword ? current.adminPassword : secrets.adminPassword
             }));
-        }).catch(() => undefined);
+            setSecretsFailed(false);
+        }).catch(() => { if (live) setSecretsFailed(true); });
         return () => { live = false; };
     }, [admin, api, server]);
     const missing = missingFields(draft, typed, admin);
@@ -118,7 +120,8 @@ export function ServerEditor({ server, admin, canEditMods, phone, deleting, onDo
     const saveButton = <BusyButton busy={saving} type="button" className={blocked && !saving ? 'b1 off' : 'b1'} disabled={blocked} onClick={() => void save()}>{server ? 'Save' : 'Add server'}</BusyButton>;
     const cancel = <button type="button" className="b2" onClick={() => onDone(server?.id)}>Cancel</button>;
     const title = server ? `Edit ${server.name}` : 'New server';
-    const problem = failure ? <div data-feedback-secret className="fe4" role="alert">{failure}</div> : null;
+    const unloaded = secretsFailed && !baseline.password ? 'The saved passwords did not load. Close the editor and open it again' : '';
+    const problem = failure || unloaded ? <div data-feedback-secret className="fe4" role="alert">{failure || unloaded}</div> : null;
     if (phone) return <div className="qo"><div className="ft4">{cancel}{saveButton}</div>
         <div className="pd4 ef" role="form" aria-label={title}><Link className="bk4" to="?"><i className="mi">arrow_back</i>Servers</Link>
         <div className="hd"><b>{server ? server.name : 'New server'}</b><span className="f" />{server ? <StatePill state={serverState(server)} /> : null}</div>

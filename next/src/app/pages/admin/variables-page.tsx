@@ -69,7 +69,7 @@ function Row({ variable, deleting, onSaved, onDelete }: { variable: VariableItem
         if (editing === undefined) return;
         let item: unknown;
         try { item = savedItem(variable.item, editing); } catch { messages.attention('Item is not valid JSON'); return; }
-        edit.mutate({ key: variable.key, item }, { onSuccess: list => { setEditing(undefined); onSaved(list); } });
+        edit.mutate({ key: variable.key, item }, { onSuccess: list => { setEditing(undefined); onSaved(list); }, onError: error => messages.failed(error.error || 'The variable was not saved') });
     };
     if (editing !== undefined) {
         return <form className="lrow s42 vr v3" onSubmit={event => { event.preventDefault(); save(); }}><span className="mono">{variable.key}</span><span className="inp2"><input data-feedback-secret className="val" aria-label={`Value of ${variable.key}`} value={editing} onChange={event => setEditing(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') setEditing(undefined); }} /></span><span className="rwas"><BusyButton busy={edit.isPending} type="submit" className="rwa" disabled={!editing}>Save</BusyButton><button type="button" className="rwa" onClick={() => setEditing(undefined)}>Cancel</button></span></form>;

@@ -12,6 +12,12 @@ export function shouldRetry(failureCount: number, error: unknown): boolean {
     return isApiError(error) && error.statusCode === 0 && failureCount < 2;
 }
 
+export function loadFailed(query: { data?: unknown; isError: boolean; error: ApiError | null }): boolean {
+    const status = query.error?.statusCode ?? 0;
+    const refused = status >= 400 && status < 500;
+    return query.isError && (query.data === undefined || refused);
+}
+
 export function createQueryClient(): QueryClient {
     return new QueryClient({
         defaultOptions: {
