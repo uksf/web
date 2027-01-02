@@ -17,10 +17,10 @@ fi
 LOCK="${TMPDIR:-/tmp}/uksf-verify.lock"
 API_PORT=5500
 WEB_PORT=4200
-WEB_HEAP_MB=1024
 
 source "$SCRIPTS/uksf-verify-lib.sh"
 source "$SCRIPTS/uksf-verify-dotnet.sh"
+source "$SCRIPTS/uksf-verify-memory.sh"
 prepend_path "$HOME/.bun/bin"
 dotnet_env "${1:-}"
 
@@ -33,6 +33,7 @@ up() {
   trap "abandon_up $(printf %q "$run") $(printf %q "$dir")" ERR
   echo "$run" > "$LOCK/run"
   echo "$VERIFY_HOME" > "$LOCK/home"
+  memory_preflight
   for port in $API_PORT $WEB_PORT; do
     [[ -z "$(listener "$port")" ]] || { echo "refusing: port $port is in use by pid $(listener "$port"); this skill drives only instances it starts" >&2; false; }
   done
@@ -67,15 +68,16 @@ up() {
   (
     [[ -z $INJECTED_MONGO ]] || export appSettings__connectionStrings__database="$INJECTED_MONGO"
     [[ -z $INJECTED_TOKEN_KEY ]] || export appSettings__secrets__tokenKey="$INJECTED_TOKEN_KEY"
-    ASPNETCORE_ENVIRONMENT=Development UKSF_VERIFY_MODE=1 UKSF_FEATURE_ON=NOTIFICATIONS UKSF_VERIFY_EMAIL_DIR="$dir/email" DOTNET_gcServer=0 \
+    ASPNETCORE_ENVIRONMENT=Development UKSF_VERIFY_MODE=1 UKSF_FEATURE_ON=NOTIFICATIONS UKSF_VERIFY_EMAIL_DIR="$dir/email" \
+      DOTNET_gcServer="${DOTNET_gcServer:-0}" DOTNET_GCHeapHardLimit="${DOTNET_GCHeapHardLimit:-$API_HEAP_LIMIT}" \
       exec nohup "$dir/api-bin/UKSF.Api" --contentRoot "$api_dir/UKSF.Api" > "$dir/api.log" 2>&1
   ) &
   echo $! > "$dir/api.pid"
   started_at "$(cat "$dir/api.pid")" > "$dir/api.started"
 
   cd "$WEB_DIR"
-  NODE_OPTIONS="${NODE_OPTIONS:-} --max-old-space-size=$WEB_HEAP_MB" nohup python3 -c 'import os, sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' \
-    node node_modules/@angular/cli/bin/ng.js serve --port "$WEB_PORT" > "$dir/web.log" 2>&1 &
+  NODE_OPTIONS="$(heap_node_options)" nohup python3 -c 'import os, sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' \
+    node node_modules/@angular/cli/bin/ng.js serve --port "$WEB_PORT" --watch=false > "$dir/web.log" 2>&1 &
   echo $! > "$dir/web.pgid"
   started_at "$(cat "$dir/web.pgid")" > "$dir/web.started"
   cd - >/dev/null
@@ -252,6 +254,7 @@ case "${1:-}" in
   owned) owned "${2:-}" ;;
   run-id) current_run ;;
   dotnet-env) print_dotnet_env ;;
+  preflight) memory_preflight ;;
   dir) run="$(current_run)" && run_dir "$run" ;;
-  *) echo "usage: $0 up|doctor|down|owned [run-id]|run-id|dir|dotnet-env" >&2; exit 2 ;;
+  *) echo "usage: $0 up|doctor|down|owned [run-id]|run-id|dir|dotnet-env|preflight" >&2; exit 2 ;;
 esac

@@ -42,7 +42,7 @@ export const fakeDotnet = (majors, calls) => `#!/bin/bash
 if [[ -e '${calls}.succeed' ]]; then
   while (($#)); do [[ "$1" != -o ]] || out="$2"; shift; done
   mkdir -p "$out"
-  printf '#!/bin/bash\\necho "Application started"\\nexec sleep 60\\n' > "$out/UKSF.Api"
+  printf '#!/bin/bash\\nenv\\necho "Application started"\\nexec sleep 60\\n' > "$out/UKSF.Api"
   chmod +x "$out/UKSF.Api"
   exit 0
 fi
@@ -74,7 +74,7 @@ export function workspace({ target = "net10.0", home = [], onPath = [], download
     "UKSF.Api/UKSF.Api.csproj": `<Project>\n  <PropertyGroup>\n    <TargetFramework>${target}</TargetFramework>\n  </PropertyGroup>\n</Project>\n`,
     "UKSF.Api/appsettings.Development.json": '{"appSettings":{"connectionStrings":{},"secrets":{}}}',
   });
-  gitRepository(join(dir, "web"), { "package.json": "{}", "node_modules/@angular/cli/bin/ng.js": "setTimeout(() => {}, 60_000);" });
+  gitRepository(join(dir, "web"), { "package.json": "{}", "node_modules/@angular/cli/bin/ng.js": "console.log(`heapMB=${require('node:v8').getHeapStatistics().heap_size_limit / 2 ** 20}\\nNODE_OPTIONS=${process.env.NODE_OPTIONS}\\nargs=${process.argv.slice(2).join(' ')}`); setTimeout(() => {}, 60_000);" });
   if (home.length) executable(join(dir, "home", ".dotnet", "dotnet"), fakeDotnet(home, calls));
   forwardCommands(join(dir, "bin"), hostPath);
   if (onPath.length) executable(join(dir, "system", "dotnet"), fakeDotnet(onPath, calls));
@@ -82,7 +82,7 @@ export function workspace({ target = "net10.0", home = [], onPath = [], download
   executable(join(dir, "bin", "curl"), fakeCurl(downloads, calls));
   const verifyHome = join(dir, "verify");
   const run = (command, extra = {}) => {
-    const env = { HOME: join(dir, "home"), TMPDIR: join(dir, "tmp"), PATH: `${join(dir, "bin")}:${join(dir, "system")}`, UKSF_VERIFY_HOME: verifyHome, UKSF_API_DIR: join(dir, "api"), UKSF_WEB_DIR: join(dir, "web"), ...extra };
+    const env = { HOME: join(dir, "home"), TMPDIR: join(dir, "tmp"), PATH: `${join(dir, "bin")}:${join(dir, "system")}`, UKSF_VERIFY_HOME: verifyHome, UKSF_API_DIR: join(dir, "api"), UKSF_WEB_DIR: join(dir, "web"), UKSF_VERIFY_CGROUP_ROOT: join(dir, "cgroup"), ...extra };
     return spawnSync("bash", [harness, command], { env, encoding: "utf8" });
   };
   const build = () => {
