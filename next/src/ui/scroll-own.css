@@ -7,9 +7,7 @@
 @media (min-width: 1024px) {
     .app-shell .pn.gl,
     .app-shell .pn.kt.scroll:not(.gut),
-    .app-shell .mods,
-    .app-shell .tlh,
-    .app-shell .deployment-weeks {
+    .app-shell .mods {
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-gutter: stable;
@@ -22,8 +20,6 @@
     .app-shell .pn.gl { --own-top: 180px; }
     .app-shell .pn.kt.scroll { --own-top: 210px; }
     .app-shell .mods { --own-top: 260px; }
-    .app-shell .tlh,
-    .app-shell .deployment-weeks { --own-top: 280px; }
 }
 
 @media (min-width: 640px) and (max-width: 1023px) {

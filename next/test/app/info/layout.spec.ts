@@ -175,3 +175,17 @@ test(`a ${name} shows the document row buttons beside the folder and document na
     }
     await context.close();
 });
+
+for (const width of [375, 768, 1440]) test(`the Information lists reach their panel edges and inset their content at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await mockInfo(page, 'admin');
+    await page.goto('/information');
+    const rows = page.locator('.hub .lrow');
+    await expect(rows.nth(1)).toBeVisible();
+    expect(await rows.evaluateAll(items => items.flatMap(row => {
+        const panel = row.closest('.pn')!.getBoundingClientRect(), box = row.getBoundingClientRect();
+        const first = row.firstElementChild!.getBoundingClientRect(), last = row.lastElementChild!.getBoundingClientRect();
+        const reaches = Math.abs(box.left - panel.left) <= 1 && Math.abs(box.right - panel.right) <= 1;
+        return reaches && first.left - box.left >= 16 && box.right - last.right >= 16 ? [] : [row.textContent];
+    }))).toEqual([]);
+});

@@ -183,3 +183,20 @@ test('an applicant profile shows connections and sign-in without service cards',
     await expect(profile.getByRole('region', { name: 'Service history' })).toHaveCount(0);
     await expect(profile.getByRole('link', { name: 'View application' })).toHaveAttribute('href', '/application');
 });
+
+test('the service history shows every event without its own scroll area', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 600 });
+    await mockProfile(page);
+    await page.goto('/profile');
+    const history = page.locator('.tlh');
+    await expect(history.locator('.ev')).toHaveCount(8);
+    expect(await history.evaluate(list => ({ hidden: list.scrollHeight - list.clientHeight, overflow: getComputedStyle(list).overflowY }))).toEqual({ hidden: 0, overflow: 'visible' });
+});
+
+test('the padlock lines up with the text beside it', async ({ page }) => {
+    await mockProfile(page, { extra: [http.get(`${apiUrl}/accounts/:id/deployments`, () => HttpResponse.json({ operations: 5, fieldHours: 12, lastDeployed: null, mostPlayedMap: null, attendance: [], inField: { accuracyPercent: 20, onFootMetres: 9000, flownMetres: null, timesWounded: 0, timesUnconscious: 0, explosivesPlaced: 0 } }))] });
+    await page.goto('/profile');
+    const middle = (selector: string) => page.locator(selector).evaluate(item => { const box = item.getBoundingClientRect(); return box.top + box.height / 2; });
+    await expect(page.locator('.sbh .lk')).toBeVisible();
+    expect(Math.abs(await middle('.sbh .lk') - await middle('.sbh:has(.lk) em'))).toBeLessThanOrEqual(1);
+});

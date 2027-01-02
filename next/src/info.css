@@ -26,9 +26,10 @@ body:has(.info){background:var(--canvas)}
 .info .ai{width:44px;height:44px;border-radius:10px;background:rgba(254,196,0,.10);display:flex;align-items:center;justify-content:center;flex:none}
 .info .ai .mi{color:var(--gold);font-size:24px}
 .info .hub{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.info .hp{padding:18px 20px}
-.info .hh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
-.info .rr{display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid var(--hairline)}
+.info .hp{padding:18px 0 0}
+.info .hp>.sk{padding:0 16px 18px}
+.info .hh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;padding:0 16px}
+.info .rr{display:flex;align-items:center;gap:14px;padding:11px 16px;border-top:1px solid var(--hairline)}
 .info .hh+.rr{border-top:0}
 .info .rr div{flex:1;min-width:0}
 .info .rr b{display:block;font-weight:600}
