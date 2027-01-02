@@ -1,6 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type Quill from 'quill';
 import type { Op } from 'quill';
+import { loadEditor } from '../../../ui/load-editor';
 import { applyImage, applyLink } from '../../../ui/rich-text-link';
 
 type Ops = { ops: Op[] };
@@ -20,8 +21,9 @@ export function parseDocument(text: string | null | undefined): Ops {
 }
 
 async function mount(host: HTMLDivElement, toolbar: HTMLDivElement | null, text: string, onChange: (text: string) => void, ready: (editor: Quill) => void, cancelled: () => boolean) {
-    const [{ default: Quill }, { default: TableUp, TableSelection, TableMenuContextmenu }] = await Promise.all([import('quill'), import('quill-table-up')]);
-    if (cancelled()) return;
+    const loaded = await loadEditor(() => cancelled() ? null : host);
+    if (!loaded || cancelled()) return;
+    const { Quill, TableUp, TableSelection, TableMenuContextmenu } = loaded;
     Quill.register({ [`modules/${TableUp.moduleName}`]: TableUp }, true);
     const table = { full: true, fullSwitch: false };
     const editor: InstanceType<typeof Quill> = new Quill(host, toolbar

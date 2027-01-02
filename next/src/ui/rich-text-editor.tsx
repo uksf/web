@@ -5,6 +5,7 @@ import 'quill-table-up/index.css';
 import './rich-text-editor.css';
 import { OpsRichTextEditor, type OpsEditorProps } from './rich-text-ops';
 import { AddressButton, applyImage, applyLink } from './rich-text-link';
+import { loadEditor } from './load-editor';
 import { Select } from './select';
 
 export type { RichText } from './rich-text-ops';
@@ -60,8 +61,9 @@ export function ToolbarButtons() {
 }
 
 export async function mountRichTextEditor(host: HTMLDivElement, toolbar: HTMLDivElement, value: Delta, onChange: (value: Delta) => void, cancelled: () => boolean = () => false) {
-    const [{ default: Quill }, { default: TableUp, TableSelection, TableMenuContextmenu }] = await Promise.all([import('quill'), import('quill-table-up')]);
-    if (cancelled()) return;
+    const loaded = await loadEditor(() => cancelled() ? null : host);
+    if (!loaded || cancelled()) return;
+    const { Quill, TableUp, TableSelection, TableMenuContextmenu } = loaded;
     Quill.register({ [`modules/${TableUp.moduleName}`]: TableUp }, true);
     const editor = new Quill(host, { modules: {
         toolbar: { container: toolbar, handlers: { link: (href: string | false) => applyLink(editor, href), image: (source: string | false) => applyImage(editor, source), table: () => (editor.getModule(TableUp.moduleName) as InstanceType<typeof TableUp>).insertTable(3, 3, 'user') } },

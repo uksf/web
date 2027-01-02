@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import 'quill/dist/quill.core.css';
 import 'quill-table-up/index.css';
+import { loadEditor } from '../../../ui/load-editor';
 import type { RichText } from '../../../ui/rich-text-editor';
 
 export function parseRichText(value: string | null | undefined): RichText {
@@ -25,9 +26,10 @@ export function RichView({ value, className, label }: { value: string; className
     const host = useRef<HTMLDivElement>(null);
     useEffect(() => {
         let dead = false;
-        void Promise.all([import('quill'), import('quill-table-up')]).then(([{ default: Quill }, { default: TableUp }]) => {
+        void loadEditor(() => dead ? null : host.current).then(loaded => {
             const node = host.current;
-            if (dead || !node) return;
+            if (dead || !node || !loaded) return;
+            const { Quill, TableUp } = loaded;
             Quill.register({ [`modules/${TableUp.moduleName}`]: TableUp }, true);
             const mount = document.createElement('div');
             node.replaceChildren(mount);

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Op } from 'quill';
 import { AddressButton, applyLink, type LinkEditor } from './rich-text-link';
+import { loadEditor } from './load-editor';
 import { Select, type SelectOption } from './select';
 
 export type RichText = { ops: Op[] };
@@ -107,8 +108,9 @@ function registerOpsBlots(Quill: { import: (path: string) => unknown; register: 
 }
 
 export async function mountOpsEditor(host: HTMLElement, value: RichText | undefined, prose: boolean, placeholder: string | undefined, onChange: (value: RichText) => void, cancelled: () => boolean) {
-    const { default: Quill } = await import('quill');
-    if (cancelled()) return;
+    const loaded = await loadEditor(() => cancelled() ? null : host);
+    if (!loaded || cancelled()) return;
+    const { Quill } = loaded;
     registerOpsBlots(Quill as unknown as { import: (path: string) => unknown; register: (blot: unknown, overwrite?: boolean) => void });
     const editor = new Quill(host, { placeholder, modules: { toolbar: false } }) as unknown as Editor;
     (host as HTMLElement & { quill?: Editor }).quill = editor;
