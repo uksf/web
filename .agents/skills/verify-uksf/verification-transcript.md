@@ -1,6 +1,6 @@
 # Verification transcript
 
-Generated 2027-01-01T12:34:36Z on the Linux host by the verify-uksf maintainer pass, from the web worktree root. Each `$` line is the exact command the script ran through `eval`, followed by its output and exit status. The variables are:
+Generated 2027-01-02T12:32:43Z on the Linux host by the verify-uksf maintainer pass, from the web worktree root. Each `$` line is the exact command the script ran through `eval`, followed by its output and exit status. The variables are:
 
 - `A`: the uksf/api checkout.
 - `CHK`: `~/.pi/agent/skills/maintain-verification-skill/scripts/surface-check.mjs`, the checker that SKILL.md names under Entry-point coverage.
@@ -10,11 +10,11 @@ Generated 2027-01-01T12:34:36Z on the Linux host by the verify-uksf maintainer p
 ```text
 ## Web revisions
 $ git rev-parse origin/main
-1972937481494819e6e6b60f91905b89d93f66f4
+a4d1bd3af33593d012d838046ad0158fc36ee68d
 [exit 0]
 
 $ git merge-base HEAD origin/main
-1972937481494819e6e6b60f91905b89d93f66f4
+a4d1bd3af33593d012d838046ad0158fc36ee68d
 [exit 0]
 
 $ git diff --stat $(git merge-base HEAD origin/main) -- $S
@@ -22,7 +22,7 @@ $ git diff --stat $(git merge-base HEAD origin/main) -- $S
 
 ## API revision
 $ git -C "$A" rev-parse origin/main
-aa974189450199e60019c72e2b5f3e36658d647b
+f51b98b7ee3b30ab62cef11a97d8ae79e77dd593
 [exit 0]
 
 ## Surface reader against API origin/main
@@ -110,31 +110,29 @@ $ (node --test $S/uksf-verify-dotnet.test.mjs 2>&1 | grep -E '^# (tests|pass|fai
 
 ## Live drives
 
-This table lists each `result.json` that the drives wrote on 2027-01-01, in run order. Web base `19729374`, API `aa974189`, database `devLocal`. Each drive ran as `node $S/drive-<name>.mjs "$R" "$ID" "$S"`, and `signup` and `application-details` ran as `drive-signup.mjs` with `--details`. All runs used the committed scripts, which this pass did not change.
+This table lists each `result.json` that the drives wrote on 2027-01-02, in run order. Web base `a4d1bd3a`, API `f51b98b7`, database `devLocal`. Each drive ran as `node $S/drive-<name>.mjs "$R" "$ID" "$S"`, and `signup` and `application-details` ran as `drive-signup.mjs` with `--details`. All runs used the committed scripts, which this pass did not change.
 
 | Drive | Run | Result |
 |---|---|---|
-| application-details | `v20270101121851-ea3acc23c20306e0` | pass |
-| signup | `v20270101121851-ea3acc23c20306e0` | pass |
-| mission | `v20270101121851-ea3acc23c20306e0` | pass |
-| reinstatement | `v20270101122127-b3763360282eb719` | stops before its write, control visible |
-| availability | `v20270101122127-b3763360282eb719` | stops before its write, control visible |
-| server | `v20270101122158-b7e0efa1a2b6da7b` | pass |
-| unit | `v20270101122158-b7e0efa1a2b6da7b` | pass |
-| build | `v20270101122230-3bd6eb3118ab5965` | pass |
-| lifecycle | `v20270101122401-83405d53ecd50f30` | pass |
-| feedback | `v20270101122802-2ac2117b034d66d7` | pass |
-| steam | `v20270101122834-2332b9b11fb6cb84` | pass |
+| application-details | `v20270102121528-0690d71d9377f854` | pass |
+| signup | `v20270102121528-0690d71d9377f854` | pass |
+| mission | `v20270102121528-0690d71d9377f854` | pass |
+| reinstatement | `v20270102122322-2652c0c9cee3b927` | stops before its write, control visible |
+| availability | `v20270102122322-2652c0c9cee3b927` | stops before its write, control visible |
+| server | `v20270102122322-2652c0c9cee3b927` | pass |
+| unit | `v20270102122322-2652c0c9cee3b927` | pass |
+| build | `v20270102122322-2652c0c9cee3b927` | pass |
+| steam | `v20270102122423-98bcc08640c15eda` | pass |
+| lifecycle | `v20270102122502-2a2e95f21a2c39c3` | pass |
+| feedback | `v20270102122502-2a2e95f21a2c39c3` | pass |
 
-Six probes that are not part of this skill checked statements that the drivers do not reach. The first ran after the mission drive, and the others had their own runs:
+Four probes that are not part of this skill checked statements that the drivers do not reach:
 
 | Run | Observed |
 |---|---|
-| `v20270101121851-ea3acc23c20306e0` | The malformed event bodies with no protocol header, 2, and 3: the codes and texts in game-server-mission-events.md. `GET /accounts/exists` with the run email: `false` unencoded, `true` encoded. |
-| `v20270101122254-a7190ae2f2d6c350` | A wrong confirmation code, a resend, the React application sign-in link, the React header at 640px and 639px, and the React Steam failure message on Communications. |
-| `v20270101122323-d99fbbe07e2a06e1` | On React pages: Reinstate enabled and not clicked, 5 SR1 activity rows with 5 switches and no personal switch, the unit editor's Save on two untouched units, a taken name, and a free name, and the Steam failure message on `/profile` and `/application`. |
-| `v20270101122945-6368cf911dd2adb3` | The same probe as run `v20270101122254-a7190ae2f2d6c350`, with the wrong-code dialog read 2 seconds after it opened: still no message. |
-| `v20270101123015-7b23dfc626b44d5c` | The React server editor. The probe stopped when its click on "Show Server password" timed out. |
-| `v20270101123131-e8d3aba6a1104c6c` | The React server editor again with that button measured, and the lifecycle page's failed, refresh-failed, and empty states. |
+| `v20270102121528-0690d71d9377f854` | The malformed and cut-off event bodies with no protocol header, 2, and 3: the codes and texts in game-server-mission-events.md. `GET /accounts/exists` with the run email: `false` unencoded, `true` encoded. |
+| `v20270102122502-2a2e95f21a2c39c3` | The Angular discharges page with `PERSONNEL` as the only added role went to `/home`. The probe then stopped when its click on a discharge timed out. |
+| `v20270102123004-25a7029b2f53dace` | The same probe without that click, on a new account: the button for each role, and the 403 and 400 answers of the SR1 write before and after the promotion. |
+| `v20270102123004-25a7029b2f53dace` | On React pages: Reinstate enabled and not clicked, 5 SR1 activity rows with 5 switches and no personal switch, the unit editor's Save on two untouched units, a taken name, and a free name, and the Steam failure message on `/profile` and `/application`. |
 
-In run `v20270101122834-2332b9b11fb6cb84` the doctor after the Steam drive failed only the connection check, on one connection to `23.220.112.216:443`, which was an address of `steamcommunity.com` that day. No drive followed it. Every other doctor was healthy. After each `down`, `cleanup.json` counted 0 remaining records.
+In run `v20270102122423-98bcc08640c15eda` the doctor after the Steam drive failed only the connection check, on one connection to `23.220.112.216:443`, which was an address of `steamcommunity.com` that day. No drive followed it. Every other doctor was healthy. After each `down`, `cleanup.json` counted 0 remaining records.
