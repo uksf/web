@@ -19,7 +19,7 @@ for (const path of ['/gameservers', '/gameservers/disabled']) test(`the servers 
     ] });
     await stopAll(page).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Stop 2 servers' }).click();
-    await expect(page.getByRole('heading', { name: 'did not load' }).or(page.getByText('did not load')).first()).toBeAttached();
+    await expect(page.getByText('This page did not refresh. It may be out of date')).toBeAttached();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByRole('heading')).toHaveText('1 server was not stopped');
     await expect(dialog.locator('.cbd')).toHaveText(['DevThe server is still launching', 'RC was also stopped']);

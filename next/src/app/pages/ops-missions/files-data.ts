@@ -2,7 +2,7 @@ import { useQueries } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import type { Hub } from '../../../core/hub';
 import { useCore } from '../../core-context';
-import { apiKey, useApiQuery } from '../../query';
+import { apiKey, loadFailed, useApiQuery } from '../../query';
 import { saveBlob } from '../ops-servers/transfer';
 import { MissionStatus, errorText, useCampaigns, type MissionDto, type MissionFile, type UploadResponse } from './data';
 import { missionOpen } from './format';
@@ -67,7 +67,7 @@ export function useFileUsage() {
     }
     return {
         usage,
-        failed: campaignQuery.isError || results.some(result => result.isError),
+        failed: loadFailed(campaignQuery) || results.some(loadFailed),
         pending: campaignQuery.isPending || results.some(result => result.isPending),
         retry: () => Promise.all([campaignQuery, ...results].filter(query => query.isError).map(query => query.refetch()))
     };

@@ -2,7 +2,7 @@ import { BusyButton } from '../../../ui/busy-button';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useCore } from '../../core-context';
-import { useApiMutation } from '../../query';
+import { loadFailed, useApiMutation } from '../../query';
 import { modSummary, ModsTable, Secret, Segments, type ModLoad } from './editor-fields';
 import { blankDraft, draftOf, headlessCounts, loadsOf, missingFields, modsBody, settingsChanged, settingsOf, useAvailableMods, useTaken, type ServerDraft } from './server-form';
 import { environments, serverState, type GameServer } from './servers-model';
@@ -114,7 +114,7 @@ export function ServerEditor({ server, admin, canEditMods, phone, deleting, onDo
     const modsNote = !server ? 'Add the server, then edit it to choose its mods' : envChanged ? 'Save to load the mods for the new environment' : !canEditMods ? 'You cannot change the mods' : '';
     const modsHead = <div className="mh2"><h4>Mods</h4><small>{modsNote || modSummary(loads)}</small></div>;
     const modsTable: ReactNode = modsNote ? null : available.isPending ? <div className="ldg"><i className="mi spin">autorenew</i>Loading mods</div>
-        : available.isError ? <div className="ldg">The mods did not load</div>
+        : !available.data || loadFailed(available) ? <div className="ldg">The mods did not load</div>
         : <ModsTable mods={available.data} loads={loads} onChange={(path, load) => setLoads({ ...loads, [path]: load })} />;
     const blocked = saving || !valid || !changed;
     const saveButton = <BusyButton busy={saving} type="button" className={blocked && !saving ? 'b1 off' : 'b1'} disabled={blocked} onClick={() => void save()}>{server ? 'Save' : 'Add server'}</BusyButton>;

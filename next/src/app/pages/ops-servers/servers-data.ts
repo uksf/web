@@ -30,7 +30,7 @@ function useControlDisabled() {
         disabledNow.current = state === true;
         client.setQueryData<boolean>(apiKey(disabledPath), disabledNow.current);
     };
-    return { query, receive, isDisabled: () => disabledNow.current };
+    return { query, receive, isDisabled: () => disabledNow.current || client.getQueryState(apiKey(disabledPath))?.status === 'error' };
 }
 
 export function useServersData() {

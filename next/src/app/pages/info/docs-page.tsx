@@ -45,7 +45,8 @@ export function DocsPage() {
     const all = folders.data ?? [];
     const reload = () => void refetch(foldersPath);
 
-    const closed = loadFailed(metadata);
+    const [editing, setEditing] = useState(false);
+    const closed = loadFailed(metadata) && !(editing && metadata.data);
     useEffect(() => {
         if (!closed) return;
         messages.failed(metadata.error?.error ?? 'The document did not load');
@@ -84,7 +85,7 @@ export function DocsPage() {
         const tree = folders.isPending ? <PageLoading shape="lines" label="Loading docs" /> : folders.isError ? <PageFailed title="Docs did not load" onRetry={() => refetch(foldersPath)} /> : <DocTree folders={all} selected={{ folder,
         document: documentId }} expanded={expanded} onToggle={toggle} actions={actions} className={phone ? 'ptree' : undefined} />;
     const createRoot = () => setDialog({ kind: 'folder', parent: rootFolder });
-    const view = metadata.data ? <DocView key={metadata.data.id} metadata={metadata.data} crumb={crumbOf(all, metadata.data)} toc={treeHidden && !phone} /> : null;
+    const view = metadata.data ? <DocView key={metadata.data.id} metadata={metadata.data} crumb={crumbOf(all, metadata.data)} toc={treeHidden && !phone} onEditing={setEditing} /> : null;
     const overlays = <>
         {dialog ? <DocDialog target={dialog} onClose={() => setDialog(null)} onSaved={saved} /> : null}
         {deleting ? <Confirm title={deleting.title} body={deleting.body} confirm={deleting.action} busy={running(deleting.path)} onCancel={() => setDeleting(null)} onConfirm={() => remove(deleting)} /> : null}

@@ -41,7 +41,7 @@ export function useNotifications() {
         ReceiveClear: ids => update(list => removeNotifications(list, ids as string[]))
     }, () => void query.refetch());
 
-    const clear = (targets: AppNotification[], onFailed?: () => void) => {
+    const clear = (targets: AppNotification[], onFailed: () => void = () => undefined) => {
         if (!targets.length) return;
         const ids = targets.map(item => item.id);
         api.request('POST', '/notifications/clear', { notifications: targets }).then(() => update(list => removeNotifications(list, ids)), onFailed);

@@ -37,7 +37,7 @@ function ServersView({ data, disabled, isDisabled, layout, refetch, update, onNo
     const admin = permissions.includes('ADMIN');
     const superadmin = permissions.includes('SUPERADMIN');
     const canEditMods = permissions.includes('SR5');
-    const locked = disabled && !admin;
+    const locked = (disabled || isDisabled()) && !admin;
     const now = useNow();
     const phone = layout === 'phone';
     const actions = useServerActions(data.servers, update, refetch, () => navigate('?'), onNotStopped, locked, () => !admin && isDisabled());

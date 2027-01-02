@@ -36,7 +36,7 @@ function Contents({ text }: { text: string }) {
         <b>On this page</b>{list.map((heading, index) => <button type="button" key={`${index}${heading}`} className={index === active ? 'on' : ''} onClick={() => jump(index)}>{heading}</button>)}</nav>;
 }
 
-export function DocView({ metadata, crumb, toc }: { metadata: DocumentMetadata; crumb: string; toc: boolean }) {
+export function DocView({ metadata, crumb, toc, onEditing }: { metadata: DocumentMetadata; crumb: string; toc: boolean; onEditing: (editing: boolean) => void }) {
     const { api, messages } = useCore();
     const path = `${documentPath(metadata.folder, metadata.id)}/content`;
     const content = useApiQuery<DocumentContent>(path, { staleTime: 0 });
@@ -45,6 +45,10 @@ export function DocView({ metadata, crumb, toc }: { metadata: DocumentMetadata; 
     const [original, setOriginal] = useState<DocumentContent | null>(null);
     const [saving, setSaving] = useState(false);
     const draft = useRef<string | null>(null);
+    useEffect(() => {
+        onEditing(editing);
+        return () => onEditing(false);
+    }, [editing, onEditing]);
     const toolbar = useRef<HTMLDivElement>(null);
     const save = () => {
         if (saving || !original) return;

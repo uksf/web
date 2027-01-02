@@ -3,7 +3,9 @@ import { http, HttpResponse, type RequestHandler } from 'msw';
 import { mockInfo } from './info/info-mock';
 import { apiUrl, mockApi } from './mock-api';
 import { opsData, opsHandlers } from './ops-missions/handlers';
-import { fixedNow, serversHandlers } from './ops-servers/servers-fixtures';
+import { fixedNow, server, serversHandlers } from './ops-servers/servers-fixtures';
+
+const notice = 'This page did not refresh. It may be out of date';
 
 function failing(paths: string[]) {
     const state = { status: 0, failed: 0 };
@@ -30,7 +32,7 @@ test('a failed background refresh keeps the campaign editor and its unsaved name
     state.status = 503;
     await reconnect(page);
     await expect.poll(() => state.failed).toBeGreaterThan(0);
-    await page.clock.runFor(1000);
+    await expect(page.getByText(notice)).toBeVisible();
     await expect(page.getByText('Campaign failed to load')).toHaveCount(0);
     await expect(page.locator('input[value="Kestrel Ridge two"]')).toBeVisible();
 });
@@ -59,7 +61,7 @@ test('a failed background refresh keeps a document open with its unsaved text', 
     state.status = 503;
     await reconnect(page);
     await expect.poll(() => state.failed).toBeGreaterThan(1);
-    await page.clock.runFor(1000);
+    await expect(page.getByText(notice)).toBeVisible();
     await expect(editor).toContainText('Unsaved words');
     await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
 });
@@ -74,6 +76,66 @@ test('a failed background refresh keeps the server editor and its unsaved name',
     state.status = 503;
     await reconnect(page);
     await expect.poll(() => state.failed).toBeGreaterThan(1);
-    await page.clock.runFor(1000);
+    await expect(page.getByText(notice)).toBeVisible();
     await expect(name).toHaveValue('Renamed server');
+});
+
+test('a document deleted elsewhere keeps the unsaved text on screen', async ({ page }) => {
+    const { state, handlers } = failing(['/docs/folders/:folder/documents/:document', '/docs/folders/:folder/documents/:document/content']);
+    await page.clock.install();
+    await mockInfo(page, 'admin', undefined, handlers);
+    await page.goto('/information/docs?folder=f-medical&document=d-sop');
+    await page.getByRole('button', { name: 'Edit' }).click();
+    const editor = page.locator('.ql-editor');
+    await editor.click();
+    await page.keyboard.type('Unsaved words ');
+    state.status = 404;
+    await reconnect(page);
+    await expect.poll(() => state.failed).toBeGreaterThan(1);
+    await page.clock.runFor(1000);
+    await expect(editor).toContainText('Unsaved words');
+    await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
+});
+
+test('a page that did not refresh says so, and Try again clears the notice', async ({ page }) => {
+    const { state, handlers } = failing(['/campaigns/:id']);
+    await page.clock.install();
+    await mockApi(page, { role: 'admin', extra: [...handlers, ...opsHandlers(opsData())] });
+    await page.goto('/operations/campaigns/c-kestrel/edit');
+    await expect(page.locator('input[value="Kestrel Ridge"]')).toBeVisible();
+    await expect(page.getByText(notice)).toHaveCount(0);
+    state.status = 503;
+    await reconnect(page);
+    await expect(page.getByText(notice)).toBeVisible();
+    expect((await page.locator('.app-stale .mi').boundingBox())!.width).toBe(20);
+    state.status = 0;
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.getByText(notice)).toHaveCount(0);
+});
+
+test('server controls lock while the control state is unknown after a failed refresh', async ({ page }) => {
+    const { state, handlers } = failing(['/gameservers/disabled']);
+    const main = server(0, 'Main', { running: true, map: 'Chernarus', mission: 'kr_iron_wake_3', players: [] });
+    await page.clock.install({ time: fixedNow });
+    await mockApi(page, { role: 'member', claims: { 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role': ['SERVERS'] }, extra: [...handlers, ...serversHandlers({ servers: [main] }, [])] });
+    await page.goto('/operations/servers?server=server-main');
+    const stop = page.getByRole('button', { name: 'Stop', exact: true });
+    await expect(stop).toBeEnabled();
+    state.status = 503;
+    await reconnect(page);
+    await expect(page.getByText(notice)).toBeVisible();
+    await expect(stop).toBeDisabled();
+});
+
+test('opening a notification that the server does not clear raises no page error', async ({ page }) => {
+    const errors: string[] = [];
+    let refused = 0;
+    page.on('pageerror', error => errors.push(String(error)));
+    await mockApi(page, { role: 'member', extra: [http.post(`${apiUrl}/notifications/clear`, () => { refused += 1; return HttpResponse.json({ error: 'No' }, { status: 500 }); })] });
+    await page.goto('/home');
+    await page.getByRole('button', { name: /^Notifications/ }).click();
+    await page.getByTestId('notification').getByRole('button', { name: /^Lt.Varley.M/ }).click();
+    await expect.poll(() => refused).toBeGreaterThan(0);
+    await page.evaluate(() => new Promise(done => setTimeout(done, 100)));
+    expect(errors).toEqual([]);
 });
