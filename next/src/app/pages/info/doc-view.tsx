@@ -39,7 +39,7 @@ function Contents({ text }: { text: string }) {
 export function DocView({ metadata, crumb, toc, onEditing }: { metadata: DocumentMetadata; crumb: string; toc: boolean; onEditing: (editing: boolean) => void }) {
     const { api, messages } = useCore();
     const path = `${documentPath(metadata.folder, metadata.id)}/content`;
-    const content = useApiQuery<DocumentContent>(path, { staleTime: 0 });
+    const content = useApiQuery<DocumentContent>(path, { staleTime: 0 }, { handleForbidden: false });
     const setData = useSetApiData();
     const [editing, setEditing] = useState(false);
     const [original, setOriginal] = useState<DocumentContent | null>(null);

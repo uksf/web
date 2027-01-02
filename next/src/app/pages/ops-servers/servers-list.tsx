@@ -71,12 +71,11 @@ export function ServerPick({ servers, selected, admin }: { servers: GameServer[]
 }
 
 type ToolbarProps = {
-    admin: boolean; canKillAll: boolean; canStopAll: boolean; stopping: boolean; killing: boolean; disabled: boolean; instanceCount: number; uploading: boolean; vertical?: boolean;
+    admin: boolean; canKillAll: boolean; canStopAll: boolean; stopping: boolean; killing: boolean; disabled: boolean; locked: boolean; instanceCount: number; uploading: boolean; vertical?: boolean;
     onToggle: () => void; onStopAll: () => void; onKillAll: () => void; onUpload: () => void;
 };
 
-export function ServerToolbar({ admin, canKillAll, canStopAll, stopping, killing, disabled, instanceCount, uploading, onToggle, onStopAll, onKillAll, onUpload, vertical = false }: ToolbarProps) {
-    const locked = disabled && !admin;
+export function ServerToolbar({ admin, canKillAll, canStopAll, stopping, killing, disabled, locked, instanceCount, uploading, onToggle, onStopAll, onKillAll, onUpload, vertical = false }: ToolbarProps) {
     const upload = <BusyButton busy={uploading} type="button" className={locked ? 'b2 off' : 'b2'} disabled={locked}
         onClick={onUpload}><i className="mi">upload</i>
         Upload missions</BusyButton>;

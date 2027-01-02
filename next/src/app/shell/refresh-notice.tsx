@@ -4,9 +4,11 @@ import { RetryButton } from '../../ui/retry-button';
 import { loadFailed } from '../query';
 import './refresh-notice.css';
 
+const ownMessage = /^(\/notifications|\/gameservers\/lifecycle|\/boards\/[^/]+)$/;
+
 function showsOldData(query: Query): boolean {
     const { data, status, error } = query.state;
-    return status === 'error' && query.isActive() && !query.meta?.ownRefreshError && !loadFailed({ data, isError: true, error });
+    return status === 'error' && query.isActive() && !ownMessage.test(String(query.queryKey[1])) && !loadFailed({ data, isError: true, error });
 }
 
 export function RefreshNotice() {

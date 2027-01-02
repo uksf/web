@@ -41,7 +41,7 @@ export function BoardPage() {
     const phone = usePhone();
     const path = boardPath(boardId);
     const { api, messages } = useCore();
-    const query = useQuery<Board, ApiError>({ queryKey: apiKey(path), queryFn: () => api.request('GET', path, undefined, { handleForbidden: false }), staleTime: 0, meta: { ownRefreshError: true } });
+    const query = useQuery<Board, ApiError>({ queryKey: apiKey(path), queryFn: () => api.request('GET', path, undefined, { handleForbidden: false }), staleTime: 0 });
     const setData = useSetApiData();
     const refetch = useRefetch();
     const [settings, setSettings] = useState(false);

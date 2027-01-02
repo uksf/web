@@ -36,7 +36,7 @@ export function DocsPage() {
     const folders = useFolders();
     const folder = params.get('folder');
     const documentId = params.get('document');
-    const metadata = useApiQuery<DocumentMetadata>(folder && documentId ? documentPath(folder, documentId) : null, { staleTime: 0, retry: false });
+    const metadata = useApiQuery<DocumentMetadata>(folder && documentId ? documentPath(folder, documentId) : null, { staleTime: 0, retry: false }, { handleForbidden: false });
     const [expanded, setExpanded] = useState<Set<string>>(new Set());
     const [treeHidden, setTreeHidden] = useState(false);
     const [picking, setPicking] = useState(false);
@@ -46,12 +46,17 @@ export function DocsPage() {
     const reload = () => void refetch(foldersPath);
 
     const [editing, setEditing] = useState(false);
-    const closed = loadFailed(metadata) && !(editing && metadata.data);
+    const lost = loadFailed(metadata);
+    const drafting = editing && !!metadata.data;
     useEffect(() => {
-        if (!closed) return;
+        if (!lost) return;
+        if (drafting) {
+            messages.failed('You can no longer open this document', { body: 'Copy your text before you leave this page. Saving it may fail' });
+            return;
+        }
         messages.failed(metadata.error?.error ?? 'The document did not load');
         setParams({}, { replace: true });
-    }, [closed, metadata.error, messages, setParams]);
+    }, [lost, drafting, metadata.error, messages, setParams]);
     const selectedFolder = metadata.data?.folder ?? null;
     useEffect(() => {
         if (!selectedFolder || !folders.data) return;

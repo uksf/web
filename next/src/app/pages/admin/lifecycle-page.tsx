@@ -14,7 +14,7 @@ const pollMs = 10_000;
 const pushSettleMs = 1_000;
 
 function useLifecycle() {
-    const query = useApiQuery<ServerLifecycle[]>('/gameservers/lifecycle', { staleTime: 0, refetchInterval: pollMs, meta: { ownRefreshError: true } });
+    const query = useApiQuery<ServerLifecycle[]>('/gameservers/lifecycle', { staleTime: 0, refetchInterval: pollMs });
     const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
     useEffect(() => () => clearTimeout(timer.current), []);
     const fetching = useRef(false);

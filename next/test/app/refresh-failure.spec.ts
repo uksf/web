@@ -80,7 +80,7 @@ test('a failed background refresh keeps the server editor and its unsaved name',
     await expect(name).toHaveValue('Renamed server');
 });
 
-test('a document deleted elsewhere keeps the unsaved text on screen', async ({ page }) => {
+for (const [cause, status] of [['deleted elsewhere', 404], ['the reader lost access to', 403]] as const) test(`a document ${cause} keeps the unsaved text on screen`, async ({ page }) => {
     const { state, handlers } = failing(['/docs/folders/:folder/documents/:document', '/docs/folders/:folder/documents/:document/content']);
     await page.clock.install();
     await mockInfo(page, 'admin', undefined, handlers);
@@ -89,10 +89,9 @@ test('a document deleted elsewhere keeps the unsaved text on screen', async ({ p
     const editor = page.locator('.ql-editor');
     await editor.click();
     await page.keyboard.type('Unsaved words ');
-    state.status = 404;
+    state.status = status;
     await reconnect(page);
-    await expect.poll(() => state.failed).toBeGreaterThan(1);
-    await page.clock.runFor(1000);
+    await expect(page.getByText('You can no longer open this document')).toBeVisible();
     await expect(editor).toContainText('Unsaved words');
     await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
 });
@@ -116,15 +115,21 @@ test('a page that did not refresh says so, and Try again clears the notice', asy
 test('server controls lock while the control state is unknown after a failed refresh', async ({ page }) => {
     const { state, handlers } = failing(['/gameservers/disabled']);
     const main = server(0, 'Main', { running: true, map: 'Chernarus', mission: 'kr_iron_wake_3', players: [] });
+    Object.assign(main.status, { currentMissionSessionId: 'session-main' });
     await page.clock.install({ time: fixedNow });
     await mockApi(page, { role: 'member', claims: { 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role': ['SERVERS'] }, extra: [...handlers, ...serversHandlers({ servers: [main] }, [])] });
     await page.goto('/operations/servers?server=server-main');
     const stop = page.getByRole('button', { name: 'Stop', exact: true });
     await expect(stop).toBeEnabled();
+    const tools = page.locator('.server-tools');
+    await expect(tools.getByRole('button', { name: 'Stop all' })).toBeEnabled();
+    await expect(tools.getByRole('button', { name: 'Upload missions' })).toBeEnabled();
     state.status = 503;
     await reconnect(page);
     await expect(page.getByText(notice)).toBeVisible();
     await expect(stop).toBeDisabled();
+    await expect(tools.getByRole('button', { name: 'Stop all' })).toBeDisabled();
+    await expect(tools.getByRole('button', { name: 'Upload missions' })).toBeDisabled();
 });
 
 test('opening a notification that the server does not clear raises no page error', async ({ page }) => {
@@ -138,4 +143,22 @@ test('opening a notification that the server does not clear raises no page error
     await expect.poll(() => refused).toBeGreaterThan(0);
     await page.evaluate(() => new Promise(done => setTimeout(done, 100)));
     expect(errors).toEqual([]);
+});
+
+test('notifications that did not refresh say so in the bell and not on the page', async ({ page }) => {
+    const { state, handlers } = failing(['/notifications']);
+    await page.clock.install();
+    await mockApi(page, { role: 'member', extra: handlers });
+    await page.goto('/home');
+    const bell = page.getByRole('button', { name: /^Notifications/ });
+    await expect(bell).toHaveAccessibleName('Notifications, 2 new');
+    state.status = 503;
+    await reconnect(page);
+    await bell.click();
+    await expect(page.getByText('Notifications did not refresh')).toBeVisible();
+    await expect(page.getByTestId('notification')).toHaveCount(5);
+    await expect(page.getByText(notice)).toHaveCount(0);
+    state.status = 0;
+    await page.getByRole('dialog', { name: 'Notifications' }).getByRole('button', { name: 'Try again' }).click();
+    await expect(page.getByText('Notifications did not refresh')).toHaveCount(0);
 });
